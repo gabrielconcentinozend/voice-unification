@@ -189,13 +189,13 @@ body.logs-shell-compact .subnav.open {
 .nav-item-inner svg { width:20px; height:20px; }
 .nav-bottom { margin-top:auto; position:relative; z-index:1; }
 .nav-toggle {
-  width:32px; height:32px; border-radius:var(--radius-btn);
+  width:32px; height:32px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  background:var(--bg-default); border:none; cursor:pointer;
-  color:var(--fg-subtle); box-shadow:var(--shadow-xs);
+  background:transparent; border:none; cursor:pointer;
+  padding:0;
 }
-.nav-toggle:hover { background:#f0f1f2; }
-.nav-toggle svg { width:20px; height:20px; }
+.nav-toggle:hover { opacity:0.8; }
+.nav-toggle svg { width:32px; height:32px; }
 
 /* tooltip */
 .nav-item .tooltip {
@@ -602,6 +602,40 @@ body.logs-shell-compact .subnav.open {
 .card-grid { display:flex; flex-wrap:wrap; gap:12px; }
 .card-grid > .card { flex:1; min-width:230px; }
 
+/* Recommendations banner */
+.recommendations-banner {
+  display:flex; align-items:center; gap:20px;
+  padding:20px; background:#f4f5fc; border:1px solid #e7e9f8;
+  border-radius:16px; margin-bottom:24px; cursor:pointer;
+  transition:background 0.15s ease, box-shadow 0.15s ease;
+}
+.recommendations-banner:hover {
+  background:#eef0fa; box-shadow:0 2px 8px rgba(76,103,211,0.08);
+}
+.recommendations-banner__icon {
+  width:38px; height:38px; flex-shrink:0;
+}
+.recommendations-banner__icon img {
+  width:100%; height:100%; object-fit:contain;
+}
+.recommendations-banner__content {
+  flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  font-size:14px; line-height:20px; letter-spacing:-0.15px; color:var(--fg-default);
+}
+.recommendations-banner__title {
+  font-weight:600; min-width:180px;
+}
+.recommendations-banner__desc {
+  flex:1; min-width:180px; color:var(--fg-default);
+}
+.recommendations-banner__arrow {
+  width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; color:var(--fg-subtle);
+}
+.recommendations-banner__arrow svg {
+  width:20px; height:20px;
+}
+
 .stat-label {
   font-size:12px; line-height:16px; letter-spacing:-0.0004px;
   color:var(--fg-subtle); display:flex; align-items:center;
@@ -866,6 +900,110 @@ body.logs-shell-compact .subnav.open {
 .status.ready { color:var(--fg-primary); }
 .status.ready .dot { background:var(--fg-primary); }
 .status.indexing { color:var(--yellow-700); }
+
+/* SVG-style status tags matching Figma design */
+.status-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:2px 12px 2px 8px; height:20px; border-radius:10px;
+  font-size:12px; font-weight:500; line-height:1; white-space:nowrap;
+}
+.status-tag .dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.status-tag.active { background:#EBF8F3; color:#037F52; }
+.status-tag.active .dot { background:#037F52; }
+.status-tag.ready { background:#F4F5FC; color:#4C67D3; }
+.status-tag.ready .dot { background:#4C67D3; }
+.status-tag.incomplete { background:#FFF3E4; color:#AC5918; }
+.status-tag.incomplete .dot { background:#AC5918; }
+.status-tag.indexing { background:#FFF8E7; color:#AD5E18; }
+.status-tag.indexing .spinner {
+  width:12px; height:12px; flex-shrink:0;
+  border:1.5px solid #F5D79E; border-top-color:#AD5E18;
+  border-radius:50%; animation:spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Recommendations Side Panel - Push Layout */
+.recommendations-panel {
+  position:fixed; top:49px; right:0; bottom:0; width:0;
+  background:#fff; border-left:1px solid var(--border-subtle, #e8eaec);
+  z-index:100; overflow:hidden;
+  transition:width 0.3s cubic-bezier(0.4,0,0.2,1);
+  display:flex; flex-direction:column;
+}
+.recommendations-panel.open { width:360px; }
+.body.panel-open .content { margin-right:360px; transition:margin-right 0.3s cubic-bezier(0.4,0,0.2,1); }
+.body .content { transition:margin-right 0.3s cubic-bezier(0.4,0,0.2,1); }
+.recommendations-panel__header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:24px; border-bottom:1px solid var(--border-subtle, #e8eaec);
+  gap:2px; height:80px;
+}
+.recommendations-panel__title {
+  font-size:18px; line-height:24px; letter-spacing:-0.45px;
+  font-weight:400; color:var(--fg-default, #11110d); margin:0;
+}
+.recommendations-panel__close {
+  width:32px; height:32px; border:none; background:none;
+  cursor:pointer; border-radius:4px; display:flex;
+  align-items:center; justify-content:center; color:var(--fg-subtle);
+  transition:background 0.15s ease;
+}
+.recommendations-panel__close:hover { background:var(--bg-subtle, #f8f9f9); }
+.recommendations-panel__close svg { width:16px; height:16px; }
+.recommendations-panel__body {
+  flex:1; overflow-y:auto; padding:24px;
+  display:flex; flex-direction:column; gap:12px;
+}
+/* Recommendation cards */
+@keyframes recCardFadeIn {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.rec-card {
+  background:#fff; border:1px solid var(--border-subtle, #e8eaec);
+  border-radius:12px; padding:20px; display:flex; gap:8px;
+  align-items:center; cursor:pointer; transition:border-color 0.15s ease, box-shadow 0.15s ease;
+  opacity:0; transform:translateY(12px);
+}
+.recommendations-panel.open .rec-card {
+  animation:recCardFadeIn 0.6s ease-out forwards;
+}
+.recommendations-panel.open .rec-card:nth-child(1) { animation-delay:0.15s; }
+.recommendations-panel.open .rec-card:nth-child(2) { animation-delay:0.25s; }
+.recommendations-panel.open .rec-card:nth-child(3) { animation-delay:0.35s; }
+.recommendations-panel.open .rec-card:nth-child(4) { animation-delay:0.45s; }
+.recommendations-panel.open .rec-card:nth-child(5) { animation-delay:0.55s; }
+.rec-card:hover {
+  border-color:var(--fg-primary, #1f73b7);
+  box-shadow:0 2px 8px rgba(31,115,183,0.08);
+}
+.rec-card__content { flex:1; display:flex; flex-direction:column; gap:12px; }
+.rec-card__title {
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.15px; color:var(--fg-default, #293239); margin:0;
+}
+.rec-card__desc {
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.15px; color:var(--fg-default, #2f3941); margin:0;
+}
+.rec-card__tags { display:flex; flex-wrap:wrap; gap:8px; }
+.rec-tag {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:2px 8px; border-radius:16px; font-size:12px;
+  font-weight:600; line-height:16px; white-space:nowrap;
+}
+.rec-tag svg { width:12px; height:12px; }
+.rec-tag.royal { background:#f4f5fc; color:#4c67d3; }
+.rec-tag.orange { background:#fdf3ed; color:#af5626; }
+.rec-tag.lemon { background:#fff7d4; color:#8f6900; }
+.rec-tag.purple { background:#f9f3fb; color:#9256b1; }
+.rec-tag.green { background:#eef8f4; color:#037f52; }
+.rec-tag.neutral { background:#f8f9f9; color:#68737d; }
+.rec-card__arrow {
+  width:32px; height:32px; flex-shrink:0; display:flex;
+  align-items:center; justify-content:center; color:var(--fg-subtle, #87929d);
+}
+.rec-card__arrow svg { width:16px; height:16px; }
 
 .channel-type { display:inline-flex; align-items:center; gap:6px; font-size:14px; }
 .channel-icon {
@@ -2226,6 +2364,7 @@ body.logs-shell-compact .subnav.open {
   color:var(--fg-primary, #1f73b7);
   cursor:pointer;
 }
+.ab-test-lang-btn span { font-weight:500; }
 .ab-test-lang-btn:hover { background:rgba(31,115,183,0.08); }
 .ab-test-lang-flag {
   width:12px;
@@ -2606,7 +2745,7 @@ body.logs-shell-compact .subnav.open {
   border-radius:4px;
   background:var(--fg-primary, #1f73b7);
   border:none;
-  font-family:inherit; font-size:12px; font-weight:600;
+  font-family:system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size:12px; font-weight:500;
   line-height:20px; color:#fff;
   cursor:pointer; white-space:nowrap;
 }
@@ -2680,34 +2819,34 @@ body.logs-shell-compact .subnav.open {
   position:absolute;
   border-radius:50%;
   pointer-events:none;
-  filter:blur(32px);
-  opacity:0.68;
+  filter:blur(60px);
+  opacity:0.85;
   will-change:transform;
 }
 .ab-ov-welcome-blob--1 {
-  width:clamp(260px, 48vw, 460px);
-  height:clamp(200px, 36vw, 380px);
-  left:-12%; top:-35%;
-  background:radial-gradient(ellipse 80% 80% at 45% 42%, rgba(196, 188, 228, 0.95) 0%, rgba(202, 198, 218, 0.55) 45%, transparent 72%);
-  animation:ab-ov-blob-1 9s ease-in-out infinite alternate;
+  width:clamp(300px, 55vw, 520px);
+  height:clamp(240px, 42vw, 420px);
+  left:-8%; top:-30%;
+  background:radial-gradient(ellipse 80% 80% at 45% 42%, rgba(168, 130, 255, 0.9) 0%, rgba(180, 160, 240, 0.6) 45%, transparent 72%);
+  animation:ab-ov-blob-1 8s ease-in-out infinite alternate;
 }
 .ab-ov-welcome-blob--2 {
-  width:clamp(220px, 42vw, 400px);
-  height:clamp(220px, 40vw, 400px);
-  right:-15%; bottom:-40%;
-  background:radial-gradient(ellipse 75% 75% at 55% 45%, rgba(175, 188, 232, 0.92) 0%, rgba(188, 186, 210, 0.5) 48%, transparent 70%);
-  animation:ab-ov-blob-2 11s ease-in-out infinite alternate;
+  width:clamp(260px, 48vw, 450px);
+  height:clamp(260px, 46vw, 450px);
+  right:-10%; bottom:-35%;
+  background:radial-gradient(ellipse 75% 75% at 55% 45%, rgba(100, 180, 255, 0.85) 0%, rgba(140, 170, 240, 0.55) 48%, transparent 70%);
+  animation:ab-ov-blob-2 10s ease-in-out infinite alternate;
   animation-delay:-3s;
-  opacity:0.62;
+  opacity:0.8;
 }
 .ab-ov-welcome-blob--3 {
-  width:clamp(200px, 38vw, 360px);
-  height:clamp(180px, 34vw, 320px);
-  left:38%; top:10%;
-  background:radial-gradient(ellipse 70% 70% at 50% 50%, rgba(160, 210, 238, 0.88) 0%, rgba(188, 202, 218, 0.45) 42%, transparent 68%);
-  animation:ab-ov-blob-3 13s ease-in-out infinite alternate;
+  width:clamp(240px, 44vw, 400px);
+  height:clamp(220px, 40vw, 360px);
+  left:35%; top:5%;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%, rgba(80, 220, 200, 0.8) 0%, rgba(120, 200, 220, 0.5) 42%, transparent 68%);
+  animation:ab-ov-blob-3 12s ease-in-out infinite alternate;
   animation-delay:-6s;
-  opacity:0.58;
+  opacity:0.75;
 }
 .ab-ov-welcome::before {
   content:'';
@@ -4062,13 +4201,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <div class="nav-item-inner">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10.0667 9.93333V2C14.4527 2 18 5.54733 18 9.93333H10.0667ZM8.93333 3.13333V11.0667H16.8667C16.8667 15.4527 13.3193 19 8.93333 19C4.54733 19 1 15.4527 1 11.0667C1 6.68067 4.54733 3.13333 8.93333 3.13333Z"/></svg>
           </div>
-          <span class="tooltip">Monitor</span>
+          <span class="tooltip">Optimise</span>
         </div>
         <div class="nav-item" data-nav="agentbuilder" onclick="selectNav('agentbuilder')">
           <div class="nav-item-inner">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.8333 2.50033C10.8333 2.04009 10.4602 1.66699 10 1.66699C9.53975 1.66699 9.16667 2.04009 9.16667 2.50033V3.33366H4.58333C3.20262 3.33366 2.08333 4.45295 2.08333 5.83366V6.88996C1.58517 7.17813 1.25 7.71676 1.25 8.33366C1.25 8.95058 1.58517 9.48916 2.08333 9.77733V13.3337C2.08333 15.1746 3.57572 16.667 5.41667 16.667H14.5833C16.4242 16.667 17.9167 15.1746 17.9167 13.3337V9.77733C18.4148 9.48916 18.75 8.95058 18.75 8.33366C18.75 7.71676 18.4148 7.17813 17.9167 6.88996V5.83366C17.9167 4.45295 16.7974 3.33366 15.4167 3.33366H10.8333V2.50033ZM7.08333 7.08366C6.39297 7.08366 5.83333 7.6433 5.83333 8.33366C5.83333 9.02399 6.39297 9.58366 7.08333 9.58366C7.77369 9.58366 8.33333 9.02399 8.33333 8.33366C8.33333 7.6433 7.77369 7.08366 7.08333 7.08366ZM12.9167 7.08366C12.2263 7.08366 11.6667 7.6433 11.6667 8.33366C11.6667 9.02399 12.2263 9.58366 12.9167 9.58366C13.607 9.58366 14.1667 9.02399 14.1667 8.33366C14.1667 7.6433 13.607 7.08366 12.9167 7.08366ZM8.33333 11.667C7.8731 11.667 7.5 12.0401 7.5 12.5003C7.5 12.9606 7.8731 13.3337 8.33333 13.3337H11.6667C12.1269 13.3337 12.5 12.9606 12.5 12.5003C12.5 12.0401 12.1269 11.667 11.6667 11.667H8.33333Z"/></svg>
           </div>
-          <span class="tooltip">Agent builder</span>
+          <span class="tooltip">Build</span>
         </div>
         <div class="nav-item" data-nav="tools" onclick="selectNav('tools')">
           <div class="nav-item-inner">
@@ -4085,7 +4224,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
       <div class="nav-bottom">
         <button class="nav-toggle" onclick="toggleSubnav()" title="Toggle sidebar">
-          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="16" fill="white"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.5 10.1667V21.8333H21C21.4602 21.8333 21.8333 21.4602 21.8333 21V11C21.8333 10.5398 21.4602 10.1667 21 10.1667H13.5ZM8.5 11C8.5 9.61929 9.61929 8.5 11 8.5H21C22.3807 8.5 23.5 9.61929 23.5 11V21C23.5 22.3807 22.3807 23.5 21 23.5H11C9.61929 23.5 8.5 22.3807 8.5 21V11Z" fill="#5C6970"/></svg>
         </button>
       </div>
     </nav>
@@ -4140,6 +4279,22 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
   <div style="text-align:right;margin-bottom:24px"><a class="link-text">View all analytics</a></div>
 
+  <!-- Recommendations Banner -->
+  <div class="recommendations-banner" onclick="toggleRecommendationsPanel()">
+    <div class="recommendations-banner__icon">
+      <img src="assets/recommendation-icon.png" alt="Recommendations">
+    </div>
+    <div class="recommendations-banner__content">
+      <span class="recommendations-banner__title">Achieve an automation rate of up to 80%</span>
+      <span class="recommendations-banner__desc">View and complete your recommended next steps.</span>
+    </div>
+    <div class="recommendations-banner__arrow">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 5l5 5-5 5"/>
+      </svg>
+    </div>
+  </div>
+
   <div class="section-row">
     <span class="section-title">AI agents</span>
     <div class="toolbar" style="margin-bottom:0">
@@ -4153,13 +4308,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <thead><tr><th>Name <span class="sort-icon">↕</span></th><th>Status</th><th>Channel type <span class="sort-icon">↕</span></th><th>AR <span class="sort-icon">↕</span></th><th>Conversations <span class="sort-icon">↕</span></th><th>Action</th><th style="width:32px"><svg viewBox="0 0 16 16" fill="var(--fg-subtle)" width="16" height="16"><path d="M8 3a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM8 10a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg></th></tr></thead>
       <tbody>
         <tr class="table-group-row"><td colspan="7">Active on channels</td></tr>
-        <tr onclick="enterAgent('Agent name - 001')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 001</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status active"><span class="dot"></span> Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td>42%</td><td>1,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 001')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 002')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 002</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status active"><span class="dot"></span> Active</span> <span class="status indexing" style="margin-left:6px">Indexing ⟳</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td>40%</td><td>17,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 002')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 003')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 003</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status active"><span class="dot"></span> Active</span></td><td><div class="channel-type"><span class="channel-icon" style="background:var(--yellow-700)"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 2H2a1 1 0 00-1 1v6a1 1 0 001 1h8a1 1 0 001-1V3a1 1 0 00-1-1zm0 2L6 7 2 4V3l4 3 4-3v1z"/></svg></span>Email</div></td><td>63%</td><td>10,820</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 003')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 004')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 004</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status active"><span class="dot"></span> Active</span></td><td><div class="channel-type"><span class="channel-icon" style="background:var(--royal-700)"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 8c-.7 0-1.37.12-2 .34l-1.3 1.3C5.15 8.65 4.06 7.24 3.37 5.7l1.29-1.29A7.7 7.7 0 015 2.5c0-.28-.22-.5-.5-.5H2c-.28 0-.5.22-.5.5 0 4.97 4.03 9 9 9 .28 0 .5-.22.5-.5V8.5c0-.28-.22-.5-.5-.5z"/></svg></span>Voice</div></td><td>48%</td><td>2,248</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 004')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 001')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 001</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td>42%</td><td>1,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 001')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 002')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 002</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span> <span class="status-tag indexing" style="margin-left:6px"><span class="spinner"></span>Indexing</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td>40%</td><td>17,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 002')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 003')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 003</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon" style="background:var(--yellow-700)"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 2H2a1 1 0 00-1 1v6a1 1 0 001 1h8a1 1 0 001-1V3a1 1 0 00-1-1zm0 2L6 7 2 4V3l4 3 4-3v1z"/></svg></span>Email</div></td><td>63%</td><td>10,820</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 003')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 004')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 004</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon" style="background:var(--royal-700)"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 8c-.7 0-1.37.12-2 .34l-1.3 1.3C5.15 8.65 4.06 7.24 3.37 5.7l1.29-1.29A7.7 7.7 0 015 2.5c0-.28-.22-.5-.5-.5H2c-.28 0-.5.22-.5.5 0 4.97 4.03 9 9 9 .28 0 .5-.22.5-.5V8.5c0-.28-.22-.5-.5-.5z"/></svg></span>Voice</div></td><td>48%</td><td>2,248</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 004')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
         <tr class="table-group-row"><td colspan="7">Not activated yet</td></tr>
-        <tr onclick="enterAgent('Agent name - 005')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 005</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status ready"><span class="dot"></span> Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 005')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 006')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 006</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status ready"><span class="dot"></span> Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 006')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 005')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 005</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 005')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 006')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 006</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 006')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
       </tbody>
     </table>
   </div>
@@ -6353,18 +6508,18 @@ function confirmKnowledgeRemove() {
 const NAV = {
   home: { label: 'Home', groups: [] },
   /* Subnav matches Figma Monitor IA (18640:14084): Performance + Review */
-  analyse: { label: 'Monitor', groups: [
+  analyse: { label: 'Optimise', groups: [
     { label: 'Performance', pages: [
       { id: 'monitor-overview',      label: 'Overview' },
       { id: 'monitor-topics',        label: 'Topics' },
       { id: 'monitor-automation',    label: 'Automation potential' },
     ]},
-    { label: 'Review', pages: [
+    { label: 'Monitor', pages: [
       { id: 'monitor-logs',          label: 'Conversation logs' },
       { id: 'monitor-journey',       label: 'Conversation journey' },
     ]},
   ]},
-  agentbuilder: { label: 'Agent builder', groups: [
+  agentbuilder: { label: 'Build', groups: [
     { label: null, pages: [
       { id: 'agentbuilder-overview',      label: 'AI Agent overview' },
     ]},
@@ -6846,6 +7001,133 @@ DataTable.mount('dt-api-integrations', {
     updateValue(0);
   });
 })();
+</script>
+
+<!-- Recommendations Side Panel -->
+<div class="recommendations-panel" id="recommendationsPanel">
+  <header class="recommendations-panel__header">
+    <h2 class="recommendations-panel__title">Recommendations</h2>
+    <button class="recommendations-panel__close" onclick="closeRecommendationsPanel()" aria-label="Close">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M4 4l8 8M12 4l-8 8"/>
+      </svg>
+    </button>
+  </header>
+  <div class="recommendations-panel__body">
+    <div class="rec-card" onclick="goToRecommendation('build','agentbuilder-instructions')">
+      <div class="rec-card__content">
+        <h3 class="rec-card__title">Customize system replies</h3>
+        <p class="rec-card__desc">Personalize how your AI agent responds in common scenarios.</p>
+        <div class="rec-card__tags">
+          <span class="rec-tag royal">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M14 2H2a1 1 0 00-1 1v11l3-3h10a1 1 0 001-1V3a1 1 0 00-1-1z"/></svg>
+            System replies
+          </span>
+          <span class="rec-tag neutral">Personalization</span>
+        </div>
+      </div>
+      <div class="rec-card__arrow">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="rec-card" onclick="goToRecommendation('build','agentbuilder-instructions')">
+      <div class="rec-card__content">
+        <h3 class="rec-card__title">Add instructions</h3>
+        <p class="rec-card__desc">Instruct your AI agent to follow specific rules when responding.</p>
+        <div class="rec-card__tags">
+          <span class="rec-tag orange">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1V3a1 1 0 00-1-1zM4 4h8v2H4V4zm0 3h8v2H4V7zm0 3h5v2H4v-2z"/></svg>
+            Knowledge
+          </span>
+          <span class="rec-tag neutral">Personalization</span>
+        </div>
+      </div>
+      <div class="rec-card__arrow">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="rec-card" onclick="goToRecommendation('build','agentbuilder-usecases')">
+      <div class="rec-card__content">
+        <h3 class="rec-card__title">Create use cases</h3>
+        <p class="rec-card__desc">Help your AI agent identify customer requests and determine next steps.</p>
+        <div class="rec-card__tags">
+          <span class="rec-tag lemon">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 3h4v4H3V3zm6 0h4v4H9V3zM3 9h4v4H3V9zm6 2a2 2 0 104 0 2 2 0 00-4 0z"/></svg>
+            Use cases
+          </span>
+          <span class="rec-tag neutral">Increase AR</span>
+        </div>
+      </div>
+      <div class="rec-card__arrow">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="rec-card" onclick="goToRecommendation('build','agentbuilder-scripted')">
+      <div class="rec-card__content">
+        <h3 class="rec-card__title">Automate multi-step processes</h3>
+        <p class="rec-card__desc">Create repeatable procedures or scripted dialogues for complex cases.</p>
+        <div class="rec-card__tags">
+          <span class="rec-tag purple">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2a2 2 0 00-2 2v2a2 2 0 002 2h1v2H4a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-1h2v1a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-1V8h1a2 2 0 002-2V4a2 2 0 00-2-2h-2a2 2 0 00-2 2v1H8V4a2 2 0 00-2-2H4z"/></svg>
+            Procedures
+          </span>
+          <span class="rec-tag neutral">Increase AR</span>
+        </div>
+      </div>
+      <div class="rec-card__arrow">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="rec-card" onclick="goToRecommendation('build','skills-api')">
+      <div class="rec-card__content">
+        <h3 class="rec-card__title">Add actions</h3>
+        <p class="rec-card__desc">Automate tasks involving third-party systems and more.</p>
+        <div class="rec-card__tags">
+          <span class="rec-tag green">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a1 1 0 00-1 1v2H4a1 1 0 00-1 1v2a1 1 0 001 1h3v2H5a1 1 0 00-1 1v1a1 1 0 001 1h6a1 1 0 001-1v-1a1 1 0 00-1-1H9V9h3a1 1 0 001-1V6a1 1 0 00-1-1H9V3a1 1 0 00-1-1z"/></svg>
+            Actions
+          </span>
+          <span class="rec-tag neutral">Automation</span>
+        </div>
+      </div>
+      <div class="rec-card__arrow">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 4l4 4-4 4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openRecommendationsPanel() {
+  document.querySelector('.body').classList.add('panel-open');
+  document.getElementById('recommendationsPanel').classList.add('open');
+}
+function closeRecommendationsPanel() {
+  document.querySelector('.body').classList.remove('panel-open');
+  document.getElementById('recommendationsPanel').classList.remove('open');
+}
+function toggleRecommendationsPanel() {
+  var panel = document.getElementById('recommendationsPanel');
+  if (panel.classList.contains('open')) {
+    closeRecommendationsPanel();
+  } else {
+    openRecommendationsPanel();
+  }
+}
+function goToRecommendation(nav, page) {
+  closeRecommendationsPanel();
+  setTimeout(function() { navigateTo(nav, page); }, 150);
+}
 </script>
 </body>
 </html>
