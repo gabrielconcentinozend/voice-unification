@@ -559,6 +559,7 @@ body.logs-shell-compact .subnav.open {
   display:none;
 }
 .sticky-page-header.is-scrolled .btn {
+  height:32px;
   padding:6px 12px;
   font-size:12px;
   line-height:16px;
@@ -2360,6 +2361,28 @@ body.logs-shell-compact .subnav.open {
   display:flex;
   flex-direction:column;
 }
+.content-inner:has(#page-testdeploy-test.active) .sticky-page-header {
+  margin-left:0;
+  margin-right:0;
+  margin-bottom:0;
+  padding:16px 42px;
+  box-shadow:0px 1px 4px 0px rgba(0,0,0,0.06);
+}
+.content-inner:has(#page-testdeploy-test.active) .sticky-page-header .sticky-page-header__title {
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
+}
+.content-inner:has(#page-testdeploy-test.active) .sticky-page-header .sticky-page-header__brand {
+  display:none;
+}
+.content-inner:has(#page-testdeploy-test.active) .sticky-page-header .btn {
+  height:32px;
+  padding:6px 12px;
+  font-size:12px;
+  line-height:16px;
+}
 #page-testdeploy-test.active {
   flex:1;
   min-height:0;
@@ -2388,7 +2411,7 @@ body.logs-shell-compact .subnav.open {
   gap:32px;
   background:var(--bg-default);
   box-sizing:border-box;
-  padding:32px 42px 16px;
+  padding:32px 42px 0;
   overflow:hidden;
 }
 .ab-test-main__title-row {
@@ -2661,9 +2684,12 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-test-panel__composer {
   flex-shrink:0;
-  padding:10px 12px 10px 6px;
+  padding:16px 42px 24px;
   box-sizing:border-box;
   width:100%;
+  background:var(--bg-default);
+  margin-top:auto;
+  border-top:1px solid var(--border-default, #d8dcde);
 }
 .ab-test-composer {
   display:flex; align-items:flex-end; gap:0;
@@ -4090,7 +4116,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   color:#2f3941;
 }
 /* Channel behavior page settings (Figma 20103:172707) */
-.chb-page { padding:32px 42px; }
+.chb-page { padding:32px 0; }
 .chb-page .page-header { padding-bottom:4px; margin-bottom:32px; }
 .chb-page .page-title { font-size:18px; line-height:24px; letter-spacing:-0.45px; font-weight:400; }
 .chb-page .page-desc { font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--grey-700); margin-top:4px; }
@@ -5524,8 +5550,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="ctc-form-group">
         <label class="ctc-label">AI agent type</label>
         <div class="ctc-select ctc-select-with-icon">
-          <span class="ctc-select-icon">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3.25C2 2.56 2.56 2 3.25 2h9.5c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25H6.5l-2.75 2v-2H3.25A1.25 1.25 0 012 9.75v-6.5z"/></svg>
+          <span class="ctc-select-icon" style="background:none">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg>
           </span>
           <span style="flex:1">Messaging</span>
         </div>
@@ -6696,7 +6722,7 @@ const NAV = {
       { id: 'monitor-topics',        label: 'Topics' },
       { id: 'monitor-automation',    label: 'Automation potential' },
     ]},
-    { label: 'Monitor', pages: [
+    { label: 'Review', pages: [
       { id: 'monitor-logs',          label: 'Conversation logs' },
       { id: 'monitor-journey',       label: 'Conversation journey' },
     ]},
@@ -7042,14 +7068,14 @@ const PAGE_HEADER_CONFIG = {
   'agentbuilder-procedures': { title: 'Procedures', showBrand: true, cta: { label: '+ Add procedure', primary: true } },
   'agentbuilder-scripted': { title: 'Scripted replies', showBrand: true, cta: { label: '+ Add reply', primary: true } },
   'agentbuilder-escalation': { title: 'Escalation Rules', showBrand: true, cta: { label: '+ Add rule', primary: true } },
-  'agentbuilder-identity': { title: 'Persona', showBrand: true },
+  'agentbuilder-identity': { title: 'Persona', showBrand: true, cta: { label: 'Edit', primary: false } },
   'agentbuilder-tone': { title: 'Tone of Voice', showBrand: true },
   'agentbuilder-languages': { title: 'Languages', showBrand: true },
   'agentbuilder-hours': { title: 'Operating Hours', showBrand: true },
   'agentbuilder-instructions': { title: 'Instructions', showBrand: true },
   'skills-actions': { title: 'Configured actions', showBrand: true, cta: { label: '+ Add action', primary: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
-  'skills-search': { title: 'Search rules', showBrand: true, cta: { label: 'Create search rule', primary: true } },
+  'skills-search': { title: 'Search rules', showBrand: true },
   'skills-segments': { title: 'Segments', showBrand: true, cta: { label: 'Create segment', primary: true } },
   'skills-entities': { title: 'Entities', showBrand: true, cta: { label: 'Create entity', primary: true } },
   'deploy-channels': { title: 'Channels', showBrand: true },
@@ -7079,7 +7105,7 @@ function updateStickyHeader(pageId) {
   titleEl.textContent = config.title;
   if (brandEl) {
     brandEl.style.display = config.showBrand ? '' : 'none';
-    brandEl.textContent = pageId.startsWith('agentbuilder-') ? 'Agent' : 'Brand';
+    brandEl.textContent = (pageId.startsWith('agentbuilder-') || pageId.startsWith('testdeploy-') || pageId.startsWith('deploy-')) ? 'Agent' : 'Brand';
   }
 
   if (ctaEl) {
