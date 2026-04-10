@@ -5990,7 +5990,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </div>
         <div class="gs-mode-body">
           <p class="gs-mode-text">Expert mode provides access to more complex configuration settings throughout the dashboard. These settings are powerful and allow you to customise your experience more, however modifying them can lead to unexpected errors or a broken default configuration.</p>
-          <div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false" id="gsExpertSwitch" aria-labelledby="gsExpertHeading"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
+          <div class="toggle" onclick="this.classList.toggle('on'); gsSwitchToggle(this);" role="switch" aria-checked="false" id="gsExpertSwitch" aria-labelledby="gsExpertHeading"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
         </div>
       </div>
     </div>
@@ -7397,6 +7397,26 @@ function initStickyHeaderScroll() {
 document.addEventListener('DOMContentLoaded', function() {
   initStickyHeaderScroll();
   updateStickyHeader('home');
+  
+  // Initialize Expert mode state for Connect to channels page
+  var expertSwitch = document.getElementById('gsExpertSwitch');
+  if (expertSwitch) {
+    var isOn = expertSwitch.classList.contains('on');
+    var expertOverlay = document.getElementById('ctcExpertOverlayCard');
+    var routingRules = document.getElementById('ctcRoutingRules');
+    var expertOffText = document.getElementById('ctcExpertOffText');
+    if (expertOverlay && routingRules) {
+      if (isOn) {
+        expertOverlay.style.display = 'none';
+        routingRules.style.display = 'block';
+        if (expertOffText) expertOffText.style.display = 'inline';
+      } else {
+        expertOverlay.style.display = 'block';
+        routingRules.style.display = 'none';
+        if (expertOffText) expertOffText.style.display = 'none';
+      }
+    }
+  }
 });
 
 function showPage(id) {
