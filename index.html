@@ -118,32 +118,40 @@ body {
   display:flex; align-items:center; gap:8px; padding:6px 12px;
   border-radius: var(--radius-lg); cursor:pointer;
   font-size:14px; font-weight:600; color: var(--fg-default);
-  letter-spacing:0px; line-height:20px;
+  letter-spacing:-0.154px; line-height:20px;
 }
 .header-product:hover { background: var(--opacity-neutral-200); }
 .header-product svg { width:16px; height:16px; color:var(--fg-subtle); }
-.header-right { margin-left:auto; display:flex; align-items:center; gap:8px; padding-right:4px; }
-.header-btn {
+.header-separator {
+  font-size:18px; font-weight:400; color:var(--border-default);
+  line-height:24px; letter-spacing:-0.45px;
+}
+.header-brand-selector {
   display:flex; align-items:center; gap:8px;
   padding:6px 12px; border-radius:var(--radius-lg);
-  border:1px solid #293239; background:none;
-  font-size:12px; font-weight:600; color:var(--fg-default);
+  font-size:14px; font-weight:400; color:var(--fg-subtle-hover);
+  border:none; background:transparent;
+  cursor:pointer; line-height:20px; letter-spacing:-0.154px;
+}
+.header-brand-selector:hover { background:var(--opacity-neutral-200); }
+.header-brand-selector svg { width:16px; height:16px; color:var(--fg-subtle); flex-shrink:0; }
+.header-right { margin-left:auto; display:flex; align-items:center; gap:8px; padding-right:4px; }
+.header-create-btn {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 12px; height:32px; border-radius:var(--radius-lg);
+  font-size:12px; font-weight:600; color:#fff;
+  border:none; background:var(--fg-default);
   cursor:pointer; line-height:16px; letter-spacing:-0.0004px;
 }
-.header-btn:hover { border-color:var(--fg-default); background:rgba(41,50,57,0.04); }
-.header-btn svg { width:16px; height:16px; color:var(--fg-subtle); }
-.header-icon-btn {
-  width:32px; height:32px; border-radius:var(--radius-btn);
-  display:flex; align-items:center; justify-content:center;
-  background:none; border:none; cursor:pointer; color:var(--fg-subtle);
-}
-.header-icon-btn:hover { background:var(--opacity-neutral-200); }
-.header-icon-btn svg { width:20px; height:20px; }
+.header-create-btn:hover { background:#1a2228; }
+.header-create-btn svg { width:16px; height:16px; flex-shrink:0; }
 .header-avatar {
   width:24px; height:24px; border-radius:50%;
-  background:linear-gradient(135deg,#667eea,#764ba2);
-  color:#fff; font-size:9px; font-weight:400;
+  overflow:hidden; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
+}
+.header-avatar img {
+  width:100%; height:100%; object-fit:cover;
 }
 
 /* ─── Body: Nav + Subnav + Main ─── */
@@ -467,13 +475,13 @@ body.logs-shell-compact .subnav.open {
   box-sizing:content-box;
 }
 .content-inner {
-  width:100%; max-width:var(--content-max-width);
+  width:100%; max-width:none;
   margin-left:auto; margin-right:auto;
-  padding:32px 52px 100px;
+  padding:0 42px 100px;
   box-sizing:border-box;
 }
 #contentArea {
-  overflow:hidden;
+  overflow:visible;
 }
 
 /* ─── Page styles ─── */
@@ -495,6 +503,75 @@ body.logs-shell-compact .subnav.open {
 .page-desc a { color:var(--fg-primary); text-decoration:underline; text-decoration-skip-ink:none; }
 .page-header { margin-bottom:24px; }
 .page-header-row { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+
+/* ─── Sticky Page Header ─── */
+.sticky-page-header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:32px 42px 16px;
+  margin:0 -42px 24px;
+  transition:padding 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky-page-header__title {
+  font-family:var(--font-display);
+  font-size:22px;
+  font-weight:400;
+  line-height:28px;
+  letter-spacing:0.352px;
+  color:var(--fg-default);
+  margin:0;
+  transition:font-size 0.2s ease, line-height 0.2s ease;
+}
+.sticky-page-header__brand {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:20px;
+  padding:0 10px;
+  margin-left:12px;
+  border:1px solid #a5a6a7;
+  border-radius:60px;
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size:12px;
+  line-height:16px;
+  letter-spacing:-0.0004px;
+  color:#91979c;
+}
+.sticky-page-header__cta {
+  flex-shrink:0;
+}
+.sticky-page-header.is-scrolled {
+  padding:16px 42px;
+  box-shadow:0px 1px 4px 0px rgba(0,0,0,0.06);
+}
+.sticky-page-header.is-scrolled .sticky-page-header__title {
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
+}
+.sticky-page-header.is-scrolled .sticky-page-header__brand {
+  display:none;
+}
+.sticky-page-header.is-scrolled .btn {
+  padding:6px 12px;
+  font-size:12px;
+  line-height:16px;
+}
+/* Hide sticky header for Conversation logs page */
+.content-inner:has(#page-monitor-logs.active) .sticky-page-header {
+  display:none;
+}
+/* Hide old page headers when sticky header is active (except logs page) */
+.page:not(#page-monitor-logs) .page-header,
+.page:not(#page-monitor-logs) .analyse-page-header {
+  display:none !important;
+}
 
 /* Buttons — aligned with Zendesk Garden Button types & sizes
    https://garden.zendesk.com/components/button
@@ -756,7 +833,8 @@ body.logs-shell-compact .subnav.open {
 .table-wrap thead tr:first-child th:last-child { border-top-right-radius:16px; }
 .table-wrap table:not(:has(thead)) tbody tr:first-child td:first-child { border-top-left-radius:16px; }
 .table-wrap table:not(:has(thead)) tbody tr:first-child td:last-child { border-top-right-radius:16px; }
-.table-wrap th .sort-icon { display:inline-block; vertical-align:middle; margin-left:2px; }
+.table-wrap th .sort-icon { display:inline-flex; vertical-align:middle; margin-left:2px; }
+.table-wrap th .sort-icon svg { width:12px; height:20px; }
 .table-wrap tbody {
   display:table-row-group;
   background:var(--bg-default); border-radius:16px;
@@ -1007,10 +1085,10 @@ body.logs-shell-compact .subnav.open {
 
 .channel-type { display:inline-flex; align-items:center; gap:6px; font-size:14px; }
 .channel-icon {
-  width:24px; height:24px; border-radius:50%; background:var(--fg-default);
+  width:24px; height:24px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
-.channel-icon svg { width:12px; height:12px; color:#fff; }
+.channel-icon svg { width:24px; height:24px; }
 
 .action-link { color:var(--fg-primary); font-size:14px; cursor:pointer; text-decoration:none; }
 .action-link:hover { text-decoration:underline; }
@@ -1670,6 +1748,18 @@ body.logs-shell-compact .subnav.open {
   display:flex;
   flex-direction:column;
 }
+.content-inner:has(#page-procedure-detail.active) .sticky-page-header {
+  display:none;
+}
+.content-inner:has(#page-procedure-detail.active) .sticky-page-header .sticky-page-header__title {
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
+}
+.content-inner:has(#page-procedure-detail.active) .sticky-page-header .sticky-page-header__brand {
+  display:none;
+}
 
 .proc-detail-header {
   display:flex; align-items:center; justify-content:space-between;
@@ -1856,12 +1946,12 @@ body.logs-shell-compact .subnav.open {
   letter-spacing:0.3536px; color:var(--ap-fg-800);
 }
 #page-monitor-automation .ap-desc {
-  margin:0; max-width:986px;
+  margin:0 0 8px 0; max-width:986px;
   font-size:14px; font-weight:400; line-height:20px;
   letter-spacing:-0.154px; color:var(--ap-fg-800);
 }
 #page-monitor-automation .ap-timeframe-row {
-  display:flex; justify-content:flex-end; align-items:center; gap:4px;
+  display:flex; justify-content:flex-end; align-items:flex-start; gap:4px;
   margin-top:-20px; margin-bottom:0;
 }
 #page-monitor-automation .ap-timeframe {
@@ -2822,6 +2912,7 @@ body.logs-shell-compact .subnav.open {
   filter:blur(60px);
   opacity:0.85;
   will-change:transform;
+  transition:transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 .ab-ov-welcome-blob--1 {
   width:clamp(300px, 55vw, 520px);
@@ -2848,6 +2939,26 @@ body.logs-shell-compact .subnav.open {
   animation-delay:-6s;
   opacity:0.7;
 }
+.ab-ov-welcome-blob--4 {
+  width:clamp(180px, 32vw, 280px);
+  height:clamp(160px, 28vw, 240px);
+  left:15%; top:-15%;
+  background:radial-gradient(ellipse 100% 100% at 50% 50%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.5) 40%, transparent 70%);
+  animation:ab-ov-blob-1 14s ease-in-out infinite alternate;
+  animation-delay:-4s;
+  opacity:0.85;
+  filter:blur(45px);
+}
+.ab-ov-welcome-blob--5 {
+  width:clamp(200px, 36vw, 320px);
+  height:clamp(180px, 32vw, 280px);
+  right:20%; bottom:-25%;
+  background:radial-gradient(ellipse 100% 100% at 50% 50%, rgba(255, 255, 255, 0.85) 0%, rgba(250, 250, 250, 0.45) 42%, transparent 68%);
+  animation:ab-ov-blob-2 16s ease-in-out infinite alternate;
+  animation-delay:-8s;
+  opacity:0.8;
+  filter:blur(50px);
+}
 .ab-ov-welcome::before {
   content:'';
   position:absolute; inset:0;
@@ -2873,15 +2984,16 @@ body.logs-shell-compact .subnav.open {
   font-family:var(--font-display);
   font-size:26px; font-weight:600; line-height:32px;
   letter-spacing:0.3536px; color:#1c1600; margin:0 0 2px 0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .ab-ov-hero-sub {
   font-size:14px; font-weight:400; line-height:20px;
   letter-spacing:-0.154px; color:var(--fg-default); margin:0;
 }
 .ab-ov-metrics-cluster {
-  display:flex; flex-wrap:nowrap; align-items:center; justify-content:flex-start;
+  display:flex; flex-wrap:nowrap; align-items:center; justify-content:flex-end;
   text-align:left;
-  gap:clamp(20px, 4vw, 56px);
+  gap:clamp(28px, 6vw, 80px);
   flex:1 1 280px; min-width:0;
 }
 .ab-ov-metric { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
@@ -3168,7 +3280,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .zero-state__cta .btn { display:inline-flex; align-items:center; gap:8px; }
 .zero-state__cta .btn svg { flex-shrink:0; }
 
-/* Agent builder — Scripted dialogues */
+/* Agent builder — Scripted replies */
 .sd-desc-learn { color:var(--fg-primary); text-decoration:none; }
 .sd-desc-learn:hover { text-decoration:underline; }
 .sd-templates-head {
@@ -3896,7 +4008,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 
 /* ─── Connect to Channels Page ─── */
-.ctc-page { max-width:1020px; }
+.ctc-page { max-width:none; }
 .ctc-form-row {
   display:flex; gap:24px; margin-bottom:24px;
 }
@@ -4172,18 +4284,22 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
       <div class="header-product" id="headerProduct">
         AI agents
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
     </div>
+    <span class="header-separator">|</span>
+    <button class="header-brand-selector">
+      Chewbarka
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <div class="header-right">
-      <button class="header-btn">
-        Brand
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      <button class="header-create-btn">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Create AI agent
       </button>
-      <button class="header-icon-btn" title="Help">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
-      </button>
-      <div class="header-avatar">CM</div>
+      <div class="header-avatar">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=48&h=48&fit=crop&crop=face" alt="User avatar" />
+      </div>
     </div>
   </header>
 
@@ -4201,7 +4317,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <div class="nav-item-inner">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10.0667 9.93333V2C14.4527 2 18 5.54733 18 9.93333H10.0667ZM8.93333 3.13333V11.0667H16.8667C16.8667 15.4527 13.3193 19 8.93333 19C4.54733 19 1 15.4527 1 11.0667C1 6.68067 4.54733 3.13333 8.93333 3.13333Z"/></svg>
           </div>
-          <span class="tooltip">Optimise</span>
+          <span class="tooltip">Analyse</span>
         </div>
         <div class="nav-item" data-nav="agentbuilder" onclick="selectNav('agentbuilder')">
           <div class="nav-item-inner">
@@ -4239,6 +4355,15 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="content">
         <div class="content-inner" id="contentArea">
 
+<!-- ═══ STICKY PAGE HEADER ═══ -->
+<header class="sticky-page-header" id="stickyPageHeader">
+  <div style="display:flex;align-items:center">
+    <h1 class="sticky-page-header__title" id="stickyHeaderTitle">Home</h1>
+    <span class="sticky-page-header__brand" id="stickyHeaderBrand">Brand</span>
+  </div>
+  <div class="sticky-page-header__cta" id="stickyHeaderCta"></div>
+</header>
+
 <!-- ███ HOME ███ -->
 <div class="page active" id="page-home">
   <div class="page-header">
@@ -4247,7 +4372,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <h1 class="page-title">Home</h1>
         <p class="page-desc">Create and manage your AI agents and track performance. <a href="#">Learn about AI agents ↗</a></p>
       </div>
-      <button class="btn btn-primary" onclick="enterAgent('New Agent')">Create AI agent</button>
     </div>
   </div>
 
@@ -4296,7 +4420,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 
   <div class="section-row">
-    <span class="section-title">AI agents</span>
+    <span class="section-title">Agentic team</span>
     <div class="toolbar" style="margin-bottom:0">
       <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search"></div>
       <button class="filter-btn">Filter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
@@ -4305,16 +4429,16 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
   <div class="table-wrap table-wrap--clickable-rows" style="margin-top:16px">
     <table>
-      <thead><tr><th>Name <span class="sort-icon">↕</span></th><th>Status</th><th>Channel type <span class="sort-icon">↕</span></th><th>AR <span class="sort-icon">↕</span></th><th>Conversations <span class="sort-icon">↕</span></th><th>Action</th><th style="width:32px"><svg viewBox="0 0 16 16" fill="var(--fg-subtle)" width="16" height="16"><path d="M8 3a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM8 10a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg></th></tr></thead>
+      <thead><tr><th>Name <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>Status</th><th>Channel type <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>AR <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>Conversations <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>Action</th><th style="width:32px"><svg viewBox="0 0 16 16" fill="var(--fg-subtle)" width="16" height="16"><path d="M8 3a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM8 10a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg></th></tr></thead>
       <tbody>
         <tr class="table-group-row"><td colspan="7">Active on channels</td></tr>
-        <tr onclick="enterAgent('Agent name - 001')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 001</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td>42%</td><td>1,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 001')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 002')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 002</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span> <span class="status-tag indexing" style="margin-left:6px"><span class="spinner"></span>Indexing</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td>40%</td><td>17,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 002')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 003')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 003</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon" style="background:var(--yellow-700)"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 2H2a1 1 0 00-1 1v6a1 1 0 001 1h8a1 1 0 001-1V3a1 1 0 00-1-1zm0 2L6 7 2 4V3l4 3 4-3v1z"/></svg></span>Email</div></td><td>63%</td><td>10,820</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 003')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 004')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 004</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon" style="background:var(--royal-700)"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 8c-.7 0-1.37.12-2 .34l-1.3 1.3C5.15 8.65 4.06 7.24 3.37 5.7l1.29-1.29A7.7 7.7 0 015 2.5c0-.28-.22-.5-.5-.5H2c-.28 0-.5.22-.5.5 0 4.97 4.03 9 9 9 .28 0 .5-.22.5-.5V8.5c0-.28-.22-.5-.5-.5z"/></svg></span>Voice</div></td><td>48%</td><td>2,248</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 004')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 001')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 001</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td>42%</td><td>1,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 001')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 002')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 002</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span> <span class="status-tag indexing" style="margin-left:6px"><span class="spinner"></span>Indexing</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td>40%</td><td>17,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 002')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 003')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 003</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle opacity="0.9" cx="12" cy="12" r="12" fill="#5C6970"/><path d="M7.67757 9.46624C7.65703 9.5525 7.64552 9.63972 7.63837 9.72717C7.62499 9.89104 7.62499 10.09 7.625 10.3206V13.6793C7.62499 13.91 7.62499 14.109 7.63837 14.2728C7.65251 14.4458 7.68371 14.6178 7.76805 14.7834C7.89389 15.0303 8.09468 15.2311 8.34164 15.3569C8.50718 15.4413 8.67921 15.4725 8.85218 15.4866C9.01604 15.5 9.21497 15.5 9.44556 15.5H14.5543C14.785 15.5 14.984 15.5 15.1478 15.4866C15.3208 15.4725 15.4928 15.4413 15.6584 15.3569C15.9053 15.2311 16.1061 15.0303 16.2319 14.7834C16.3163 14.6178 16.3475 14.4458 16.3616 14.2728C16.375 14.109 16.375 13.91 16.375 13.6794V10.3206C16.375 10.09 16.375 9.89105 16.3616 9.72717C16.3545 9.63972 16.343 9.5525 16.3225 9.46624L12.8311 12.3228C12.3476 12.7183 11.6524 12.7183 11.1689 12.3228L7.67757 9.46624Z" fill="white"/><path d="M15.824 8.7435C15.7716 8.70615 15.7163 8.67254 15.6584 8.64305C15.4928 8.55871 15.3208 8.52751 15.1478 8.51337C14.984 8.49999 14.785 8.49999 14.5544 8.5H9.44564C9.21502 8.49999 9.01604 8.49999 8.85218 8.51337C8.67921 8.52751 8.50718 8.55871 8.34164 8.64305C8.28377 8.67254 8.22843 8.70615 8.176 8.7435L11.723 11.6455C11.8841 11.7774 12.1159 11.7774 12.277 11.6455L15.824 8.7435Z" fill="white"/></svg></span>Email</div></td><td>63%</td><td>10,820</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 003')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 004')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 004</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle opacity="0.9" cx="12" cy="12" r="12" fill="#5C6970"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.1245 13.9507L13.8518 13.1629C14.0715 12.9249 14.4276 12.9249 14.6473 13.1629L16.3348 14.991C16.5545 15.229 16.5545 15.6148 16.3348 15.8528L15.6417 16.6037C14.8728 17.4366 13.6263 17.4366 12.8574 16.6037L8.09616 11.4456C7.32732 10.6127 7.32732 9.26229 8.09616 8.42937L8.7893 7.67848C9.00897 7.44051 9.36512 7.44051 9.58479 7.67848L11.2723 9.50661C11.492 9.74458 11.492 10.1304 11.2723 10.3684L10.545 11.1562L13.1245 13.9507Z" fill="white"/></svg></span>Voice</div></td><td>48%</td><td>2,248</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 004')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
         <tr class="table-group-row"><td colspan="7">Not activated yet</td></tr>
-        <tr onclick="enterAgent('Agent name - 005')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 005</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 005')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 006')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 006</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 1H2a1 1 0 00-1 1v9l2-2h7a1 1 0 001-1V2a1 1 0 00-1-1z"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 006')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 005')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 005</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 005')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Agent name - 006')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 006</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 006')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
       </tbody>
     </table>
   </div>
@@ -4333,7 +4457,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div style="font-size:14px;font-weight:400;margin-top:4px">01/01/2024 – 30/01/2024 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <div class="filter-bar"><div class="filter-chip">Organization <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">AI agent <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
+  <div class="filter-bar"><div class="filter-chip">AI agent <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
   <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">AI agent workload <svg viewBox="0 0 16 16" fill="none" stroke="var(--fg-subtle)" stroke-width="1.5" width="14" height="14"><circle cx="8" cy="8" r="7"/><path d="M8 11V8m0-3h.01"/></svg></div>
   <div class="card-grid" style="margin-bottom:12px">
     <div class="card"><div class="stat-label">Total volume</div><div class="stat-value">10,000</div></div>
@@ -4757,7 +4881,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     </div>
   </div>
   <div class="filter-bar" style="align-items:center">
-    <div class="filter-chip">Organization <span style="opacity:0.7">Storytel</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
     <div class="filter-chip">AI agent <span style="opacity:0.7">All</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
     <div class="filter-chip">Conversation source <span style="opacity:0.7">AI Agent</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
     <div class="filter-chip">Channel <span style="opacity:0.7">All</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
@@ -4805,7 +4928,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
   <div style="font-size:14px;font-weight:400;margin-bottom:12px">Use case performance</div>
   <div class="filter-bar" style="align-items:center">
-    <div class="filter-chip">Organization <span style="opacity:0.7">Storytel</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
     <div class="filter-chip">AI agent <span style="opacity:0.7">All</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
     <div class="filter-chip">Conversation source <span style="opacity:0.7">AI Agent</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
     <div class="filter-chip">Channel <span style="opacity:0.7">All</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
@@ -4834,7 +4956,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div style="font-size:14px;font-weight:400;margin-top:4px">Last 30 days <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <div class="filter-bar"><div class="filter-chip">Organization <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">AI agent <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="btn-export-csv">Export CSV</button></div>
+  <div class="filter-bar"><div class="filter-chip">AI agent <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="btn-export-csv">Export CSV</button></div>
   <div class="card-grid" style="margin-bottom:20px">
     <div class="card"><div class="stat-label">Active topics</div><div class="stat-value">48</div></div>
     <div class="card"><div class="stat-label">New this period</div><div class="stat-value">6</div></div>
@@ -5143,17 +5265,16 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="page-header">
     <div class="page-header-row">
       <div>
-        <h1 class="page-title">Scripted dialogues</h1>
-        <p class="page-desc">Scripted dialogues are user defined flows that do not use AI, they follow the flow as it&rsquo;s built. <a href="#" class="sd-desc-learn" onclick="return false;">Learn about scripted dialogues</a>.</p>
+        <h1 class="page-title">Scripted replies</h1>
+        <p class="page-desc">Scripted replies are user defined flows that do not use AI, they follow the flow as it&rsquo;s built. <a href="#" class="sd-desc-learn" onclick="return false;">Learn about scripted replies</a>.</p>
       </div>
-      <button type="button" class="btn btn-primary">Create dialogue</button>
+      <button type="button" class="btn btn-primary">Create reply</button>
     </div>
   </div>
   <div class="sd-templates-head">
     <h2 class="sd-templates-title">Templates</h2>
     <div class="sd-templates-actions">
       <a href="#" class="sd-link-quiet" onclick="return false;">View all</a>
-      <button type="button" class="btn btn-outline btn-sm">Create new +</button>
     </div>
   </div>
   <div class="sd-template-grid">
@@ -5182,7 +5303,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <span class="tag tag-neutral">Account</span>
     </div>
   </div>
-  <h2 class="sd-dialogues-heading">Dialogues</h2>
+  <h2 class="sd-dialogues-heading">Scripted replies</h2>
   <div class="table-wrap">
     <table>
       <thead>
@@ -5407,7 +5528,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3.25C2 2.56 2.56 2 3.25 2h9.5c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25H6.5l-2.75 2v-2H3.25A1.25 1.25 0 012 9.75v-6.5z"/></svg>
           </span>
           <span style="flex:1">Messaging</span>
-          <svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M4 6l4 4 4-4" stroke="#293239" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
       </div>
     </div>
@@ -5838,18 +5958,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 <!-- ███ MONITOR — Automation potential (Figma 18640:14084) ███ -->
 <div class="page" id="page-monitor-automation" data-nav="analyse">
+  <p class="ap-desc">Get a clear view of the automation you can achieve by connecting your AI agent to knowledge and closing knowledge gaps. This is just the starting point — your total automation potential across all capabilities is even greater.</p>
   <div class="ap-stack">
-    <div class="ap-header-block">
-      <h1 class="ap-title">Automation potential</h1>
-      <p class="ap-desc">Get a clear view of the automation you can achieve by connecting your AI agent to knowledge and closing knowledge gaps. This is just the starting point — your total automation potential across all capabilities is even greater.</p>
-    </div>
-    <div class="ap-timeframe-row" aria-label="Reporting period">
-      <div class="ap-timeframe">
-        <span>Sep 30-Oct 31</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      </div>
-    </div>
-
     <div class="ap-metrics-grid">
       <div class="ap-metric-card">
         <div class="ap-card-head">
@@ -6026,6 +6136,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <button type="button" class="btn btn-basic">View 3 more</button>
       </div>
     </section>
+
+    <div class="ap-timeframe-row" aria-label="Reporting period">
+      <div class="ap-timeframe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -6042,10 +6158,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 
   <section class="ab-ov-welcome" aria-label="Agent summary and metrics">
-    <div class="ab-ov-welcome-blobs" aria-hidden="true">
+    <div class="ab-ov-welcome-blobs" aria-hidden="true" id="abOvWelcomeBlobs">
       <span class="ab-ov-welcome-blob ab-ov-welcome-blob--1"></span>
       <span class="ab-ov-welcome-blob ab-ov-welcome-blob--2"></span>
       <span class="ab-ov-welcome-blob ab-ov-welcome-blob--3"></span>
+      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--4"></span>
+      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--5"></span>
     </div>
     <div class="ab-ov-welcome-inner">
       <div class="ab-ov-welcome-title-block">
@@ -6117,7 +6235,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <div class="ab-ov-rec-main">
           <div class="ab-ov-rec-text">
             <p class="ab-ov-rec-title">Automate multi-step processes</p>
-            <p class="ab-ov-rec-desc">Create repeatable procedures or scripted dialogues for complex cases.</p>
+            <p class="ab-ov-rec-desc">Create repeatable procedures or scripted replies for complex cases.</p>
           </div>
           <div class="ab-ov-rec-tags">
             <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.15 3.95L13 5.3l-3.1 2.25L10.9 12 8 9.5 5.1 12l.95-4.45L3 5.3l3.85-.35L8 1z"/></svg>Procedures</span>
@@ -6457,6 +6575,70 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   });
 })();
 
+(function initWelcomeBlobMouseEffect() {
+  const welcome = document.querySelector('.ab-ov-welcome');
+  if (!welcome) return;
+  const blobs = welcome.querySelectorAll('.ab-ov-welcome-blob');
+  if (!blobs.length) return;
+  
+  const blobFactors = [
+    { x: 0.04, y: 0.06 },
+    { x: -0.05, y: -0.04 },
+    { x: 0.03, y: -0.05 },
+    { x: -0.035, y: 0.045 },
+    { x: 0.025, y: -0.035 }
+  ];
+  
+  let mouseX = 0, mouseY = 0;
+  let currentX = 0, currentY = 0;
+  let rafId = null;
+  
+  function lerp(start, end, factor) {
+    return start + (end - start) * factor;
+  }
+  
+  function animate() {
+    currentX = lerp(currentX, mouseX, 0.08);
+    currentY = lerp(currentY, mouseY, 0.08);
+    
+    blobs.forEach((blob, i) => {
+      const factor = blobFactors[i] || { x: 0.03, y: 0.03 };
+      const tx = currentX * factor.x;
+      const ty = currentY * factor.y;
+      blob.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    });
+    
+    rafId = requestAnimationFrame(animate);
+  }
+  
+  welcome.addEventListener('mouseenter', () => {
+    if (!rafId) animate();
+  });
+  
+  welcome.addEventListener('mouseleave', () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    mouseX = 0;
+    mouseY = 0;
+    blobs.forEach(blob => {
+      blob.style.transform = 'translate3d(0, 0, 0)';
+    });
+  });
+  
+  welcome.addEventListener('mousemove', (e) => {
+    const rect = welcome.getBoundingClientRect();
+    mouseX = e.clientX - rect.left - rect.width / 2;
+    mouseY = e.clientY - rect.top - rect.height / 2;
+  });
+  
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    welcome.removeEventListener('mousemove', () => {});
+    welcome.removeEventListener('mouseenter', () => {});
+  }
+})();
+
 let knowledgeRemoveTargetCard = null;
 
 function openKnowledgeRemoveModal(triggerBtn) {
@@ -6508,7 +6690,7 @@ function confirmKnowledgeRemove() {
 const NAV = {
   home: { label: 'Home', groups: [] },
   /* Subnav matches Figma Monitor IA (18640:14084): Performance + Review */
-  analyse: { label: 'Optimise', groups: [
+  analyse: { label: 'Analyse', groups: [
     { label: 'Performance', pages: [
       { id: 'monitor-overview',      label: 'Overview' },
       { id: 'monitor-topics',        label: 'Topics' },
@@ -6521,25 +6703,28 @@ const NAV = {
   ]},
   agentbuilder: { label: 'Build', groups: [
     { label: null, pages: [
-      { id: 'agentbuilder-overview',      label: 'AI Agent overview' },
+      { id: 'agentbuilder-overview',      label: 'Overview' },
     ]},
-    { label: 'Content', pages: [
+    { label: 'Train', pages: [
       { id: 'agentbuilder-knowledge',     label: 'Connected knowledge' },
       { id: 'agentbuilder-procedures',    label: 'Procedures' },
-      { id: 'agentbuilder-scripted',      label: 'Scripted dialogues' },
+      { id: 'agentbuilder-scripted',      label: 'Scripted replies' },
     ]},
-    { label: 'Guardrails', pages: [
+    { label: 'Guidance', pages: [
       { id: 'agentbuilder-instructions',  label: 'Instructions' },
       { id: 'agentbuilder-escalation',    label: 'Escalation rules' },
+      { id: 'skills-search',              label: 'Search rules' },
     ]},
-    { label: 'Agent configuration', pages: [
+    { label: 'Personalize', pages: [
       { id: 'agentbuilder-identity',      label: 'Persona' },
       { id: 'agentbuilder-languages',     label: 'Languages' },
     ]},
-    { label: 'Launch', pages: [
+    { label: 'Test', pages: [
+      { id: 'testdeploy-test',            label: 'Test AI agent' },
+    ]},
+    { label: 'Deploy', pages: [
       { id: 'deploy-connect-channels',    label: 'Connect to channels' },
       { id: 'deploy-settings',            label: 'Channel behaviour' },
-      { id: 'testdeploy-test',            label: 'Test AI agent' },
     ]},
   ]},
   tools: { label: 'Tools', groups: [
@@ -6550,7 +6735,6 @@ const NAV = {
       { id: 'skills-api',           label: 'API connections' },
     ]},
     { label: 'Data filtering', pages: [
-      { id: 'skills-search',        label: 'Search rules' },
       { id: 'skills-segments',      label: 'Segments' },
       { id: 'skills-entities',      label: 'Entities' },
     ]},
@@ -6701,7 +6885,7 @@ ${agentPickerAvatarHtml(cur)}
 <span class="subnav-agent-picker-name" id="subnavAgentPickerName">${cur.label}</span>
 ${agentPickerChevronSvg()}
 </button>
-<div class="subnav-agent-picker-menu" id="subnavAgentPickerMenu" role="listbox" aria-label="Switch agent">${menu}<button type="button" class="subnav-agent-picker-add" onclick="event.stopPropagation();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Create new AI agent</span></button></div>
+<div class="subnav-agent-picker-menu" id="subnavAgentPickerMenu" role="listbox" aria-label="Switch agent">${menu}</div>
 </div>`;
 }
 
@@ -6844,6 +7028,99 @@ function toggleSubnav() {
   else if (NAV[currentNav] && NAV[currentNav].groups && NAV[currentNav].groups.length > 0) { openSubnav(currentNav); }
 }
 
+/* ─── Sticky Header Configuration ─── */
+const PAGE_HEADER_CONFIG = {
+  'home': { title: 'Home', showBrand: true },
+  'monitor-overview': { title: 'Overview', showBrand: true },
+  'monitor-topics': { title: 'Topics', showBrand: true },
+  'monitor-automation': { title: 'Automation potential', showBrand: true },
+  'monitor-journey': { title: 'Conversation journey', showBrand: true },
+  'monitor-reasons': { title: 'Topics', showBrand: true },
+  'monitor-resolutions': { title: 'Custom Resolutions', showBrand: true },
+  'agentbuilder-overview': { title: 'Overview', showBrand: true },
+  'agentbuilder-knowledge': { title: 'Connected knowledge', showBrand: true, cta: { label: '+ Add source', primary: true } },
+  'agentbuilder-procedures': { title: 'Procedures', showBrand: true, cta: { label: '+ Add procedure', primary: true } },
+  'agentbuilder-scripted': { title: 'Scripted replies', showBrand: true, cta: { label: '+ Add reply', primary: true } },
+  'agentbuilder-escalation': { title: 'Escalation Rules', showBrand: true, cta: { label: '+ Add rule', primary: true } },
+  'agentbuilder-identity': { title: 'Persona', showBrand: true },
+  'agentbuilder-tone': { title: 'Tone of Voice', showBrand: true },
+  'agentbuilder-languages': { title: 'Languages', showBrand: true },
+  'agentbuilder-hours': { title: 'Operating Hours', showBrand: true },
+  'agentbuilder-instructions': { title: 'Instructions', showBrand: true },
+  'skills-actions': { title: 'Configured actions', showBrand: true, cta: { label: '+ Add action', primary: true } },
+  'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
+  'skills-search': { title: 'Search rules', showBrand: true, cta: { label: 'Create search rule', primary: true } },
+  'skills-segments': { title: 'Segments', showBrand: true, cta: { label: 'Create segment', primary: true } },
+  'skills-entities': { title: 'Entities', showBrand: true, cta: { label: 'Create entity', primary: true } },
+  'deploy-channels': { title: 'Channels', showBrand: true },
+  'deploy-settings': { title: 'Channel behavior', showBrand: true },
+  'deploy-changelog': { title: 'Change Log', showBrand: true },
+  'deploy-connect-channels': { title: 'Connect to channels', showBrand: true },
+  'testdeploy-test': { title: 'Test AI agent', showBrand: true },
+  'settings-general': { title: 'General settings', showBrand: false },
+  'settings-account': { title: 'Account', showBrand: false },
+  'settings-users': { title: 'Manage Users', showBrand: false, cta: { label: '+ Invite user', primary: true } },
+  'settings-advanced': { title: 'Advanced', showBrand: false },
+  'settings-groups': { title: 'Group Management', showBrand: false, cta: { label: '+ Create group', primary: true } },
+  'settings-routing': { title: 'Custom Routing Rules', showBrand: false, cta: { label: '+ Add rule', primary: true } },
+  'settings-errorlogs': { title: 'Error Logs', showBrand: false },
+  'procedure-detail': { title: 'Procedure details', showBrand: true },
+};
+
+function updateStickyHeader(pageId) {
+  const header = document.getElementById('stickyPageHeader');
+  const titleEl = document.getElementById('stickyHeaderTitle');
+  const brandEl = document.getElementById('stickyHeaderBrand');
+  const ctaEl = document.getElementById('stickyHeaderCta');
+  if (!header || !titleEl) return;
+
+  const config = PAGE_HEADER_CONFIG[pageId] || { title: pageId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), showBrand: false };
+
+  titleEl.textContent = config.title;
+  if (brandEl) {
+    brandEl.style.display = config.showBrand ? '' : 'none';
+    brandEl.textContent = pageId.startsWith('agentbuilder-') ? 'Agent' : 'Brand';
+  }
+
+  if (ctaEl) {
+    if (config.cta) {
+      ctaEl.innerHTML = `<button class="btn ${config.cta.primary ? 'btn-primary' : 'btn-outline'}">${config.cta.label}</button>`;
+    } else {
+      ctaEl.innerHTML = '';
+    }
+  }
+
+  // Hide sticky header for Conversation logs page (also handled by CSS)
+  header.style.display = pageId === 'monitor-logs' ? 'none' : '';
+}
+
+function initStickyHeaderScroll() {
+  const contentArea = document.getElementById('contentArea');
+  const header = document.getElementById('stickyPageHeader');
+  if (!contentArea || !header) return;
+
+  const scrollContainer = document.querySelector('.content');
+  if (!scrollContainer) return;
+
+  let ticking = false;
+  scrollContainer.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        const scrolled = scrollContainer.scrollTop > 10;
+        header.classList.toggle('is-scrolled', scrolled);
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+}
+
+// Initialize sticky header scroll behavior on load
+document.addEventListener('DOMContentLoaded', function() {
+  initStickyHeaderScroll();
+  updateStickyHeader('home');
+});
+
 function showPage(id) {
   if (id !== 'monitor-logs') {
     monitorLogsResetContextPanel();
@@ -6853,6 +7130,18 @@ function showPage(id) {
   if (el) el.classList.add('active');
   currentPage = id;
   document.querySelectorAll('.subnav-item').forEach(si => si.classList.toggle('active', si.dataset.page === id));
+  
+  // Update sticky header for the new page
+  updateStickyHeader(id);
+  
+  // Reset scroll position and header state
+  const scrollContainer = document.querySelector('.content');
+  if (scrollContainer) {
+    scrollContainer.scrollTop = 0;
+  }
+  const header = document.getElementById('stickyPageHeader');
+  if (header) header.classList.remove('is-scrolled');
+  
   if (id === 'agentbuilder-overview') {
     syncOverviewAgentName();
   }
@@ -7071,7 +7360,7 @@ DataTable.mount('dt-api-integrations', {
     <div class="rec-card" onclick="goToRecommendation('build','agentbuilder-scripted')">
       <div class="rec-card__content">
         <h3 class="rec-card__title">Automate multi-step processes</h3>
-        <p class="rec-card__desc">Create repeatable procedures or scripted dialogues for complex cases.</p>
+        <p class="rec-card__desc">Create repeatable procedures or scripted replies for complex cases.</p>
         <div class="rec-card__tags">
           <span class="rec-tag purple">
             <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2a2 2 0 00-2 2v2a2 2 0 002 2h1v2H4a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-1h2v1a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-1V8h1a2 2 0 002-2V4a2 2 0 00-2-2h-2a2 2 0 00-2 2v1H8V4a2 2 0 00-2-2H4z"/></svg>
