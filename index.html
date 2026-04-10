@@ -5907,7 +5907,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <img class="ctc-expert-icon-img" src="assets/expert_mode-c8e55241-2ef6-42fb-a141-3c9dd6515cb2.png" alt="" aria-hidden="true">
           <div class="ctc-expert-overlay-title">Expert mode</div>
           <p class="ctc-expert-overlay-desc">These settings provide advanced options for channel connections. Modifying them can lead to unexpected errors or a broken default configuration. To view and edit these options, toggle on Expert Mode in the settings menu.</p>
-          <button type="button" class="btn btn-outline btn-sm" onclick="selectNav('settings', 'settings-general')">Settings</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="sessionStorage.setItem('returnToPage', 'deploy-connect-channels'); selectNav('settings', 'settings-general')">Settings</button>
         </div>
       </div>
 
@@ -7259,6 +7259,16 @@ function selectNav(key, pageId) {
   if (!def) return;
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.nav === key));
   currentNav = key;
+  
+  // Check if we should return to a stored page (e.g., coming back from Settings)
+  if (key === 'agentbuilder' && !pageId) {
+    const returnPage = sessionStorage.getItem('returnToPage');
+    if (returnPage) {
+      sessionStorage.removeItem('returnToPage');
+      pageId = returnPage;
+    }
+  }
+  
   if (!def.groups || def.groups.length === 0) {
     closeSubnav();
     showPage(pageId || key);
