@@ -583,11 +583,11 @@ body.logs-shell-compact .subnav.open {
   padding:8px 16px; border-radius:var(--radius-btn);
   font-family:"SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
   font-size:14px; font-weight:400;
-  line-height:20px; letter-spacing:0px;
+  line-height:20px; letter-spacing:0.005px;
   cursor:pointer;
   border:1px solid transparent;
   transition:background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
-  min-height:40px;
+  min-height:32px;
   text-decoration:none;
 }
 .btn:focus-visible {
@@ -660,7 +660,7 @@ body.logs-shell-compact .subnav.open {
 .btn-sm {
   min-height:32px;
   padding:6px 14px;
-  font-size:14px; line-height:16px; letter-spacing:-0.0004px;
+  font-size:14px; line-height:16px; letter-spacing:0.005px;
 }
 .btn-sm.btn-basic {
   min-height:32px;
@@ -861,7 +861,8 @@ body.logs-shell-compact .subnav.open {
   font-size:14px; line-height:16px; letter-spacing:-0.0004px;
 }
 .table-wrap .more-btn {
-  width:28px; height:28px; border-radius:var(--radius-btn);
+  width:32px; height:32px; border-radius:var(--radius-btn);
+  font-size:18px;
 }
 .table-wrap tbody tr.table-group-row td {
   font-size:12px; font-weight:400; line-height:16px;
@@ -962,7 +963,7 @@ body.logs-shell-compact .subnav.open {
   background: rgba(255, 255, 255, 1);
 }
 
-.agent-cell { display:flex; align-items:center; gap:10px; }
+.agent-cell { display:flex; align-items:center; gap:16px; }
 .agent-icon {
   width:32px; height:32px; border-radius:8px;
   display:flex; align-items:center;
@@ -1151,11 +1152,27 @@ body.logs-shell-compact .subnav.open {
 .tab-item:hover { color:var(--fg-default); }
 .tab-item.active { color:var(--fg-primary); border-bottom-color:var(--fg-primary); }
 
-/* Toggle */
-.toggle { width:36px; height:20px; border-radius:10px; background:#c2c8cc; cursor:pointer; position:relative; transition:background 0.15s; display:inline-block; }
-.toggle.on { background:var(--fg-primary); }
-.toggle::after { content:''; width:16px; height:16px; border-radius:50%; background:#fff; position:absolute; top:2px; left:2px; transition:left 0.15s; }
-.toggle.on::after { left:18px; }
+/* Toggle — reusable component with No/Yes labels */
+.toggle {
+  position:relative; width:52px; height:24px; border-radius:80px;
+  background:#e1e1e1; cursor:pointer; transition:background 0.15s ease;
+  display:inline-block; flex-shrink:0;
+}
+.toggle.on { background:#6ab0e1; }
+.toggle::after {
+  content:''; position:absolute; width:20px; height:20px;
+  border-radius:50%; background:#fff; top:2px; left:2px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.2); transition:left 0.15s ease;
+}
+.toggle.on::after { left:30px; }
+.toggle-label {
+  position:absolute; top:4px; font-size:12px; line-height:16px;
+  letter-spacing:-0.0004px; pointer-events:none; transition:opacity 0.12s ease;
+}
+.toggle .toggle-no { right:8px; color:#49545c; }
+.toggle .toggle-yes { left:8px; color:#fff; opacity:0; }
+.toggle.on .toggle-no { opacity:0; }
+.toggle.on .toggle-yes { opacity:1; }
 
 /* Tags */
 .tag {
@@ -1312,7 +1329,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-agentbuilder-languages .page-desc { color:#49545c; margin-bottom:0; }
 #page-agentbuilder-languages .lang-form {
-  display:flex; flex-direction:column; gap:32px; max-width:1066px;
+  display:flex; flex-direction:column; gap:32px; max-width:none; width:100%;
 }
 .lang-info-banner {
   display:flex; align-items:center; gap:12px;
@@ -1364,26 +1381,6 @@ body.logs-shell-compact .subnav.open {
   padding:0 8px; height:20px; background:#edf2f7; color:#2d3748;
   border-radius:1000px; font-size:12px; font-weight:510;
 }
-.lang-toggle {
-  position:relative; width:52px; height:24px; border-radius:80px;
-  background:#e1e1e1; cursor:pointer; transition:background 0.15s ease;
-}
-.lang-toggle.on { background:#6ab0e1; }
-.lang-toggle::after {
-  content:''; position:absolute; width:20px; height:20px;
-  border-radius:50%; background:#fff; top:2px; left:2px;
-  box-shadow:0 1px 3px rgba(0,0,0,0.2); transition:left 0.15s ease;
-}
-.lang-toggle.on::after { left:30px; }
-.lang-toggle-label {
-  position:absolute; top:4px; font-size:12px; line-height:16px;
-  letter-spacing:-0.0004px; pointer-events:none;
-}
-.lang-toggle .lang-toggle-no { right:8px; color:#49545c; }
-.lang-toggle .lang-toggle-yes { left:8px; color:#fff; opacity:0; }
-.lang-toggle.on .lang-toggle-no { opacity:0; }
-.lang-toggle.on .lang-toggle-yes { opacity:1; }
-
 /* Settings — General (Figma 19983:106559 Main) */
 #page-settings-general .gs-settings-header { margin-bottom:8px; }
 #page-settings-general .gs-settings-desc { color:#000; margin-bottom:4px; }
@@ -1470,7 +1467,7 @@ body.logs-shell-compact .subnav.open {
 #page-settings-general .gs-mode-card {
   display:flex; gap:20px; align-items:flex-start;
   padding:20px; border-radius:12px;
-  background:#f4f5fc;
+  background:#f8f9f9;
   border:1px solid #e7e9f8;
 }
 #page-settings-general .gs-mode-illu {
@@ -2242,12 +2239,12 @@ body.logs-shell-compact .subnav.open {
 .knowledge-stack { display:flex; flex-direction:column; gap:28px; width:100%; max-width:100%; }
 .knowledge-section-title {
   font-size:15px; font-weight:400; line-height:20px; letter-spacing:-0.2px;
-  color:var(--fg-default); margin:0 0 12px 0;
+  color:var(--fg-default); margin:16px 0 12px 0;
 }
 .knowledge-card {
-  display:flex; align-items:center; gap:14px; padding:14px 16px;
+  display:flex; align-items:center; gap:14px; padding:14px 20px;
   border:1px solid var(--border-subtle); border-radius:var(--radius-sm);
-  background:var(--bg-default);
+  background:var(--bg-default); height:80px;
 }
 .knowledge-section-cards { display:flex; flex-direction:column; gap:12px; }
 .knowledge-card-body { flex:1; min-width:0; }
@@ -2255,7 +2252,7 @@ body.logs-shell-compact .subnav.open {
 .knowledge-card-meta { font-size:12px; line-height:16px; color:var(--fg-subtle); margin-top:2px; }
 .knowledge-card-aside { display:flex; align-items:center; gap:14px; flex-shrink:0; }
 .knowledge-icon-box {
-  width:40px; height:40px; border-radius:var(--radius-lg); background:var(--bg-subtle);
+  width:40px; height:40px; border-radius:var(--radius-lg); background:rgba(231, 233, 248, 1);
   display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--fg-default);
 }
 .knowledge-icon-box svg { width:20px; height:20px; }
@@ -2269,11 +2266,19 @@ body.logs-shell-compact .subnav.open {
 .btn-knowledge-edit {
   display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
   font-size:13px; line-height:18px; border-radius:var(--radius-btn);
-  border:1px solid var(--fg-primary); background:var(--bg-default); color:var(--fg-primary);
+  border:none; background:var(--bg-default); color:var(--fg-primary);
   cursor:pointer; font-family:var(--font);
 }
 .btn-knowledge-edit:hover { background:var(--opacity-primary-200); }
 .btn-knowledge-edit svg { width:14px; height:14px; flex-shrink:0; }
+.btn-knowledge-refresh {
+  display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+  font-size:13px; line-height:18px; border-radius:var(--radius-btn);
+  border:none; background:var(--bg-default); color:var(--fg-primary);
+  cursor:pointer; font-family:var(--font);
+}
+.btn-knowledge-refresh:hover { background:var(--opacity-primary-200); }
+.btn-knowledge-refresh svg { width:12px; height:12px; flex-shrink:0; }
 .knowledge-remove {
   display:inline-flex; align-items:center; justify-content:center;
   width:32px; height:32px; padding:0; border:none; border-radius:50%;
@@ -2288,6 +2293,53 @@ body.logs-shell-compact .subnav.open {
   outline:2px solid var(--border-primary); outline-offset:2px;
 }
 .knowledge-remove svg { width:16px; height:16px; flex-shrink:0; }
+
+/* Knowledge metrics tiles */
+.knowledge-metrics {
+  display:flex; gap:20px; margin-bottom:28px; flex-wrap:wrap;
+}
+.knowledge-metric-card {
+  flex:1 1 0;
+  min-width:280px;
+  padding:24px 24px 20px;
+  border:1px solid var(--border-default); border-radius:16px;
+  background:var(--bg-default);
+  display:flex; flex-direction:column; gap:12px;
+}
+.knowledge-metric-icon {
+  width:32px; height:32px; border-radius:8px;
+  background:#e7e9f8;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.knowledge-metric-icon svg { width:16px; height:16px; color:#2f3941; }
+.knowledge-metric-title {
+  font-size:16px; font-weight:400; line-height:20px; letter-spacing:-0.154px;
+  color:var(--fg-default);
+}
+.knowledge-metric-stats {
+  display:flex; flex-direction:column; gap:8px;
+}
+.knowledge-metric-numbers {
+  display:flex; align-items:baseline; gap:8px;
+}
+.knowledge-metric-value {
+  font-family:var(--font-display);
+  font-size:26px; font-weight:600; line-height:32px; letter-spacing:0.35px;
+  color:var(--fg-default);
+}
+.knowledge-metric-label {
+  font-size:12px; line-height:16px; letter-spacing:-0.0004px;
+  color:var(--fg-subtle);
+}
+.knowledge-metric-bar {
+  height:6px; border-radius:30px; background:var(--border-subtle);
+  overflow:hidden;
+}
+.knowledge-metric-bar-fill {
+  height:100%; border-radius:30px; background:var(--fg-default);
+  transition:width 0.3s ease;
+}
 
 /* Garden modal (@zendeskgarden/css-modals pattern; dialog radius 20px) */
 #knowledgeRemoveBackdrop[hidden] { display:none !important; }
@@ -2465,21 +2517,21 @@ body.logs-shell-compact .subnav.open {
   display:inline-flex;
   align-items:center;
   gap:5px;
-  height:32px;
+  height:28px;
   padding:0 12px;
   box-sizing:border-box;
-  background:var(--bg-default);
-  border:1px solid var(--fg-primary, #1f73b7);
-  border-radius:4px;
+  background:transparent;
+  border:1px solid #E8EAEC;
+  border-radius:14px;
   font-family:inherit;
   font-size:12px;
   line-height:20px;
-  font-weight:600;
-  color:var(--fg-primary, #1f73b7);
+  font-weight:400;
+  color:#293239;
   cursor:pointer;
 }
-.ab-test-lang-btn span { font-weight:500; }
-.ab-test-lang-btn:hover { background:rgba(31,115,183,0.08); }
+.ab-test-lang-btn span { font-weight:400; }
+.ab-test-lang-btn:hover { background:rgba(0,0,0,0.04); }
 .ab-test-lang-flag {
   width:12px;
   height:12px;
@@ -2490,10 +2542,9 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-test-lang-flag svg { display:block; width:12px; height:12px; }
 .ab-test-lang-chevron {
-  width:12px;
-  height:12px;
+  width:9px;
+  height:5px;
   flex-shrink:0;
-  color:var(--fg-primary, #1f73b7);
 }
 .ab-test-main__thread {
   flex:1;
@@ -2690,7 +2741,6 @@ body.logs-shell-compact .subnav.open {
   width:100%;
   background:var(--bg-default);
   margin-top:auto;
-  border-top:1px solid var(--border-default, #d8dcde);
 }
 .ab-test-composer {
   display:flex; align-items:flex-end; gap:0;
@@ -2847,15 +2897,15 @@ body.logs-shell-compact .subnav.open {
 .ab-test-actions__icon svg { width:12px; height:12px; }
 /* Refresh icon button with border */
 .ab-test-refresh-btn {
-  width:32px; height:32px;
-  border-radius:24px;
-  border:1px solid var(--fg-primary, #1f73b7);
+  width:28px; height:28px;
+  border-radius:14px;
+  border:1px solid #E8EAEC;
   background:transparent;
   display:inline-flex; align-items:center; justify-content:center;
   cursor:pointer; padding:0;
 }
 .ab-test-refresh-btn:hover { background:var(--bg-subtle); }
-.ab-test-refresh-btn svg { width:16px; height:16px; color:var(--fg-primary, #1f73b7); }
+.ab-test-refresh-btn svg { width:10px; height:10px; color:#5C6970; }
 /* Run simulation button */
 .ab-test-runsim-btn {
   height:32px; padding:0 12px;
@@ -3193,6 +3243,66 @@ body.logs-shell-compact .subnav.open {
 .tc-title { font-size:14px; font-weight:400; line-height:20px; letter-spacing:-0.154px; }
 .tc-time { font-size:12px; line-height:16px; color:var(--fg-subtle); }
 .tc-body { font-size:12px; line-height:16px; color:var(--fg-subtle); margin-top:4px; }
+
+/* Changelog Table */
+.changelog-table {
+  border:1px solid var(--border-subtle, #e8eaec);
+  border-radius:16px;
+  background:var(--bg-subtle, #f8f9f9);
+  overflow:hidden;
+}
+.changelog-table table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
+}
+.changelog-table thead th {
+  text-align:left;
+  padding:14px 20px;
+  font-weight:600;
+  color:var(--fg-default, #2f3941);
+  background:var(--bg-subtle, #f8f9f9);
+}
+.changelog-table tbody {
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 -1px 4px rgba(0,0,0,0.06);
+}
+.changelog-table tbody td {
+  padding:12px 20px;
+  border-bottom:1px solid var(--border-subtle, #e9ebed);
+  color:var(--fg-default, #2f3941);
+  vertical-align:middle;
+}
+.changelog-table tbody tr:first-child td:first-child {
+  border-top-left-radius:16px;
+}
+.changelog-table tbody tr:first-child td:last-child {
+  border-top-right-radius:16px;
+}
+.changelog-table tbody tr:last-child td {
+  border-bottom:none;
+}
+.changelog-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius:16px;
+}
+.changelog-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius:16px;
+}
+.changelog-user {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.changelog-avatar {
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  object-fit:cover;
+  flex-shrink:0;
+}
 
 /* Grid helper */
 .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
@@ -4058,7 +4168,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   display:flex; align-items:center; gap:8px; padding-left:12px;
 }
 .ctc-select-icon {
-  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  width:24px; height:24px; border-radius:50%; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
   background:#17494d; color:#fff;
 }
@@ -4079,9 +4189,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   width:32px; height:32px; border-radius:50%; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
 }
-.ctc-channel-icon--web { background:#17494d; color:#fff; }
-.ctc-channel-icon--ios { background:#1a1a1a; color:#fff; }
-.ctc-channel-icon--android { background:#3ddc84; color:#fff; }
+.ctc-channel-icon--web { background:none; }
+.ctc-channel-icon--ios { background:none; }
+.ctc-channel-icon--android { background:none; }
 .ctc-channel-info { display:flex; flex-direction:column; }
 .ctc-channel-name {
   font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.154px;
@@ -4190,10 +4300,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .ctc-expert-card {
   position:relative; border:1px solid transparent; border-radius:16px;
-  padding:24px; min-height:320px; overflow:hidden;
+  padding:24px; min-height:400px; overflow:hidden;
 }
 .ctc-expert-card--with-bg {
-  padding:0; border:1px solid var(--border-subtle);
+  padding:0; border:none;
 }
 .ctc-expert-bg {
   width:100%; height:auto; display:block; border-radius:16px;
@@ -4459,13 +4569,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <thead><tr><th>Name <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>Status</th><th>Channel type <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>AR <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>Conversations <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th>Action</th><th style="width:32px"><svg viewBox="0 0 16 16" fill="var(--fg-subtle)" width="16" height="16"><path d="M8 3a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM8 10a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg></th></tr></thead>
       <tbody>
         <tr class="table-group-row"><td colspan="7">Active on channels</td></tr>
-        <tr onclick="enterAgent('Agent name - 001')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 001</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td>42%</td><td>1,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 001')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 002')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 002</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span> <span class="status-tag indexing" style="margin-left:6px"><span class="spinner"></span>Indexing</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td>40%</td><td>17,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 002')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 003')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 003</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle opacity="0.9" cx="12" cy="12" r="12" fill="#5C6970"/><path d="M7.67757 9.46624C7.65703 9.5525 7.64552 9.63972 7.63837 9.72717C7.62499 9.89104 7.62499 10.09 7.625 10.3206V13.6793C7.62499 13.91 7.62499 14.109 7.63837 14.2728C7.65251 14.4458 7.68371 14.6178 7.76805 14.7834C7.89389 15.0303 8.09468 15.2311 8.34164 15.3569C8.50718 15.4413 8.67921 15.4725 8.85218 15.4866C9.01604 15.5 9.21497 15.5 9.44556 15.5H14.5543C14.785 15.5 14.984 15.5 15.1478 15.4866C15.3208 15.4725 15.4928 15.4413 15.6584 15.3569C15.9053 15.2311 16.1061 15.0303 16.2319 14.7834C16.3163 14.6178 16.3475 14.4458 16.3616 14.2728C16.375 14.109 16.375 13.91 16.375 13.6794V10.3206C16.375 10.09 16.375 9.89105 16.3616 9.72717C16.3545 9.63972 16.343 9.5525 16.3225 9.46624L12.8311 12.3228C12.3476 12.7183 11.6524 12.7183 11.1689 12.3228L7.67757 9.46624Z" fill="white"/><path d="M15.824 8.7435C15.7716 8.70615 15.7163 8.67254 15.6584 8.64305C15.4928 8.55871 15.3208 8.52751 15.1478 8.51337C14.984 8.49999 14.785 8.49999 14.5544 8.5H9.44564C9.21502 8.49999 9.01604 8.49999 8.85218 8.51337C8.67921 8.52751 8.50718 8.55871 8.34164 8.64305C8.28377 8.67254 8.22843 8.70615 8.176 8.7435L11.723 11.6455C11.8841 11.7774 12.1159 11.7774 12.277 11.6455L15.824 8.7435Z" fill="white"/></svg></span>Email</div></td><td>63%</td><td>10,820</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 003')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 004')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 004</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle opacity="0.9" cx="12" cy="12" r="12" fill="#5C6970"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.1245 13.9507L13.8518 13.1629C14.0715 12.9249 14.4276 12.9249 14.6473 13.1629L16.3348 14.991C16.5545 15.229 16.5545 15.6148 16.3348 15.8528L15.6417 16.6037C14.8728 17.4366 13.6263 17.4366 12.8574 16.6037L8.09616 11.4456C7.32732 10.6127 7.32732 9.26229 8.09616 8.42937L8.7893 7.67848C9.00897 7.44051 9.36512 7.44051 9.58479 7.67848L11.2723 9.50661C11.492 9.74458 11.492 10.1304 11.2723 10.3684L10.545 11.1562L13.1245 13.9507Z" fill="white"/></svg></span>Voice</div></td><td>48%</td><td>2,248</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 004')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Chewie')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td>42%</td><td>1,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Chewie')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Chewie\\'s pack')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewies-pack-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie's pack</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span> <span class="status-tag indexing" style="margin-left:6px"><span class="spinner"></span>Indexing</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td>40%</td><td>17,620</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Chewie\\'s pack')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Chewie\\'s daycare')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-daycare-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie's daycare</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle opacity="0.9" cx="12" cy="12" r="12" fill="#5C6970"/><path d="M7.67757 9.46624C7.65703 9.5525 7.64552 9.63972 7.63837 9.72717C7.62499 9.89104 7.62499 10.09 7.625 10.3206V13.6793C7.62499 13.91 7.62499 14.109 7.63837 14.2728C7.65251 14.4458 7.68371 14.6178 7.76805 14.7834C7.89389 15.0303 8.09468 15.2311 8.34164 15.3569C8.50718 15.4413 8.67921 15.4725 8.85218 15.4866C9.01604 15.5 9.21497 15.5 9.44556 15.5H14.5543C14.785 15.5 14.984 15.5 15.1478 15.4866C15.3208 15.4725 15.4928 15.4413 15.6584 15.3569C15.9053 15.2311 16.1061 15.0303 16.2319 14.7834C16.3163 14.6178 16.3475 14.4458 16.3616 14.2728C16.375 14.109 16.375 13.91 16.375 13.6794V10.3206C16.375 10.09 16.375 9.89105 16.3616 9.72717C16.3545 9.63972 16.343 9.5525 16.3225 9.46624L12.8311 12.3228C12.3476 12.7183 11.6524 12.7183 11.1689 12.3228L7.67757 9.46624Z" fill="white"/><path d="M15.824 8.7435C15.7716 8.70615 15.7163 8.67254 15.6584 8.64305C15.4928 8.55871 15.3208 8.52751 15.1478 8.51337C14.984 8.49999 14.785 8.49999 14.5544 8.5H9.44564C9.21502 8.49999 9.01604 8.49999 8.85218 8.51337C8.67921 8.52751 8.50718 8.55871 8.34164 8.64305C8.28377 8.67254 8.22843 8.70615 8.176 8.7435L11.723 11.6455C11.8841 11.7774 12.1159 11.7774 12.277 11.6455L15.824 8.7435Z" fill="white"/></svg></span>Email</div></td><td>63%</td><td>10,820</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Chewie\\'s daycare')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Chewie voice')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie voice</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag active"><span class="dot"></span>Active</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle opacity="0.9" cx="12" cy="12" r="12" fill="#5C6970"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.1245 13.9507L13.8518 13.1629C14.0715 12.9249 14.4276 12.9249 14.6473 13.1629L16.3348 14.991C16.5545 15.229 16.5545 15.6148 16.3348 15.8528L15.6417 16.6037C14.8728 17.4366 13.6263 17.4366 12.8574 16.6037L8.09616 11.4456C7.32732 10.6127 7.32732 9.26229 8.09616 8.42937L8.7893 7.67848C9.00897 7.44051 9.36512 7.44051 9.58479 7.67848L11.2723 9.50661C11.492 9.74458 11.492 10.1304 11.2723 10.3684L10.545 11.1562L13.1245 13.9507Z" fill="white"/></svg></span>Voice</div></td><td>48%</td><td>2,248</td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Chewie voice')">View details</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
         <tr class="table-group-row"><td colspan="7">Not activated yet</td></tr>
-        <tr onclick="enterAgent('Agent name - 005')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 005</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 005')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
-        <tr onclick="enterAgent('Agent name - 006')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/agent-avatar.svg" alt="Agent"></div><div><div class="agent-name">Agent name - 006</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Agent name - 006')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Chewie email')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie email</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Chewie email')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
+        <tr onclick="enterAgent('Chewie support')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie support</div><div class="agent-brand">Brand name</div></div></div></td><td><span class="status-tag ready"><span class="dot"></span>Ready to activate</span></td><td><div class="channel-type"><span class="channel-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg></span>Messaging</div></td><td></td><td></td><td><a class="action-link" onclick="event.stopPropagation();enterAgent('Chewie support')">Activate</a></td><td><button class="more-btn" onclick="event.stopPropagation()">⋮</button></td></tr>
       </tbody>
     </table>
   </div>
@@ -4935,7 +5045,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     </div>
   </div>
   <div class="cr-toggle-banner">
-    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
     <div>
       <div style="font-size:14px;font-weight:400">Show data for in-progress conversations</div>
       <div style="font-size:12px;color:var(--fg-subtle);margin-top:4px">Email conversations may take longer to evaluate — toggling this on includes them in coverage metrics.</div>
@@ -5011,9 +5121,66 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <button type="button" class="btn btn-primary">Add knowledge source</button>
   </div>
 </div>
+
+<h2 class="knowledge-section-title">Knowledge data</h2>
+<div class="knowledge-metrics">
+  <div class="knowledge-metric-card">
+    <div class="knowledge-metric-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7.33203 3.50205L3.76589 2.70957C2.51686 2.43201 1.33203 3.38245 1.33203 4.66195V11.2635C1.33203 12.2009 1.9831 13.0126 2.89817 13.2159L7.33203 14.2012V3.50205Z" fill="#2F3941"/>
+        <path d="M8.66536 14.2012L13.0992 13.2159C14.0143 13.0126 14.6654 12.2009 14.6654 11.2635V4.66195C14.6654 3.38245 13.4805 2.43201 12.2315 2.70957L8.66536 3.50205V14.2012Z" fill="#2F3941"/>
+      </svg>
+    </div>
+    <div class="knowledge-metric-title">Knowledge utilization</div>
+    <div class="knowledge-metric-stats">
+      <div class="knowledge-metric-numbers">
+        <span class="knowledge-metric-value">42%</span>
+        <span class="knowledge-metric-label">used in responses</span>
+      </div>
+      <div class="knowledge-metric-bar">
+        <div class="knowledge-metric-bar-fill" style="width:42%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="knowledge-metric-card">
+    <div class="knowledge-metric-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17 3.33989C18.5083 4.21075 19.7629 5.46042 20.6398 6.96519C21.5167 8.46997 21.9854 10.1777 21.9994 11.9192C22.0135 13.6608 21.5725 15.3758 20.72 16.8946C19.8676 18.4133 18.6332 19.6831 17.1392 20.5782C15.6452 21.4733 13.9434 21.9627 12.2021 21.998C10.4608 22.0332 8.74055 21.6131 7.21155 20.7791C5.68256 19.9452 4.39787 18.7264 3.48467 17.2434C2.57146 15.7604 2.06141 14.0646 2.005 12.3239L2 11.9999L2.005 11.6759C2.061 9.94888 2.56355 8.26585 3.46364 6.79089C4.36373 5.31592 5.63065 4.09934 7.14089 3.25977C8.65113 2.42021 10.3531 1.98629 12.081 2.00033C13.8089 2.01437 15.5036 2.47589 17 3.33989ZM12 5.99989C11.7551 5.99992 11.5187 6.08985 11.3356 6.25261C11.1526 6.41537 11.0357 6.63964 11.007 6.88289L11 6.99989V11.9999L11.009 12.1309C11.0318 12.3044 11.0997 12.4689 11.206 12.6079L11.293 12.7079L14.293 15.7079L14.387 15.7899C14.5624 15.926 14.778 15.9998 15 15.9998C15.222 15.9998 15.4376 15.926 15.613 15.7899L15.707 15.7069L15.79 15.6129C15.9261 15.4375 15.9999 15.2219 15.9999 14.9999C15.9999 14.7779 15.9261 14.5623 15.79 14.3869L15.707 14.2929L13 11.5849V6.99989L12.993 6.88289C12.9643 6.63964 12.8474 6.41537 12.6644 6.25261C12.4813 6.08985 12.2449 5.99992 12 5.99989Z" fill="#2F3941"/>
+      </svg>
+    </div>
+    <div class="knowledge-metric-title">Knowledge freshness</div>
+    <div class="knowledge-metric-stats">
+      <div class="knowledge-metric-numbers">
+        <span class="knowledge-metric-value">67%</span>
+        <span class="knowledge-metric-label">reviewed in the last 90 days</span>
+      </div>
+      <div class="knowledge-metric-bar">
+        <div class="knowledge-metric-bar-fill" style="width:67%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="knowledge-metric-card">
+    <div class="knowledge-metric-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M19 2H5C3.3 2 2 3.3 2 5V19C2 20.7 3.3 22 5 22H19C20.7 22 22 20.7 22 19V5C22 3.3 20.7 2 19 2ZM8 17C8 17.6 7.6 18 7 18C6.4 18 6 17.6 6 17V13C6 12.4 6.4 12 7 12C7.6 12 8 12.4 8 13V17ZM13 17C13 17.6 12.6 18 12 18C11.4 18 11 17.6 11 17V7C11 6.4 11.4 6 12 6C12.6 6 13 6.4 13 7V17ZM18 17C18 17.6 17.6 18 17 18C16.4 18 16 17.6 16 17V11C16 10.4 16.4 10 17 10C17.6 10 18 10.4 18 11V17Z" fill="#2F3941"/>
+      </svg>
+    </div>
+    <div class="knowledge-metric-title">Knowledge impact</div>
+    <div class="knowledge-metric-stats">
+      <div class="knowledge-metric-numbers">
+        <span class="knowledge-metric-value">81%</span>
+        <span class="knowledge-metric-label">response accuracy</span>
+      </div>
+      <div class="knowledge-metric-bar">
+        <div class="knowledge-metric-bar-fill" style="width:81%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="knowledge-stack">
   <section class="knowledge-section" aria-labelledby="knowledge-zd-heading">
-    <h2 class="knowledge-section-title" id="knowledge-zd-heading">Zendesk knowledge base</h2>
+    <h2 class="knowledge-section-title" id="knowledge-zd-heading">Internal</h2>
     <div class="knowledge-section-cards">
       <div class="knowledge-card">
         <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/book-open.svg" width="20" height="20" alt="" decoding="async" /></div>
@@ -5023,13 +5190,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </div>
         <div class="knowledge-card-aside">
           <button type="button" class="btn-knowledge-edit">Edit <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5z" clip-rule="evenodd"/><path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 001.06.053L16.5 4.44v2.81a.75.75 0 001.5 0v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 000 1.5h2.553l-9.056 9.194a.75.75 0 00-.053 1.06z" clip-rule="evenodd"/></svg></button>
-          <button type="button" class="knowledge-remove" aria-label="Remove Chewbarka knowledge source" onclick="openKnowledgeRemoveModal(this)"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Chewbarka knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
         </div>
       </div>
     </div>
   </section>
   <section class="knowledge-section" aria-labelledby="knowledge-ext-heading">
-    <h2 class="knowledge-section-title" id="knowledge-ext-heading">External knowledge sources</h2>
+    <h2 class="knowledge-section-title" id="knowledge-ext-heading">External</h2>
     <div class="knowledge-section-cards">
       <div class="knowledge-card">
         <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/confluence-icon.png" width="22" height="22" alt="" decoding="async" /></div>
@@ -5038,7 +5205,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <div class="knowledge-card-meta">External · Last updated 12 mins ago</div>
         </div>
         <div class="knowledge-card-aside">
-          <button type="button" class="knowledge-remove" aria-label="Remove Confluence knowledge source" onclick="openKnowledgeRemoveModal(this)"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+          <button type="button" class="btn-knowledge-refresh" aria-label="Refresh Confluence">Refresh <svg viewBox="0 0 10 10" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M9 2.1777V0.5C9 0.2239 9.2239 0 9.5 0C9.7761 0 10 0.2239 10 0.5V3C10 3.5761 9.5761 4 9 4H6.5C6.2239 4 6 3.7761 6 3.5C6 3.2239 6.2239 3 6.5 3H8.3754C7.3385 1.6583 6.3485 1 4.9 1C2.6989 1 1 2.7529 1 5C1 7.21 2.7625 9 4.9 9C6.0116 9 7.0891 8.4972 7.8263 7.6678C8.0098 7.4614 8.3258 7.4428 8.5322 7.6263C8.7386 7.8098 8.7572 8.1258 8.5737 8.3322C7.6501 9.3712 6.3027 10 4.9 10C2.2067 10 0 7.7588 0 5C0 2.2075 2.1395 0 4.9 0C6.6433 0 7.8427 0.7484 9 2.1777Z"/></svg></button>
+          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Confluence knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
         </div>
       </div>
       <div class="knowledge-card">
@@ -5048,7 +5216,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <div class="knowledge-card-meta">External help center · Last updated 12 mins ago</div>
         </div>
         <div class="knowledge-card-aside">
-          <button type="button" class="knowledge-remove" aria-label="Remove Guru knowledge source" onclick="openKnowledgeRemoveModal(this)"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+          <button type="button" class="btn-knowledge-refresh" aria-label="Refresh Guru">Refresh <svg viewBox="0 0 10 10" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M9 2.1777V0.5C9 0.2239 9.2239 0 9.5 0C9.7761 0 10 0.2239 10 0.5V3C10 3.5761 9.5761 4 9 4H6.5C6.2239 4 6 3.7761 6 3.5C6 3.2239 6.2239 3 6.5 3H8.3754C7.3385 1.6583 6.3485 1 4.9 1C2.6989 1 1 2.7529 1 5C1 7.21 2.7625 9 4.9 9C6.0116 9 7.0891 8.4972 7.8263 7.6678C8.0098 7.4614 8.3258 7.4428 8.5322 7.6263C8.7386 7.8098 8.7572 8.1258 8.5737 8.3322C7.6501 9.3712 6.3027 10 4.9 10C2.2067 10 0 7.7588 0 5C0 2.2075 2.1395 0 4.9 0C6.6433 0 7.8427 0.7484 9 2.1777Z"/></svg></button>
+          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Guru knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
         </div>
       </div>
     </div>
@@ -5528,7 +5697,81 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
-<div class="page" id="page-deploy-changelog"><div class="page-header"><h1 class="page-title">Change Log</h1><p class="page-desc">Track all changes made to this agent's configuration.</p></div><div class="card"><div class="timeline-item"><div class="timeline-dot"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div><div><div class="tc-title">Updated system instructions</div><div class="tc-time">Today, 10:30 AM — Caroline Murphy</div><div class="tc-body">Modified fallback response and added shipping policy guidelines.</div></div></div><div class="timeline-item"><div class="timeline-dot"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div><div><div class="tc-title">Added new knowledge source</div><div class="tc-time">Yesterday, 3:15 PM — James Wilson</div><div class="tc-body">Connected "Shipping FAQ" knowledge source with 32 articles.</div></div></div><div class="timeline-item"><div class="timeline-dot"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div><div><div class="tc-title">Escalation rule modified</div><div class="tc-time">Mar 15, 11:00 AM — Sarah Chen</div><div class="tc-body">Lowered negative sentiment threshold from -0.3 to -0.5.</div></div></div><div class="timeline-item"><div class="timeline-dot"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div><div><div class="tc-title">Agent deployed to messaging channel</div><div class="tc-time">Mar 12, 9:00 AM — Caroline Murphy</div><div class="tc-body">Initial deployment of Agent 001 on the messaging channel.</div></div></div></div></div>
+<div class="page" id="page-deploy-changelog">
+  <div class="page-header">
+    <h1 class="page-title">Change Log</h1>
+    <p class="page-desc">Track all changes made to this agent's configuration.</p>
+  </div>
+  <div class="changelog-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Last update</th>
+          <th>Changes</th>
+          <th>Agent</th>
+          <th>User</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>12 Jan 2026 at 8:15am</td>
+          <td>Procedure update</td>
+          <td>Chewie</td>
+          <td>
+            <div class="changelog-user">
+              <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
+              <span>Mick O'Donnell</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>3 Jan 2026 at 5:15pm</td>
+          <td>New AI agent added</td>
+          <td>Chewie's pack</td>
+          <td>
+            <div class="changelog-user">
+              <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
+              <span>Mick O'Donnell</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>26 Dec 2025 at 5:15pm</td>
+          <td>Tone of voice updated</td>
+          <td>Chewie</td>
+          <td>
+            <div class="changelog-user">
+              <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
+              <span>Mick O'Donnell</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>18 Dec 2025 at 5:15pm</td>
+          <td>Avatar update</td>
+          <td>Chewie's daycare</td>
+          <td>
+            <div class="changelog-user">
+              <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
+              <span>Mick O'Donnell</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>06 Dec 2025 at 5:15pm</td>
+          <td>New knowledge source added</td>
+          <td>Chewie voice</td>
+          <td>
+            <div class="changelog-user">
+              <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
+              <span>Mick O'Donnell</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
 <!-- ███ CONNECT TO CHANNELS PAGE ███ -->
 <div class="page" id="page-deploy-connect-channels">
@@ -5552,7 +5795,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <label class="ctc-label">AI agent type</label>
         <div class="ctc-select ctc-select-with-icon">
           <span class="ctc-select-icon" style="background:none">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12C0 5.37258 5.37258 0 12 0Z" fill="#5C6970"/><path d="M13.125 14.625L15.375 16.875V14.625H13.125ZM9.1875 7.875C7.6342 7.875 6.375 9.1342 6.375 10.6875C6.375 12.2408 7.6342 13.5 9.1875 13.5H14.8125C16.3658 13.5 17.625 12.2408 17.625 10.6875C17.625 9.1342 16.3658 7.875 14.8125 7.875H9.1875Z" fill="white"/></svg>
           </span>
           <span style="flex:1">Messaging</span>
         </div>
@@ -5568,7 +5811,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <div class="ctc-channel-row">
             <div class="ctc-channel-left">
               <div class="ctc-channel-icon ctc-channel-icon--web">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3.25C2 2.56 2.56 2 3.25 2h9.5c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25H6.5l-2.75 2v-2H3.25A1.25 1.25 0 012 9.75v-6.5z"/></svg>
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 0C24.8366 0 32 7.16344 32 16C32 24.8366 24.8366 32 16 32C7.16344 32 0 24.8366 0 16C0 7.16344 7.16344 0 16 0Z" fill="#17494D"/><path d="M17.5 19.5L20.5 22.5V19.5H17.5ZM12.25 10.5C10.1789 10.5 8.5 12.1789 8.5 14.25C8.5 16.3211 10.1789 18 12.25 18H19.75C21.8211 18 23.5 16.3211 23.5 14.25C23.5 12.1789 21.8211 10.5 19.75 10.5H12.25Z" fill="white"/></svg>
               </div>
               <div class="ctc-channel-info">
                 <span class="ctc-channel-name">Joe's Coffee website</span>
@@ -5589,7 +5832,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <div class="ctc-channel-row">
             <div class="ctc-channel-left">
               <div class="ctc-channel-icon ctc-channel-icon--ios">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M10.5 1.75C10.5 .784 9.716 0 8.75 0h-3.5C4.284 0 3.5.784 3.5 1.75v10.5c0 .966.784 1.75 1.75 1.75h3.5c.966 0 1.75-.784 1.75-1.75V1.75zM7 13a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 0C24.8366 0 32 7.16344 32 16C32 24.8366 24.8366 32 16 32C7.16344 32 0 24.8366 0 16C0 7.16344 7.16344 0 16 0Z" fill="black"/><path d="M19.6019 15.2917C19.6019 14.0366 20.345 12.9529 21.4252 12.4256C20.4609 11.5476 19.2219 11.5 19.0018 11.5C18.4166 11.5 17.999 11.6541 17.5955 11.8031C17.2046 11.9475 16.8354 12.0836 16.3012 12.0836C15.767 12.0836 15.3978 11.9475 15.0069 11.8031C14.6034 11.6541 14.1859 11.5 13.6007 11.5C13.2321 11.5 10 11.6145 10 15.5836C10 18.8293 12.2783 22 13.6007 22C14.4103 22 14.876 21.816 15.2871 21.6536C15.6082 21.5269 15.886 21.4172 16.3012 21.4172C16.7165 21.4172 16.9942 21.5269 17.3154 21.6539C17.7265 21.816 18.1921 22 19.0015 22C19.9279 22 21.2473 20.4419 22 18.394C20.579 18.0361 19.6019 16.7848 19.6019 15.2917ZM19.0016 8C17.2438 8.34999 15.9838 9.75869 16.0014 11.5C17.7592 11.15 19.0191 9.74131 19.0016 8Z" fill="url(#paint0_linear_19961_52917)"/><defs><linearGradient id="paint0_linear_19961_52917" x1="10.84" y1="12.5745" x2="22.2232" y2="18.0343" gradientUnits="userSpaceOnUse"><stop stop-color="white" stop-opacity="0.81"/><stop offset="1" stop-color="white"/></linearGradient></defs></svg>
               </div>
               <div class="ctc-channel-info">
                 <span class="ctc-channel-name">Brew Club app</span>
@@ -5610,7 +5853,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <div class="ctc-channel-row">
             <div class="ctc-channel-left">
               <div class="ctc-channel-icon ctc-channel-icon--android">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="#fff"><path d="M2.917 5.25v3.5a.583.583 0 101.166 0v-3.5a.583.583 0 10-1.166 0zm7 0v3.5a.583.583 0 101.167 0v-3.5a.583.583 0 10-1.167 0zM4.083 10.5V5.833h5.834V10.5a.583.583 0 01-.584.583H4.667a.583.583 0 01-.584-.583zM9.042 4.667H4.958a2.333 2.333 0 014.084 0zM5.833 3.5a.292.292 0 110-.583.292.292 0 010 .583zm2.334 0a.292.292 0 110-.583.292.292 0 010 .583z"/></svg>
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 0C24.8366 0 32 7.16344 32 16C32 24.8366 24.8366 32 16 32C7.16344 32 0 24.8366 0 16C0 7.16344 7.16344 0 16 0Z" fill="#3DDC84"/><path d="M19.688 16.7255C19.5106 16.7255 19.3404 16.655 19.215 16.5297C19.0896 16.4043 19.0192 16.2344 19.0193 16.0573C19.0194 15.8801 19.09 15.7102 19.2155 15.585C19.341 15.4598 19.5112 15.3895 19.6887 15.3896C19.8661 15.3896 20.0363 15.46 20.1617 15.5853C20.2872 15.7105 20.3577 15.8804 20.3577 16.0576C20.3577 16.2347 20.2872 16.4046 20.1617 16.5299C20.0363 16.6552 19.8661 16.7255 19.6887 16.7255H19.688ZM12.3253 16.7255C12.2375 16.7255 12.1505 16.7082 12.0693 16.6746C11.9882 16.641 11.9145 16.5917 11.8524 16.5297C11.727 16.4043 11.6566 16.2344 11.6567 16.0573C11.6568 15.8801 11.7273 15.7102 11.8528 15.585C11.9784 15.4598 12.1486 15.3895 12.326 15.3896C12.5034 15.3896 12.6736 15.46 12.7991 15.5853C12.9245 15.7105 12.995 15.8804 12.995 16.0576C12.995 16.2347 12.9245 16.4046 12.7991 16.5299C12.6736 16.6552 12.5034 16.7255 12.326 16.7255H12.3253ZM19.9253 12.7198L21.2627 10.4174C21.2986 10.3537 21.3078 10.2784 21.2882 10.208C21.2686 10.1376 21.2217 10.0779 21.158 10.042C21.0943 10.006 21.0188 9.99686 20.9483 10.0165C20.8778 10.0361 20.818 10.0828 20.782 10.1465L19.4307 12.4762C18.3575 11.9864 17.1907 11.7348 16.0107 11.7386C14.7773 11.7386 13.614 12.0036 12.5833 12.4695L11.232 10.1398C11.2142 10.1083 11.1903 10.0807 11.1618 10.0584C11.1333 10.0362 11.1007 10.0197 11.0658 10.01C11.0309 10.0004 10.9944 9.99765 10.9585 10.002C10.9226 10.0064 10.8879 10.0178 10.8563 10.0356C10.8248 10.0534 10.7971 10.0772 10.7748 10.1057C10.7525 10.1342 10.7361 10.1668 10.7264 10.2016C10.7167 10.2364 10.714 10.2728 10.7184 10.3087C10.7228 10.3446 10.7342 10.3792 10.752 10.4107L12.082 12.7125C9.79733 13.9572 8.23 16.2669 8 19H24C23.7773 16.2736 22.2167 13.9645 19.9253 12.7198V12.7198Z" fill="white"/></svg>
               </div>
               <div class="ctc-channel-info">
                 <span class="ctc-channel-name">Brew Club app</span>
@@ -5637,7 +5880,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <span class="ctc-expert-title">Custom configuration</span>
         <span class="ctc-expert-tag">Expert mode</span>
       </div>
-      <p class="ctc-expert-desc">These settings allow you to do custom configurations, however they can also disconnect your default configurations.</p>
+      <p class="ctc-expert-desc">These settings allow you to do custom configurations, however they can also disconnect your default configurations.<span id="ctcExpertOffText" style="display:none;"> Turn off expert mode in <a href="#" onclick="selectNav('settings', 'settings-general'); return false;" style="color:#1f73b7;text-decoration:none;">settings</a>.</span></p>
       
       <!-- Expert mode OFF state: overlay with blur -->
       <div class="ctc-expert-card ctc-expert-card--with-bg" id="ctcExpertOverlayCard">
@@ -5646,7 +5889,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <img class="ctc-expert-icon-img" src="assets/expert_mode-c8e55241-2ef6-42fb-a141-3c9dd6515cb2.png" alt="" aria-hidden="true">
           <div class="ctc-expert-overlay-title">Expert mode</div>
           <p class="ctc-expert-overlay-desc">These settings provide advanced options for channel connections. Modifying them can lead to unexpected errors or a broken default configuration. To view and edit these options, toggle on Expert Mode in the settings menu.</p>
-          <button type="button" class="btn btn-outline btn-sm" onclick="showPage('settings-general')">Settings</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectNav('settings', 'settings-general')">Settings</button>
         </div>
       </div>
 
@@ -5729,12 +5972,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </div>
         <div class="gs-mode-body">
           <p class="gs-mode-text">Expert mode provides access to more complex configuration settings throughout the dashboard. These settings are powerful and allow you to customise your experience more, however modifying them can lead to unexpected errors or a broken default configuration.</p>
-          <button type="button" class="gs-switch" role="switch" aria-checked="false" id="gsExpertSwitch" aria-labelledby="gsExpertHeading" onclick="gsSwitchToggle(this)">
-            <span class="gs-switch__track" aria-hidden="true"></span>
-            <span class="gs-switch__thumb" aria-hidden="true"></span>
-            <span class="gs-switch__label gs-switch__label--on">On</span>
-            <span class="gs-switch__label gs-switch__label--off">Off</span>
-          </button>
+          <div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false" id="gsExpertSwitch" aria-labelledby="gsExpertHeading"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
         </div>
       </div>
     </div>
@@ -5747,12 +5985,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </div>
         <div class="gs-mode-body">
           <p class="gs-mode-text">Labs mode gives you access to the latest features. However as they are new, they can also be unstable. If you would like to help us shape the future of AI agents and test new features, turn it on below.</p>
-          <button type="button" class="gs-switch" role="switch" aria-checked="true" id="gsLabsSwitch" aria-labelledby="gsLabsHeading" onclick="gsSwitchToggle(this)">
-            <span class="gs-switch__track" aria-hidden="true"></span>
-            <span class="gs-switch__thumb" aria-hidden="true"></span>
-            <span class="gs-switch__label gs-switch__label--on">On</span>
-            <span class="gs-switch__label gs-switch__label--off">Off</span>
-          </button>
+          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" id="gsLabsSwitch" aria-labelledby="gsLabsHeading"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
         </div>
       </div>
     </div>
@@ -5763,7 +5996,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 <div class="page" id="page-settings-users"><div class="page-header"><div class="page-header-row"><div><h1 class="page-title">Manage Users</h1><p class="page-desc">Manage team members, their roles, and access permissions across your organisation.</p></div><button class="btn btn-primary">+ Invite user</button></div></div><div class="table-wrap"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Last active</th><th></th></tr></thead><tbody><tr><td><strong>Caroline Murphy</strong></td><td>caroline@acme.com</td><td><span class="tag tag-blue">Admin</span></td><td><span class="status active"><span class="dot"></span> Active</span></td><td>Now</td><td><a class="action-link">Edit</a></td></tr><tr><td><strong>James Wilson</strong></td><td>james@acme.com</td><td><span class="tag tag-green">Editor</span></td><td><span class="status active"><span class="dot"></span> Active</span></td><td>2 hours ago</td><td><a class="action-link">Edit</a></td></tr><tr><td><strong>Sarah Chen</strong></td><td>sarah@acme.com</td><td><span class="tag tag-green">Editor</span></td><td><span class="status active"><span class="dot"></span> Active</span></td><td>Yesterday</td><td><a class="action-link">Edit</a></td></tr><tr><td><strong>Mike Thompson</strong></td><td>mike@acme.com</td><td><span class="tag tag-yellow">Viewer</span></td><td><span class="status active"><span class="dot"></span> Active</span></td><td>3 days ago</td><td><a class="action-link">Edit</a></td></tr></tbody></table></div></div>
 
-<div class="page" id="page-settings-advanced"><div class="page-header"><h1 class="page-title">Advanced</h1><p class="page-desc">Configure advanced settings and system preferences.</p></div><div class="card"><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">API access</div><div class="toggle-desc">Enable API access for external integrations</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Webhook notifications</div><div class="toggle-desc">Send conversation events to external endpoints</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Debug mode</div><div class="toggle-desc">Enable detailed logging for troubleshooting</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Data retention (90 days)</div><div class="toggle-desc">Automatically delete conversation data after retention period</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">IP allowlisting</div><div class="toggle-desc">Restrict access to specific IP ranges</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div></div>
+<div class="page" id="page-settings-advanced"><div class="page-header"><h1 class="page-title">Advanced</h1><p class="page-desc">Configure advanced settings and system preferences.</p></div><div class="card"><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">API access</div><div class="toggle-desc">Enable API access for external integrations</div></div><div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Webhook notifications</div><div class="toggle-desc">Send conversation events to external endpoints</div></div><div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Debug mode</div><div class="toggle-desc">Enable detailed logging for troubleshooting</div></div><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Data retention (90 days)</div><div class="toggle-desc">Automatically delete conversation data after retention period</div></div><div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">IP allowlisting</div><div class="toggle-desc">Restrict access to specific IP ranges</div></div><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div></div></div>
 
 <div class="page" id="page-settings-groups"><div class="page-header"><div class="page-header-row"><div><h1 class="page-title">Group Management</h1><p class="page-desc">Organize agents and users into groups for easier management.</p></div><button class="btn btn-primary">+ Create group</button></div></div><div class="list-card"><div class="list-item"><div class="li-icon" style="background:var(--opacity-primary-200)"><svg width="16" height="16" viewBox="0 0 20 20" fill="var(--fg-primary)"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg></div><div class="li-content"><div class="li-title">Customer Support Team</div><div class="li-desc">4 agents, 3 members</div></div><div class="li-meta"><a class="action-link">Manage</a></div></div><div class="list-item"><div class="li-icon" style="background:var(--royal-100)"><svg width="16" height="16" viewBox="0 0 20 20" fill="var(--royal-700)"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg></div><div class="li-content"><div class="li-title">Sales Team</div><div class="li-desc">2 agents, 5 members</div></div><div class="li-meta"><a class="action-link">Manage</a></div></div></div></div>
 
@@ -5864,7 +6097,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
-<div class="page" id="page-agentbuilder-tone"><div class="page-header"><h1 class="page-title">Tone of Voice</h1><p class="page-desc">Add brand-specific tone of voice guidelines or choose from out-of-the-box settings.</p></div><div class="card"><div class="form-group"><label class="form-label">Communication style</label><select class="form-input form-select"><option>Friendly and professional</option><option>Formal and authoritative</option><option>Casual and conversational</option></select></div><div class="form-group"><label class="form-label">Formality level</label><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span style="font-size:12px;color:var(--fg-subtle)">Casual</span><input type="range" min="1" max="5" value="3" style="flex:1" /><span style="font-size:12px;color:var(--fg-subtle)">Formal</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Use emojis</div><div class="toggle-desc">Include emojis in agent responses</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Use customer's name</div><div class="toggle-desc">Address customers by first name when available</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Concise responses</div><div class="toggle-desc">Keep responses brief and to the point</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div><div class="form-group" style="margin-top:16px"><label class="form-label">Custom tone instructions</label><textarea class="form-input form-textarea">Always acknowledge the customer's concern before providing a solution. Use positive language and avoid negative phrasing.</textarea></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn btn-outline">Cancel</button><button class="btn btn-primary">Save tone settings</button></div></div></div>
+<div class="page" id="page-agentbuilder-tone"><div class="page-header"><h1 class="page-title">Tone of Voice</h1><p class="page-desc">Add brand-specific tone of voice guidelines or choose from out-of-the-box settings.</p></div><div class="card"><div class="form-group"><label class="form-label">Communication style</label><select class="form-input form-select"><option>Friendly and professional</option><option>Formal and authoritative</option><option>Casual and conversational</option></select></div><div class="form-group"><label class="form-label">Formality level</label><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span style="font-size:12px;color:var(--fg-subtle)">Casual</span><input type="range" min="1" max="5" value="3" style="flex:1" /><span style="font-size:12px;color:var(--fg-subtle)">Formal</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Use emojis</div><div class="toggle-desc">Include emojis in agent responses</div></div><div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Use customer's name</div><div class="toggle-desc">Address customers by first name when available</div></div><div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><div class="toggle-row"><div class="toggle-info"><div class="toggle-title">Concise responses</div><div class="toggle-desc">Keep responses brief and to the point</div></div><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><div class="form-group" style="margin-top:16px"><label class="form-label">Custom tone instructions</label><textarea class="form-input form-textarea">Always acknowledge the customer's concern before providing a solution. Use positive language and avoid negative phrasing.</textarea></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn btn-outline">Cancel</button><button class="btn btn-primary">Save tone settings</button></div></div></div>
 
 <div class="page" id="page-agentbuilder-languages">
   <div class="page-header">
@@ -5883,7 +6116,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         You can only add automatic translations for languages that are activated on your Zendesk account.<br>
         Go to <a href="#">account settings <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="vertical-align:middle;margin-left:2px"><path d="M9 6.5V9.5C9 10.0523 8.55228 10.5 8 10.5H2.5C1.94772 10.5 1.5 10.0523 1.5 9.5V4C1.5 3.44772 1.94772 3 2.5 3H5.5M7.5 1.5H10.5V4.5M10.5 1.5L5.5 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a> to manage and then sync changes.
       </div>
-      <button class="btn btn-outline btn-sm">Sync <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-left:4px"><path d="M10.5 6A4.5 4.5 0 116 1.5M10.5 1.5V4.5H7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="btn btn-outline btn-sm">Sync <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button>
     </div>
     <div class="lang-section">
       <div>
@@ -5902,7 +6135,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
     <div class="lang-section">
-      <div class="lang-section-title">Translation languages</div>
+      <div class="lang-section-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Translation languages</span>
+        <button class="btn btn-outline btn-sm">+ Add new language</button>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -5917,61 +6153,61 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇫🇷</span><span>French</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇩🇪</span><span>German</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇵🇱</span><span>Polish</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇪🇸</span><span>Portuguese</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇮🇪</span><span>Irish</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇺🇸</span><span>American English</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇮🇱</span><span>Hebrew</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇮🇹</span><span>Italian</span></div></td>
               <td><span class="lang-tag-auto">Automatic</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇧🇷</span><span>Brazilian Portuguese</span></div></td>
               <td><span class="lang-tag-manual">Manual</span></td>
-              <td><div class="lang-toggle" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle" onclick="this.classList.toggle('on')" role="switch" aria-checked="false"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
             <tr>
               <td><div class="lang-cell"><span class="lang-flag">🇪🇷</span><span>Tigrinya</span></div></td>
               <td><span class="lang-tag-manual">Manual</span></td>
-              <td><div class="lang-toggle on" onclick="this.classList.toggle('on')"><span class="lang-toggle-label lang-toggle-no">No</span><span class="lang-toggle-label lang-toggle-yes">Yes</span></div></td>
+              <td><div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
               <td><button class="more-btn"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/></svg></button></td>
             </tr>
           </tbody>
@@ -5981,7 +6217,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
-<div class="page" id="page-agentbuilder-hours"><div class="page-header"><h1 class="page-title">Operating Hours</h1><p class="page-desc">Define when your agent is available and configure how it behaves outside of operating hours.</p></div><div class="card"><div class="toggle-row" style="margin-bottom:16px"><div class="toggle-info"><div class="toggle-title" style="font-weight:400">24/7 availability</div><div class="toggle-desc">Agent is always available to respond</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><p style="font-size:14px;font-weight:400;margin-bottom:12px">Custom schedule</p><div style="font-size:13px"><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Monday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Tuesday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Wednesday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Thursday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Friday</span><span style="flex:1">9:00 AM – 5:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Saturday</span><span style="flex:1">10:00 AM – 2:00 PM</span><span class="tag tag-blue">Limited</span></div><div style="display:flex;align-items:center;padding:8px 0"><span style="width:100px;font-weight:400">Sunday</span><span style="flex:1;color:var(--fg-subtle)">Closed</span><span style="font-size:12px;color:var(--fg-subtle)">Offline</span></div></div><div class="form-group" style="margin-top:16px"><label class="form-label">Offline message</label><input class="form-input" value="We're currently offline. Please leave a message and we'll get back to you during business hours." /></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn btn-outline">Cancel</button><button class="btn btn-primary">Save schedule</button></div></div></div>
+<div class="page" id="page-agentbuilder-hours"><div class="page-header"><h1 class="page-title">Operating Hours</h1><p class="page-desc">Define when your agent is available and configure how it behaves outside of operating hours.</p></div><div class="card"><div class="toggle-row" style="margin-bottom:16px"><div class="toggle-info"><div class="toggle-title" style="font-weight:400">24/7 availability</div><div class="toggle-desc">Agent is always available to respond</div></div><div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></div><p style="font-size:14px;font-weight:400;margin-bottom:12px">Custom schedule</p><div style="font-size:13px"><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Monday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Tuesday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Wednesday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Thursday</span><span style="flex:1">9:00 AM – 6:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Friday</span><span style="flex:1">9:00 AM – 5:00 PM</span><span class="tag tag-green">Active</span></div><div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span style="width:100px;font-weight:400">Saturday</span><span style="flex:1">10:00 AM – 2:00 PM</span><span class="tag tag-blue">Limited</span></div><div style="display:flex;align-items:center;padding:8px 0"><span style="width:100px;font-weight:400">Sunday</span><span style="flex:1;color:var(--fg-subtle)">Closed</span><span style="font-size:12px;color:var(--fg-subtle)">Offline</span></div></div><div class="form-group" style="margin-top:16px"><label class="form-label">Offline message</label><input class="form-input" value="We're currently offline. Please leave a message and we'll get back to you during business hours." /></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn btn-outline">Cancel</button><button class="btn btn-primary">Save schedule</button></div></div></div>
 
 <!-- ███ MONITOR — Automation potential (Figma 18640:14084) ███ -->
 <div class="page" id="page-monitor-automation" data-nav="analyse">
@@ -6164,11 +6400,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </section>
 
-    <div class="ap-timeframe-row" aria-label="Reporting period">
-      <div class="ap-timeframe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -6401,13 +6632,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <h1 class="ab-test-main__title">Test conversation</h1>
       <div class="ab-test-main__toolbar">
         <button type="button" class="ab-test-refresh-btn" aria-label="Refresh conversation" title="Refresh">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-3-7.7L21 8"/></svg>
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2.1777V0.5C9 0.22386 9.22386 0 9.5 0C9.77614 0 10 0.22386 10 0.5V3C10 3.57614 9.57614 4 9 4H6.5C6.22386 4 6 3.77614 6 3.5C6 3.22386 6.22386 3 6.5 3H8.3754C7.3385 1.6583 6.3485 1 4.9 1C2.6989 1 1 2.7529 1 5C1 7.21 2.7625 9 4.9 9C6.0116 9 7.0891 8.4972 7.8263 7.6678C8.0098 7.4614 8.3258 7.4428 8.5322 7.6263C8.7386 7.8098 8.7572 8.1258 8.5737 8.3322C7.6501 9.3712 6.3027 10 4.9 10C2.2067 10 0 7.7588 0 5C0 2.2075 2.1395 0 4.9 0C6.6433 0 7.8427 0.74845 9 2.1777Z" fill="#5C6970"/></svg>
         </button>
         <button type="button" class="ab-test-lang-btn" aria-haspopup="listbox" aria-expanded="false">
           <span>English</span>
-          <svg class="ab-test-lang-chevron" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 4.5l3 3 3-3z"/></svg>
+          <svg class="ab-test-lang-chevron" width="9" height="5" viewBox="0 0 9 5" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M0.646447 0.646447C0.820013 0.472882 1.08944 0.453595 1.28431 0.588648L1.35355 0.646447L5 4.293L8.64645 0.646447C8.82001 0.472882 9.08944 0.453595 9.28431 0.588648L9.35355 0.646447C9.52712 0.820013 9.5464 1.08944 9.41135 1.28431L9.35355 1.35355L5.35355 5.35355C5.18001 5.52712 4.91056 5.5464 4.71569 5.41135L4.64645 5.35355L0.646447 1.35355C0.451184 1.15829 0.451184 0.841709 0.646447 0.646447Z" fill="#293239"/></svg>
         </button>
-        <button type="button" class="ab-test-runsim-btn">Run simulation</button>
       </div>
     </header>
     <div class="ab-test-main__thread" id="abTestThread" aria-label="Conversation">
@@ -6736,6 +6966,7 @@ const NAV = {
       { id: 'agentbuilder-knowledge',     label: 'Connected knowledge' },
       { id: 'agentbuilder-procedures',    label: 'Procedures' },
       { id: 'agentbuilder-scripted',      label: 'Scripted replies' },
+      { id: 'skills-entities',            label: 'Entities' },
     ]},
     { label: 'Guidance', pages: [
       { id: 'agentbuilder-instructions',  label: 'Instructions' },
@@ -6763,7 +6994,6 @@ const NAV = {
     ]},
     { label: 'Data filtering', pages: [
       { id: 'skills-segments',      label: 'Segments' },
-      { id: 'skills-entities',      label: 'Entities' },
     ]},
   ]},
   settings: { label: 'Settings', groups: [
@@ -6970,15 +7200,18 @@ function gsSwitchToggle(btn) {
   if (btn.id === 'gsExpertSwitch') {
     var expertOverlay = document.getElementById('ctcExpertOverlayCard');
     var routingRules = document.getElementById('ctcRoutingRules');
+    var expertOffText = document.getElementById('ctcExpertOffText');
     if (expertOverlay && routingRules) {
       if (on) {
         // Turning OFF expert mode - show overlay, hide routing rules
         expertOverlay.style.display = 'block';
         routingRules.style.display = 'none';
+        if (expertOffText) expertOffText.style.display = 'none';
       } else {
         // Turning ON expert mode - hide overlay, show routing rules
         expertOverlay.style.display = 'none';
         routingRules.style.display = 'block';
+        if (expertOffText) expertOffText.style.display = 'inline';
       }
     }
   }
@@ -7074,16 +7307,16 @@ const PAGE_HEADER_CONFIG = {
   'agentbuilder-languages': { title: 'Languages', showBrand: true },
   'agentbuilder-hours': { title: 'Operating Hours', showBrand: true },
   'agentbuilder-instructions': { title: 'Instructions', showBrand: true },
-  'skills-actions': { title: 'Configured actions', showBrand: true, cta: { label: '+ Add action', primary: true } },
+  'skills-actions': { title: 'Configured actions', showBrand: true, cta: { label: 'Action flows <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.25 10.5V7.875C11.25 7.66789 11.0821 7.5 10.875 7.5C10.6679 7.5 10.5 7.66789 10.5 7.875V10.5H1.5V1.5H4.125C4.33211 1.5 4.5 1.33211 4.5 1.125C4.5 0.917893 4.33211 0.75 4.125 0.75H1.5C1.06789 0.75 0.75 1.06789 0.75 1.5V10.5C0.75 10.9321 1.06789 11.25 1.5 11.25H10.5C10.9321 11.25 11.25 10.9321 11.25 10.5Z" fill="currentColor"/><path d="M5.73484 5.73484C5.58839 5.88128 5.58839 6.11872 5.73484 6.26516C5.88128 6.41161 6.11872 6.41161 6.26516 6.26516L10.5 2.03033V5.625C10.5 5.83211 10.6679 6 10.875 6C11.0821 6 11.25 5.83211 11.25 5.625V1.12537C11.25 1.12462 11.25 1.1235 11.25 1.12275C11.2497 1.07272 11.2396 1.02502 11.2215 0.981457C11.2032 0.937227 11.1761 0.895789 11.1402 0.859835C11.1042 0.823881 11.0628 0.796754 11.0185 0.778454C10.9743 0.760119 10.9258 0.75 10.875 0.75H6.375C6.16789 0.75 6 0.917893 6 1.125C6 1.33211 6.16789 1.5 6.375 1.5H9.96967L5.73484 5.73484Z" fill="currentColor"/></svg>', primary: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
   'skills-search': { title: 'Search rules', showBrand: true },
   'skills-segments': { title: 'Segments', showBrand: true, cta: { label: 'Create segment', primary: true } },
-  'skills-entities': { title: 'Entities', showBrand: true, cta: { label: 'Create entity', primary: true } },
+  'skills-entities': { title: 'Entities', showBrand: true },
   'deploy-channels': { title: 'Channels', showBrand: true },
   'deploy-settings': { title: 'Channel behavior', showBrand: true },
   'deploy-changelog': { title: 'Change Log', showBrand: true },
   'deploy-connect-channels': { title: 'Connect to channels', showBrand: true },
-  'testdeploy-test': { title: 'Test AI agent', showBrand: true },
+  'testdeploy-test': { title: 'Test AI agent', showBrand: true, cta: { label: 'Run simulation', primary: true } },
   'settings-general': { title: 'General settings', showBrand: false },
   'settings-account': { title: 'Account', showBrand: false },
   'settings-users': { title: 'Manage Users', showBrand: false, cta: { label: '+ Invite user', primary: true } },
@@ -7106,7 +7339,7 @@ function updateStickyHeader(pageId) {
   titleEl.textContent = config.title;
   if (brandEl) {
     brandEl.style.display = config.showBrand ? '' : 'none';
-    brandEl.textContent = (pageId.startsWith('agentbuilder-') || pageId.startsWith('testdeploy-') || pageId.startsWith('deploy-')) ? 'Agent' : 'Brand';
+    brandEl.textContent = ((pageId.startsWith('agentbuilder-') || pageId.startsWith('testdeploy-') || pageId.startsWith('deploy-')) && pageId !== 'deploy-changelog') ? 'Agent' : 'Brand';
   }
 
   if (ctaEl) {
