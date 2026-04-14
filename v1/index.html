@@ -3226,10 +3226,87 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-ov-hero-bg {
   position:absolute; inset:0; z-index:0;
-  background:
-    linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.65) 21%, rgba(250,250,250,0.4) 76%, rgba(255,255,255,0.8) 100%),
-    radial-gradient(ellipse 120% 85% at 100% 0%, rgba(208, 204, 222, 0.5), transparent 52%),
-    radial-gradient(ellipse 95% 75% at 0% 100%, rgba(189, 196, 216, 0.4), transparent 48%);
+  overflow:hidden;
+}
+.ab-ov-hero-bg::before {
+  content:'';
+  position:absolute; inset:-1px; z-index:2;
+  background:linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.65) 21%, rgba(250,250,250,0.4) 76%, rgba(255,255,255,0.8) 100%);
+  pointer-events:none;
+}
+.ab-ov-hero-blob {
+  position:absolute;
+  border-radius:50%;
+  filter:blur(50px);
+  opacity:0.7;
+  will-change:transform;
+}
+.ab-ov-hero-blob--cyan {
+  width:280px; height:220px;
+  background:#8ECAE6;
+  left:-40px; top:-60px;
+  animation:heroBlobFloat1 8s ease-in-out infinite;
+}
+.ab-ov-hero-blob--blue {
+  width:200px; height:180px;
+  background:#7CB9E8;
+  left:60px; top:40px;
+  animation:heroBlobFloat2 10s ease-in-out infinite;
+}
+.ab-ov-hero-blob--purple {
+  width:180px; height:160px;
+  background:#A8A0D6;
+  left:-20px; bottom:-80px;
+  animation:heroBlobFloat3 9s ease-in-out infinite;
+}
+.ab-ov-hero-blob--orange {
+  width:160px; height:140px;
+  background:#FFB77A;
+  right:-30px; top:-40px;
+  animation:heroBlobFloat4 7s ease-in-out infinite;
+}
+.ab-ov-hero-blob--peach {
+  width:120px; height:100px;
+  background:#FFCBA4;
+  right:40px; top:60px;
+  animation:heroBlobFloat5 11s ease-in-out infinite;
+}
+.ab-ov-hero-blob--violet {
+  width:140px; height:120px;
+  background:#9A8DCC;
+  right:-10px; bottom:-60px;
+  animation:heroBlobFloat6 8.5s ease-in-out infinite;
+}
+@keyframes heroBlobFloat1 {
+  0%, 100% { transform:translate(0, 0) scale(1); }
+  33% { transform:translate(15px, 10px) scale(1.05); }
+  66% { transform:translate(-10px, 5px) scale(0.98); }
+}
+@keyframes heroBlobFloat2 {
+  0%, 100% { transform:translate(0, 0) scale(1); }
+  50% { transform:translate(-20px, 15px) scale(1.03); }
+}
+@keyframes heroBlobFloat3 {
+  0%, 100% { transform:translate(0, 0) scale(1); }
+  40% { transform:translate(10px, -15px) scale(1.04); }
+  70% { transform:translate(-5px, -8px) scale(0.97); }
+}
+@keyframes heroBlobFloat4 {
+  0%, 100% { transform:translate(0, 0) scale(1); }
+  25% { transform:translate(-12px, 8px) scale(1.02); }
+  75% { transform:translate(8px, -5px) scale(0.98); }
+}
+@keyframes heroBlobFloat5 {
+  0%, 100% { transform:translate(0, 0) scale(1); }
+  50% { transform:translate(15px, -10px) scale(1.05); }
+}
+@keyframes heroBlobFloat6 {
+  0%, 100% { transform:translate(0, 0) scale(1); }
+  35% { transform:translate(-8px, 12px) scale(1.03); }
+  65% { transform:translate(12px, 5px) scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-ov-hero-blob { animation:none !important; }
 }
 .ab-ov-hero-content {
   position:relative; z-index:1;
@@ -6792,7 +6869,14 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 
   <section class="ab-ov-hero-banner" aria-label="Agent performance summary">
-    <div class="ab-ov-hero-bg" aria-hidden="true"></div>
+    <div class="ab-ov-hero-bg" aria-hidden="true">
+      <span class="ab-ov-hero-blob ab-ov-hero-blob--cyan"></span>
+      <span class="ab-ov-hero-blob ab-ov-hero-blob--blue"></span>
+      <span class="ab-ov-hero-blob ab-ov-hero-blob--purple"></span>
+      <span class="ab-ov-hero-blob ab-ov-hero-blob--orange"></span>
+      <span class="ab-ov-hero-blob ab-ov-hero-blob--peach"></span>
+      <span class="ab-ov-hero-blob ab-ov-hero-blob--violet"></span>
+    </div>
     <div class="ab-ov-hero-content">
       <p class="ab-ov-hero-title" id="abOverviewHeroTitle">65% automation rate</p>
       <p class="ab-ov-hero-desc" id="abOverviewHeroDesc">Chewie is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.</p>
