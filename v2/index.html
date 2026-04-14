@@ -3336,7 +3336,6 @@ body.logs-shell-compact .subnav.open {
   stroke-dasharray:217 289;
 }
 .ab-ov-hero-progress-ring .ring-fill {
-  stroke:#1f73b7;
   stroke-linecap:round;
   stroke-dasharray:217 289;
   transition:stroke-dashoffset 0.5s ease;
@@ -6785,8 +6784,14 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="ab-ov-hero-progress" aria-label="65% progress toward goal">
       <div class="ab-ov-hero-progress-ring">
         <svg viewBox="0 0 104 104">
+          <defs>
+            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="12.02%" stop-color="#B1DBF3"/>
+              <stop offset="88.94%" stop-color="#778CE0"/>
+            </linearGradient>
+          </defs>
           <circle class="ring-bg" cx="52" cy="52" r="46"/>
-          <circle class="ring-fill" cx="52" cy="52" r="46" stroke-dashoffset="76"/>
+          <circle class="ring-fill" cx="52" cy="52" r="46" stroke-dashoffset="76" stroke="url(#progressGradient)"/>
         </svg>
       </div>
       <div class="ab-ov-hero-agent-icon">
