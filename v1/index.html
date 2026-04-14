@@ -3215,6 +3215,117 @@ body.logs-shell-compact .subnav.open {
   color:rgba(47,57,65,0.85); margin:0;
 }
 
+/* New Overview Stats Section */
+.ab-ov-hero-banner {
+  position:relative;
+  height:164px;
+  border-radius:12px;
+  overflow:hidden;
+  background:#f8f8f8;
+  border:1px solid var(--border-subtle);
+}
+.ab-ov-hero-bg {
+  position:absolute; inset:0; z-index:0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.65) 21%, rgba(250,250,250,0.4) 76%, rgba(255,255,255,0.8) 100%),
+    radial-gradient(ellipse 120% 85% at 100% 0%, rgba(208, 204, 222, 0.5), transparent 52%),
+    radial-gradient(ellipse 95% 75% at 0% 100%, rgba(189, 196, 216, 0.4), transparent 48%);
+}
+.ab-ov-hero-content {
+  position:relative; z-index:1;
+  display:flex; flex-direction:column; gap:6px;
+  padding:46px 44px;
+  max-width:756px;
+}
+.ab-ov-hero-title {
+  font-family:var(--font-display);
+  font-size:26px; font-weight:600; line-height:32px;
+  letter-spacing:0.3536px; color:#1c1600; margin:0;
+}
+.ab-ov-hero-desc {
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default); margin:0;
+}
+.ab-ov-hero-progress {
+  position:absolute; right:44px; top:30px;
+  width:104px; height:104px;
+}
+.ab-ov-hero-progress-ring {
+  position:absolute; inset:0;
+}
+.ab-ov-hero-progress-ring svg {
+  width:100%; height:100%;
+  transform:rotate(-90deg);
+}
+.ab-ov-hero-progress-ring circle {
+  fill:none; stroke-width:6;
+}
+.ab-ov-hero-progress-ring .ring-bg {
+  stroke:#e8eaec;
+}
+.ab-ov-hero-progress-ring .ring-fill {
+  stroke:#1f73b7;
+  stroke-linecap:round;
+  transition:stroke-dashoffset 0.5s ease;
+}
+.ab-ov-hero-agent-icon {
+  position:absolute;
+  left:50%; top:50%;
+  transform:translate(-50%, -50%);
+  width:80px; height:80px;
+  background:rgba(255,255,255,0.7);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+.ab-ov-hero-agent-icon img {
+  width:40px; height:auto;
+}
+
+.ab-ov-stats-section { display:flex; flex-direction:column; gap:12px; width:100%; }
+.ab-ov-stats-heading {
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#000; margin:0;
+}
+.ab-ov-stats-grid {
+  display:flex; gap:20px; width:100%;
+}
+.ab-ov-stat-card {
+  flex:1;
+  display:flex; align-items:center; gap:20px;
+  padding:24px;
+  background:#fff;
+  border:1px solid var(--border-subtle);
+  border-radius:12px;
+  cursor:pointer;
+  transition:border-color 0.15s, box-shadow 0.15s;
+  text-decoration:none;
+  color:inherit;
+}
+.ab-ov-stat-card:hover {
+  border-color:var(--border-input);
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.ab-ov-stat-number {
+  width:48px; height:48px;
+  border-radius:50%;
+  border:3px solid #1f73b7;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#000;
+  flex-shrink:0;
+}
+.ab-ov-stat-text {
+  display:flex; flex-direction:column; gap:2px;
+}
+.ab-ov-stat-label {
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#000; margin:0;
+}
+.ab-ov-stat-sub {
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:#000; margin:0;
+}
+
 .ab-ov-rec-section { display:flex; flex-direction:column; gap:12px; width:100%; }
 .ab-ov-rec-head {
   display:flex; align-items:center; justify-content:space-between; gap:16px;
@@ -6680,58 +6791,49 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     </div>
   </div>
 
-  <section class="ab-ov-welcome" aria-label="Agent summary and metrics">
-    <div class="ab-ov-welcome-blobs" aria-hidden="true" id="abOvWelcomeBlobs">
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--1"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--2"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--3"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--4"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--5"></span>
+  <section class="ab-ov-hero-banner" aria-label="Agent performance summary">
+    <div class="ab-ov-hero-bg" aria-hidden="true"></div>
+    <div class="ab-ov-hero-content">
+      <p class="ab-ov-hero-title" id="abOverviewHeroTitle">65% automation rate</p>
+      <p class="ab-ov-hero-desc" id="abOverviewHeroDesc">Chewie is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.</p>
     </div>
-    <div class="ab-ov-welcome-inner">
-      <div class="ab-ov-welcome-title-block">
-        <p class="ab-ov-hero-title" id="abOverviewHeroTitle">Chewie AI agent</p>
-        <p class="ab-ov-hero-sub" id="abOverviewHeroSubtitle">Chewbarka messaging agent</p>
+    <div class="ab-ov-hero-progress" aria-label="65% progress toward goal">
+      <div class="ab-ov-hero-progress-ring">
+        <svg viewBox="0 0 104 104">
+          <circle class="ring-bg" cx="52" cy="52" r="46"/>
+          <circle class="ring-fill" cx="52" cy="52" r="46" stroke-dasharray="289" stroke-dashoffset="101"/>
+        </svg>
       </div>
-      <div class="ab-ov-metrics-cluster" aria-label="Key metrics">
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">242</span>
-          <span class="ab-ov-metric-label">Topics handled</span>
-        </div>
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">+45k</span>
-          <span class="ab-ov-metric-label">Cost savings</span>
-        </div>
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">111,517</span>
-          <span class="ab-ov-metric-label">Resolutions</span>
-        </div>
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">998+</span>
-          <span class="ab-ov-metric-label">hrs saved</span>
-        </div>
+      <div class="ab-ov-hero-agent-icon">
+        <img src="assets/agent-picker-chewie.svg" alt="Chewie">
       </div>
-      <a class="ab-ov-all-metrics" href="#" onclick="selectNav('analyse', 'monitor-overview'); return false;" aria-label="More metrics">
-        More
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg>
-      </a>
     </div>
   </section>
 
-  <section class="ab-ov-issues-section" aria-labelledby="ab-ov-issues-heading">
-    <div class="ab-ov-rec-head">
-      <h2 class="ab-ov-rec-h2" id="ab-ov-issues-heading">Issues</h2>
-    </div>
-    <div class="ab-ov-issues-list">
-      <div class="ab-ov-issues-row">
-        <div class="ab-ov-issues-illu" aria-hidden="true">
-          <img class="ab-ov-issues-check" src="assets/icon-check.png" alt="">
+  <section class="ab-ov-stats-section" aria-labelledby="ab-ov-stats-heading">
+    <h2 class="ab-ov-stats-heading" id="ab-ov-stats-heading">Overview</h2>
+    <div class="ab-ov-stats-grid">
+      <a href="#" class="ab-ov-stat-card" onclick="return false;">
+        <div class="ab-ov-stat-number">0</div>
+        <div class="ab-ov-stat-text">
+          <p class="ab-ov-stat-label">Issues</p>
+          <p class="ab-ov-stat-sub">No issues identified</p>
         </div>
-        <div class="ab-ov-issues-content">
-          <p class="ab-ov-issues-title">There is no active issues with your AI agent</p>
-          <p class="ab-ov-issues-desc">Your AI agent is in good health and performing as expected</p>
+      </a>
+      <a href="#" class="ab-ov-stat-card" onclick="openRecommendationsPanel(); return false;">
+        <div class="ab-ov-stat-number">12</div>
+        <div class="ab-ov-stat-text">
+          <p class="ab-ov-stat-label">Recommendations</p>
+          <p class="ab-ov-stat-sub">View tasks</p>
         </div>
-      </div>
+      </a>
+      <a href="#" class="ab-ov-stat-card" onclick="return false;">
+        <div class="ab-ov-stat-number">32</div>
+        <div class="ab-ov-stat-text">
+          <p class="ab-ov-stat-label">Completed tasks</p>
+          <p class="ab-ov-stat-sub">View tasks</p>
+        </div>
+      </a>
     </div>
   </section>
 
