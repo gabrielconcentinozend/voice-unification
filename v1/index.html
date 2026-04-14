@@ -7632,6 +7632,8 @@ function syncOverviewAgentName() {
   const label = opt ? opt.label : 'Agent';
   const descEl = document.getElementById('abOverviewHeroDesc');
   if (descEl) descEl.textContent = label + ' is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.';
+  const headerTitleEl = document.getElementById('stickyHeaderTitle');
+  if (headerTitleEl) headerTitleEl.textContent = label + ' overview';
 }
 
 document.addEventListener('click', function (e) {
