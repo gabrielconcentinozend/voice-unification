@@ -3338,7 +3338,11 @@ body.logs-shell-compact .subnav.open {
 .ab-ov-hero-progress-ring .ring-fill {
   stroke-linecap:round;
   stroke-dasharray:217 289;
-  transition:stroke-dashoffset 0.5s ease;
+  animation:progressFillIn 1.2s ease-out forwards;
+}
+@keyframes progressFillIn {
+  from { stroke-dashoffset:217; }
+  to { stroke-dashoffset:76; }
 }
 .ab-ov-hero-agent-icon {
   position:absolute;
