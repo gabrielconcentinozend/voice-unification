@@ -7628,10 +7628,8 @@ function selectAgentFromPicker(agentId, event) {
 function syncOverviewAgentName() {
   const opt = AGENT_PICKER_OPTIONS.find(a => a.id === selectedAgentId);
   const label = opt ? opt.label : 'Agent';
-  const titleEl = document.getElementById('abOverviewHeroTitle');
-  if (titleEl) titleEl.textContent = label + ' AI agent';
-  const subEl = document.getElementById('abOverviewHeroSubtitle');
-  if (subEl) subEl.textContent = label + ' messaging agent';
+  const descEl = document.getElementById('abOverviewHeroDesc');
+  if (descEl) descEl.textContent = label + ' is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.';
 }
 
 document.addEventListener('click', function (e) {
