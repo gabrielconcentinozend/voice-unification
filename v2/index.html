@@ -7892,9 +7892,13 @@ function openRecommendationsPanel() {
   document.querySelector('.body').classList.add('panel-open');
   document.getElementById('recommendationsPanel').classList.add('open');
   
-  // When on Train page, default to showing the selected agent
+  // When on Train page or Agent Builder page, default to showing the selected agent
   var trainNavItem = document.querySelector('.nav-item[data-nav="train"]');
-  if (trainNavItem && trainNavItem.classList.contains('active')) {
+  var buildNavItem = document.querySelector('.nav-item[data-nav="build"]');
+  var isOnTrainPage = trainNavItem && trainNavItem.classList.contains('active');
+  var isOnBuildPage = buildNavItem && buildNavItem.classList.contains('active');
+  
+  if (isOnTrainPage || isOnBuildPage) {
     // Get agent name from the agent picker in the subnav
     var agentNameEl = document.getElementById('subnavAgentPickerName');
     var agentLabel = agentNameEl ? agentNameEl.textContent : null;

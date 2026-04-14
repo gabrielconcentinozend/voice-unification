@@ -8118,6 +8118,28 @@ function closeWidgetPreviewPanel() {
 function openRecommendationsPanel() {
   document.querySelector('.body').classList.add('panel-open');
   document.getElementById('recommendationsPanel').classList.add('open');
+
+  // If on agent builder page, pre-select the current agent in the dropdown
+  var agentBuilderPage = document.querySelector('[id^="page-agentbuilder"]');
+  if (agentBuilderPage && agentBuilderPage.style.display !== 'none' && typeof selectedAgentId !== 'undefined') {
+    // Map agent picker IDs to dropdown values
+    var agentIdMap = {
+      'chewie': 'chewie',
+      'chewie-pack': 'chewies-pack',
+      'chewie-daycare': 'chewies-daycare'
+    };
+    var dropdownValue = agentIdMap[selectedAgentId] || selectedAgentId;
+    var dropdown = document.getElementById('recAgentDropdown');
+    if (dropdown) {
+      var item = dropdown.querySelector('.rec-dropdown__item[data-value="' + dropdownValue + '"]');
+      if (item) {
+        var label = item.textContent;
+        dropdown.querySelector('.rec-dropdown__value').textContent = label;
+        dropdown.querySelectorAll('.rec-dropdown__item').forEach(function(i) { i.classList.remove('active'); });
+        item.classList.add('active');
+      }
+    }
+  }
 }
 function closeRecommendationsPanel() {
   document.querySelector('.body').classList.remove('panel-open');
