@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Agents — Dashboard Prototype</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <!-- Base reset + typography: Zendesk Garden Bedrock (modern-normalize + Garden defaults)
      https://github.com/zendeskgarden/css-components/tree/main/packages/bedrock -->
 <link rel="stylesheet" href="https://unpkg.com/@zendeskgarden/css-bedrock@10.0.1/dist/index.css" crossorigin="anonymous" />
@@ -3316,7 +3317,13 @@ body.logs-shell-compact .subnav.open {
 .ab-ov-hero-desc {
   font-size:14px; font-weight:400; line-height:20px;
   letter-spacing:-0.154px; color:var(--fg-default); margin:0;
-  width:700px;
+  max-width:700px; width:100%;
+}
+@media (max-width:1100px) {
+  .ab-ov-hero-desc { max-width:500px; }
+}
+@media (max-width:900px) {
+  .ab-ov-hero-desc { max-width:400px; }
 }
 .ab-ov-hero-metrics {
   position:absolute; right:44px; top:20px;
@@ -4883,7 +4890,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 <!-- ═══ STICKY PAGE HEADER ═══ -->
 <header class="sticky-page-header" id="stickyPageHeader">
   <div style="display:flex;align-items:center">
-    <h1 class="sticky-page-header__title" id="stickyHeaderTitle">Home</h1>
+    <h1 class="sticky-page-header__title" id="stickyHeaderTitle">Welcome back</h1>
     <span class="sticky-page-header__brand" id="stickyHeaderBrand">All</span>
   </div>
   <div class="sticky-page-header__cta" id="stickyHeaderCta"></div>
@@ -4894,7 +4901,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="page-header">
     <div class="page-header-row">
       <div>
-        <h1 class="page-title">Home</h1>
+        <h1 class="page-title">Welcome back</h1>
         <p class="page-desc">Create and manage your AI agents and track performance. <a href="#">Learn about AI agents ↗</a></p>
       </div>
     </div>
