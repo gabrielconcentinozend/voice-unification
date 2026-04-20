@@ -6291,7 +6291,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
     <!-- Connect to brand channels -->
     <div class="ctc-card-section">
-      <label class="ctc-label">Activation</label>
+      <label class="ctc-label">Default connection</label>
       <div class="ctc-card">
         <div class="ctc-channel-list">
           <!-- Channel 1: Web Widget -->
@@ -6364,7 +6364,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <!-- Custom configuration / Expert mode -->
     <div class="ctc-card-section" id="ctcExpertSection">
       <div class="ctc-expert-header">
-        <span class="ctc-expert-title">Custom channel connection</span>
+        <span class="ctc-expert-title">Custom connection</span>
         <span class="ctc-expert-tag">Expert mode</span>
       </div>
       <p class="ctc-expert-desc">These settings allow you to do custom configurations, however they can also disconnect your default configurations.<span id="ctcExpertOffText" style="display:none;"> Turn off expert mode in <a href="#" onclick="selectNav('settings', 'settings-general'); return false;" style="color:#1f73b7;text-decoration:none;">settings</a>.</span></p>
@@ -8369,9 +8369,10 @@ function openRecommendationsPanel() {
   document.querySelector('.body').classList.add('panel-open');
   document.getElementById('recommendationsPanel').classList.add('open');
 
+  var dropdown = document.getElementById('recAgentDropdown');
   // If on agent builder page, pre-select the current agent in the dropdown
-  var agentBuilderPage = document.querySelector('[id^="page-agentbuilder"]');
-  if (agentBuilderPage && agentBuilderPage.style.display !== 'none' && typeof selectedAgentId !== 'undefined') {
+  var isOnAgentBuilder = typeof currentNav !== 'undefined' && currentNav === 'agentbuilder';
+  if (isOnAgentBuilder && typeof selectedAgentId !== 'undefined') {
     // Map agent picker IDs to dropdown values
     var agentIdMap = {
       'chewie': 'chewie',
@@ -8379,7 +8380,6 @@ function openRecommendationsPanel() {
       'chewie-daycare': 'chewies-daycare'
     };
     var dropdownValue = agentIdMap[selectedAgentId] || selectedAgentId;
-    var dropdown = document.getElementById('recAgentDropdown');
     if (dropdown) {
       var item = dropdown.querySelector('.rec-dropdown__item[data-value="' + dropdownValue + '"]');
       if (item) {
@@ -8389,6 +8389,12 @@ function openRecommendationsPanel() {
         item.classList.add('active');
       }
     }
+  } else if (dropdown) {
+    // On home page or other pages, default to "All Agents"
+    dropdown.querySelector('.rec-dropdown__value').textContent = 'All Agents';
+    dropdown.querySelectorAll('.rec-dropdown__item').forEach(function(i) { i.classList.remove('active'); });
+    var allItem = dropdown.querySelector('.rec-dropdown__item[data-value="all"]');
+    if (allItem) allItem.classList.add('active');
   }
 }
 function closeRecommendationsPanel() {
