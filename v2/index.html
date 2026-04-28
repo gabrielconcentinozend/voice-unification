@@ -2548,7 +2548,7 @@ body.logs-shell-compact .subnav.open {
   gap:32px;
   background:var(--bg-default);
   box-sizing:border-box;
-  padding:32px 42px 0;
+  padding:20px 28px 0;
   overflow:hidden;
 }
 .ab-test-main__title-row {
@@ -2601,7 +2601,7 @@ body.logs-shell-compact .subnav.open {
   display:inline-flex;
   align-items:center;
   gap:5px;
-  height:28px;
+  height:32px;
   padding:0 12px;
   box-sizing:border-box;
   background:transparent;
@@ -2643,21 +2643,31 @@ body.logs-shell-compact .subnav.open {
   align-items:center;
 }
 .ab-test-details {
-  width:360px;
+  width:0;
   flex-shrink:0;
   display:flex;
   flex-direction:column;
   background:var(--bg-default);
-  border-left:1px solid #e9ebed;
+  border-left:0 solid #e9ebed;
   box-sizing:border-box;
-  padding:32px 20px 16px 20px;
+  padding:0;
   min-height:0;
+  overflow:hidden;
+  transition:width 0.2s ease, padding 0.2s ease, border-left-width 0.2s ease;
+}
+.ab-test-details--open {
+  width:340px;
+  border-left-width:1px;
+  padding:28px 20px 16px;
   overflow-x:hidden;
   overflow-y:auto;
 }
 .ab-test-details__head {
   flex-shrink:0;
-  padding:0;
+  padding:0 0 4px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
 }
 .ab-test-details__title {
   margin:0;
@@ -2668,6 +2678,22 @@ body.logs-shell-compact .subnav.open {
   color:#000;
   padding:2px 0;
 }
+.ab-test-details__close {
+  width:32px;
+  height:32px;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:4px;
+  color:var(--fg-subtle);
+  flex-shrink:0;
+  padding:0;
+}
+.ab-test-details__close:hover { background:var(--bg-subtle); color:var(--fg-default); }
+.ab-test-details__close svg { width:16px; height:16px; }
 .ab-test-details__body {
   flex:1;
   min-height:80px;
@@ -2891,7 +2917,7 @@ body.logs-shell-compact .subnav.open {
 /* Test conversation messages — Figma 19961:53806 */
 .ab-test-msg {
   display:flex; gap:8px; align-items:flex-end;
-  max-width:720px; width:100%;
+  width:100%;
 }
 .ab-test-msg--user { justify-content:flex-start; }
 .ab-test-msg--agent { justify-content:flex-end; }
@@ -2930,16 +2956,22 @@ body.logs-shell-compact .subnav.open {
 .ab-test-msg--user .ab-test-msg__bubble {
   background:#efefef;
   border-radius:16px 16px 16px 0;
-  max-width:280px;
+  width:100%;
 }
 .ab-test-msg--agent .ab-test-msg__bubble {
   background:#e7e9f8;
   border-radius:16px 16px 0 16px;
-  max-width:601px;
+  width:100%;
+  max-width:990px;
 }
+.ab-test-msg__bubble--clickable {
+  cursor:pointer;
+  transition:filter 0.1s ease;
+}
+.ab-test-msg__bubble--clickable:hover { filter:brightness(0.96); }
 /* Actions accordion in conversation */
 .ab-test-actions {
-  width:100%; padding:4px 0 4px 340px; box-sizing:border-box;
+  width:100%; padding:4px 0; box-sizing:border-box;
 }
 .ab-test-actions__header {
   display:flex; align-items:center; justify-content:space-between;
@@ -2979,6 +3011,177 @@ body.logs-shell-compact .subnav.open {
   padding:2px; box-sizing:border-box;
 }
 .ab-test-actions__icon svg { width:12px; height:12px; }
+
+/* Previous tests panel — Figma 73:23656 */
+.ab-prev-tests {
+  width:300px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg-default);
+  border-right:1px solid var(--border-default);
+  overflow:hidden;
+  z-index:3;
+}
+.ab-prev-tests__header {
+  flex-shrink:0;
+  padding:20px 16px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  position:sticky;
+  top:0;
+  background:var(--bg-default);
+  z-index:1;
+}
+.ab-prev-tests__title {
+  font-size:18px;
+  font-weight:400;
+  line-height:24px;
+  letter-spacing:-0.45px;
+  color:#000;
+  margin:0;
+}
+.ab-prev-tests__filters {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.ab-prev-tests__filter-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  height:28px;
+  padding:4px 12px 4px 8px;
+  border:1px solid #e2e8f0;
+  border-radius:8px;
+  background:transparent;
+  font-family:inherit;
+  font-size:12px;
+  line-height:16px;
+  color:#000;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.ab-prev-tests__filter-btn:hover { background:var(--bg-subtle); }
+.ab-prev-tests__filter-btn svg { width:12px; height:12px; flex-shrink:0; color:#5c6970; }
+.ab-prev-tests__filter-more {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  border:1px solid #e2e8f0;
+  border-radius:8px;
+  background:transparent;
+  cursor:pointer;
+  padding:0;
+  color:#5c6970;
+}
+.ab-prev-tests__filter-more:hover { background:var(--bg-subtle); }
+.ab-prev-tests__filter-more svg { width:12px; height:12px; }
+.ab-prev-tests__list {
+  flex:1;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:4px 0;
+}
+.ab-prev-item {
+  display:flex;
+  padding:0 8px;
+  cursor:pointer;
+  text-decoration:none;
+  color:inherit;
+}
+.ab-prev-item__inner {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:12px;
+  border-bottom:1px solid var(--border-subtle);
+  border-radius:0;
+  min-width:0;
+}
+.ab-prev-item--active .ab-prev-item__inner {
+  background:#edf7ff;
+  border-bottom-color:transparent;
+  border-radius:8px;
+}
+.ab-prev-item:hover:not(.ab-prev-item--active) .ab-prev-item__inner {
+  background:var(--bg-subtle);
+  border-radius:8px;
+  border-bottom-color:transparent;
+}
+.ab-prev-item__title {
+  font-size:14px;
+  font-weight:600;
+  line-height:20px;
+  letter-spacing:-0.154px;
+  color:#2f3941;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.ab-prev-item__preview {
+  font-size:12px;
+  line-height:16px;
+  color:var(--fg-default);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.ab-prev-item__footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top:2px;
+}
+.ab-prev-item__status {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:12px;
+  color:var(--fg-subtle);
+  min-width:0;
+  flex:1;
+}
+.ab-prev-item__status-dot {
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+.ab-prev-item__sep {
+  width:2px;
+  height:2px;
+  border-radius:50%;
+  background:var(--fg-subtle);
+  flex-shrink:0;
+}
+.ab-prev-item__ticket { font-size:12px; color:var(--fg-subtle); white-space:nowrap; }
+.ab-prev-item__time   { font-size:12px; color:var(--fg-subtle); white-space:nowrap; flex-shrink:0; }
+
+/* Refresh button — bordered circle (Figma 73:24414) */
+.ab-test-refresh-circle {
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:1px solid var(--border-primary, #1f73b7);
+  background:transparent;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  padding:0;
+  flex-shrink:0;
+  color:#1f73b7;
+}
+.ab-test-refresh-circle:hover { background:rgba(31,115,183,0.06); }
+.ab-test-refresh-circle svg { width:32px; height:32px; }
+
 /* Refresh icon button with border */
 .ab-test-refresh-btn {
   width:28px; height:28px;
@@ -3011,7 +3214,7 @@ body.logs-shell-compact .subnav.open {
   .ab-test-main {
     min-height:420px;
   }
-  .ab-test-details {
+  .ab-test-details--open {
     width:100%;
     min-height:200px;
     border-left:none;
@@ -4826,33 +5029,26 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <span class="tooltip">Analyze</span>
         </div>
         <div class="nav-separator"></div>
-        <!-- Train (book icon) -->
-        <div class="nav-item" data-nav="train" onclick="selectNav('train')">
+        <!-- Build (agent builder icon) -->
+        <div class="nav-item" data-nav="build" onclick="selectNav('build')">
           <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="6 8 20 17" fill="currentColor"><path d="M15.1667 10.378L10.709 9.38739C9.14773 9.04044 7.66669 10.2285 7.66669 11.8279V20.0799C7.66669 21.2516 8.48052 22.2662 9.62436 22.5204L15.1667 23.7519V10.378Z"/><path d="M16.8334 23.7519L22.3757 22.5204C23.5195 22.2662 24.3334 21.2516 24.3334 20.0799V11.8279C24.3334 10.2285 22.8523 9.04044 21.291 9.38739L16.8334 10.378V23.7519Z"/></svg>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.8333 2.50033C10.8333 2.04009 10.4602 1.66699 10 1.66699C9.53975 1.66699 9.16667 2.04009 9.16667 2.50033V3.33366H4.58333C3.20262 3.33366 2.08333 4.45295 2.08333 5.83366V6.88996C1.58517 7.17813 1.25 7.71676 1.25 8.33366C1.25 8.95058 1.58517 9.48916 2.08333 9.77733V13.3337C2.08333 15.1746 3.57572 16.667 5.41667 16.667H14.5833C16.4242 16.667 17.9167 15.1746 17.9167 13.3337V9.77733C18.4148 9.48916 18.75 8.95058 18.75 8.33366C18.75 7.71676 18.4148 7.17813 17.9167 6.88996V5.83366C17.9167 4.45295 16.7974 3.33366 15.4167 3.33366H10.8333V2.50033ZM7.08333 7.08366C6.39297 7.08366 5.83333 7.6433 5.83333 8.33366C5.83333 9.02399 6.39297 9.58366 7.08333 9.58366C7.77369 9.58366 8.33333 9.02399 8.33333 8.33366C8.33333 7.6433 7.77369 7.08366 7.08333 7.08366ZM12.9167 7.08366C12.2263 7.08366 11.6667 7.6433 11.6667 8.33366C11.6667 9.02399 12.2263 9.58366 12.9167 9.58366C13.6071 9.58366 14.1667 9.02399 14.1667 8.33366C14.1667 7.6433 13.6071 7.08366 12.9167 7.08366ZM8.33333 11.667C7.8731 11.667 7.5 12.0401 7.5 12.5003C7.5 12.9606 7.8731 13.3337 8.33333 13.3337H11.6667C12.1269 13.3337 12.5 12.9606 12.5 12.5003C12.5 12.0401 12.1269 11.667 11.6667 11.667H8.33333Z"/></svg>
           </div>
-          <span class="tooltip">Train</span>
+          <span class="tooltip">Build</span>
         </div>
-        <!-- Expand (puzzle icon) -->
-        <div class="nav-item" data-nav="expand" onclick="selectNav('expand')">
+        <!-- Test (test tube icon) -->
+        <div class="nav-item" data-nav="test" onclick="selectNav('test')">
           <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="7 7 20 20" fill="currentColor"><path d="M23.5602 11.2358C24.162 12.0299 24.4559 13.015 24.3877 14.009C24.3195 15.003 23.8937 15.9387 23.1891 16.6431L21.7309 18.1007C21.6255 18.206 21.4825 18.2651 21.3335 18.2651C21.1845 18.2651 21.0416 18.206 20.9362 18.1007L15.8996 13.0645C15.7943 12.9591 15.7351 12.8161 15.7351 12.6671C15.7351 12.5181 15.7943 12.3752 15.8996 12.2698L17.3578 10.8115C18.0621 10.1068 18.9978 9.68097 19.9917 9.61275C20.9857 9.54452 21.9707 9.8385 22.7647 10.4403L25.0469 8.15804C25.1529 8.05555 25.2949 7.99881 25.4423 8.00002C25.5898 8.00123 25.7308 8.0603 25.8351 8.16451C25.9394 8.26872 25.9986 8.40974 26 8.55717C26.0013 8.70461 25.9447 8.84669 25.8423 8.95279L23.5602 11.2358ZM16.0907 15.6962C16.1932 15.5902 16.25 15.4482 16.2488 15.3007C16.2475 15.1533 16.1885 15.0122 16.0843 14.9079C15.9801 14.8036 15.8391 14.7444 15.6916 14.743C15.5442 14.7417 15.4021 14.7983 15.296 14.9007L13.7014 16.4947L13.0851 15.8784C12.9797 15.7731 12.8368 15.7139 12.6878 15.7139C12.5388 15.7139 12.3959 15.7731 12.2904 15.8784L10.8322 17.3359C10.1276 18.0403 9.7018 18.976 9.63358 19.97C9.56536 20.9641 9.85932 21.9492 10.4611 22.7432L8.17896 25.0263C8.12372 25.0778 8.07941 25.1398 8.04868 25.2088C8.01794 25.2778 8.00142 25.3523 8.00009 25.4278C7.99876 25.5033 8.01264 25.5783 8.04092 25.6483C8.0692 25.7183 8.1113 25.7819 8.16469 25.8353C8.21808 25.8887 8.28169 25.9308 8.3517 25.9591C8.42172 25.9874 8.49671 26.0012 8.57221 25.9999C8.64771 25.9986 8.72216 25.9821 8.79114 25.9513C8.86011 25.9206 8.92219 25.8763 8.97367 25.821L11.2566 23.5387C12.0505 24.1407 13.0355 24.4348 14.0294 24.3667C15.0234 24.2986 15.9591 23.8729 16.6635 23.1684L18.121 21.7101C18.2263 21.6046 18.2854 21.4617 18.2854 21.3127C18.2854 21.1637 18.2263 21.0207 18.121 20.9153L17.501 20.2945L19.0949 18.7012C19.1486 18.6493 19.1914 18.5873 19.2208 18.5187C19.2502 18.45 19.2657 18.3762 19.2663 18.3016C19.2669 18.2269 19.2527 18.1529 19.2244 18.0838C19.1961 18.0147 19.1543 17.9519 19.1015 17.8991C19.0486 17.8464 18.9858 17.8047 18.9167 17.7764C18.8476 17.7482 18.7736 17.734 18.6989 17.7347C18.6242 17.7353 18.5505 17.7509 18.4819 17.7804C18.4133 17.8099 18.3513 17.8528 18.2994 17.9065L16.7063 19.4997L14.4968 17.2902L16.0907 15.6962Z"/></svg>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.5032 4.99992C17.5032 5.46015 17.1301 5.83325 16.6699 5.83325C16.2096 5.83325 15.8365 5.46015 15.8365 4.99992C15.8365 4.53969 16.2096 4.16659 16.6699 4.16659C17.1301 4.16659 17.5032 4.53969 17.5032 4.99992Z" fill="currentColor"/><path d="M16.6699 2.08325C16.6699 2.77361 16.1102 3.33325 15.4199 3.33325C14.7295 3.33325 14.1699 2.77361 14.1699 2.08325C14.1699 1.39289 14.7295 0.833252 15.4199 0.833252C16.1102 0.833252 16.6699 1.39289 16.6699 2.08325Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M10.2429 2.74514C10.5677 2.41907 11.0954 2.41805 11.4214 2.74285L12.2591 3.57732L16.427 7.74514L17.257 8.5785C17.5818 8.90458 17.5808 9.43217 17.2547 9.757C16.9286 10.0817 16.401 10.0807 16.0762 9.75467L15.8353 9.51283L13.9468 11.4007C13.933 11.4156 13.9186 11.4299 13.9038 11.4437L8.08911 17.2566C6.61302 18.7322 4.22022 18.732 2.74435 17.2562C1.26816 15.78 1.26835 13.3865 2.74477 11.9106L10.4901 4.16763L10.2452 3.92365C9.91912 3.59884 9.91812 3.07121 10.2429 2.74514ZM11.6698 5.345L7.01341 9.99992H12.9906L14.658 8.33316L11.6698 5.345Z" fill="currentColor"/></svg>
           </div>
-          <span class="tooltip">Expand</span>
+          <span class="tooltip">Test</span>
         </div>
-        <!-- Optimise (target icon) -->
-        <div class="nav-item" data-nav="optimise" onclick="selectNav('optimise')">
-          <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="6 6 20 20" fill="currentColor"><path d="M16 7.66669C16.7467 7.66669 17.47 7.76502 18.1584 7.94919L16.3867 9.72002C16.2523 9.85496 16.1337 10.0048 16.0334 10.1667H16C14.8463 10.1667 13.7185 10.5088 12.7592 11.1498C11.7999 11.7908 11.0522 12.7018 10.6107 13.7677C10.1692 14.8336 10.0537 16.0065 10.2788 17.138C10.5039 18.2696 11.0594 19.309 11.8752 20.1248C12.691 20.9406 13.7304 21.4962 14.862 21.7213C15.9935 21.9463 17.1664 21.8308 18.2323 21.3893C19.2982 20.9478 20.2093 20.2001 20.8503 19.2408C21.4912 18.2816 21.8334 17.1537 21.8334 16V15.9667C21.9945 15.8667 22.1431 15.7486 22.2792 15.6125L24.0509 13.8417C24.235 14.53 24.3334 15.2534 24.3334 16C24.3334 20.6025 20.6025 24.3334 16 24.3334C11.3975 24.3334 7.66669 20.6025 7.66669 16C7.66669 11.3975 11.3975 7.66669 16 7.66669ZM15.655 11.8475C15.655 12.5567 15.62 13.2759 15.6584 13.9842L15.2084 14.4342C15.0536 14.589 14.9308 14.7728 14.847 14.975C14.7632 15.1773 14.7201 15.394 14.7201 15.6129C14.7201 15.8319 14.7632 16.0486 14.847 16.2509C14.9308 16.4531 15.0536 16.6369 15.2084 16.7917C15.3631 16.9465 15.5469 17.0693 15.7492 17.153C15.9514 17.2368 16.1682 17.2799 16.3871 17.2799C16.606 17.2799 16.8228 17.2368 17.025 17.153C17.2273 17.0693 17.4111 16.9465 17.5659 16.7917L18.0159 16.3417C18.7242 16.38 19.4425 16.345 20.1525 16.345C20.0867 17.137 19.7958 17.8936 19.314 18.5256C18.8323 19.1576 18.1799 19.6387 17.4337 19.9122C16.6876 20.1856 15.8788 20.2399 15.1028 20.0687C14.3267 19.8976 13.6158 19.5081 13.0539 18.9461C12.492 18.3842 12.1025 17.6733 11.9313 16.8973C11.7601 16.1213 11.8145 15.3125 12.0879 14.5663C12.3613 13.8201 12.8424 13.1677 13.4744 12.686C14.1065 12.2043 14.8631 11.9133 15.655 11.8475ZM21.42 7.77252C21.5721 7.83559 21.7021 7.9423 21.7937 8.07919C21.8852 8.21609 21.9341 8.37702 21.9342 8.54169V10.0667H23.4584C23.6231 10.0667 23.7842 10.1156 23.9212 10.2072C24.0582 10.2988 24.165 10.4289 24.2281 10.5811C24.2911 10.7334 24.3076 10.9009 24.2755 11.0625C24.2434 11.2242 24.164 11.3726 24.0475 11.4892L21.1 14.4334C20.9438 14.5896 20.7318 14.6775 20.5109 14.6775H18.5L16.9767 16.2017C16.8203 16.3581 16.6082 16.4459 16.3871 16.4459C16.166 16.4459 15.9539 16.3581 15.7975 16.2017C15.6412 16.0453 15.5533 15.8332 15.5533 15.6121C15.5533 15.391 15.6412 15.1789 15.7975 15.0225L17.3217 13.5V11.4884C17.3216 11.3788 17.3431 11.2703 17.385 11.169C17.4269 11.0678 17.4884 10.9758 17.5659 10.8984L20.5117 7.95252C20.6282 7.83591 20.7767 7.75649 20.9384 7.7243C21.1001 7.69211 21.2677 7.7086 21.42 7.77169"/></svg>
-          </div>
-          <span class="tooltip">Optimise</span>
-        </div>
-        <!-- Test and deploy (rocket launch) -->
-        <div class="nav-item" data-nav="testdeploy" onclick="selectNav('testdeploy')">
+        <!-- Deploy (rocket launch) -->
+        <div class="nav-item" data-nav="deploy" onclick="selectNav('deploy')">
           <div class="nav-item-inner">
             <svg width="20" height="20" viewBox="6 6 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.5 18.4269L16 20.5519V22.028L18.0954 20.7707C18.3464 20.6202 18.5 20.3489 18.5 20.0562V18.4269ZM14.3334 20.5117L11.4882 17.6665H9.97185C8.67635 17.6665 7.87617 16.2532 8.54269 15.1423L9.79994 13.0469C10.2517 12.2939 11.0655 11.8332 11.9437 11.8332H15.0123C17.116 9.60805 19.5006 7.97393 22.5952 7.7053C23.5694 7.62072 24.3792 8.43041 24.2946 9.40466C24.0259 12.4992 22.3919 14.8838 20.1667 16.9877V20.0562C20.1667 20.9343 19.7059 21.7482 18.9529 22.1999L16.8575 23.4572C15.7466 24.1237 14.3334 23.3235 14.3334 22.028V20.5117ZM13.573 13.4999H11.9437C11.651 13.4999 11.3797 13.6534 11.2291 13.9044L9.97185 15.9998H11.448L13.573 13.4999ZM7.66669 21.8332C7.66669 20.4525 8.78598 19.3332 10.1667 19.3332C11.5474 19.3332 12.6667 20.4525 12.6667 21.8332C12.6667 23.2139 11.5474 24.3332 10.1667 24.3332H8.50002C8.03979 24.3332 7.66669 23.9601 7.66669 23.4998V21.8332Z"/></svg>
           </div>
-          <span class="tooltip">Test and deploy</span>
+          <span class="tooltip">Deploy</span>
         </div>
         <div class="nav-separator"></div>
         <!-- Settings (gear icon) -->
@@ -7052,12 +7248,123 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 <div class="page" id="page-testdeploy-test">
 <div class="ab-test-shell">
+
+  <!-- Previous tests panel -->
+  <div class="ab-prev-tests">
+    <div class="ab-prev-tests__header">
+      <h2 class="ab-prev-tests__title">Previous tests</h2>
+      <div class="ab-prev-tests__filters">
+        <button type="button" class="ab-prev-tests__filter-btn">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 3h10M3 6h6M5 9h2"/></svg>
+          Filter
+        </button>
+        <button type="button" class="ab-prev-tests__filter-btn">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5V6l1.5 1.5"/></svg>
+          Last 7 days
+        </button>
+        <button type="button" class="ab-prev-tests__filter-more" aria-label="More options">
+          <svg viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="2" r="1"/><circle cx="6" cy="6" r="1"/><circle cx="6" cy="10" r="1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ab-prev-tests__list">
+      <!-- Active item -->
+      <div class="ab-prev-item ab-prev-item--active">
+        <div class="ab-prev-item__inner">
+          <div class="ab-prev-item__title">Quality concerns</div>
+          <div class="ab-prev-item__preview">Received reports of inconsistent quality in t…</div>
+          <div class="ab-prev-item__footer">
+            <div class="ab-prev-item__status">
+              <span class="ab-prev-item__ticket">#6357</span>
+            </div>
+            <span class="ab-prev-item__time">Today 16:23</span>
+          </div>
+        </div>
+      </div>
+      <div class="ab-prev-item">
+        <div class="ab-prev-item__inner">
+          <div class="ab-prev-item__title">Cancelling my order</div>
+          <div class="ab-prev-item__preview">hello, i would like to cancel my order</div>
+          <div class="ab-prev-item__footer">
+            <div class="ab-prev-item__status">
+              <span class="ab-prev-item__status-dot" style="background:#01b15c"></span>
+              <span>Resolved</span>
+              <span class="ab-prev-item__sep"></span>
+              <span class="ab-prev-item__ticket">#1135</span>
+            </div>
+            <span class="ab-prev-item__time">Ma 23, 14:14</span>
+          </div>
+        </div>
+      </div>
+      <div class="ab-prev-item">
+        <div class="ab-prev-item__inner">
+          <div class="ab-prev-item__title">Quality concerns</div>
+          <div class="ab-prev-item__preview">Received reports of inconsistent quality in t…</div>
+          <div class="ab-prev-item__footer">
+            <div class="ab-prev-item__status">
+              <span class="ab-prev-item__status-dot" style="background:#fca347"></span>
+              <span>Escalated</span>
+              <span class="ab-prev-item__sep"></span>
+              <span class="ab-prev-item__ticket">#6357</span>
+            </div>
+            <span class="ab-prev-item__time">Mar 23, 10:01</span>
+          </div>
+        </div>
+      </div>
+      <div class="ab-prev-item">
+        <div class="ab-prev-item__inner">
+          <div class="ab-prev-item__title">Late delivery</div>
+          <div class="ab-prev-item__preview">Shipment was scheduled to arrive yesterday…</div>
+          <div class="ab-prev-item__footer">
+            <div class="ab-prev-item__status">
+              <span class="ab-prev-item__status-dot" style="background:#01b15c"></span>
+              <span>Resolved</span>
+              <span class="ab-prev-item__sep"></span>
+              <span class="ab-prev-item__ticket">#1135</span>
+            </div>
+            <span class="ab-prev-item__time">Mar 01, 23:44</span>
+          </div>
+        </div>
+      </div>
+      <div class="ab-prev-item">
+        <div class="ab-prev-item__inner">
+          <div class="ab-prev-item__title">Too many notifications</div>
+          <div class="ab-prev-item__preview">There seems to be a huuuuuuuuge problem…</div>
+          <div class="ab-prev-item__footer">
+            <div class="ab-prev-item__status">
+              <span class="ab-prev-item__status-dot" style="background:#1f73b7"></span>
+              <span>In progress</span>
+              <span class="ab-prev-item__sep"></span>
+              <span class="ab-prev-item__ticket">#6357</span>
+            </div>
+            <span class="ab-prev-item__time">Feb 27, 10:51</span>
+          </div>
+        </div>
+      </div>
+      <div class="ab-prev-item">
+        <div class="ab-prev-item__inner" style="border-bottom:none">
+          <div class="ab-prev-item__title">Missing product</div>
+          <div class="ab-prev-item__preview">There seems to be a huuuuuuuuge problem…</div>
+          <div class="ab-prev-item__footer">
+            <div class="ab-prev-item__status">
+              <span class="ab-prev-item__status-dot" style="background:#1f73b7"></span>
+              <span>In progress</span>
+              <span class="ab-prev-item__sep"></span>
+              <span class="ab-prev-item__ticket">#2576</span>
+            </div>
+            <span class="ab-prev-item__time">Jan 16, 20:11</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="ab-test-main">
     <header class="ab-test-main__title-row">
-      <h1 class="ab-test-main__title">Test conversation</h1>
+      <h1 class="ab-test-main__title">New conversation</h1>
       <div class="ab-test-main__toolbar">
-        <button type="button" class="ab-test-refresh-btn" aria-label="Refresh conversation" title="Refresh">
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2.1777V0.5C9 0.22386 9.22386 0 9.5 0C9.77614 0 10 0.22386 10 0.5V3C10 3.57614 9.57614 4 9 4H6.5C6.22386 4 6 3.77614 6 3.5C6 3.22386 6.22386 3 6.5 3H8.3754C7.3385 1.6583 6.3485 1 4.9 1C2.6989 1 1 2.7529 1 5C1 7.21 2.7625 9 4.9 9C6.0116 9 7.0891 8.4972 7.8263 7.6678C8.0098 7.4614 8.3258 7.4428 8.5322 7.6263C8.7386 7.8098 8.7572 8.1258 8.5737 8.3322C7.6501 9.3712 6.3027 10 4.9 10C2.2067 10 0 7.7588 0 5C0 2.2075 2.1395 0 4.9 0C6.6433 0 7.8427 0.74845 9 2.1777Z" fill="#5C6970"/></svg>
+        <button type="button" class="ab-test-refresh-circle" aria-label="Refresh conversation" title="Refresh" style="border:none;padding:0;width:32px;height:32px;background:transparent;">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="31" height="31" rx="15.5" stroke="#1F73B7"/><path d="M20.125 10C19.9179 10 19.75 10.1679 19.75 10.375V12.3198C18.7601 11.3312 17.4308 10.75 16 10.75C13.0929 10.75 10.75 13.0929 10.75 16C10.75 18.9071 13.0929 21.25 16 21.25C17.6277 21.25 19.1045 20.5009 20.1178 19.2343C20.2472 19.0725 20.221 18.8366 20.0593 18.7072C19.8975 18.5778 19.6616 18.604 19.5322 18.7657C18.6577 19.8589 17.3937 20.5 16 20.5C13.5071 20.5 11.5 18.4929 11.5 16C11.5 13.5071 13.5071 11.5 16 11.5C17.2961 11.5 18.4972 12.0572 19.3635 13H17.125C16.9179 13 16.75 13.1679 16.75 13.375C16.75 13.5821 16.9179 13.75 17.125 13.75H19.75C20.1821 13.75 20.5 13.4321 20.5 13V10.375C20.5 10.1679 20.3321 10 20.125 10Z" fill="#1F73B7"/></svg>
         </button>
         <button type="button" class="ab-test-lang-btn" aria-haspopup="listbox" aria-expanded="false">
           <span>English</span>
@@ -7076,7 +7383,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <span class="ab-test-msg__actor">Test user</span>
             <span class="ab-test-msg__time">Mar 03, 09:22 PM</span>
           </div>
-          <div class="ab-test-msg__bubble">hello, i would like to cancel my order</div>
+          <div class="ab-test-msg__bubble ab-test-msg__bubble--clickable" onclick="openTestDetails()" title="View details">hello, i would like to cancel my order</div>
         </div>
       </div>
       <!-- AI Agent message -->
@@ -7086,7 +7393,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <span class="ab-test-msg__time">Mar 03, 09:22 PM</span>
             <span class="ab-test-msg__actor">AI Agent</span>
           </div>
-          <div class="ab-test-msg__bubble">Hey there, sure let me help you with that. Can I first get your order number please?</div>
+          <div class="ab-test-msg__bubble ab-test-msg__bubble--clickable" onclick="openTestDetails()" title="View details">Hey there, sure let me help you with that. Can I first get your order number please?</div>
         </div>
         <div class="ab-test-msg__avatar">
           <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=48&h=48&fit=crop&crop=face" alt="" />
@@ -7137,9 +7444,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
   </div>
-  <aside class="ab-test-details" aria-label="Details">
+  <aside class="ab-test-details" id="abTestDetails" aria-label="Details">
     <div class="ab-test-details__head">
       <h2 class="ab-test-details__title">Details</h2>
+      <button type="button" class="ab-test-details__close" onclick="closeTestDetails()" aria-label="Close details">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>
+      </button>
     </div>
     <div class="ab-test-details__body">
       <details class="ab-det-acc" open>
@@ -7209,6 +7519,64 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 </div>
 
 <div class="page" id="page-settings-errorlogs"><div class="page-header"><h1 class="page-title">Error Logs</h1><p class="page-desc">Review errors and warnings generated by your AI agent.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No error logs yet</p><p class="zero-state__desc">Error log entries will appear here.</p></div></div>
+
+<!-- ███ TEST — SIMULATION PAGES ███ -->
+<div class="page" id="page-test-simulations">
+  <div class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h1 class="page-title">Simulations</h1>
+        <p class="page-desc">Run automated simulations to test how your AI agent responds across a range of conversation scenarios.</p>
+      </div>
+      <button class="btn btn-primary">+ New simulation</button>
+    </div>
+  </div>
+  <div class="zero-state" data-use-illu>
+    <p class="zero-state__title">No simulations yet</p>
+    <p class="zero-state__desc">Create a simulation to automatically test your AI agent against a set of scenarios.</p>
+    <div class="zero-state__cta">
+      <button type="button" class="btn btn-primary">Create simulation <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-test-runs">
+  <div class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h1 class="page-title">Test runs</h1>
+        <p class="page-desc">View the history of simulation test runs and review pass/fail results for each scenario.</p>
+      </div>
+      <button class="btn btn-primary">+ New test run</button>
+    </div>
+  </div>
+  <div class="zero-state" data-use-illu>
+    <p class="zero-state__title">No test runs yet</p>
+    <p class="zero-state__desc">Run a simulation to see test results here.</p>
+    <div class="zero-state__cta">
+      <button type="button" class="btn btn-primary">Run simulation <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-test-customer-profiles">
+  <div class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h1 class="page-title">Customer profiles</h1>
+        <p class="page-desc">Define customer profiles to simulate realistic conversations and test how your AI agent handles different customer types.</p>
+      </div>
+      <button class="btn btn-primary">+ Add profile</button>
+    </div>
+  </div>
+  <div class="zero-state" data-use-illu>
+    <p class="zero-state__title">No customer profiles yet</p>
+    <p class="zero-state__desc">Create a customer profile to use in simulations.</p>
+    <div class="zero-state__cta">
+      <button type="button" class="btn btn-primary">Add customer profile <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+  </div>
+</div>
 
         </div>
       </div>
@@ -7382,7 +7750,7 @@ const NAV = {
       { id: 'monitor-journey',       label: 'Conversation journey' },
     ]},
   ], hasAgentPicker: false },
-  train: { label: 'Train', groups: [
+  build: { label: 'Build', groups: [
     { label: null, pages: [
       { id: 'agentbuilder-overview',      label: 'Overview' },
     ]},
@@ -7395,8 +7763,6 @@ const NAV = {
       { id: 'agentbuilder-instructions',  label: 'Instructions' },
       { id: 'agentbuilder-escalation',    label: 'Escalation rules' },
     ]},
-  ], hasAgentPicker: true },
-  expand: { label: 'Expand', groups: [
     { label: 'Actions', pages: [
       { id: 'skills-actions',       label: 'Connected actions' },
       { id: 'skills-actionflows',   label: 'Action flows', external: true },
@@ -7404,9 +7770,7 @@ const NAV = {
     { label: 'Connectors', pages: [
       { id: 'skills-api',           label: 'API connections' },
     ]},
-  ], hasAgentPicker: true },
-  optimise: { label: 'Optimise', groups: [
-    { label: 'Agent personalization', pages: [
+    { label: 'Personalize', pages: [
       { id: 'agentbuilder-identity',      label: 'Persona' },
       { id: 'agentbuilder-languages',     label: 'Languages' },
     ]},
@@ -7416,11 +7780,18 @@ const NAV = {
       { id: 'skills-search',        label: 'Search rules' },
     ]},
   ], hasAgentPicker: true },
-  testdeploy: { label: 'Test and deploy', groups: [
-    { label: 'Test', pages: [
-      { id: 'testdeploy-test',            label: 'Test AI agent' },
+  test: { label: 'Test', groups: [
+    { label: null, pages: [
+      { id: 'testdeploy-test',            label: 'Manual testing' },
     ]},
-    { label: 'Deploy', pages: [
+    { label: 'Simulation testing', pages: [
+      { id: 'test-simulations',           label: 'Simulations' },
+      { id: 'test-runs',                  label: 'Test runs' },
+      { id: 'test-customer-profiles',     label: 'Customer profiles' },
+    ]},
+  ], hasAgentPicker: true },
+  deploy: { label: 'Deploy', groups: [
+    { label: null, pages: [
       { id: 'deploy-connect-channels',    label: 'Channel connection' },
       { id: 'deploy-settings',            label: 'Channel behaviour' },
       { id: 'deploy-custom',              label: 'Custom connection', badge: 'Expert' },
@@ -7767,7 +8138,7 @@ const PAGE_HEADER_CONFIG = {
   'deploy-changelog': { title: 'Change Log', showBrand: true },
   'deploy-connect-channels': { title: 'Connect to channels', showBrand: true },
   'deploy-custom': { title: 'Custom connection', showBrand: true },
-  'testdeploy-test': { title: 'Test AI agent', showBrand: true, ctas: [{ label: 'Batch test', primary: false }, { label: 'Run simulation', primary: true }] },
+  'testdeploy-test': { title: 'Test AI agent', showBrand: true, ctas: [{ label: 'Batch test', primary: false }, { label: 'Start new conversation', primary: true }] },
   'settings-general': { title: 'General settings', showBrand: false },
   'settings-account': { title: 'Account', showBrand: false },
   'settings-users': { title: 'Manage Users', showBrand: false, cta: { label: '+ Invite user', primary: true } },
@@ -8154,9 +8525,8 @@ function openRecommendationsPanel() {
   document.getElementById('recommendationsPanel').classList.add('open');
 
   // When on Train page or Agent Builder page, default to showing the selected agent
-  var trainNavItem = document.querySelector('.nav-item[data-nav="train"]');
   var buildNavItem = document.querySelector('.nav-item[data-nav="build"]');
-  var isOnTrainPage = trainNavItem && trainNavItem.classList.contains('active');
+  var isOnTrainPage = false;
   var isOnBuildPage = buildNavItem && buildNavItem.classList.contains('active');
 
   var wrapper = document.querySelector('.recommendations-panel__dropdown-wrapper');
@@ -8276,6 +8646,15 @@ function goToRecommendation(nav, page) {
 function toggleVersionSwitcher(e) {
   e.stopPropagation();
   document.getElementById('versionSwitcher').classList.toggle('open');
+}
+
+function openTestDetails() {
+  const panel = document.getElementById('abTestDetails');
+  if (panel) panel.classList.add('ab-test-details--open');
+}
+function closeTestDetails() {
+  const panel = document.getElementById('abTestDetails');
+  if (panel) panel.classList.remove('ab-test-details--open');
 }
 </script>
 </body>
