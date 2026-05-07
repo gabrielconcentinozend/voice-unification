@@ -2553,7 +2553,7 @@ body.logs-shell-compact .subnav.open {
   gap:32px;
   background:var(--bg-default);
   box-sizing:border-box;
-  padding:32px 42px 0;
+  padding:20px 28px 0;
   overflow:hidden;
 }
 .ab-test-main__title-row {
@@ -4501,7 +4501,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 /* Version Switcher */
 .version-switcher {
-  position:fixed; bottom:24px; right:24px; z-index:9999;
+  position:fixed; bottom:24px; right:144px; z-index:9999;
 }
 .version-switcher__btn {
   display:flex; align-items:center; gap:6px;
@@ -4547,6 +4547,94 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .version-switcher__option.current::before {
   content:''; width:6px; height:6px; border-radius:50%;
   background:var(--action-primary-base, #5452D5);
+}
+
+/* Feedback Button */
+.feedback-widget {
+  position:fixed; bottom:24px; right:24px; z-index:9999;
+}
+.feedback-btn {
+  display:flex; align-items:center; gap:6px;
+  padding:8px 14px; height:36px;
+  background:#111; border:1px solid #111;
+  border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.2);
+  font-size:13px; font-weight:500; color:#fff;
+  cursor:pointer; transition:all 0.15s ease;
+}
+.feedback-btn:hover {
+  background:#333; border-color:#333;
+}
+.feedback-btn svg {
+  width:14px; height:14px; color:#fff;
+}
+.feedback-popover {
+  position:absolute; bottom:calc(100% + 8px); right:0;
+  width:380px; background:#fff;
+  border:1px solid var(--border-default, #d8dcde);
+  border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,0.14);
+  padding:16px; opacity:0; visibility:hidden;
+  transform:translateY(8px); transition:all 0.15s ease;
+}
+.feedback-widget.open .feedback-popover {
+  opacity:1; visibility:visible; transform:translateY(0);
+}
+.feedback-popover__header {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  margin-bottom:4px;
+}
+.feedback-popover__title {
+  font-size:13px; font-weight:600; color:var(--fg-default, #2f3941);
+  margin:0;
+}
+.feedback-popover__close {
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  width:20px; height:20px; margin:-2px -4px 0 0;
+  background:none; border:none; cursor:pointer;
+  color:var(--fg-subtle, #68737d); border-radius:4px;
+  transition:background 0.15s ease, color 0.15s ease;
+}
+.feedback-popover__close:hover {
+  background:var(--bg-subtle, #f8f9f9); color:var(--fg-default, #2f3941);
+}
+.feedback-popover__page {
+  display:block; font-size:11px; color:var(--fg-subtle, #68737d);
+  margin:3px 0 12px; white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis;
+}
+.feedback-popover__label {
+  display:block; font-size:12px; font-weight:500;
+  color:var(--fg-subtle, #68737d); margin-bottom:4px;
+}
+.feedback-popover input,
+.feedback-popover textarea {
+  width:100%; box-sizing:border-box;
+  border:1px solid var(--border-default, #d8dcde);
+  border-radius:6px; font-size:13px; color:var(--fg-default, #2f3941);
+  padding:8px 10px; font-family:inherit; outline:none;
+  transition:border-color 0.15s ease; resize:none;
+  background:#fff;
+}
+.feedback-popover input:focus,
+.feedback-popover textarea:focus {
+  border-color:var(--action-primary-base, #5452D5);
+}
+.feedback-popover input { height:36px; margin-bottom:10px; }
+.feedback-popover textarea { height:120px; margin-bottom:12px; }
+.feedback-popover__footer {
+  display:flex; justify-content:flex-end;
+}
+.feedback-popover__submit {
+  flex-shrink:0; padding:6px 14px; height:30px;
+  background:var(--action-primary-base, #5452D5);
+  border:none; border-radius:6px;
+  font-size:12px; font-weight:500; color:#fff;
+  cursor:pointer; transition:opacity 0.15s ease;
+}
+.feedback-popover__submit:hover { opacity:0.88; }
+.feedback-popover__submit:disabled { opacity:0.5; cursor:default; }
+.feedback-popover__success {
+  text-align:center; padding:12px 0 4px;
+  font-size:13px; color:var(--fg-default, #2f3941);
 }
 </style>
 </head>
@@ -7900,6 +7988,30 @@ function goToRecommendation(nav, page) {
 }
 </script>
 
+<!-- Feedback Widget -->
+<div class="feedback-widget" id="feedbackWidget">
+  <button class="feedback-btn" onclick="toggleFeedback(event)">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v7A1.5 1.5 0 0 1 12.5 12H9l-3 2v-2H3.5A1.5 1.5 0 0 1 2 10.5v-7Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+    Feedback
+  </button>
+  <div class="feedback-popover" id="feedbackPopover">
+    <div class="feedback-popover__header">
+      <p class="feedback-popover__title">Leave feedback</p>
+      <button class="feedback-popover__close" onclick="toggleFeedback(event)" aria-label="Close">
+        <svg viewBox="0 0 16 16" fill="none" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <span class="feedback-popover__page" id="feedbackPage"></span>
+    <label class="feedback-popover__label" for="feedbackName">Your name</label>
+    <input type="text" id="feedbackName" placeholder="e.g. Alex" required>
+    <label class="feedback-popover__label" for="feedbackText">Feedback</label>
+    <textarea id="feedbackText" placeholder="What do you think? Any issues or ideas…"></textarea>
+    <div class="feedback-popover__footer">
+      <button class="feedback-popover__submit" id="feedbackSubmit" onclick="submitFeedback()">Send</button>
+    </div>
+  </div>
+</div>
+
 <!-- Version Switcher -->
 <div class="version-switcher" id="versionSwitcher">
   <button class="version-switcher__btn" onclick="toggleVersionSwitcher(event)">
@@ -7911,6 +8023,100 @@ function goToRecommendation(nav, page) {
     <a href="../v2/" class="version-switcher__option" data-version="2">Version 2</a>
   </div>
 </div>
+<script>
+// ── Feedback Widget ──────────────────────────────────────────────────────────
+// Fill in these three values:
+var CONFLUENCE_EMAIL     = 'caroline.murphy@zendesk.com';
+var CONFLUENCE_API_TOKEN = 'YOUR_API_TOKEN';            // from id.atlassian.com/manage-profile/security/api-tokens
+var CONFLUENCE_PAGE_ID   = '8358298619';               // numeric ID from the Confluence page URL
+
+var CONFLUENCE_BASE = 'https://zendesk.atlassian.net';
+
+function getActivePage() {
+  var active = document.querySelector('.nav-item.active, .subnav-item.active');
+  if (active) return active.textContent.trim();
+  var heading = document.querySelector('.page-header h1, .page-title');
+  if (heading) return heading.textContent.trim();
+  return window.location.pathname;
+}
+
+function getVersion() {
+  var path = window.location.pathname;
+  if (path.includes('/v2')) return 'Version 2';
+  if (path.includes('/v1')) return 'Version 1';
+  return 'Version 1';
+}
+
+function toggleFeedback(e) {
+  e.stopPropagation();
+  var widget = document.getElementById('feedbackWidget');
+  var isOpen = widget.classList.toggle('open');
+  if (isOpen) {
+    document.getElementById('feedbackPage').textContent = getVersion() + ' · ' + getActivePage();
+    document.getElementById('feedbackText').focus();
+    var popover = document.getElementById('feedbackPopover');
+    var success = popover.querySelector('.feedback-popover__success');
+    if (success) success.remove();
+    Array.from(popover.querySelectorAll('input, textarea, label, .feedback-popover__footer, .feedback-popover__page')).forEach(function(el){ el.style.display=''; });
+    popover.querySelector('.feedback-popover__title').textContent = 'Leave feedback';
+    document.getElementById('feedbackSubmit').disabled = false;
+    document.getElementById('feedbackSubmit').textContent = 'Send';
+  }
+}
+
+function submitFeedback() {
+  var text = document.getElementById('feedbackText').value.trim();
+  var name = document.getElementById('feedbackName').value.trim();
+  if (!name) { document.getElementById('feedbackName').focus(); return; }
+  if (!text) { document.getElementById('feedbackText').focus(); return; }
+
+  var btn = document.getElementById('feedbackSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  var version = getVersion();
+  var page = getActivePage();
+  var timestamp = new Date().toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+
+  function showSuccess() {
+    var popover = document.getElementById('feedbackPopover');
+    Array.from(popover.querySelectorAll('input, textarea, label, .feedback-popover__footer, .feedback-popover__page')).forEach(function(el){ el.style.display='none'; });
+    popover.querySelector('.feedback-popover__title').textContent = 'Thanks for your feedback!';
+    var msg = document.createElement('p');
+    msg.className = 'feedback-popover__success';
+    msg.textContent = 'Your response has been recorded.';
+    popover.appendChild(msg);
+    setTimeout(function() {
+      document.getElementById('feedbackWidget').classList.remove('open');
+    }, 2000);
+  }
+
+  function showError() {
+    btn.disabled = false;
+    btn.textContent = 'Send';
+    alert('Could not send feedback. Please check your Confluence config and try again.');
+  }
+
+  if (CONFLUENCE_API_TOKEN === 'YOUR_API_TOKEN' || CONFLUENCE_PAGE_ID === 'YOUR_PAGE_ID') {
+    console.log('[Feedback] Config not set — logging locally:', { version: version, page: page, name: name, feedback: text });
+    showSuccess();
+    return;
+  }
+
+  fetch('/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ version: version, page: page, name: name, feedback: text, timestamp: timestamp })
+  }).then(function(res) {
+    if (res.ok) { showSuccess(); } else { showError(); }
+  }).catch(function() { showError(); });
+}
+
+document.addEventListener('click', function(e) {
+  var widget = document.getElementById('feedbackWidget');
+  if (widget && !widget.contains(e.target)) widget.classList.remove('open');
+});
+</script>
+
 <script>
 (function() {
   var switcher = document.getElementById('versionSwitcher');
