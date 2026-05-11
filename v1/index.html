@@ -8531,6 +8531,8 @@ function goToRecommendation(nav, page) {
 </div>
 <script>
 // ── Feedback Widget ──────────────────────────────────────────────────────────
+var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjfYrhsNXThZX_wtHt4sYcLv2OelfUlg619aTr4IzDpubC6XmsdVUo4lgJjV5-tJL3/exec';
+
 function getActivePage() {
   var active = document.querySelector('.nav-item.active, .subnav-item.active');
   if (active) return active.textContent.trim();
@@ -8586,9 +8588,9 @@ function submitFeedback() {
     btn.textContent = 'Send';
     alert('Could not send feedback. Please try again.');
   }
-  fetch('/feedback', {
+  fetch(GOOGLE_SCRIPT_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify({ version: version, page: page, name: name, feedback: text, timestamp: timestamp })
   }).then(function(res) {
     if (res.ok) { showSuccess(); } else { showError(); }
