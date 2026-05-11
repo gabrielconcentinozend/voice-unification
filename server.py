@@ -13,7 +13,7 @@ import base64
 import os
 
 CONFLUENCE_EMAIL     = 'caroline.murphy@zendesk.com'
-CONFLUENCE_API_TOKEN = 'YOUR_API_TOKEN'  # replace with your Atlassian API token
+CONFLUENCE_API_TOKEN = os.environ.get('CONFLUENCE_API_TOKEN', '')  # set via env var
 CONFLUENCE_PAGE_ID   = '8358298619'
 CONFLUENCE_BASE      = 'https://zendesk.atlassian.net'
 

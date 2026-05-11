@@ -8735,12 +8735,8 @@ function goToRecommendation(nav, page) {
 </div>
 <script>
 // ── Feedback Widget ──────────────────────────────────────────────────────────
-// Fill in these three values:
-var CONFLUENCE_EMAIL     = 'caroline.murphy@zendesk.com';
-var CONFLUENCE_API_TOKEN = 'YOUR_API_TOKEN';            // from id.atlassian.com/manage-profile/security/api-tokens
-var CONFLUENCE_PAGE_ID   = '8358298619';               // numeric ID from the Confluence page URL
-
-var CONFLUENCE_BASE = 'https://zendesk.atlassian.net';
+// Paste your Google Apps Script web app URL here after deploying:
+var GOOGLE_SCRIPT_URL = 'https://script.google.com/a/macros/zendesk.com/s/AKfycbzjfYrhsNXThZX_wtHt4sYcLv2OelfUlg619aTr4IzDpubC6XmsdVUo4lgJjV5-tJL3/exec';
 
 function getActivePage() {
   var active = document.querySelector('.nav-item.active, .subnav-item.active');
@@ -8806,15 +8802,9 @@ function submitFeedback() {
     alert('Could not send feedback. Please check your Confluence config and try again.');
   }
 
-  if (CONFLUENCE_API_TOKEN === 'YOUR_API_TOKEN' || CONFLUENCE_PAGE_ID === 'YOUR_PAGE_ID') {
-    console.log('[Feedback] Config not set — logging locally:', { version: version, page: page, name: name, feedback: text });
-    showSuccess();
-    return;
-  }
-
-  fetch('/feedback', {
+  fetch(GOOGLE_SCRIPT_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify({ version: version, page: page, name: name, feedback: text, timestamp: timestamp })
   }).then(function(res) {
     if (res.ok) { showSuccess(); } else { showError(); }
