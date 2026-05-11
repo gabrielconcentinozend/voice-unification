@@ -8029,10 +8029,27 @@ function goToRecommendation(nav, page) {
 var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjfYrhsNXThZX_wtHt4sYcLv2OelfUlg619aTr4IzDpubC6XmsdVUo4lgJjV5-tJL3/exec';
 
 function getActivePage() {
+  if (typeof NAV !== 'undefined' && typeof currentNav !== 'undefined' && typeof currentPage !== 'undefined') {
+    var navDef = NAV[currentNav];
+    if (navDef) {
+      var parts = [navDef.label];
+      if (navDef.groups) {
+        for (var i = 0; i < navDef.groups.length; i++) {
+          var group = navDef.groups[i];
+          for (var j = 0; j < group.pages.length; j++) {
+            if (group.pages[j].id === currentPage) {
+              if (group.label) parts.push(group.label);
+              parts.push(group.pages[j].label);
+              return parts.join(' / ');
+            }
+          }
+        }
+      }
+      return navDef.label;
+    }
+  }
   var active = document.querySelector('.nav-item.active, .subnav-item.active');
   if (active) return active.textContent.trim();
-  var heading = document.querySelector('.page-header h1, .page-title');
-  if (heading) return heading.textContent.trim();
   return window.location.pathname;
 }
 
