@@ -3145,16 +3145,104 @@ body.logs-shell-compact .subnav.open {
   .ab-ov-welcome-blob { animation:none !important; }
 }
 .ab-ov-welcome-title-block { flex:0 1 auto; min-width:min(100%, 220px); max-width:100%; }
+.ab-ov-hero-banner {
+  position:relative;
+  height:164px;
+  border-radius:16px;
+  overflow:hidden;
+  background:#f4f5fc;
+  border:1px solid #e7e9f8;
+}
+.ab-ov-hero-bg {
+  position:absolute; inset:0; z-index:0;
+  overflow:hidden;
+  background-image:url('assets/hero-bg.png');
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  opacity:0.9;
+}
+.ab-ov-hero-content {
+  position:relative; z-index:1;
+  display:flex; flex-direction:column; gap:6px;
+  padding:42px 44px;
+  max-width:600px;
+}
 .ab-ov-hero-title {
   width:100%;
   font-family:var(--font-display);
   font-size:26px; font-weight:600; line-height:32px;
-  letter-spacing:0.3536px; color:#1c1600; margin:0 0 2px 0;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  letter-spacing:0.3536px; color:#1c1600; margin:0;
 }
-.ab-ov-hero-sub {
+.ab-ov-hero-desc {
   font-size:14px; font-weight:400; line-height:20px;
   letter-spacing:-0.154px; color:var(--fg-default); margin:0;
+}
+.ab-ov-hero-metrics {
+  position:absolute; right:44px; top:20px;
+  display:flex; gap:100px; padding-right:40px;
+}
+.ab-ov-hero-metric {
+  position:relative;
+  width:112px; height:130px;
+}
+.ab-ov-hero-metric-bg {
+  position:absolute;
+  left:18px; top:18px;
+  width:76px; height:76px;
+  background:rgba(255,255,255,0.2);
+  border-radius:50%;
+  box-shadow:0 4px 30px rgba(0,0,0,0.1);
+  backdrop-filter:blur(11.9px);
+  -webkit-backdrop-filter:blur(11.9px);
+  border:1px solid rgba(255,255,255,0.5);
+}
+.ab-ov-hero-metric-ring {
+  position:absolute;
+  left:0; top:0;
+  width:112px; height:112px;
+}
+.ab-ov-hero-metric-ring svg {
+  width:100%; height:100%;
+  transform:rotate(150deg);
+}
+.ab-ov-hero-metric-ring circle {
+  fill:none; stroke-width:6;
+  stroke-linecap:round;
+}
+.ab-ov-hero-metric-ring .ring-bg {
+  stroke:#C8CCE2;
+  stroke-dasharray:193 289;
+}
+@keyframes ringFillIn {
+  from { stroke-dashoffset: 193; }
+}
+.ab-ov-hero-metric-ring .ring-fill {
+  stroke:url(#metricGradient);
+  stroke-dasharray:193 289;
+  animation: ringFillIn 1s ease-out;
+}
+.ab-ov-hero-metric-value {
+  position:absolute;
+  left:50%; top:42px;
+  transform:translateX(-50%);
+  font-family:var(--font-display);
+  font-size:24px; font-weight:600; line-height:28px;
+  letter-spacing:0.352px; color:#293239;
+  white-space:nowrap;
+}
+.ab-ov-hero-metric-value span {
+  font-family:var(--font-text);
+  font-size:14px; font-weight:700; line-height:20px;
+  letter-spacing:-0.154px;
+}
+.ab-ov-hero-metric-label {
+  position:absolute;
+  left:50%; top:104px;
+  transform:translateX(-50%);
+  font-size:14px; font-weight:400; line-height:16px;
+  color:#000; white-space:nowrap;
+  display:flex; align-items:center; justify-content:center;
 }
 .ab-ov-metrics-cluster {
   display:flex; flex-wrap:nowrap; align-items:center; justify-content:flex-end;
