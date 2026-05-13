@@ -6642,41 +6642,54 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     </div>
   </div>
 
-  <section class="ab-ov-welcome" aria-label="Agent summary and metrics">
-    <div class="ab-ov-welcome-blobs" aria-hidden="true" id="abOvWelcomeBlobs">
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--1"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--2"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--3"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--4"></span>
-      <span class="ab-ov-welcome-blob ab-ov-welcome-blob--5"></span>
+  <section class="ab-ov-hero-banner" aria-label="Agent performance summary">
+    <div class="ab-ov-hero-bg" aria-hidden="true"></div>
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <linearGradient id="metricGradient" x1="100%" y1="0%" x2="0%" y2="0%">
+          <stop offset="12.02%" stop-color="#93BCDC"/>
+          <stop offset="88.94%" stop-color="#4C67D3"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="ab-ov-hero-content">
+      <p class="ab-ov-hero-title" id="abOverviewHeroTitle">Chewie AI agent</p>
+      <p class="ab-ov-hero-desc" id="abOverviewHeroDesc">Chewie is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.</p>
     </div>
-    <div class="ab-ov-welcome-inner">
-      <div class="ab-ov-welcome-title-block">
-        <p class="ab-ov-hero-title" id="abOverviewHeroTitle">Chewie AI agent</p>
-        <p class="ab-ov-hero-sub" id="abOverviewHeroSubtitle">Chewbarka messaging agent</p>
+    <div class="ab-ov-hero-metrics">
+      <div class="ab-ov-hero-metric">
+        <div class="ab-ov-hero-metric-bg"></div>
+        <div class="ab-ov-hero-metric-ring">
+          <svg viewBox="0 0 112 112">
+            <circle class="ring-bg" cx="56" cy="56" r="46"/>
+            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="174" stroke="url(#metricGradient)"/>
+          </svg>
+        </div>
+        <span class="ab-ov-hero-metric-value">122</span>
+        <span class="ab-ov-hero-metric-label">Topics covered</span>
       </div>
-      <div class="ab-ov-metrics-cluster" aria-label="Key metrics">
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">242</span>
-          <span class="ab-ov-metric-label">Topics handled</span>
+      <div class="ab-ov-hero-metric">
+        <div class="ab-ov-hero-metric-bg"></div>
+        <div class="ab-ov-hero-metric-ring">
+          <svg viewBox="0 0 112 112">
+            <circle class="ring-bg" cx="56" cy="56" r="46"/>
+            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="106" stroke="url(#metricGradient)"/>
+          </svg>
         </div>
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">+45k</span>
-          <span class="ab-ov-metric-label">Cost savings</span>
-        </div>
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">111,517</span>
-          <span class="ab-ov-metric-label">Resolutions</span>
-        </div>
-        <div class="ab-ov-metric">
-          <span class="ab-ov-metric-value">998+</span>
-          <span class="ab-ov-metric-label">hrs saved</span>
-        </div>
+        <span class="ab-ov-hero-metric-value">25<span>k</span></span>
+        <span class="ab-ov-hero-metric-label">Resolutions</span>
       </div>
-      <a class="ab-ov-all-metrics" href="#" onclick="selectNav('analyse', 'monitor-overview'); return false;" aria-label="More metrics">
-        More
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg>
-      </a>
+      <div class="ab-ov-hero-metric">
+        <div class="ab-ov-hero-metric-bg"></div>
+        <div class="ab-ov-hero-metric-ring">
+          <svg viewBox="0 0 112 112">
+            <circle class="ring-bg" cx="56" cy="56" r="46"/>
+            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="68" stroke="url(#metricGradient)"/>
+          </svg>
+        </div>
+        <span class="ab-ov-hero-metric-value">65<span>%</span></span>
+        <span class="ab-ov-hero-metric-label">Automation rate</span>
+      </div>
     </div>
   </section>
 
