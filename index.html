@@ -3411,6 +3411,28 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-ov-action-link svg { width:12px; height:12px; flex-shrink:0; color:var(--fg-primary); }
 
+/* Automation tracker */
+.ov-tracker { position:relative; height:28px; border-radius:14px; background:#e4e8f6; overflow:hidden; margin-top:4px; }
+.ov-tracker__fill { position:absolute; left:0; top:0; height:100%; width:54%; background:linear-gradient(90deg, rgba(224,231,245,0) 19%, rgba(102,97,202,0.41) 89%); }
+.ov-tracker__label { position:absolute; left:20px; top:6px; font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
+.ov-tracker__pct { position:absolute; left:calc(54% - 28px); top:6px; font-size:12px; font-weight:600; line-height:16px; color:#000; }
+.ov-tracker__goal { position:absolute; right:20px; top:6px; font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
+/* Agent health cards */
+.ov-health-section { display:flex; flex-direction:column; gap:12px; }
+.ov-health-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.ov-health-card { background:#fff; border:1px solid #eae9e8; border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:24px; }
+.ov-health-card__top { display:flex; gap:12px; align-items:flex-start; }
+.ov-health-card__icon { width:32px; height:32px; flex-shrink:0; }
+.ov-health-card__icon img { width:32px; height:32px; display:block; }
+.ov-health-card__title { flex:1; font-size:14px; font-weight:600; color:#2f3130; line-height:20px; align-self:center; }
+.ov-health-card__info { width:16px; height:16px; flex-shrink:0; color:#8b8b8b; opacity:0.6; }
+.ov-health-card__bottom { display:flex; flex-direction:column; gap:8px; }
+.ov-health-card__value { font-size:26px; font-weight:600; color:#293239; line-height:32px; }
+.ov-health-card__sub { font-size:12px; color:#646864; line-height:16px; }
+/* Start task button */
+.ov-start-btn { background:#f5f5f2; border:none; border-radius:50px; padding:8px 12px; font-size:12px; font-weight:600; color:#42433e; cursor:pointer; white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:4px; }
+.ov-start-btn:hover { background:#ebebea; }
+
 /* Timeline */
 .timeline-item { display:flex; gap:12px; padding-bottom:20px; position:relative; }
 .timeline-item::before { content:''; position:absolute; left:15px; top:32px; bottom:0; width:1px; background:var(--border-subtle); }
@@ -6723,112 +6745,89 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="page-header">
     <div class="page-header-row">
       <div>
-        <h1 class="page-title">AI agent overview</h1>
-        <p class="page-desc ab-ov-page-desc">Your AI agent overview page provides all the information you need to optimize your Agents performance and data</p>
+        <h1 class="page-title">Chewie AI agent overview</h1>
+        <p class="page-desc ab-ov-page-desc">View and manage everything related to your AI agent</p>
       </div>
-      <button type="button" class="btn btn-primary" onclick="selectNav('agentbuilder', 'testdeploy-test')">Test AI agent</button>
+    </div>
+    <div class="ov-tracker">
+      <div class="ov-tracker__fill"></div>
+      <span class="ov-tracker__label">Current automation rate</span>
+      <span class="ov-tracker__pct">54%</span>
+      <span class="ov-tracker__goal">Goal <strong>82%</strong></span>
     </div>
   </div>
 
-  <section class="ab-ov-hero-banner" aria-label="Agent performance summary">
-    <div class="ab-ov-hero-bg" aria-hidden="true"></div>
-    <svg width="0" height="0" style="position:absolute">
-      <defs>
-        <linearGradient id="metricGradient" x1="100%" y1="0%" x2="0%" y2="0%">
-          <stop offset="12.02%" stop-color="#93BCDC"/>
-          <stop offset="88.94%" stop-color="#4C67D3"/>
-        </linearGradient>
-      </defs>
-    </svg>
-    <div class="ab-ov-hero-content">
-      <p class="ab-ov-hero-title" id="abOverviewHeroTitle">Chewie AI agent</p>
-      <p class="ab-ov-hero-desc" id="abOverviewHeroDesc">Chewie is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.</p>
-    </div>
-    <div class="ab-ov-hero-metrics">
-      <div class="ab-ov-hero-metric">
-        <div class="ab-ov-hero-metric-bg"></div>
-        <div class="ab-ov-hero-metric-ring">
-          <svg viewBox="0 0 112 112">
-            <circle class="ring-bg" cx="56" cy="56" r="46"/>
-            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="174" stroke="url(#metricGradient)"/>
-          </svg>
+  <section class="ov-health-section" aria-labelledby="ov-health-heading">
+    <h2 class="ab-ov-rec-h2" id="ov-health-heading">Agent health</h2>
+    <div class="ov-health-grid">
+      <div class="ov-health-card">
+        <div class="ov-health-card__top">
+          <div class="ov-health-card__icon"><img src="assets/health-icon-issues.png" alt="" aria-hidden="true"></div>
+          <span class="ov-health-card__title">Issues identified</span>
+          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
-        <span class="ab-ov-hero-metric-value">122</span>
-        <span class="ab-ov-hero-metric-label">Topics covered</span>
+        <div class="ov-health-card__bottom">
+          <span class="ov-health-card__value">0</span>
+          <span class="ov-health-card__sub">No issues identified</span>
+        </div>
       </div>
-      <div class="ab-ov-hero-metric">
-        <div class="ab-ov-hero-metric-bg"></div>
-        <div class="ab-ov-hero-metric-ring">
-          <svg viewBox="0 0 112 112">
-            <circle class="ring-bg" cx="56" cy="56" r="46"/>
-            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="106" stroke="url(#metricGradient)"/>
-          </svg>
+      <div class="ov-health-card">
+        <div class="ov-health-card__top">
+          <div class="ov-health-card__icon"><img src="assets/health-icon-content.png" alt="" aria-hidden="true"></div>
+          <span class="ov-health-card__title">Content gaps</span>
+          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
-        <span class="ab-ov-hero-metric-value">25<span>k</span></span>
-        <span class="ab-ov-hero-metric-label">Resolutions</span>
+        <div class="ov-health-card__bottom">
+          <span class="ov-health-card__value">8</span>
+          <span class="ov-health-card__sub">topics needing article/procedure creation</span>
+        </div>
       </div>
-      <div class="ab-ov-hero-metric">
-        <div class="ab-ov-hero-metric-bg"></div>
-        <div class="ab-ov-hero-metric-ring">
-          <svg viewBox="0 0 112 112">
-            <circle class="ring-bg" cx="56" cy="56" r="46"/>
-            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="68" stroke="url(#metricGradient)"/>
-          </svg>
+      <div class="ov-health-card">
+        <div class="ov-health-card__top">
+          <div class="ov-health-card__icon"><img src="assets/health-icon-ai.png" alt="" aria-hidden="true"></div>
+          <span class="ov-health-card__title">AI recommendations</span>
+          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
-        <span class="ab-ov-hero-metric-value">65<span>%</span></span>
-        <span class="ab-ov-hero-metric-label">Automation rate</span>
+        <div class="ov-health-card__bottom">
+          <span class="ov-health-card__value">11</span>
+          <span class="ov-health-card__sub">New recommendations for this Agent</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="ab-ov-issues-section" aria-labelledby="ab-ov-issues-heading">
-    <div class="ab-ov-rec-head">
-      <h2 class="ab-ov-rec-h2" id="ab-ov-issues-heading">Issues</h2>
-    </div>
-    <div class="ab-ov-issues-list">
-      <div class="ab-ov-issues-row">
-        <div class="ab-ov-issues-illu" aria-hidden="true">
-          <img class="ab-ov-issues-check" src="assets/icon-check.png" alt="">
-        </div>
-        <div class="ab-ov-issues-content">
-          <p class="ab-ov-issues-title">There is no active issues with your AI agent</p>
-          <p class="ab-ov-issues-desc">Your AI agent is in good health and performing as expected</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section class="ab-ov-rec-section" aria-labelledby="ab-ov-rec-heading">
     <div class="ab-ov-rec-head">
       <h2 class="ab-ov-rec-h2" id="ab-ov-rec-heading">Your recommendations</h2>
-      <a href="#" class="ab-ov-anchor" onclick="return false;">View all recommendations</a>
+      <a href="#" class="ab-ov-anchor" onclick="return false;">View all</a>
     </div>
     <div class="ab-ov-rec-list">
       <div class="ab-ov-rec-row">
         <div class="ab-ov-rec-main">
           <div class="ab-ov-rec-text">
-            <p class="ab-ov-rec-title">Change ticket status for intent: Unsolicited marketing</p>
-            <p class="ab-ov-rec-desc">Resolution time could improve</p>
+            <p class="ab-ov-rec-title">New automation topics identified</p>
+            <p class="ab-ov-rec-desc">Increase automation by 28% this quarter by addressing these topics</p>
           </div>
           <div class="ab-ov-rec-tags">
             <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.15 3.95L13 5.3l-3.1 2.25L10.9 12 8 9.5 5.1 12l.95-4.45L3 5.3l3.85-.35L8 1z"/></svg>Procedures</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
           </div>
         </div>
-        <a href="#" class="ab-ov-detail-link" onclick="selectNav('agentbuilder', 'agentbuilder-procedures'); return false;">View details<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg></a>
+        <button type="button" class="ov-start-btn" onclick="return false;">Start task ›</button>
       </div>
       <div class="ab-ov-rec-row">
         <div class="ab-ov-rec-main">
           <div class="ab-ov-rec-text">
             <p class="ab-ov-rec-title">Automate multi-step processes</p>
-            <p class="ab-ov-rec-desc">Create repeatable procedures or scripted replies for complex cases.</p>
+            <p class="ab-ov-rec-desc">Create repeatable procedures or scripted dialogues for complex cases.</p>
           </div>
           <div class="ab-ov-rec-tags">
             <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.15 3.95L13 5.3l-3.1 2.25L10.9 12 8 9.5 5.1 12l.95-4.45L3 5.3l3.85-.35L8 1z"/></svg>Procedures</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
           </div>
         </div>
-        <a href="#" class="ab-ov-detail-link" onclick="selectNav('agentbuilder', 'agentbuilder-procedures'); return false;">View details<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg></a>
+        <button type="button" class="ov-start-btn" onclick="selectNav('agentbuilder', 'agentbuilder-procedures')">Start task ›</button>
       </div>
       <div class="ab-ov-rec-row">
         <div class="ab-ov-rec-main">
@@ -6841,7 +6840,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
           </div>
         </div>
-        <a href="#" class="ab-ov-detail-link" onclick="selectNav('agentbuilder', 'agentbuilder-instructions'); return false;">View details<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg></a>
+        <button type="button" class="ov-start-btn" onclick="selectNav('agentbuilder', 'agentbuilder-instructions')">Start task ›</button>
       </div>
     </div>
   </section>

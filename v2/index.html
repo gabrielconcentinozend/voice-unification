@@ -3755,6 +3755,28 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-ov-action-link svg { width:12px; height:12px; flex-shrink:0; color:var(--fg-primary); }
 
+/* Automation tracker */
+.ov-tracker { position:relative; height:28px; border-radius:14px; background:#e4e8f6; overflow:hidden; margin-top:4px; }
+.ov-tracker__fill { position:absolute; left:0; top:0; height:100%; width:54%; background:linear-gradient(90deg, rgba(224,231,245,0) 19%, rgba(102,97,202,0.41) 89%); }
+.ov-tracker__label { position:absolute; left:20px; top:6px; font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
+.ov-tracker__pct { position:absolute; left:calc(54% - 28px); top:6px; font-size:12px; font-weight:600; line-height:16px; color:#000; }
+.ov-tracker__goal { position:absolute; right:20px; top:6px; font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
+/* Agent health cards */
+.ov-health-section { display:flex; flex-direction:column; gap:12px; }
+.ov-health-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.ov-health-card { background:#fff; border:1px solid #eae9e8; border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:24px; }
+.ov-health-card__top { display:flex; gap:12px; align-items:flex-start; }
+.ov-health-card__icon { width:32px; height:32px; flex-shrink:0; }
+.ov-health-card__icon img { width:32px; height:32px; display:block; }
+.ov-health-card__title { flex:1; font-size:14px; font-weight:600; color:#2f3130; line-height:20px; align-self:center; }
+.ov-health-card__info { width:16px; height:16px; flex-shrink:0; color:#8b8b8b; opacity:0.6; }
+.ov-health-card__bottom { display:flex; flex-direction:column; gap:8px; }
+.ov-health-card__value { font-size:26px; font-weight:600; color:#293239; line-height:32px; }
+.ov-health-card__sub { font-size:12px; color:#646864; line-height:16px; }
+/* Start task button */
+.ov-start-btn { background:#f5f5f2; border:none; border-radius:50px; padding:8px 12px; font-size:12px; font-weight:600; color:#42433e; cursor:pointer; white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:4px; }
+.ov-start-btn:hover { background:#ebebea; }
+
 /* Timeline */
 .timeline-item { display:flex; gap:12px; padding-bottom:20px; position:relative; }
 .timeline-item::before { content:''; position:absolute; left:15px; top:32px; bottom:0; width:1px; background:var(--border-subtle); }
@@ -7099,124 +7121,89 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="page-header">
     <div class="page-header-row">
       <div>
-        <h1 class="page-title">AI agent overview</h1>
-        <p class="page-desc ab-ov-page-desc">Your AI agent overview page provides all the information you need to optimize your Agents performance and data</p>
+        <h1 class="page-title">Chewie AI agent overview</h1>
+        <p class="page-desc ab-ov-page-desc">View and manage everything related to your AI agent</p>
       </div>
-      <button type="button" class="btn btn-primary" onclick="selectNav('testdeploy', 'testdeploy-test')">Test AI agent</button>
+    </div>
+    <div class="ov-tracker">
+      <div class="ov-tracker__fill"></div>
+      <span class="ov-tracker__label">Current automation rate</span>
+      <span class="ov-tracker__pct">54%</span>
+      <span class="ov-tracker__goal">Goal <strong>82%</strong></span>
     </div>
   </div>
 
-  <section class="ab-ov-hero-banner" aria-label="Agent performance summary">
-    <div class="ab-ov-hero-bg" aria-hidden="true"></div>
-    <svg width="0" height="0" style="position:absolute">
-      <defs>
-        <linearGradient id="metricGradient" x1="100%" y1="0%" x2="0%" y2="0%">
-          <stop offset="12.02%" stop-color="#93BCDC"/>
-          <stop offset="88.94%" stop-color="#4C67D3"/>
-        </linearGradient>
-      </defs>
-    </svg>
-    <div class="ab-ov-hero-content">
-      <p class="ab-ov-hero-title" id="abOverviewHeroTitle">Chewie AI agent</p>
-      <p class="ab-ov-hero-desc" id="abOverviewHeroDesc">Chewie is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.</p>
-    </div>
-    <div class="ab-ov-hero-metrics">
-      <div class="ab-ov-hero-metric">
-        <div class="ab-ov-hero-metric-bg"></div>
-        <div class="ab-ov-hero-metric-ring">
-          <svg viewBox="0 0 112 112">
-            <circle class="ring-bg" cx="56" cy="56" r="46"/>
-            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="174" stroke="url(#metricGradient)"/>
-          </svg>
+  <section class="ov-health-section" aria-labelledby="ov-health-heading">
+    <h2 class="ab-ov-rec-h2" id="ov-health-heading">Agent health</h2>
+    <div class="ov-health-grid">
+      <div class="ov-health-card">
+        <div class="ov-health-card__top">
+          <div class="ov-health-card__icon"><img src="../assets/health-icon-issues.png" alt="" aria-hidden="true"></div>
+          <span class="ov-health-card__title">Issues identified</span>
+          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
-        <span class="ab-ov-hero-metric-value">122</span>
-        <span class="ab-ov-hero-metric-label">Topics covered</span>
+        <div class="ov-health-card__bottom">
+          <span class="ov-health-card__value">0</span>
+          <span class="ov-health-card__sub">No issues identified</span>
+        </div>
       </div>
-      <div class="ab-ov-hero-metric">
-        <div class="ab-ov-hero-metric-bg"></div>
-        <div class="ab-ov-hero-metric-ring">
-          <svg viewBox="0 0 112 112">
-            <circle class="ring-bg" cx="56" cy="56" r="46"/>
-            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="106" stroke="url(#metricGradient)"/>
-          </svg>
+      <div class="ov-health-card">
+        <div class="ov-health-card__top">
+          <div class="ov-health-card__icon"><img src="../assets/health-icon-content.png" alt="" aria-hidden="true"></div>
+          <span class="ov-health-card__title">Content gaps</span>
+          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
-        <span class="ab-ov-hero-metric-value">25<span>k</span></span>
-        <span class="ab-ov-hero-metric-label">Resolutions</span>
+        <div class="ov-health-card__bottom">
+          <span class="ov-health-card__value">8</span>
+          <span class="ov-health-card__sub">topics needing article/procedure creation</span>
+        </div>
       </div>
-      <div class="ab-ov-hero-metric">
-        <div class="ab-ov-hero-metric-bg"></div>
-        <div class="ab-ov-hero-metric-ring">
-          <svg viewBox="0 0 112 112">
-            <circle class="ring-bg" cx="56" cy="56" r="46"/>
-            <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dashoffset="68" stroke="url(#metricGradient)"/>
-          </svg>
+      <div class="ov-health-card">
+        <div class="ov-health-card__top">
+          <div class="ov-health-card__icon"><img src="../assets/health-icon-ai.png" alt="" aria-hidden="true"></div>
+          <span class="ov-health-card__title">AI recommendations</span>
+          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
-        <span class="ab-ov-hero-metric-value">65<span>%</span></span>
-        <span class="ab-ov-hero-metric-label">Automation rate</span>
+        <div class="ov-health-card__bottom">
+          <span class="ov-health-card__value">11</span>
+          <span class="ov-health-card__sub">New recommendations for this Agent</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="ab-ov-stats-section" aria-labelledby="ab-ov-stats-heading">
-    <h2 class="ab-ov-stats-heading" id="ab-ov-stats-heading">Overview</h2>
-    <div class="ab-ov-stats-grid">
-      <a href="#" class="ab-ov-stat-card" onclick="return false;">
-        <div class="ab-ov-stat-number">0</div>
-        <div class="ab-ov-stat-text">
-          <p class="ab-ov-stat-label">Issues</p>
-          <p class="ab-ov-stat-sub">No issues identified</p>
-        </div>
-      </a>
-      <a href="#" class="ab-ov-stat-card" onclick="openRecommendationsPanel(); return false;">
-        <div class="ab-ov-stat-number">12</div>
-        <div class="ab-ov-stat-text">
-          <p class="ab-ov-stat-label">Recommendations</p>
-          <p class="ab-ov-stat-sub">View tasks</p>
-        </div>
-      </a>
-      <a href="#" class="ab-ov-stat-card" onclick="return false;">
-        <div class="ab-ov-stat-number">32</div>
-        <div class="ab-ov-stat-text">
-          <p class="ab-ov-stat-label">Completed tasks</p>
-          <p class="ab-ov-stat-sub">View tasks</p>
-        </div>
-      </a>
-    </div>
-  </section>
 
   <section class="ab-ov-rec-section" aria-labelledby="ab-ov-rec-heading">
     <div class="ab-ov-rec-head">
-      <h2 class="ab-ov-rec-h2" id="ab-ov-rec-heading">Top recommendations</h2>
-      <a href="#" class="ab-ov-anchor" onclick="openRecommendationsPanel(); return false;">View more</a>
+      <h2 class="ab-ov-rec-h2" id="ab-ov-rec-heading">Your recommendations</h2>
+      <a href="#" class="ab-ov-anchor" onclick="return false;">View all</a>
     </div>
     <div class="ab-ov-rec-list">
       <div class="ab-ov-rec-row">
         <div class="ab-ov-rec-main">
           <div class="ab-ov-rec-text">
-            <p class="ab-ov-rec-title">Change ticket status for intent: Unsolicited marketing</p>
-            <p class="ab-ov-rec-desc">Resolution time could improve</p>
+            <p class="ab-ov-rec-title">New automation topics identified</p>
+            <p class="ab-ov-rec-desc">Increase automation by 28% this quarter by addressing these topics</p>
           </div>
           <div class="ab-ov-rec-tags">
-            <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.00012 1C6.77859 1 5.77631 1.93863 5.67516 3.13397C4.08368 3.80345 2.84246 5.13859 2.29906 6.79187C2.18409 7.14167 2.37444 7.5184 2.72423 7.6334C3.07401 7.74833 3.45076 7.558 3.56572 7.2082C3.96139 6.00443 4.83468 5.01604 5.96071 4.46793C6.35939 5.18301 7.12326 5.66667 8.00012 5.66667C9.28879 5.66667 10.3335 4.622 10.3335 3.33333C10.3335 2.04467 9.28879 1 8.00012 1Z"/><path d="M12.5252 4.72658C12.2833 4.449 11.8622 4.42006 11.5846 4.66195C11.307 4.90384 11.2781 5.32495 11.52 5.60254C12.2347 6.42273 12.6668 7.49344 12.6668 8.66677C12.6668 8.77897 12.6629 8.89017 12.6551 9.00024C11.8355 8.98677 11.0332 9.40657 10.5942 10.1668C9.94995 11.2827 10.3323 12.7096 11.4482 13.3538C12.5641 13.9981 13.9909 13.6158 14.6352 12.4999C15.2452 11.4434 14.9349 10.108 13.953 9.42217C13.9841 9.1745 14.0001 8.92237 14.0001 8.66677C14.0001 7.1593 13.4434 5.78028 12.5252 4.72658Z"/><path d="M5.40081 10.1667C4.75655 9.05087 3.32967 8.66854 2.21379 9.3128C1.09791 9.95707 0.715581 11.3839 1.35983 12.4998C1.97081 13.558 3.28563 13.9565 4.37157 13.4454C5.37905 14.2114 6.63709 14.6667 8.00013 14.6667C8.3838 14.6667 8.75967 14.6305 9.12433 14.5614C9.48607 14.4927 9.72373 14.1439 9.65507 13.7821C9.58647 13.4204 9.2376 13.1828 8.87587 13.2514C8.59273 13.3051 8.30007 13.3333 8.00013 13.3333C7.02967 13.3333 6.12937 13.0377 5.38296 12.531C5.80229 11.8284 5.83896 10.9257 5.40081 10.1667Z"/></svg>Procedures</span>
+            <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.15 3.95L13 5.3l-3.1 2.25L10.9 12 8 9.5 5.1 12l.95-4.45L3 5.3l3.85-.35L8 1z"/></svg>Procedures</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
-            <span class="ab-ov-tag ab-ov-tag--ar">+4% AR</span>
           </div>
         </div>
-        <a href="#" class="ab-ov-detail-link" onclick="selectNav('train', 'agentbuilder-procedures'); return false;">View details<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg></a>
+        <button type="button" class="ov-start-btn" onclick="return false;">Start task ›</button>
       </div>
       <div class="ab-ov-rec-row">
         <div class="ab-ov-rec-main">
           <div class="ab-ov-rec-text">
             <p class="ab-ov-rec-title">Automate multi-step processes</p>
-            <p class="ab-ov-rec-desc">Create repeatable procedures or scripted replies for complex cases.</p>
+            <p class="ab-ov-rec-desc">Create repeatable procedures or scripted dialogues for complex cases.</p>
           </div>
           <div class="ab-ov-rec-tags">
-            <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.00012 1C6.77859 1 5.77631 1.93863 5.67516 3.13397C4.08368 3.80345 2.84246 5.13859 2.29906 6.79187C2.18409 7.14167 2.37444 7.5184 2.72423 7.6334C3.07401 7.74833 3.45076 7.558 3.56572 7.2082C3.96139 6.00443 4.83468 5.01604 5.96071 4.46793C6.35939 5.18301 7.12326 5.66667 8.00012 5.66667C9.28879 5.66667 10.3335 4.622 10.3335 3.33333C10.3335 2.04467 9.28879 1 8.00012 1Z"/><path d="M12.5252 4.72658C12.2833 4.449 11.8622 4.42006 11.5846 4.66195C11.307 4.90384 11.2781 5.32495 11.52 5.60254C12.2347 6.42273 12.6668 7.49344 12.6668 8.66677C12.6668 8.77897 12.6629 8.89017 12.6551 9.00024C11.8355 8.98677 11.0332 9.40657 10.5942 10.1668C9.94995 11.2827 10.3323 12.7096 11.4482 13.3538C12.5641 13.9981 13.9909 13.6158 14.6352 12.4999C15.2452 11.4434 14.9349 10.108 13.953 9.42217C13.9841 9.1745 14.0001 8.92237 14.0001 8.66677C14.0001 7.1593 13.4434 5.78028 12.5252 4.72658Z"/><path d="M5.40081 10.1667C4.75655 9.05087 3.32967 8.66854 2.21379 9.3128C1.09791 9.95707 0.715581 11.3839 1.35983 12.4998C1.97081 13.558 3.28563 13.9565 4.37157 13.4454C5.37905 14.2114 6.63709 14.6667 8.00013 14.6667C8.3838 14.6667 8.75967 14.6305 9.12433 14.5614C9.48607 14.4927 9.72373 14.1439 9.65507 13.7821C9.58647 13.4204 9.2376 13.1828 8.87587 13.2514C8.59273 13.3051 8.30007 13.3333 8.00013 13.3333C7.02967 13.3333 6.12937 13.0377 5.38296 12.531C5.80229 11.8284 5.83896 10.9257 5.40081 10.1667Z"/></svg>Procedures</span>
+            <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.15 3.95L13 5.3l-3.1 2.25L10.9 12 8 9.5 5.1 12l.95-4.45L3 5.3l3.85-.35L8 1z"/></svg>Procedures</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
-            <span class="ab-ov-tag ab-ov-tag--ar">+4% AR</span>
           </div>
         </div>
-        <a href="#" class="ab-ov-detail-link" onclick="selectNav('train', 'agentbuilder-procedures'); return false;">View details<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg></a>
+        <button type="button" class="ov-start-btn" onclick="selectNav('train', 'agentbuilder-procedures')">Start task ›</button>
       </div>
       <div class="ab-ov-rec-row">
         <div class="ab-ov-rec-main">
@@ -7225,12 +7212,11 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <p class="ab-ov-rec-desc">Instruct your AI agent to follow specific rules when responding.</p>
           </div>
           <div class="ab-ov-rec-tags">
-            <span class="ab-ov-tag ab-ov-tag--inst"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.17128 1.9998H4.60732C4.2559 1.99979 3.9527 1.99978 3.703 2.02018C3.43943 2.04172 3.17728 2.08926 2.92503 2.21779C2.54871 2.40954 2.24274 2.7155 2.051 3.09182C1.92247 3.34407 1.87492 3.60622 1.85339 3.86978C1.83299 4.11948 1.833 4.42264 1.83301 4.77405V11.2255C1.833 11.5769 1.83299 11.8801 1.85339 12.1298C1.87492 12.3934 1.92247 12.6555 2.051 12.9078C2.24274 13.2841 2.54871 13.59 2.92503 13.7818C3.17728 13.9104 3.43943 13.9579 3.703 13.9794C3.9527 13.9998 4.25588 13.9998 4.6073 13.9998H11.0587C11.4101 13.9998 11.7133 13.9998 11.963 13.9794C12.2266 13.9579 12.4887 13.9104 12.741 13.7818C13.1173 13.59 13.4233 13.2841 13.615 12.9078C13.7435 12.6555 13.7911 12.3934 13.8126 12.1298C13.833 11.8801 13.833 11.5769 13.833 11.2255V6.9949L12.0805 8.74737C11.7055 9.12244 11.1968 9.3331 10.6663 9.3331H8.66634C7.56174 9.3331 6.66634 8.4377 6.66634 7.3331V5.33313C6.66634 4.8027 6.87708 4.29399 7.25214 3.91892L9.17128 1.9998Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.1377 2.74734C12.8774 2.487 12.4553 2.487 12.1949 2.74734L9.33301 5.60928V6.66646H10.3902L13.2521 3.80454C13.5125 3.54418 13.5125 3.12208 13.2521 2.86172L13.1377 2.74734ZM11.2521 1.80454C12.0332 1.02349 13.2995 1.02348 14.0805 1.80454L14.1949 1.91892C14.976 2.69996 14.976 3.9663 14.1949 4.74734L11.1377 7.8045C11.0127 7.92957 10.8431 7.99977 10.6663 7.99977H8.66634C8.29814 7.99977 7.99968 7.7013 7.99968 7.3331V5.33313C7.99968 5.15632 8.06994 4.98675 8.19494 4.86173L11.2521 1.80454Z"/></svg>Instructions</span>
+            <span class="ab-ov-tag ab-ov-tag--inst"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10 2H5a1 1 0 00-1 1v9.25a.75.75 0 001.5 0V11h4.25L13 8.25V3a1 1 0 00-1-1zm-.5 6h-4V3.5h4V8zm1-1.19V3.31l2.13 2.5H10.5zM4 13.5h6v1H4v-1z"/></svg>Instructions</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
-            <span class="ab-ov-tag ab-ov-tag--ar">+4% AR</span>
           </div>
         </div>
-        <a href="#" class="ab-ov-detail-link" onclick="selectNav('train', 'agentbuilder-instructions'); return false;">View details<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 010-1.06z"/></svg></a>
+        <button type="button" class="ov-start-btn" onclick="selectNav('train', 'agentbuilder-instructions')">Start task ›</button>
       </div>
     </div>
   </section>
@@ -7266,11 +7252,11 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px"><path d="M0 8C0 3.58172 3.58172 0 8 0H24C28.4183 0 32 3.58172 32 8V24C32 28.4183 28.4183 32 24 32H8C3.58172 32 0 28.4183 0 24V8Z" fill="#E7E9F8"/><path d="M16.6681 9.33301L16.6801 9.33367L16.6908 9.33434L16.7461 9.33767L16.7535 9.33901H16.7608L16.7861 9.34501L16.8208 9.35034L16.8315 9.35434L16.8388 9.35501L16.8581 9.36234L16.8928 9.37167L16.9055 9.37767L16.9155 9.38034L16.9341 9.38967L16.9608 9.40101L16.9748 9.40901L16.9895 9.41567L17.0048 9.42567L17.0255 9.43701L17.0481 9.45301L17.0601 9.46034L17.0688 9.46834L17.0848 9.47967L17.1101 9.50234L17.1248 9.51367L17.1301 9.52034L17.1395 9.52834L17.1635 9.55567L17.1808 9.57367L17.1848 9.57967C17.2648 9.67767 17.3155 9.79434 17.3301 9.92167L17.3308 9.92967L17.3321 9.95701L17.3348 9.99967V13.9997H20.6681C20.785 13.9996 20.8998 14.0303 21.001 14.0886C21.1023 14.147 21.1864 14.2309 21.245 14.3319C21.3036 14.433 21.3347 14.5477 21.335 14.6646C21.3353 14.7814 21.3049 14.8963 21.2468 14.9977L21.2068 15.0583L15.8735 22.3917C15.4948 22.9137 14.6681 22.645 14.6681 21.9997V17.9997H11.3348C11.218 17.9997 11.1032 17.969 11.0019 17.9107C10.9007 17.8524 10.8165 17.7685 10.7579 17.6674C10.6993 17.5663 10.6683 17.4516 10.668 17.3348C10.6677 17.2179 10.6981 17.1031 10.7561 17.0017L10.7961 16.941L16.1295 9.60767L16.1361 9.59901L16.1481 9.58301L16.1701 9.55767L16.1821 9.54301L16.1881 9.53767L16.1968 9.52834L16.2235 9.50434L16.2421 9.48701L16.2475 9.48301C16.3256 9.41906 16.4172 9.3737 16.5155 9.35034L16.5228 9.34967L16.5408 9.34634L16.5901 9.33767L16.5975 9.33701L16.6248 9.33567L16.6681 9.33301Z" fill="#293239"/></svg>
         </div>
         <div class="ab-ov-action-body">
-          <p class="ab-ov-action-title">Add instructions</p>
-          <p class="ab-ov-action-desc">Add instructions to tailor the outcome of Agent responses.</p>
+          <p class="ab-ov-action-title">Add actions</p>
+          <p class="ab-ov-action-desc">New action flows available in library</p>
         </div>
-        <button type="button" class="ab-ov-action-link" onclick="selectNav('expand', 'skills-actions')">
-          Go to connected actions
+        <button type="button" class="ab-ov-action-link" onclick="selectNav('tools', 'skills-actions')">
+          Go to action flows
           <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 2h5v1H3.707l3.147 3.146-.708.708L3 3.707V7H2V2zm7 3V9H4V8h4V5h1z"/></svg>
         </button>
       </div>
