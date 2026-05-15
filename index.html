@@ -3415,11 +3415,13 @@ body.logs-shell-compact .subnav.open {
 .ab-ov-action-link svg { width:12px; height:12px; flex-shrink:0; color:var(--fg-primary); }
 
 /* Automation tracker */
-.ov-tracker { position:relative; height:28px; border-radius:10px; background:rgba(175,142,199,0.16); overflow:hidden; margin-top:4px; }
-.ov-tracker__fill { position:absolute; left:0; top:0; height:100%; width:58%; background:linear-gradient(90deg, rgba(255,255,255,0) 19%, rgba(175,142,199,0.56) 100%); border-right:1px solid rgba(0,0,0,0.09); }
-.ov-tracker__label { position:absolute; left:20px; top:6px; font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
-.ov-tracker__pct { position:absolute; left:calc(58% - 28px); top:6px; font-size:12px; font-weight:600; line-height:16px; color:#000; }
-.ov-tracker__goal { position:absolute; right:20px; top:6px; font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
+.ov-tracker { position:relative; height:36px; border-radius:12px; background:rgba(175,142,199,0.16); overflow:hidden; margin-top:20px; }
+.ov-tracker__fill { position:absolute; left:0; top:0; height:100%; width:0; background:linear-gradient(90deg, rgba(255,255,255,0) 19%, rgba(175,142,199,0.56) 100%); border-right:1px solid rgba(0,0,0,0.09); animation:ovTrackerFill 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s forwards; }
+.ov-tracker__label { position:absolute; left:20px; top:50%; transform:translateY(-50%); font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
+.ov-tracker__pct { position:absolute; left:calc(58% - 28px); top:50%; transform:translateY(-50%); font-size:12px; font-weight:600; line-height:16px; color:#000; opacity:0; animation:ovTrackerPct 0.3s ease-out 1.5s forwards; }
+.ov-tracker__goal { position:absolute; right:20px; top:50%; transform:translateY(-50%); font-size:12px; line-height:16px; color:#000; white-space:nowrap; }
+@keyframes ovTrackerFill { from { width:0; } to { width:58%; } }
+@keyframes ovTrackerPct { to { opacity:1; } }
 /* Agent health cards */
 .ov-health-section { display:flex; flex-direction:column; gap:12px; }
 .ov-health-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
