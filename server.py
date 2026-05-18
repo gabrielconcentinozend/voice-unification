@@ -18,6 +18,13 @@ CONFLUENCE_PAGE_ID   = '8358298619'
 CONFLUENCE_BASE      = 'https://zendesk.atlassian.net'
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Disable browser caching so edits are always reflected on refresh
+        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        self.send_header('Pragma', 'no-cache')
+        self.send_header('Expires', '0')
+        super().end_headers()
+
     def confluence_request(self, url, method='GET', data=None):
         credentials = base64.b64encode(f'{CONFLUENCE_EMAIL}:{CONFLUENCE_API_TOKEN}'.encode()).decode()
         req = urllib.request.Request(url, data=data, method=method)
