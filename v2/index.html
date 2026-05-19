@@ -641,7 +641,7 @@ body.logs-shell-compact .subnav.open {
 }
 .sticky-page-header__title {
   font-family:var(--font-display);
-  font-size:28px;
+  font-size:24px;
   font-weight:400;
   line-height:28px;
   letter-spacing:0.352px;
@@ -3391,7 +3391,7 @@ body.logs-shell-compact .subnav.open {
   width:32px;
   height:32px;
   border-radius:50%;
-  border:1px solid var(--border-primary, #1f73b7);
+  border:1px solid #E8EAEC;
   background:transparent;
   display:inline-flex;
   align-items:center;
@@ -3399,9 +3399,9 @@ body.logs-shell-compact .subnav.open {
   cursor:pointer;
   padding:0;
   flex-shrink:0;
-  color:#1f73b7;
+  color:#293239;
 }
-.ab-test-refresh-circle:hover { background:rgba(31,115,183,0.06); }
+.ab-test-refresh-circle:hover { background:rgba(0,0,0,0.04); }
 .ab-test-refresh-circle svg { width:32px; height:32px; }
 
 /* Refresh icon button with border */
@@ -3419,13 +3419,13 @@ body.logs-shell-compact .subnav.open {
 .ab-test-runsim-btn {
   height:32px; padding:0 12px;
   border-radius:4px;
-  background:var(--fg-primary, #1f73b7);
+  background:#2F3130;
   border:none;
   font-family:system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size:12px; font-weight:500;
   line-height:20px; color:#fff;
   cursor:pointer; white-space:nowrap;
 }
-.ab-test-runsim-btn:hover { background:#185ea0; }
+.ab-test-runsim-btn:hover { background:#1a1c1b; }
 
 @media (max-width: 960px) {
   .ab-test-shell {
@@ -4088,7 +4088,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 /* ─── Analyse section layouts ─── */
 .btn-export-csv {
   padding:6px 14px; border-radius:60px; border:none;
-  background:var(--bg-primary-emphasis); color:#fff; font-size:12px; font-weight:400;
+  background:#2F3130; color:#fff; font-size:12px; font-weight:400;
   cursor:pointer; font-family:var(--font);
 }
 .btn-export-csv:hover { filter:brightness(1.08); }
@@ -7812,7 +7812,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <h1 class="ab-test-main__title">New conversation</h1>
       <div class="ab-test-main__toolbar">
         <button type="button" class="ab-test-refresh-circle" aria-label="Refresh conversation" title="Refresh" style="border:none;padding:0;width:32px;height:32px;background:transparent;">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="31" height="31" rx="15.5" stroke="#1F73B7"/><path d="M20.125 10C19.9179 10 19.75 10.1679 19.75 10.375V12.3198C18.7601 11.3312 17.4308 10.75 16 10.75C13.0929 10.75 10.75 13.0929 10.75 16C10.75 18.9071 13.0929 21.25 16 21.25C17.6277 21.25 19.1045 20.5009 20.1178 19.2343C20.2472 19.0725 20.221 18.8366 20.0593 18.7072C19.8975 18.5778 19.6616 18.604 19.5322 18.7657C18.6577 19.8589 17.3937 20.5 16 20.5C13.5071 20.5 11.5 18.4929 11.5 16C11.5 13.5071 13.5071 11.5 16 11.5C17.2961 11.5 18.4972 12.0572 19.3635 13H17.125C16.9179 13 16.75 13.1679 16.75 13.375C16.75 13.5821 16.9179 13.75 17.125 13.75H19.75C20.1821 13.75 20.5 13.4321 20.5 13V10.375C20.5 10.1679 20.3321 10 20.125 10Z" fill="#1F73B7"/></svg>
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20.125 10C19.9179 10 19.75 10.1679 19.75 10.375V12.3198C18.7601 11.3312 17.4308 10.75 16 10.75C13.0929 10.75 10.75 13.0929 10.75 16C10.75 18.9071 13.0929 21.25 16 21.25C17.6277 21.25 19.1045 20.5009 20.1178 19.2343C20.2472 19.0725 20.221 18.8366 20.0593 18.7072C19.8975 18.5778 19.6616 18.604 19.5322 18.7657C18.6577 19.8589 17.3937 20.5 16 20.5C13.5071 20.5 11.5 18.4929 11.5 16C11.5 13.5071 13.5071 11.5 16 11.5C17.2961 11.5 18.4972 12.0572 19.3635 13H17.125C16.9179 13 16.75 13.1679 16.75 13.375C16.75 13.5821 16.9179 13.75 17.125 13.75H19.75C20.1821 13.75 20.5 13.4321 20.5 13V10.375C20.5 10.1679 20.3321 10 20.125 10Z" fill="#293239"/></svg>
         </button>
         <button type="button" class="ab-test-lang-btn" aria-haspopup="listbox" aria-expanded="false">
           <span>English</span>
