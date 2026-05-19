@@ -573,6 +573,7 @@ body.logs-shell-compact .subnav.open {
   display:flex; flex-direction:column; overflow:hidden;
   background:var(--bg-default);
   border-radius:24px;
+  margin-bottom:8px;
   /* Shadow on .main (not .content): parent overflow:hidden clips child box-shadows */
   box-shadow:var(--shadow-xs);
   position:relative; z-index:10;
@@ -7407,7 +7408,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 <div class="page" id="page-agentbuilder-overview">
 <div class="ab-ov-layout">
   <section class="ov-tracker-section">
-    <h2 class="ov-tracker-section__heading">Track your progress</h2>
+    <h2 class="ov-tracker-section__heading">Track your automation goal</h2>
     <div class="ov-tracker">
       <div class="ov-tracker__fill"></div>
       <span class="ov-tracker__label">Current automation rate</span>
@@ -8920,9 +8921,13 @@ function openWidgetPreviewPanel() {
 }
 function closeWidgetPreviewPanel() {
   var panel = document.getElementById('widgetPreviewPanel');
+  if (!panel || !panel.classList.contains('open')) return;
   panel.classList.remove('animate-content');
-  document.querySelector('.body').classList.remove('panel-open');
   panel.classList.remove('open');
+  var recPanel = document.getElementById('recommendationsPanel');
+  if (!recPanel || !recPanel.classList.contains('open')) {
+    document.querySelector('.body').classList.remove('panel-open');
+  }
 }
 
 function openRecommendationsPanel() {
