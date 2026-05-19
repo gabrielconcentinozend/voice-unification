@@ -4810,10 +4810,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   color:var(--fg-subtle);
 }
 .chb-toggle {
-  width:52px; height:24px; border-radius:80px; background:#c2c8cc;
+  width:52px; height:24px; border-radius:80px; background:#e1e1e1;
   position:relative; cursor:pointer; transition:background 0.2s;
 }
-.chb-toggle.on { background:#4f9ed7; }
+.chb-toggle.on { background:#859AD2; }
 .chb-toggle::after {
   content:''; position:absolute; width:20px; height:20px;
   background:white; border-radius:50%; top:2px; left:2px;
@@ -6450,7 +6450,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="chb-main">
       <div class="chb-section-header">
         <p class="chb-section-title">Messaging behavior</p>
-        <button class="btn btn-basic btn-sm" onclick="openWidgetPreviewPanel()">Edit messaging widget</button>
+        <button class="btn btn-basic btn-sm" onclick="openWidgetPreviewPanel()">Edit messaging widget <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
       </div>
       
       <div class="chb-card">
@@ -7421,7 +7421,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <section class="ab-ov-rec-section" aria-labelledby="ab-ov-rec-heading">
     <div class="ab-ov-rec-head">
       <h2 class="ab-ov-rec-h2" id="ab-ov-rec-heading">Agent recommendations</h2>
-      <a href="#" class="ab-ov-anchor" onclick="return false;">View all</a>
+      <a href="#" class="ab-ov-anchor" onclick="openRecommendationsForCurrentAgent(); return false;">View all</a>
     </div>
     <div class="ab-ov-rec-list">
       <div class="ab-ov-rec-row">
@@ -7570,6 +7570,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 <div class="page" id="page-skills-segments"><div class="page-header"><h1 class="page-title">Segments</h1><p class="page-desc">Select the knowledge sources AI agents will search and set filter criteria to narrow down the results.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No segments in sight</p><p class="zero-state__desc">Create a segment to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create segment <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
 <div class="page" id="page-skills-entities"><div class="page-header"><h1 class="page-title">Entities</h1><p class="page-desc">Define and manage custom entities that your agent can extract from conversations.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No entities yet</p><p class="zero-state__desc">Create an entity to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create entity <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
+
+<div class="page" id="page-testdeploy-simulation"><div class="page-header"><h1 class="page-title">Simulation tests</h1><p class="page-desc">Run scenario-based simulations against your AI agent to validate behaviour at scale.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No simulations yet</p><p class="zero-state__desc">Create a simulation test to evaluate how your agent handles common scenarios</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create simulation <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
 <div class="page" id="page-testdeploy-test">
 <div class="ab-test-shell">
@@ -7973,6 +7975,7 @@ const NAV = {
     ]},
     { label: 'Test', pages: [
       { id: 'testdeploy-test',            label: 'Test AI agent' },
+      { id: 'testdeploy-simulation',      label: 'Simulation tests' },
     ]},
     { label: 'Deploy', pages: [
       { id: 'deploy-connect-channels',    label: 'Channel connection' },
@@ -8331,6 +8334,7 @@ const PAGE_HEADER_CONFIG = {
   'deploy-changelog': { title: 'Change Log', showBrand: true },
   'deploy-connect-channels': { title: 'Channel connection', showBrand: true, cta: { label: 'Edit', primary: false } },
   'testdeploy-test': { title: 'Test AI agent', showBrand: true, cta: { label: 'Run simulation', primary: true } },
+  'testdeploy-simulation': { title: 'Simulation tests', showBrand: true },
   'settings-general': { title: 'General settings', showBrand: false },
   'settings-account': { title: 'Account', showBrand: false },
   'settings-users': { title: 'Manage Users', showBrand: false, cta: { label: '+ Invite user', primary: true } },
@@ -8460,6 +8464,19 @@ function showPage(id) {
 
 function enterAgent(name) {
   selectNav('agentbuilder');
+}
+
+function openRecommendationsForCurrentAgent() {
+  if (typeof openRecommendationsPanel === 'function') openRecommendationsPanel();
+  setTimeout(function() {
+    var items = document.querySelectorAll('#recommendationsPanel .rec-dropdown__item, #recommendationsPanel .recommendations-panel__menu-item');
+    for (var i = 0; i < items.length; i++) {
+      if ((items[i].textContent || '').trim().toLowerCase() === 'chewie') {
+        items[i].click();
+        break;
+      }
+    }
+  }, 60);
 }
 
 function toggleOverflowMenu(btn) {

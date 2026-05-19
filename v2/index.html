@@ -7544,7 +7544,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <section class="ab-ov-rec-section" aria-labelledby="ab-ov-rec-heading">
     <div class="ab-ov-rec-head">
       <h2 class="ab-ov-rec-h2" id="ab-ov-rec-heading">Agent recommendations</h2>
-      <a href="#" class="ab-ov-anchor" onclick="return false;">View all</a>
+      <a href="#" class="ab-ov-anchor" onclick="openRecommendationsForCurrentAgent(); return false;">View all</a>
     </div>
     <div class="ab-ov-rec-list">
       <div class="ab-ov-rec-row">
@@ -8766,6 +8766,19 @@ function showPage(id) {
 
 function enterAgent(name) {
   selectNav('train');
+}
+
+function openRecommendationsForCurrentAgent() {
+  if (typeof openRecommendationsPanel === 'function') openRecommendationsPanel();
+  setTimeout(function() {
+    var items = document.querySelectorAll('#recommendationsPanel .rec-dropdown__item, #recommendationsPanel .recommendations-panel__menu-item');
+    for (var i = 0; i < items.length; i++) {
+      if ((items[i].textContent || '').trim().toLowerCase() === 'chewie') {
+        items[i].click();
+        break;
+      }
+    }
+  }, 60);
 }
 
 document.querySelectorAll('.tab-item').forEach(tab => {
