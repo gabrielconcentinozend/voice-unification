@@ -333,7 +333,7 @@ body.logs-shell-compact .subnav.open {
   display:flex; flex-direction:column;
 }
 .subnav.open { width:var(--subnav-w); }
-.subnav-inner { width:var(--subnav-w); padding:8px; display:flex; flex-direction:column; height:100%; overflow-y:auto; }
+.subnav-inner { width:var(--subnav-w); padding:8px; display:flex; flex-direction:column; height:100%; overflow-y:auto; background:var(--nav-bg); }
 .subnav-inner::-webkit-scrollbar { width:4px; }
 .subnav-inner::-webkit-scrollbar-thumb { background:rgba(92,105,112,0.2); border-radius:4px; }
 .subnav-heading {
@@ -1504,7 +1504,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-agentbuilder-identity .tov-card:hover { border-color:#d8dcde; }
 #page-agentbuilder-identity .tov-card.selected {
-  border-color:rgba(239, 236, 248, 1); box-shadow:0 0 0 1px var(--fg-primary);
+  border-color:#000;
 }
 #page-agentbuilder-identity .tov-card-icon {
   width:24px; height:24px; flex-shrink:0;
@@ -1581,7 +1581,7 @@ body.logs-shell-compact .subnav.open {
 }
 .lang-info-icon svg { width:20px; height:20px; flex-shrink:0; }
 .lang-info-text { flex:1; font-size:14px; line-height:20px; letter-spacing:-0.154px; color:#293239; }
-.lang-info-text a { color:#1f73b7; text-decoration:none; }
+.lang-info-text a { color:var(--fg-default); text-decoration:underline; }
 .lang-info-text a:hover { text-decoration:underline; }
 .lang-section { display:flex; flex-direction:column; gap:12px; }
 .lang-section-title {
@@ -1693,7 +1693,7 @@ body.logs-shell-compact .subnav.open {
   cursor:default; font-family:inherit;
 }
 #page-skills-actions .ca-page-btn--current {
-  background:rgba(31,115,183,0.08);
+  background:rgba(130,91,180,0.08);
   color:var(--fg-default); font-weight:600;
 }
 #page-settings-general .gs-mode-block { margin-top:32px; }
@@ -5454,7 +5454,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 <!-- ═══ STICKY PAGE HEADER ═══ -->
 <header class="sticky-page-header" id="stickyPageHeader">
   <div style="display:flex;align-items:center">
-    <h1 class="sticky-page-header__title" id="stickyHeaderTitle">Welcome back</h1>
+    <h1 class="sticky-page-header__title" id="stickyHeaderTitle">Welcome back, Caroline</h1>
     <span class="sticky-page-header__brand" id="stickyHeaderBrand">All</span>
   </div>
   <div class="sticky-page-header__cta" id="stickyHeaderCta"></div>
@@ -5465,7 +5465,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="page-header">
     <div class="page-header-row">
       <div>
-        <h1 class="page-title">Welcome back</h1>
+        <h1 class="page-title">Welcome back, Caroline</h1>
         <p class="page-desc">Create and manage your AI agents and track performance. <a href="#">Learn about AI agents ↗</a></p>
       </div>
     </div>
@@ -7090,7 +7090,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         You can only add automatic translations for languages that are activated on your Zendesk account.<br>
         Go to <a href="#">account settings <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="vertical-align:middle;margin-left:2px"><path d="M9 6.5V9.5C9 10.0523 8.55228 10.5 8 10.5H2.5C1.94772 10.5 1.5 10.0523 1.5 9.5V4C1.5 3.44772 1.94772 3 2.5 3H5.5M7.5 1.5H10.5V4.5M10.5 1.5L5.5 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a> to manage and then sync changes.
       </div>
-      <button class="btn btn-outline btn-sm">Sync <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button>
+      <button class="btn btn-primary btn-sm">Sync <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:4px"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button>
     </div>
     <div class="lang-section">
       <div>
