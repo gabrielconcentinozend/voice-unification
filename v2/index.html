@@ -21,7 +21,7 @@
   --bg-success-emphasis: #037f52;
   --bg-emphasis: #5c6970;
   --nav-bg: #F6F5F4;
-  --nav-active-bg: #293239;
+  --nav-active-bg: #2F3130;
   --nav-active-fg: #fff;
   --border-default: #d8dcde;
   --border-subtle: #e8eaec;
@@ -70,10 +70,10 @@
   --table-group-row-bg: rgba(255, 255, 255, 0.8);
   --table-row-hover-bg: rgba(224, 217, 240, 0.3);
   --ease-interactive: 0.18s ease;
-  /* Tip / promo banners — Figma 17616:10210 (sesame surface) */
-  --banner-promo-surface: rgba(248, 249, 249, 1);
-  --banner-promo-border: #e5e5e2;
-  --banner-promo-illu-bg: #e5e5e2;
+  /* Tip / promo banners — Figma 272:26924 (lavender gradient) */
+  --banner-promo-surface: linear-gradient(263.79deg, rgba(224, 217, 240, 0.7) 9.55%, #f6f4f8 52.85%);
+  --banner-promo-border: rgba(175, 142, 199, 0.16);
+  --banner-promo-illu-bg: #e2dbed;
   /* Insight donut — home metrics (Figma 17441:89427) */
   --insight-ring-track: #e8eaec;
   --insight-ring-size: 32px;
@@ -89,7 +89,7 @@
 html {
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #F6F5F4 75%, #EAE8E7 100%);
+  background: #F7F7F7;
 }
 body {
   margin: 0;
@@ -99,7 +99,7 @@ body {
   font-size: 14px;
   line-height: 20px;
   color: var(--fg-default);
-  background: linear-gradient(180deg, #F6F5F4 75%, #EAE8E7 100%);
+  background: #F7F7F7;
 }
 
 a, a:visited { color: #42433E; }
@@ -143,7 +143,7 @@ a, a:visited { color: #42433E; }
   display:flex; align-items:center; gap:8px;
   padding:6px 12px; height:32px; border-radius:var(--radius-lg);
   font-family:"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size:12px; font-weight:600; color:#fff;
+  font-size:12px; font-weight:400; color:#fff;
   border:none; background:#2f3130;
   cursor:pointer; line-height:16px; letter-spacing:-0.0004px;
 }
@@ -270,7 +270,7 @@ body.copilot-open .copilot-panel__inner { transform:translateX(0); }
 .body {
   display:flex; flex:1; min-height:0; min-width:0;
   overflow:visible;
-  padding:1px 6px 6px 1px;
+  padding:1px 6px 0 0;
 }
 
 /* Conversation logs: opening right context panel hides subnav only (icon nav stays 56px) */
@@ -285,7 +285,8 @@ body.logs-shell-compact .subnav.open {
 
 /* ─── Nav (icon rail) ─── */
 .nav {
-  width: var(--nav-w); background: transparent;
+  width: var(--nav-w);
+  background: linear-gradient(180deg, #F6F5F4 75%, #EAE8E7 100%);
   display:flex; flex-direction:column; align-items:center;
   padding:12px 0; flex-shrink:0; position:relative; z-index:1;
 }
@@ -298,9 +299,9 @@ body.logs-shell-compact .subnav.open {
   width:32px; height:32px; border-radius:var(--radius-lg);
   display:flex; align-items:center; justify-content:center;
   transition: background 0.15s, color 0.15s;
-  color: var(--fg-subtle);
+  color: #646864;
 }
-.nav-item:hover .nav-item-inner { background:var(--opacity-neutral-200); color:var(--fg-default); }
+.nav-item:hover .nav-item-inner { background:#E6E7E6; color:var(--fg-default); }
 .nav-item.active .nav-item-inner { background:var(--nav-active-bg); color:var(--nav-active-fg); }
 .nav-item-inner svg { width:20px; height:20px; }
 .nav-bottom { margin-top:auto; position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; }
@@ -833,23 +834,35 @@ body.logs-shell-compact .subnav.open {
   background:rgba(224, 217, 240, 0.5); box-shadow:0 2px 8px rgba(76,103,211,0.08);
 }
 .recommendations-banner__icon {
-  width:38px; height:38px; flex-shrink:0;
+  width:40px; height:40px; flex-shrink:0;
+  border-radius:10px; background:#e2dbed;
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
 }
-.recommendations-banner__icon img {
-  width:100%; height:100%; object-fit:contain;
+.recommendations-banner__icon-arrow {
+  width:18px; height:18px; flex-shrink:0;
+}
+.recommendations-banner__sparkle {
+  position:absolute; pointer-events:none; display:block;
+}
+.recommendations-banner__sparkle--sm {
+  width:7px; height:7px; top:-9px; left:38px;
+}
+.recommendations-banner__sparkle--lg {
+  width:11px; height:11px; top:-1px; left:44px;
 }
 .recommendations-banner__content {
   flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px;
-  font-size:14px; line-height:20px; letter-spacing:-0.15px; color:var(--fg-default);
+  font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--fg-default);
 }
 .recommendations-banner__title {
-  font-weight:600; min-width:180px;
+  font-weight:400; min-width:180px;
 }
 .recommendations-banner__desc {
-  flex:1; min-width:180px; color:var(--fg-default);
+  flex:1; min-width:180px; font-weight:600; color:var(--fg-default);
 }
 .recommendations-banner__arrow {
-  width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+  width:20px; height:20px; display:flex; align-items:center; justify-content:center;
   flex-shrink:0; color:var(--fg-subtle);
 }
 .recommendations-banner__arrow svg {
@@ -928,7 +941,7 @@ body.logs-shell-compact .subnav.open {
 .banner {
   display:flex; align-items:center; flex-wrap:wrap; gap:20px;
   padding:20px; margin-bottom:20px;
-  border-radius:var(--radius-sm); border:1px solid var(--banner-promo-border);
+  border-radius:16px; border:1px solid var(--banner-promo-border);
   background:var(--banner-promo-surface); box-sizing:border-box;
   overflow:hidden; cursor:pointer;
 }
@@ -1274,8 +1287,8 @@ body.logs-shell-compact .subnav.open {
 .recommendations-panel.open .rec-card:nth-child(4) { animation-delay:0.45s; }
 .recommendations-panel.open .rec-card:nth-child(5) { animation-delay:0.55s; }
 .rec-card:hover {
-  border-color:var(--fg-primary, #1f73b7);
-  box-shadow:0 2px 8px rgba(31,115,183,0.08);
+  border-color:#2F3130;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
 }
 .rec-card__content { flex:1; display:flex; flex-direction:column; gap:12px; }
 .rec-card__title {
@@ -1555,15 +1568,18 @@ body.logs-shell-compact .subnav.open {
   display:flex; flex-direction:column; gap:32px; max-width:none; width:100%;
 }
 .lang-info-banner {
-  display:flex; align-items:center; gap:12px;
-  padding:20px; background:#F3F0F9; border:1px solid #e7e9f8;
+  display:flex; align-items:center; gap:20px;
+  padding:20px 24px 20px 20px;
+  background:linear-gradient(263.48deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
+  border:1px solid rgba(175,142,199,0.16);
   border-radius:16px;
 }
 .lang-info-icon {
-  width:32px; height:32px; flex-shrink:0; border-radius:6px;
+  width:40px; height:40px; flex-shrink:0; border-radius:6px;
+  background:#e2dbed;
   overflow:hidden; display:flex; align-items:center; justify-content:center;
 }
-.lang-info-icon img { width:100%; height:100%; object-fit:cover; }
+.lang-info-icon svg { width:20px; height:20px; flex-shrink:0; }
 .lang-info-text { flex:1; font-size:14px; line-height:20px; letter-spacing:-0.154px; color:#293239; }
 .lang-info-text a { color:#1f73b7; text-decoration:none; }
 .lang-info-text a:hover { text-decoration:underline; }
@@ -1689,23 +1705,27 @@ body.logs-shell-compact .subnav.open {
 }
 #page-settings-general .gs-mode-card {
   display:flex; gap:20px; align-items:flex-start;
-  padding:20px; border-radius:12px;
-  background:#f8f9f9;
-  border:1px solid #e7e9f8;
+  padding:20px; border-radius:16px;
+  background:linear-gradient(265.34deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
+  border:1px solid rgba(175,142,199,0.16);
+  overflow:hidden;
 }
 #page-settings-general .gs-mode-illu {
-  width:32px; height:32px; flex-shrink:0;
-  border-radius:6px; background:var(--ap-sesame-200);
+  width:40px; height:40px; flex-shrink:0;
+  border-radius:10px; background:#e2dbed;
   position:relative; display:flex; align-items:center; justify-content:center;
   overflow:hidden;
 }
 #page-settings-general .gs-mode-illu-icon {
-  width:32px; height:32px; color:var(--fg-default);
+  width:20px; height:20px; color:var(--fg-default);
   position:relative; z-index:1;
 }
+#page-settings-general .gs-mode-illu-icon--labs {
+  width:19px; height:19px;
+}
 #page-settings-general .gs-mode-body {
-  flex:1; min-width:0;
-  display:flex; flex-direction:column; gap:10px;
+  flex:1; min-width:0; align-self:stretch;
+  display:flex; flex-direction:column; justify-content:center; gap:8px;
 }
 #page-settings-general .gs-mode-text {
   margin:0;
@@ -1811,7 +1831,7 @@ body.logs-shell-compact .subnav.open {
   transition: background 0.15s ease, color 0.15s ease;
 }
 .chart-toolbar-btn:hover:not(.active) { background:var(--bg-subtle); }
-.chart-toolbar-btn.active { background:#e7e9f8; color:#293239; }
+.chart-toolbar-btn.active { background:#EDEDEB; color:#293239; }
 .tv-reveal-rect {
   transform-box: fill-box;
   transform-origin: left center;
@@ -4113,14 +4133,23 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   border-radius:16px; border:1px solid var(--banner-promo-border);
   background:var(--banner-promo-surface); box-sizing:border-box;
 }
-.inst-tip-banner {
-  background-color:#F3F0F9;
-  border-color:rgba(231, 233, 248, 1);
-}
 .cr-toggle-banner .toggle { flex-shrink:0; }
 .cr-promo-banner .btn,
 .inst-tip-banner .btn,
 .sr-promo-banner .btn { flex-shrink:0; margin-left:auto; }
+/* Instructions tip banner — Figma 272:26924 (purple gradient surface) */
+.inst-tip-banner {
+  padding:20px 24px 20px 20px;
+  border-color:rgba(175,142,199,0.16);
+  background:linear-gradient(263.48deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
+}
+.inst-tip-banner .ui-promo-banner__lead { gap:20px; }
+.inst-tip-banner .btn { font-weight:600; }
+.inst-tip-illu {
+  width:40px; height:40px; border-radius:6px;
+  background:#e2dbed;
+}
+.inst-tip-illu svg { width:20px; height:20px; }
 @media (max-width:560px) {
   .cr-promo-banner .btn,
   .inst-tip-banner .btn,
@@ -4141,7 +4170,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .zero-state-illu__disc {
   position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
-  width:170px; height:170px; border-radius:50%; background:#f8f9f9;
+  width:170px; height:170px; border-radius:50%; background:#F7F7F7;
 }
 .zero-state-illu__sheet {
   position:absolute; left:20px; top:56px; width:136px; height:116px;
@@ -4240,29 +4269,22 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--grey-700); margin:0;
 }
 
-/* Instructions — tip banner (shell shared above) */
-.inst-tip-banner .btn.btn-sm,
-.cr-promo-banner .btn.btn-sm,
-.sr-promo-banner .btn.btn-sm {
-  min-height:32px; padding:4px 12px; border-radius:var(--radius-btn);
-  font-size:12px; font-weight:500; line-height:16px; letter-spacing:0;
-}
 .ui-promo-banner__lead {
   display:flex; align-items:flex-start; gap:12px; flex:1 1 auto; min-width:0;
 }
 .ui-promo-banner__illu,
 .inst-tip-illu {
-  width:32px; height:32px; border-radius:6px; flex-shrink:0;
+  width:40px; height:40px; border-radius:6px; flex-shrink:0;
   background:var(--banner-promo-illu-bg); display:flex; align-items:center; justify-content:center;
   overflow:hidden;
 }
 .ui-promo-banner__illu svg,
-.inst-tip-illu svg { width:18px; height:18px; flex-shrink:0; color:var(--fg-primary); }
+.inst-tip-illu svg { width:20px; height:20px; flex-shrink:0; color:var(--fg-primary); }
 .ui-promo-banner__illu:has(> img),
 .inst-tip-illu:has(> img) { background:transparent; }
 .ui-promo-banner__illu > img,
 .inst-tip-illu > img {
-  width:32px; height:32px; display:block; object-fit:cover;
+  width:40px; height:40px; display:block; object-fit:cover;
   border-radius:6px; flex-shrink:0;
   image-rendering:-webkit-optimize-contrast;
 }
@@ -4274,7 +4296,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .inst-tip-title {
   font-weight:600; font-size:14px; line-height:20px; letter-spacing:-0.154px; color:#2f3941;
-  margin:0 0 4px;
+  margin:0;
 }
 .ui-promo-banner__desc,
 .inst-tip-desc {
@@ -5479,8 +5501,16 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
   <!-- Recommendations Banner -->
   <div class="recommendations-banner" onclick="toggleRecommendationsPanel()">
-    <div class="recommendations-banner__icon">
-      <img src="assets/recommendation-icon.png" alt="Recommendations">
+    <div class="recommendations-banner__icon" aria-hidden="true">
+      <svg class="recommendations-banner__icon-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M17.4375 3.375C17.7136 3.375 17.9433 3.57398 17.9909 3.83639L18 3.9375V8.4375C18 8.90523 17.4722 9.15503 17.1137 8.89815L17.0398 8.83525L15.5858 7.38113L10.9205 12.0455C10.515 12.451 9.87682 12.4822 9.43549 12.1391L9.32951 12.0455L6.75 9.46687L1.9205 14.2955C1.51495 14.701 0.876816 14.7322 0.435488 14.3891L0.329505 14.2955C-0.0760396 13.89 -0.107235 13.2518 0.235918 12.8105L0.329505 12.7045L5.95451 7.0795C6.36005 6.67396 6.99818 6.64276 7.43951 6.98592L7.54549 7.0795L10.125 9.65813L13.9939 5.78925L12.5398 4.33525C12.209 4.00452 12.4056 3.45467 12.8407 3.38282L12.9375 3.375H17.4375Z" fill="#293239"/>
+      </svg>
+      <svg class="recommendations-banner__sparkle recommendations-banner__sparkle--sm" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.49782 2.19469e-06C5.97687 -0.000950335 6.40145 0.30824 6.54757 0.76446L7.1099 2.52006C7.21915 2.84365 7.40137 3.13749 7.64228 3.3788C7.88256 3.61949 8.17476 3.80143 8.49618 3.91073L10.2311 4.45837C10.6881 4.60261 10.9991 5.02606 11 5.50525C11.0009 5.98443 10.6915 6.40907 10.2351 6.55506L8.49798 7.11071C8.17585 7.21995 7.88301 7.40212 7.64228 7.64326C7.40139 7.88455 7.21919 8.17836 7.10993 8.50192L6.55496 10.2354C6.41007 10.688 5.99092 10.9964 5.51571 11C5.04051 11.0036 4.61671 10.7016 4.46495 10.2513L3.87973 8.51479C3.76793 8.18858 3.58265 7.89044 3.33946 7.64684C3.09792 7.4049 2.80487 7.22111 2.48245 7.10912L0.762299 6.55423C0.308703 6.40791 0.00093716 5.98612 2.13581e-06 5.50951C-0.000932823 5.0329 0.305175 4.6099 0.758195 4.4618L2.50476 3.89083C2.82934 3.78003 3.1245 3.59637 3.36759 3.35372C3.60925 3.11251 3.79314 2.81931 3.9053 2.49623L4.4511 0.768622C4.59542 0.311826 5.01877 0.000954724 5.49782 2.19469e-06Z" fill="#D0C2E6"/>
+      </svg>
+      <svg class="recommendations-banner__sparkle recommendations-banner__sparkle--lg" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.49782 2.19469e-06C5.97687 -0.000950335 6.40145 0.30824 6.54757 0.76446L7.1099 2.52006C7.21915 2.84365 7.40137 3.13749 7.64228 3.3788C7.88256 3.61949 8.17476 3.80143 8.49618 3.91073L10.2311 4.45837C10.6881 4.60261 10.9991 5.02606 11 5.50525C11.0009 5.98443 10.6915 6.40907 10.2351 6.55506L8.49798 7.11071C8.17585 7.21995 7.88301 7.40212 7.64228 7.64326C7.40139 7.88455 7.21919 8.17836 7.10993 8.50192L6.55496 10.2354C6.41007 10.688 5.99092 10.9964 5.51571 11C5.04051 11.0036 4.61671 10.7016 4.46495 10.2513L3.87973 8.51479C3.76793 8.18858 3.58265 7.89044 3.33946 7.64684C3.09792 7.4049 2.80487 7.22111 2.48245 7.10912L0.762299 6.55423C0.308703 6.40791 0.00093716 5.98612 2.13581e-06 5.50951C-0.000932823 5.0329 0.305175 4.6099 0.758195 4.4618L2.50476 3.89083C2.82934 3.78003 3.1245 3.59637 3.36759 3.35372C3.60925 3.11251 3.79314 2.81931 3.9053 2.49623L4.4511 0.768622C4.59542 0.311826 5.01877 0.000954724 5.49782 2.19469e-06Z" fill="#D0C2E6"/>
+      </svg>
     </div>
     <div class="recommendations-banner__content">
       <span class="recommendations-banner__title">Achieve an automation rate of up to 80%</span>
@@ -5979,7 +6009,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="cr-promo-banner">
     <div class="ui-promo-banner__lead">
       <div class="ui-promo-banner__illu" aria-hidden="true">
-        <img src="assets/promo/illustration-sparkle.png" alt="" width="32" height="32" decoding="async" />
+        <svg width="18" height="18" viewBox="0 0 16 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M8 0L0 4.66667L8 9.33333L14.6667 5.44467V10.3333H16V4.66667L8 0ZM2.666 7.66V10.6667C3.28662 11.495 4.09177 12.1673 5.01756 12.6302C5.94334 13.0931 6.96427 13.3339 7.99933 13.3333C9.0345 13.334 10.0556 13.0933 10.9815 12.6304C11.9074 12.1675 12.7126 11.4951 13.3333 10.6667V7.66067L8 10.772L2.666 7.66Z" fill="#293239"/>
+        </svg>
       </div>
       <div class="cr-promo-text">
         <div class="ui-promo-banner__title cr-promo-title">Uncover content gaps with tailored suggestions</div>
@@ -6904,7 +6936,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <h2 class="gs-mode-heading" id="gsExpertHeading">Expert mode</h2>
       <div class="gs-mode-card">
         <div class="gs-mode-illu" aria-hidden="true">
-          <img class="gs-mode-illu-icon" src="assets/icon-expert.png" alt="">
+          <svg class="gs-mode-illu-icon" width="16" height="14" viewBox="0 0 16 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 0L0 4.66667L8 9.33333L14.6667 5.44467V10.3333H16V4.66667L8 0ZM2.666 7.66V10.6667C3.28662 11.495 4.09177 12.1673 5.01756 12.6302C5.94334 13.0931 6.96427 13.3339 7.99933 13.3333C9.0345 13.334 10.0556 13.0933 10.9815 12.6304C11.9074 12.1675 12.7126 11.4951 13.3333 10.6667V7.66067L8 10.772L2.666 7.66Z" fill="#293239"/>
+          </svg>
         </div>
         <div class="gs-mode-body">
           <p class="gs-mode-text">Expert mode provides access to more complex configuration settings throughout the dashboard. These settings are powerful and allow you to customise your experience more, however modifying them can lead to unexpected errors or a broken default configuration.</p>
@@ -6917,7 +6951,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <h2 class="gs-mode-heading" id="gsLabsHeading">Labs mode</h2>
       <div class="gs-mode-card">
         <div class="gs-mode-illu" aria-hidden="true">
-          <img class="gs-mode-illu-icon" src="assets/icon-labs.png" alt="">
+          <svg class="gs-mode-illu-icon gs-mode-illu-icon--labs" width="12" height="14" viewBox="0 0 12 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1.25082 9.1764L1.94104 9.64196C1.94266 9.64371 1.9459 9.64546 1.94752 9.64721L2.15329 9.78722L2.15815 9.79247C2.62149 10.0819 3.14757 10.2335 3.68279 10.2318C4.41028 10.2318 5.09563 9.95699 5.64327 9.46518C6.39194 8.78704 7.338 8.41582 8.31504 8.4168C9.16242 8.4168 9.97092 8.69159 10.6579 9.19565L10.7859 9.28316L8.97771 4.22503V1.18665H10.0066C10.0779 1.18665 10.1362 1.12364 10.1362 1.04663V0.140017C10.1362 0.0630079 10.0779 0 10.0066 0H1.99289C1.9216 0 1.86327 0.0630079 1.86327 0.140017V1.04838C1.86327 1.12539 1.9216 1.1884 1.99289 1.1884H3.02174V4.22678L1.25082 9.1764ZM6.6462 5.6217C7.00265 5.6217 7.29267 5.93499 7.29267 6.32004C7.29267 6.70509 7.00265 7.01838 6.6462 7.01838C6.28975 7.01838 5.99972 6.70509 5.99972 6.32004C5.99972 5.93499 6.28975 5.6217 6.6462 5.6217ZM11.9298 12.4808L11.4453 11.1261L10.0568 10.1898L10.0552 10.1915C10.0438 10.1828 10.0309 10.174 10.0195 10.1653L9.88828 10.0778L9.88342 10.0725C9.41356 9.76622 8.87402 9.60345 8.3118 9.60345C7.58431 9.60345 6.89895 9.87823 6.35132 10.37C5.60265 11.0482 4.65659 11.4194 3.67955 11.4184C2.82083 11.4184 2.00261 11.1366 1.31077 10.6203L0.842521 10.3035L0.0696701 12.4808C0.0243036 12.6103 0 12.7468 0 12.8834C0 13.4994 0.463387 14 1.03371 14H10.9641C11.0921 14 11.2185 13.9737 11.3368 13.9247C11.4638 13.8724 11.5799 13.7935 11.6786 13.6924C11.7772 13.5914 11.8563 13.4703 11.9115 13.3361C11.9666 13.2019 11.9966 13.0572 11.9997 12.9104C12.0029 12.7636 11.9791 12.6176 11.9298 12.4808Z" fill="#0C0C0D" fill-opacity="0.8"/>
+          </svg>
         </div>
         <div class="gs-mode-body">
           <p class="gs-mode-text">Labs mode gives you access to the latest features. However as they are new, they can also be unstable. If you would like to help us shape the future of AI agents and test new features, turn it on below.</p>
@@ -7045,8 +7081,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
   <div class="lang-form">
     <div class="lang-info-banner">
-      <div class="lang-info-icon">
-        <img src="assets/info-185fccde-9dc0-4415-8191-ed76e4eb676d.png" alt="" />
+      <div class="lang-info-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8.5704 11.7704C8.72346 11.6168 8.79999 11.4267 8.79999 11.2V8C8.79999 7.77333 8.72319 7.58346 8.5696 7.4304C8.416 7.27733 8.22613 7.20053 8 7.2C7.77386 7.19946 7.584 7.27626 7.4304 7.4304C7.2768 7.58453 7.2 7.7744 7.2 8V11.2C7.2 11.4267 7.2768 11.6168 7.4304 11.7704C7.584 11.924 7.77386 12.0005 8 12C8.22613 11.9995 8.41626 11.9235 8.5704 11.7704ZM8.5704 5.3696C8.72346 5.21653 8.79999 5.02667 8.79999 4.8C8.79999 4.57333 8.72319 4.38347 8.5696 4.2304C8.416 4.07733 8.22613 4.00053 8 4C7.77386 3.99947 7.584 4.07627 7.4304 4.2304C7.2768 4.38453 7.2 4.5744 7.2 4.8C7.2 5.0256 7.2768 5.21573 7.4304 5.3704C7.584 5.52507 7.77386 5.6016 8 5.6C8.22613 5.5984 8.41626 5.5216 8.5704 5.3696ZM8 16C6.89333 16 5.85333 15.7899 4.88 15.3696C3.90667 14.9493 3.06 14.3795 2.34 13.66C1.62 12.9405 1.05013 12.0939 0.630401 11.12C0.210668 10.1461 0.000534346 9.10613 1.01266e-06 8C-0.00053232 6.89386 0.209601 5.85387 0.630401 4.88C1.0512 3.90613 1.62107 3.05947 2.34 2.34C3.05893 1.62053 3.9056 1.05067 4.88 0.6304C5.8544 0.210133 6.8944 0 8 0C9.10559 0 10.1456 0.210133 11.12 0.6304C12.0944 1.05067 12.9411 1.62053 13.66 2.34C14.3789 3.05947 14.9491 3.90613 15.3704 4.88C15.7917 5.85387 16.0016 6.89386 16 8C15.9984 9.10613 15.7883 10.1461 15.3696 11.12C14.9509 12.0939 14.3811 12.9405 13.66 13.66C12.9389 14.3795 12.0923 14.9496 11.12 15.3704C10.1477 15.7912 9.10773 16.0011 8 16Z" fill="#0C0C0D" fill-opacity="0.8"/>
+        </svg>
       </div>
       <div class="lang-info-text">
         You can only add automatic translations for languages that are activated on your Zendesk account.<br>
@@ -7644,14 +7682,17 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="inst-tip-banner">
     <div class="ui-promo-banner__lead">
       <div class="inst-tip-illu" aria-hidden="true">
-        <img src="assets/icon-instructions.png" alt="" width="32" height="32" decoding="async" />
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10.3181 2.24977H5.1836C4.78826 2.24976 4.44715 2.24975 4.16624 2.2727C3.86972 2.29693 3.57481 2.35041 3.29102 2.49501C2.86766 2.71073 2.52345 3.05493 2.30774 3.47829C2.16314 3.76208 2.10965 4.05699 2.08543 4.35351C2.06248 4.63442 2.06249 4.97547 2.0625 5.37081V12.6287C2.06249 13.024 2.06248 13.3651 2.08543 13.6461C2.10965 13.9425 2.16314 14.2374 2.30774 14.5212C2.52345 14.9446 2.86766 15.2888 3.29102 15.5046C3.57481 15.6492 3.86972 15.7026 4.16624 15.7269C4.44716 15.7498 4.78823 15.7498 5.18358 15.7497H12.4415C12.8368 15.7498 13.1779 15.7498 13.4588 15.7269C13.7553 15.7026 14.0502 15.6492 14.334 15.5046C14.7574 15.2888 15.1016 14.9446 15.3173 14.5212C15.4619 14.2374 15.5153 13.9425 15.5396 13.6461C15.5625 13.3651 15.5625 13.024 15.5625 12.6287V7.86927L13.591 9.84079C13.169 10.2627 12.5968 10.4997 12 10.4997H9.75C8.50733 10.4997 7.5 9.49242 7.5 8.24974V5.99977C7.5 5.40303 7.73708 4.83074 8.15903 4.40878L10.3181 2.24977Z" fill="#0C0C0D" fill-opacity="0.8"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M14.7803 3.09076C14.4875 2.79787 14.0126 2.79787 13.7197 3.09076L10.5 6.31044V7.49977H11.6894L14.909 4.2801C15.2019 3.98721 15.2019 3.51234 14.909 3.21944L14.7803 3.09076ZM12.659 2.0301C13.5377 1.15143 14.9623 1.15142 15.841 2.0301L15.9697 2.15878C16.8484 3.03746 16.8484 4.46208 15.9697 5.34076L12.5303 8.78007C12.3897 8.92077 12.1989 8.99974 12 8.99974H9.75C9.33578 8.99974 9 8.66397 9 8.24974V5.99977C9 5.80086 9.07905 5.61009 9.21968 5.46945L12.659 2.0301Z" fill="#0C0C0D" fill-opacity="0.8"/>
+        </svg>
       </div>
       <div class="inst-tip-body">
         <div class="inst-tip-title">Follow best practices for optimal results</div>
         <p class="inst-tip-desc">Keep your instructions clear, straightforward, and focused on a single topic. Avoid ambiguity.</p>
       </div>
     </div>
-    <button type="button" class="btn btn-outline btn-sm">Learn more</button>
+    <button type="button" class="btn btn-primary btn-sm">Learn more</button>
   </div>
   <div class="table-wrap">
     <table>
@@ -8638,6 +8679,9 @@ const PAGE_HEADER_CONFIG = {
   'deploy-connect-channels': { title: 'Connect to channels', showBrand: true },
   'deploy-custom': { title: 'Custom connection', showBrand: true },
   'testdeploy-test': { title: 'Test AI agent', showBrand: true, ctas: [{ label: 'Batch test', primary: false }, { label: 'Start new conversation', primary: true }] },
+  'test-simulations': { title: 'Simulations', showBrand: false },
+  'test-runs': { title: 'Test runs', showBrand: false },
+  'test-customer-profiles': { title: 'Customer profiles', showBrand: false },
   'settings-general': { title: 'General settings', showBrand: false },
   'settings-account': { title: 'Account', showBrand: false },
   'settings-users': { title: 'Manage Users', showBrand: false, cta: { label: '+ Invite user', primary: true } },
