@@ -5110,56 +5110,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   color:var(--fg-default); margin:0;
 }
 
-/* Version Switcher */
-.version-switcher {
-  position:fixed; bottom:24px; right:144px; z-index:9999;
-}
-.version-switcher__btn {
-  display:flex; align-items:center; gap:6px;
-  padding:8px 14px; height:36px;
-  background:#fff; border:1px solid var(--border-default, #d8dcde);
-  border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);
-  font-size:13px; font-weight:500; color:var(--fg-default, #2f3941);
-  cursor:pointer; transition:all 0.15s ease;
-}
-.version-switcher__btn:hover {
-  background:var(--bg-subtle, #f8f9f9); border-color:var(--border-emphasis, #c2c8cc);
-}
-.version-switcher__btn svg {
-  width:14px; height:14px; color:var(--fg-subtle, #68737d);
-  transition:transform 0.2s ease;
-}
-.version-switcher.open .version-switcher__btn svg {
-  transform:rotate(180deg);
-}
-.version-switcher__menu {
-  position:absolute; bottom:calc(100% + 8px); right:0;
-  min-width:140px; background:#fff;
-  border:1px solid var(--border-default, #d8dcde);
-  border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.12);
-  padding:4px; opacity:0; visibility:hidden;
-  transform:translateY(8px); transition:all 0.15s ease;
-}
-.version-switcher.open .version-switcher__menu {
-  opacity:1; visibility:visible; transform:translateY(0);
-}
-.version-switcher__option {
-  display:flex; align-items:center; gap:8px;
-  padding:10px 12px; border-radius:6px;
-  font-size:13px; font-weight:400; color:var(--fg-default, #2f3941);
-  text-decoration:none; cursor:pointer; transition:background 0.15s ease;
-}
-.version-switcher__option:hover {
-  background:var(--bg-subtle, #f8f9f9);
-}
-.version-switcher__option.current {
-  font-weight:500; background:#f0f1fd;
-}
-.version-switcher__option.current::before {
-  content:''; width:6px; height:6px; border-radius:50%;
-  background:var(--action-primary-base, #5452D5);
-}
-
 /* Feedback Button */
 .feedback-widget {
   position:fixed; bottom:24px; right:24px; z-index:9999;
@@ -9005,17 +8955,6 @@ function goToRecommendation(nav, page) {
   </div>
 </div>
 
-<!-- Version Switcher -->
-<div class="version-switcher" id="versionSwitcher">
-  <button class="version-switcher__btn" onclick="toggleVersionSwitcher(event)">
-    <span id="versionLabel">Version 1</span>
-    <svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>
-  <div class="version-switcher__menu" id="versionMenu">
-    <a href="/v1/" class="version-switcher__option current" data-version="1">Version 1</a>
-    <a href="/v2/" class="version-switcher__option" data-version="2">Version 2</a>
-  </div>
-</div>
 <script>
 // ── Feedback Widget ──────────────────────────────────────────────────────────
 var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjfYrhsNXThZX_wtHt4sYcLv2OelfUlg619aTr4IzDpubC6XmsdVUo4lgJjV5-tJL3/exec';
@@ -9106,42 +9045,6 @@ document.addEventListener('click', function(e) {
 });
 </script>
 
-<script>
-(function() {
-  var switcher = document.getElementById('versionSwitcher');
-  var label = document.getElementById('versionLabel');
-  var options = document.querySelectorAll('.version-switcher__option');
-  
-  // Detect current version from URL path
-  var path = window.location.pathname;
-  var isV1 = path.includes('/v1');
-  var isV2 = path.includes('/v2');
-  
-  if (isV1) {
-    label.textContent = 'Version 1';
-    options.forEach(function(opt) {
-      opt.classList.toggle('current', opt.dataset.version === '1');
-    });
-  } else if (isV2) {
-    label.textContent = 'Version 2';
-    options.forEach(function(opt) {
-      opt.classList.toggle('current', opt.dataset.version === '2');
-    });
-  }
-  
-  // Close on outside click
-  document.addEventListener('click', function(e) {
-    if (!switcher.contains(e.target)) {
-      switcher.classList.remove('open');
-    }
-  });
-})();
-
-function toggleVersionSwitcher(e) {
-  e.stopPropagation();
-  document.getElementById('versionSwitcher').classList.toggle('open');
-}
-</script>
 <script>
 function toggleCopilotPanel() {
   var panel = document.getElementById('copilotPanel');
