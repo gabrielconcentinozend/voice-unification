@@ -8691,7 +8691,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             </label>
             <div class="copilot-subpanel__list-wrap">
               <div class="copilot-subpanel__section-title">
-                <img src="../assets/Missions.svg" alt="" aria-hidden="true">
+                <img src="../assets/agent-icon.svg" alt="" aria-hidden="true">
                 Agents
               </div>
               <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Uber agent')">
@@ -8969,20 +8969,20 @@ function confirmKnowledgeRemove() {
 const NAV = {
   home: { label: 'Dashboard', groups: [] },
   analyse: { label: 'Optimize', groups: [
-    { label: 'Performance', pages: [
-      { id: 'monitor-overview',      label: 'Performance' },
-      { id: 'monitor-topics',        label: 'Topics' },
-      { id: 'monitor-automation',    label: 'Automation insights' },
+    { label: null, pages: [
+      { id: 'agentbuilder-overview',      label: 'Agent overview' },
     ]},
-    { label: 'Review', pages: [
+    { label: 'Analyze', pages: [
+      { id: 'monitor-overview',      label: 'Insights' },
+      { id: 'monitor-automation',    label: 'Opportunities' },
+      { id: 'monitor-topics',        label: 'Topics' },
+    ]},
+    { label: 'Monitor', pages: [
       { id: 'monitor-logs',          label: 'Conversation logs' },
       { id: 'monitor-journey',       label: 'Conversation journey' },
     ]},
   ]},
   agentbuilder: { label: 'Build', groups: [
-    { label: null, pages: [
-      { id: 'agentbuilder-overview',      label: 'Agent overview' },
-    ]},
     { label: 'Train', pages: [
       { id: 'agentbuilder-knowledge',     label: 'Connected knowledge' },
       { id: 'agentbuilder-scripted',      label: 'Scripted replies' },
@@ -9381,7 +9381,7 @@ const PAGE_HEADER_CONFIG = {
   'home': { title: 'Good morning, Caroline', showBrand: true, subtitle: 'View and manage all of your Agentic teams or ask copilot for insights', quickPrompts: true },
   'monitor-overview': { title: 'Overview', showBrand: true },
   'monitor-topics': { title: 'Topics', showBrand: true },
-  'monitor-automation': { title: 'Automation insights', showBrand: true },
+  'monitor-automation': { title: 'Opportunities', showBrand: true },
   'monitor-journey': { title: 'Conversation journey', showBrand: true },
   'monitor-reasons': { title: 'Topics', showBrand: true },
   'monitor-resolutions': { title: 'Custom Resolutions', showBrand: true },
@@ -9554,13 +9554,15 @@ function showPage(id) {
   }
   if (id === 'procedure-detail') {
     closeSubnav();
+  } else if (id === 'agentbuilder-overview' && !subnavOpen) {
+    openSubnav('analyse');
   } else if (id.startsWith('agentbuilder-') && !subnavOpen) {
     openSubnav('agentbuilder');
   }
 }
 
 function enterAgent(name) {
-  selectNav('agentbuilder');
+  selectNav('analyse', 'agentbuilder-overview');
 }
 
 function openRecommendationsForCurrentAgent() {
