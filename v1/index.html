@@ -180,6 +180,12 @@ a, a:visited { color: #42433E; }
   transition: background 0.1s ease;
 }
 .header-brand-option:hover { background: var(--bg-subtle); }
+.header-brand-wrap.is-static .header-brand-selector {
+  cursor:default; pointer-events:none;
+}
+.header-brand-wrap.is-static .header-brand-selector:hover { background:transparent; }
+.header-brand-wrap.is-static .header-brand-selector svg { display:none; }
+.header-brand-wrap.is-static .header-brand-menu { display:none !important; }
 .header-brand-option.selected { background: var(--royal-100); }
 .header-right { margin-left:auto; display:flex; align-items:center; gap:8px; padding-right:4px; }
 .header-create-btn {
@@ -1742,6 +1748,24 @@ body:not(.subnav-visible) .nav {
 .stat-change .lbl { color:var(--fg-subtle); }
 .stat-change svg { width:16px; height:16px; overflow:visible; display:flex; }
 .stat-sub { font-size:12px; line-height:16px; color:var(--fg-subtle); }
+.card-grid--metrics {
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  grid-auto-rows:1fr;
+  gap:12px;
+}
+.card-grid--metrics > .card {
+  flex:unset; min-width:0; height:100%;
+  display:flex; flex-direction:column;
+}
+.card-grid--metrics .stat-label { justify-content:flex-start; gap:4px; }
+.stat-value-row {
+  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+}
+.stat-value-row--icon { align-items:center; }
+.stat-sentiment-icon {
+  width:24px; height:24px; flex-shrink:0; color:var(--fg-subtle);
+}
 
 .card.highlighted { border-color:rgba(47, 49, 48, 1); }
 
@@ -1931,6 +1955,11 @@ body:not(.subnav-visible) .nav {
 }
 #page-home .table-wrap.table-wrap--clickable-rows table {
   background: #F8F9F9;
+}
+#page-home .table-wrap.table-wrap--clickable-rows thead th:first-child,
+#page-home .table-wrap.table-wrap--clickable-rows tbody td:first-child {
+  width: 240px;
+  max-width: 240px;
 }
 #page-home .table-wrap.table-wrap--clickable-rows thead th,
 #page-home .table-wrap.table-wrap--clickable-rows thead th:first-child {
@@ -2173,7 +2202,26 @@ body:not(.subnav-visible) .nav {
 
 .action-link { color:#42433E; font-size:14px; cursor:pointer; text-decoration:none; }
 .action-link:hover { text-decoration:underline; }
-.action-cell { display:flex; align-items:center; gap:12px; }
+.action-cell { display:flex; align-items:center; }
+.btn-view-count {
+  display:inline-flex; align-items:center; gap:6px;
+  height:32px; padding:8px 8px 8px 12px;
+  border:none; border-radius:50px;
+  background:#f5f5f2; color:#42433e;
+  font-family:"SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size:12px; font-weight:600; line-height:16px;
+  letter-spacing:-0.0004px; cursor:pointer;
+  transition:background-color 0.12s ease;
+}
+.btn-view-count:hover { background:#ebebe8; }
+.btn-view-count:focus-visible { outline:2px solid var(--border-primary); outline-offset:2px; }
+.btn-view-count__badge {
+  width:20px; height:20px; border-radius:50%;
+  background:#e6e6e3; color:#000;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:600; line-height:16px;
+  letter-spacing:-0.0004px; flex-shrink:0;
+}
 .tag-circle { 
   width:20px; height:20px; border-radius:50%; 
   background:#F6F6F6; color:#2D3748;
@@ -6098,11 +6146,11 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <span class="header-separator">|</span>
     <div class="header-brand-wrap" id="headerBrandWrap">
       <button type="button" class="header-brand-selector" id="headerBrandSelector" onclick="toggleHeaderBrandMenu(event)" aria-haspopup="listbox" aria-expanded="false">
-        <span id="headerBrandText">Uber technologies (All)</span>
+        <span id="headerBrandText">Uber (All brands)</span>
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="header-brand-menu" id="headerBrandMenu" role="listbox" aria-label="Select brand">
-        <button type="button" class="header-brand-option selected" data-brand="all" onclick="selectHeaderBrand('all', event)">Uber technologies (All)</button>
+        <button type="button" class="header-brand-option selected" data-brand="all" onclick="selectHeaderBrand('all', event)">Uber (All brands)</button>
         <button type="button" class="header-brand-option" data-brand="uber" onclick="selectHeaderBrand('uber', event)">Uber</button>
         <button type="button" class="header-brand-option" data-brand="uber-eats" onclick="selectHeaderBrand('uber-eats', event)">Uber eats</button>
         <button type="button" class="header-brand-option" data-brand="uber-freight" onclick="selectHeaderBrand('uber-freight', event)">Uber freight</button>
@@ -6288,18 +6336,18 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
   <div class="table-wrap table-wrap--clickable-rows" style="margin-top:16px">
     <table>
-      <thead><tr><th style="width:320px">Name <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:120px">Type</th><th style="width:180px">Health</th><th style="width:140px">AR <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:180px">Conversations <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:80px">Action</th><th style="width:40px"></th></tr></thead>
+      <thead><tr><th style="width:240px">Name <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:120px">Type</th><th style="width:180px">Health</th><th style="width:140px">AR <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:180px">Conversations <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:80px">Insights</th><th style="width:40px"></th></tr></thead>
       <tbody>
         <tr class="table-group-row" data-brand="uber"><td colspan="7">Uber</td></tr>
-        <tr data-brand="uber" onclick="enterAgent('Uber')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber.png" alt="Agent"></div><div><div class="agent-name">Uber agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>42%</td><td>1,620</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber')">View</a><span class="tag-circle">3</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr data-brand="uber" onclick="enterAgent('Uber driver')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-driver.png" alt="Agent"></div><div><div class="agent-name">Driver agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">ES</span></td><td><span class="status-tag insights">New insights</span></td><td>40%</td><td>17,620</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber driver')">View</a><span class="tag-circle">5</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber" onclick="enterAgent('Uber')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber.png" alt="Agent"></div><div><div class="agent-name">Uber agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>42%</td><td>1,620</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber\')">View<span class="btn-view-count__badge">3</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber" onclick="enterAgent('Uber driver')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-driver.png" alt="Agent"></div><div><div class="agent-name">Driver agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">ES</span></td><td><span class="status-tag insights">New insights</span></td><td>40%</td><td>17,620</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber driver\')">View<span class="btn-view-count__badge">5</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr class="table-group-row" data-brand="uber-eats"><td colspan="7">Uber eats</td></tr>
-        <tr data-brand="uber-eats" onclick="enterAgent('Uber Eats')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats.png" alt="Agent"></div><div><div class="agent-name">Uber Eats agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Commerce</span></td><td><span class="status-tag insights">New insights</span></td><td>55%</td><td>8,450</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber Eats')">View</a><span class="tag-circle">4</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr data-brand="uber-eats" onclick="enterAgent('Uber eats restaurant')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats-restaurant.png" alt="Agent"></div><div><div class="agent-name">Restaurant agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Commerce</span></td><td><span class="status-tag good">Good</span></td><td>72%</td><td>5,320</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber eats restaurant')">View</a><span class="tag-circle">1</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber-eats" onclick="enterAgent('Uber Eats')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats.png" alt="Agent"></div><div><div class="agent-name">Uber Eats agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag insights">New insights</span></td><td>55%</td><td>8,450</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Eats\')">View<span class="btn-view-count__badge">4</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber-eats" onclick="enterAgent('Uber eats restaurant')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats-restaurant.png" alt="Agent"></div><div><div class="agent-name">Restaurant agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>72%</td><td>5,320</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber eats restaurant\')">View<span class="btn-view-count__badge">1</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr class="table-group-row" data-brand="uber-freight"><td colspan="7">Uber freight</td></tr>
-        <tr data-brand="uber-freight" onclick="enterAgent('Uber Freight')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-freight.png" alt="Agent"></div><div><div class="agent-name">Uber Freight agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Sales</span></td><td><span class="status-tag good">Good</span></td><td>61%</td><td>4,180</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber Freight')">View</a><span class="tag-circle">3</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber-freight" onclick="enterAgent('Uber Freight')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-freight.png" alt="Agent"></div><div><div class="agent-name">Uber Freight agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>61%</td><td>4,180</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Freight\')">View<span class="btn-view-count__badge">3</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr class="table-group-row" data-brand="uber-fleet"><td colspan="7">Uber Fleet</td></tr>
-        <tr data-brand="uber-fleet" onclick="enterAgent('Uber Fleet')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-fleet.png" alt="Agent"></div><div><div class="agent-name">Uber Fleet agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Sales</span></td><td><span class="status-tag insights">New insights</span></td><td>49%</td><td>3,510</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber Fleet')">View</a><span class="tag-circle">1</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber-fleet" onclick="enterAgent('Uber Fleet')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-fleet.png" alt="Agent"></div><div><div class="agent-name">Uber Fleet agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag insights">New insights</span></td><td>49%</td><td>3,510</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Fleet\')">View<span class="btn-view-count__badge">1</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
       </tbody>
     </table>
   </div>
@@ -6319,12 +6367,43 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     </div>
   </div>
   <div class="filter-bar"><div class="filter-chip">All AI agents <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
-  <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">AI agent workload <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
-  <div class="card-grid" style="margin-bottom:12px">
-    <div class="card highlighted"><div class="stat-label">Total volume</div><div class="stat-value">10,000</div><div class="stat-sub">Conversations</div></div>
-    <div class="card"><div class="stat-label">Automated resolutions</div><div class="stat-value">54%</div><div class="stat-sub">5400 conversations</div></div>
-    <div class="card"><div class="stat-label">Escalation rate</div><div class="stat-value">46%</div><div class="stat-sub">4600 conversations</div></div>
-    <div class="card"><div class="stat-label">Understood conversations</div><div class="stat-value">71%</div><div class="stat-sub">7100 conversations</div></div>
+  <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">Key metrics <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
+  <div class="card-grid card-grid--metrics" style="margin-bottom:12px">
+    <div class="card highlighted">
+      <div class="stat-label">Total tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">6,853</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Excluded tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">0</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Categorized tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">6,853</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">First contact resolution <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">75.2%</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Avg. first resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">25.5 hrs</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Avg. full resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">31.7 hrs</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Sentiment <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value-row stat-value-row--icon">
+        <svg class="stat-sentiment-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div class="stat-value">41.4%</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Agent reply time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">11.3 hrs</div>
+    </div>
   </div>
   <div class="chart-area">
     <div class="chart-header">
@@ -9216,7 +9295,7 @@ function syncOverviewAgentName() {
 }
 
 const BRAND_OPTIONS = [
-  { id: 'all', label: 'Uber technologies (All)' },
+  { id: 'all', label: 'Uber (All brands)' },
   { id: 'uber', label: 'Uber' },
   { id: 'uber-eats', label: 'Uber eats' },
   { id: 'uber-freight', label: 'Uber freight' },
@@ -9228,7 +9307,7 @@ function toggleHeaderBrandMenu(event) {
   event.stopPropagation();
   const wrap = document.getElementById('headerBrandWrap');
   const trigger = document.getElementById('headerBrandSelector');
-  if (!wrap || !trigger) return;
+  if (!wrap || !trigger || wrap.classList.contains('is-static')) return;
   const open = wrap.classList.toggle('open');
   trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
@@ -9457,6 +9536,21 @@ function updateStickyHeader(pageId) {
   header.style.display = pageId === 'monitor-logs' ? 'none' : '';
 }
 
+function updateHeaderBrandSelector(pageId) {
+  const wrap = document.getElementById('headerBrandWrap');
+  const trigger = document.getElementById('headerBrandSelector');
+  if (!wrap || !trigger) return;
+  const isStatic = pageId === 'home';
+  wrap.classList.toggle('is-static', isStatic);
+  if (isStatic) {
+    wrap.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.removeAttribute('aria-haspopup');
+  } else {
+    trigger.setAttribute('aria-haspopup', 'listbox');
+  }
+}
+
 function initStickyHeaderScroll() {
   const contentArea = document.getElementById('contentArea');
   const header = document.getElementById('stickyPageHeader');
@@ -9493,6 +9587,7 @@ function initStickyPromptGlow() {
 document.addEventListener('DOMContentLoaded', function() {
   initStickyHeaderScroll();
   updateStickyHeader('home');
+  updateHeaderBrandSelector('home');
   initStickyPromptGlow();
   initCopilotSuggestionGlow();
   
@@ -9540,6 +9635,7 @@ function showPage(id) {
   
   // Update sticky header for the new page
   updateStickyHeader(id);
+  updateHeaderBrandSelector(id);
   
   // Reset scroll position and header state
   const scrollContainer = document.querySelector('.content');
