@@ -205,35 +205,37 @@ a, a:visited { color: #42433E; }
 
 /* ─── Copilot side panel ─── */
 .copilot-panel {
+  position:absolute;
+  top:1px; right:6px; bottom:8px;
   display:flex; flex-direction:column;
-  width:0; flex-shrink:0;
-  margin-left:0;
-  background:#fff;
-  border-radius:28px;
+  width:360px;
+  border-radius:24px;
   box-shadow:var(--shadow-xs);
-  position:relative; z-index:10;
-  overflow:hidden;
+  z-index:10;
+  overflow:visible;
   opacity:0; pointer-events:none;
+  transform:translateX(calc(100% + 6px));
   transition:
     width 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin-left 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 360ms ease-out 60ms;
 }
 body.copilot-open .copilot-panel {
-  width:360px;
-  margin-left:8px;
   opacity:1;
   pointer-events:auto;
+  transform:translateX(0);
+  z-index:210;
 }
 .copilot-panel__bg {
   position:absolute; inset:0; pointer-events:none;
-  background:
-    radial-gradient(120% 55% at 50% 100%, rgba(141,89,177,0.30) 0%, rgba(202,184,228,0.45) 18%, rgba(226,219,237,0.20) 45%, transparent 70%),
-    linear-gradient(to top, rgba(202,184,228,0.45) 0%, rgba(226,219,237,0.10) 30%, transparent 55%);
+  display:none;
 }
 .copilot-panel__inner {
   position:relative; z-index:1; display:flex; flex-direction:column;
-  height:100%; width:360px; flex-shrink:0;
+  height:100%; width:100%;
+  background:#fff;
+  border-radius:24px;
+  overflow:hidden;
   transform:translateX(48px);
   transition:transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -242,26 +244,326 @@ body.copilot-open .copilot-panel__inner { transform:translateX(0); }
   .copilot-panel,
   .copilot-panel__inner { transition:none; }
 }
-.copilot-panel__header { display:flex; align-items:center; gap:8px; padding:12px 16px; flex-shrink:0; }
+.copilot-panel__header {
+  display:flex; align-items:center; gap:8px;
+  padding:14px 20px 10px; flex-shrink:0;
+  background:#fff;
+  position:relative; z-index:4;
+  border-bottom:1px solid rgba(0, 0, 0, 0.05);
+}
 .copilot-iconbtn {
   width:32px; height:32px; flex-shrink:0;
   display:inline-flex; align-items:center; justify-content:center;
   border:none; padding:0; background:transparent; cursor:pointer;
-  border-radius:12px; color:var(--fg-default);
+  border-radius:8px; color:var(--fg-default);
 }
 .copilot-iconbtn:hover { background:var(--opacity-neutral-200); }
 .copilot-iconbtn img,
-.copilot-iconbtn svg { width:28px; height:28px; display:block; }
-.copilot-iconbtn[aria-label="Expand panel"] img { width:20px; height:20px; }
+.copilot-iconbtn svg { width:32px; height:32px; display:block; }
+/* Expand icon (copilot-expand.svg) is 20x20 native without padding —
+   render it smaller so it doesn't look oversized inside the 32px button */
+.copilot-iconbtn--expand img,
+.copilot-iconbtn--expand svg { width:20px; height:20px; }
+/* Menu.svg (subpanel toggle) is 20x20 native — center it in the 32px button */
+.copilot-subpanel-toggle img,
+.copilot-subpanel-toggle svg { width:20px; height:20px; }
 .copilot-panel__expand-label {
-  font-size:14px; font-weight:400; color:var(--fg-default);
-  letter-spacing:-0.154px; line-height:20px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:#5c6970;
+  margin-right:2px;
+  user-select:none;
 }
 .copilot-panel__header-actions { margin-left:auto; display:flex; align-items:center; gap:4px; }
 .copilot-panel__body {
   flex:1; min-height:0; overflow-y:auto;
   display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
   padding:20px 20px 16px;
+}
+.copilot-panel__body--briefing { justify-content:flex-start; }
+.copilot-panel__view { width:100%; display:flex; flex-direction:column; }
+.copilot-panel__view[hidden] { display:none; }
+.copilot-panel__view--briefing { gap:20px; }
+.copilot-briefing-step { width:100%; box-sizing:border-box; }
+.copilot-briefing-step__typing,
+.copilot-briefing-step__content { display:none; }
+.copilot-briefing-step.is-typing .copilot-briefing-step__typing {
+  display:block;
+  animation:copilotBriefingFade 240ms ease-out;
+}
+.copilot-briefing-step.is-revealed .copilot-briefing-step__content {
+  display:block;
+  animation:copilotBriefingSlideIn 420ms cubic-bezier(0.22,1,0.36,1);
+}
+.copilot-briefing-msg {
+  width:100%; box-sizing:border-box;
+  display:flex; flex-direction:column; gap:0;
+}
+.copilot-briefing-msg__intro,
+.copilot-briefing-msg__body {
+  margin:0;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; font-weight:400; line-height:22px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+  max-width:70ch;
+}
+.copilot-briefing-msg__intro {
+  font-size:15px; font-weight:500; line-height:24px;
+  color:#293239;
+}
+.copilot-briefing-msg__label {
+  margin:0 0 2px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:12px; font-weight:600; line-height:16px;
+  letter-spacing:-0.0004px; color:var(--fg-default);
+}
+/* Agent card — one card per agent in the daily briefing, containing
+   all of that agent's mission rows. Same purple-header-on-white DNA
+   as the copilot chart card (lavender label header + bordered white
+   body). Each mission inside the body is an independently clickable
+   row that navigates to the mission's detail page. */
+.copilot-agent-card {
+  display:flex; flex-direction:column;
+  width:100%; box-sizing:border-box;
+  background:#efecf8;
+  border:0; border-radius:16px;
+  overflow:hidden;
+}
+.copilot-agent-card__head {
+  padding:8px 20px 6px;
+}
+.copilot-agent-card__title {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:12px; font-weight:600; line-height:16px; letter-spacing:-0.0004px;
+  color:#293239;
+}
+.copilot-agent-card__body {
+  display:flex; flex-direction:column;
+  background:#ffffff;
+  border:1px solid #eae9e8;
+  border-radius:16px;
+}
+.copilot-mission-row {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 20px;
+  background:transparent; border:0; cursor:pointer;
+  text-align:left; font-family:inherit;
+  border-bottom:1px solid #f2f1ef;
+  transition:background-color .15s ease;
+  border-radius:0;
+}
+.copilot-mission-row:first-child { border-radius:16px 16px 0 0; }
+.copilot-mission-row:last-child { border-bottom:0; border-radius:0 0 16px 16px; }
+.copilot-mission-row:only-child { border-radius:16px; }
+.copilot-mission-row:hover { background:#fafafa; }
+/* Small colored dot as the only status indicator — replaces the
+   coloured pill for a much calmer, more elegant row. */
+.copilot-mission-row__indicator {
+  width:8px; height:8px; border-radius:50%;
+  flex-shrink:0; align-self:center;
+  background:#4a9999;
+}
+.copilot-mission-row__indicator--attention {
+  background:#d68a3a;
+}
+.copilot-mission-row__text {
+  flex:1; min-width:0;
+  display:flex; flex-direction:column; gap:3px;
+}
+.copilot-mission-row__name {
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.154px;
+  color:#1c2126;
+}
+.copilot-mission-row__meta {
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:13px; font-weight:400; line-height:18px; letter-spacing:-0.154px;
+  color:#68707a;
+}
+.copilot-mission-row__meta--attention {
+  color:#a35a04; font-weight:500;
+}
+.copilot-mission-row__meta--none {
+  color:#8b8987;
+}
+.copilot-mission-row__chevron {
+  width:14px; height:14px; flex-shrink:0;
+  color:#b8b7b4;
+}
+.copilot-briefing-actions {
+  display:flex; align-items:center; justify-content:flex-start;
+  gap:8px; flex-wrap:wrap;
+}
+.copilot-typing {
+  display:inline-flex; align-items:center; gap:4px;
+  height:20px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px;
+}
+.copilot-typing__text {
+  color:#8d59b1;
+  background:linear-gradient(90deg, #8d59b1 0%, #c8a0e0 45%, #8d59b1 90%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+  animation:copilotThinkingShimmer 1800ms linear infinite;
+}
+.copilot-typing__dots {
+  display:inline-flex; align-items:center; gap:6px;
+  margin-left:6px;
+}
+.copilot-typing__dots span {
+  width:6px; height:6px; border-radius:50%;
+  background:#8d59b1;
+  opacity:0.35;
+  animation:copilotThinkingDot 1200ms infinite ease-in-out both;
+}
+.copilot-typing__dots span:nth-child(2) { animation-delay:160ms; }
+.copilot-typing__dots span:nth-child(3) { animation-delay:320ms; }
+.copilot-panel__view--briefing .copilot-suggestions {
+  opacity:0; transform:translateY(6px);
+  transition:opacity 420ms ease-out, transform 420ms ease-out;
+  pointer-events:none;
+}
+.copilot-panel__view--briefing .copilot-suggestions.is-revealed {
+  opacity:1; transform:translateY(0);
+  pointer-events:auto;
+}
+@keyframes copilotBriefingFade {
+  from { opacity:0; transform:translateY(4px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes copilotBriefingSlideIn {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes copilotThinkingShimmer {
+  from { background-position:200% 0; }
+  to   { background-position:-20% 0; }
+}
+@keyframes copilotThinkingDot {
+  0%, 80%, 100% { transform:scale(0.7); opacity:0.35; }
+  40%           { transform:scale(1);   opacity:1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copilot-briefing-step .copilot-briefing-step__typing { display:none !important; }
+  .copilot-briefing-step .copilot-briefing-step__content { display:block !important; animation:none !important; }
+  .copilot-typing__text { animation:none !important; color:#8d59b1 !important; -webkit-text-fill-color:#8d59b1 !important; }
+  .copilot-typing__dots span { animation:none !important; opacity:1 !important; }
+  .copilot-panel__view--briefing .copilot-suggestions { opacity:1 !important; transform:none !important; pointer-events:auto !important; }
+}
+.copilot-chart-card {
+  width:100%; box-sizing:border-box;
+  display:flex; flex-direction:column;
+  border-radius:12px;
+  background:#efecf8;
+  overflow:hidden;
+}
+.copilot-chart-card__head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:7px 20px 6px;
+}
+.copilot-chart-card__label {
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:12px; font-weight:500; line-height:16px;
+  color:#2e1150; opacity:0.9;
+}
+.copilot-chart-card__plot {
+  position:relative;
+  background:#fff;
+  border:1px solid #dedddc;
+  border-radius:12px;
+  height:161px;
+  overflow:hidden;
+}
+.copilot-chart-svg {
+  position:absolute; left:14px; right:14px; top:8px; bottom:30px;
+  width:calc(100% - 28px); height:calc(100% - 38px);
+  display:block;
+}
+.copilot-chart-grid line {
+  stroke:#eae9e8; stroke-width:1;
+  stroke-dasharray:3 3;
+  mix-blend-mode:multiply;
+}
+.copilot-chart-area {
+  fill:rgba(133,98,212,0.10);
+  -webkit-clip-path:inset(0 100% 0 0);
+  clip-path:inset(0 100% 0 0);
+}
+.copilot-chart-line {
+  fill:none;
+  stroke:#8562d4;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:700;
+  stroke-dashoffset:700;
+}
+.copilot-chart-card.is-playing .copilot-chart-line {
+  animation:copilotDrawLine 1500ms cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.copilot-chart-card.is-playing .copilot-chart-area {
+  animation:copilotRevealArea 1500ms cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.copilot-chart-tooltip {
+  position:absolute;
+  right:14px; bottom:54px;
+  display:inline-flex; align-items:center;
+  padding:4px 8px;
+  background:#1a1a1a; color:#fff;
+  border-radius:6px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:12px; font-weight:500; line-height:16px;
+  letter-spacing:-0.0004px;
+  opacity:0; transform:translateY(-4px);
+  box-shadow:0 4px 8px rgba(10,13,14,0.16);
+  pointer-events:none;
+}
+.copilot-chart-tooltip::after {
+  content:"";
+  position:absolute;
+  bottom:-4px; right:14px;
+  width:8px; height:8px;
+  background:#1a1a1a;
+  transform:rotate(45deg);
+  border-radius:1px;
+}
+.copilot-chart-card.is-playing .copilot-chart-tooltip {
+  animation:copilotFadeTooltip 320ms ease-out 1400ms forwards;
+}
+.copilot-chart-months {
+  position:absolute; left:0; right:0; bottom:10px;
+  display:flex; justify-content:space-between;
+  padding:0 14px;
+  font-family:"Menlo","SFMono-Regular",monospace;
+  font-size:11px; line-height:16px;
+  letter-spacing:-0.0004px; color:#848f99;
+  pointer-events:none;
+}
+@keyframes copilotDrawLine {
+  to { stroke-dashoffset:0; }
+}
+@keyframes copilotRevealArea {
+  to {
+    -webkit-clip-path:inset(0 0 0 0);
+    clip-path:inset(0 0 0 0);
+  }
+}
+@keyframes copilotFadeTooltip {
+  to { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copilot-chart-card.is-playing .copilot-chart-line,
+  .copilot-chart-card.is-playing .copilot-chart-area,
+  .copilot-chart-card.is-playing .copilot-chart-tooltip { animation:none; }
+  .copilot-chart-line { stroke-dashoffset:0; }
+  .copilot-chart-area { -webkit-clip-path:inset(0 0 0 0); clip-path:inset(0 0 0 0); }
+  .copilot-chart-tooltip { opacity:1; transform:none; }
 }
 .copilot-panel__sparkle { width:24px; height:24px; margin-bottom:4px; }
 .copilot-panel__heading {
@@ -271,10 +573,11 @@ body.copilot-open .copilot-panel__inner { transform:translateX(0); }
   color:#313131; text-align:left;
 }
 .copilot-suggestions {
-  display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:flex-start;
+  display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start;
   gap:8px; width:100%;
 }
 .copilot-suggestion {
+  position:relative; overflow:hidden; isolation:isolate;
   background:rgba(100,104,100,0.08); color:#2f3130;
   border:none; cursor:pointer;
   border-radius:99px;
@@ -283,22 +586,428 @@ body.copilot-open .copilot-panel__inner { transform:translateX(0); }
   line-height:20px; letter-spacing:-0.154px;
   text-align:center; white-space:nowrap;
   max-width:100%;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
 }
-.copilot-suggestion:hover { background:rgba(100,104,100,0.14); }
-.copilot-panel__footer { flex-shrink:0; padding:0 16px 16px; display:flex; flex-direction:column; gap:8px; }
-.copilot-panel__footnote { text-align:center; font-size:11px; line-height:14px; color:var(--fg-subtle); margin:0; }
-.copilot-panel__footnote strong { display:block; font-weight:600; color:var(--fg-default); margin-bottom:2px; }
+.copilot-suggestion img,
+.copilot-suggestion > svg { width:16px; height:16px; flex-shrink:0; display:block; }
+/* Ghost variant used for dismissive actions ("Ignore") inside task cards —
+   no background, no purple hover glow, subtler colour. */
+.copilot-suggestion--ghost {
+  background:transparent; color:#5c6970;
+}
+.copilot-suggestion--ghost:hover { background:rgba(100,104,100,0.06); }
+.copilot-suggestion--ghost::before { display:none; }
+.copilot-suggestion::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  border-radius:inherit; pointer-events:none;
+  background:radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), rgba(141,89,177,0.35), rgba(141,89,177,0) 70%);
+  opacity:0; transition:opacity 0.2s ease;
+}
+.copilot-suggestion:hover::before { opacity:1; }
+.copilot-panel__footer { flex-shrink:0; padding:0 16px 16px; display:flex; flex-direction:column; gap:16px; }
+.copilot-panel__footnote {
+  text-align:center; font-size:11px; line-height:14px; color:var(--fg-subtle); margin:0;
+  transition:opacity 800ms ease-out, max-height 800ms ease-out, margin 800ms ease-out;
+  opacity:1;
+  max-height:60px;
+  overflow:hidden;
+}
+.copilot-panel__footnote strong { display:block; font-weight:600; color:#4a5560; margin-bottom:2px; }
+/* Fades the AI disclaimer out a few seconds after the copilot opens so it
+   doesn't sit at the bottom of every conversation forever. */
+.copilot-panel__footnote.is-faded {
+  opacity:0;
+  max-height:0;
+  margin-top:-16px; /* absorb the parent's gap so the input rises smoothly */
+  pointer-events:none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copilot-panel__footnote { transition:none; }
+}
 .copilot-input-wrap { position:relative; padding:1px; border-radius:9999px; background:linear-gradient(135deg, #8d59b1 0%, #406cc4 100%); }
-.copilot-input-inner { display:flex; align-items:center; gap:8px; background:#fff; border-radius:9999px; padding:8px 8px 8px 16px; }
+.copilot-input-inner { display:flex; align-items:center; gap:8px; background:#fff; border-radius:9999px; padding:8px; position:relative; }
+/* Attachment plus button + popup menu (File / Link / XML) */
+.copilot-input-attach {
+  width:32px; height:32px; flex-shrink:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  border:0; padding:0; cursor:pointer;
+  border-radius:50%;
+  background:rgba(100, 104, 100, 0.08);   /* Same subtle grey fill as the .copilot-send circle */
+  color:#404241;                            /* Same stroke tone as the send arrow */
+  transition:background-color 0.15s ease, color 0.15s ease;
+}
+.copilot-input-attach:hover { background:rgba(100, 104, 100, 0.16); }
+.copilot-input-attach[aria-expanded="true"] { background:rgba(100, 104, 100, 0.2); }
+.copilot-input-attach svg { width:18px; height:18px; display:block; }
+.copilot-input-attach-menu {
+  position:absolute;
+  bottom:calc(100% + 8px); left:4px;
+  min-width:180px;
+  background:#fff;
+  border:1px solid #dcdee0;
+  border-radius:12px;
+  box-shadow:0 8px 24px rgba(17,17,13,0.12);
+  padding:6px;
+  display:flex; flex-direction:column; gap:2px;
+  z-index:20;
+  animation:copilotAttachMenuIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.copilot-input-attach-menu[hidden] { display:none; }
+.copilot-input-attach-menu button {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 12px; border-radius:8px;
+  background:transparent; border:0; cursor:pointer;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; line-height:20px;
+  letter-spacing:-0.154px; color:#2f3130;
+  text-align:left;
+  transition:background-color 0.12s ease;
+}
+.copilot-input-attach-menu button:hover { background:rgba(17,17,13,0.04); }
+.copilot-input-attach-menu button svg {
+  width:16px; height:16px; flex-shrink:0; color:#5c6970;
+}
+@keyframes copilotAttachMenuIn {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copilot-input-attach-menu { animation:none; }
+}
 .copilot-input { flex:1; border:none; outline:none; background:transparent; font-family:inherit; font-size:14px; line-height:20px; color:var(--fg-default); }
 .copilot-input::placeholder { color:var(--fg-subtle); }
 .copilot-send {
-  width:28px; height:28px; flex-shrink:0;
+  width:32px; height:32px; flex-shrink:0;
   display:inline-flex; align-items:center; justify-content:center;
   border:none; padding:0; background:transparent; cursor:pointer;
   border-radius:50%; color:var(--fg-default);
 }
-.copilot-send svg { width:18px; height:18px; }
+.copilot-send svg { width:32px; height:32px; display:block; }
+body.copilot-full .copilot-panel {
+  width:calc(100% - var(--nav-w) - 6px);
+}
+body.copilot-full .subnav,
+body.copilot-full .subnav.open {
+  width:0 !important;
+  overflow:hidden;
+  border:none;
+}
+/* Hide the .main card's shadow when the copilot panel covers it, so only the
+   copilot panel's shadow is visible (avoids a doubled-up shadow underneath). */
+body.copilot-full .main {
+  box-shadow:none;
+}
+/* The chat column is centered in the visible panel/main-column via flex layout only —
+   no transform-based viewport shift. Removed the previous `--copilot-content-shift`
+   which pulled content left to sit at the viewport centre; the design centers content
+   in the PANEL, not the viewport. */
+body.copilot-full .copilot-iconbtn--expand img,
+body.copilot-full .copilot-iconbtn--expand svg {
+  transform:rotate(180deg);
+}
+/* Side-state body padding to make room for the 360px right rail.
+   Padding stays at 374px in full state too — main keeps its position while
+   the overlay grows over it, so there's no layout jump mid-animation. */
+body.copilot-open .body { padding-right:374px; }
+body.copilot-full .copilot-panel__body {
+  justify-content:center; align-items:center;
+  padding:8px 20px 24px;
+}
+body.copilot-full .copilot-panel__view[data-copilot-view="default"] {
+  width:720px; max-width:100%;
+  align-items:center;
+  gap:42px;
+}
+body.copilot-full .copilot-panel__sparkle {
+  width:26px; height:26px; margin-bottom:4px;
+}
+body.copilot-full .copilot-panel__heading {
+  font-family:"SF Pro Display",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:26px; font-weight:400; line-height:32px;
+  letter-spacing:0.354px;
+  text-align:center;
+  margin:0;
+}
+body.copilot-full .copilot-panel__view[data-copilot-view="default"] .copilot-suggestions {
+  justify-content:center;
+  gap:8px;
+}
+body.copilot-full .copilot-suggestion { white-space:normal; }
+body.copilot-full .copilot-panel__footer {
+  align-self:center;
+  width:720px; max-width:100%;
+  padding:0 20px 20px;
+}
+body.copilot-full .copilot-input-wrap {
+  background:transparent;
+  padding:0;
+  border:1px solid #8d59b1;
+  border-radius:9999px;
+  box-shadow:0 2px 8px 0 #c5afda, 0 8px 20px 0 #e2dbed;
+}
+body.copilot-full .copilot-input-inner {
+  padding:8px;
+  min-height:46px;
+  background:#fff;
+}
+
+/* ─── Copilot mission mode (Figma 644:19514) — full-width panel viewing a mission ─── */
+.copilot-panel__mission-title,
+.copilot-iconbtn--external {
+  display:none;
+}
+/* Left-side header icons (Expand + Menu toggle) sit in soft-grey 32px circle
+   backgrounds — matches the Figma design where both icons live in pill containers. */
+.copilot-iconbtn--expand,
+.copilot-subpanel-toggle {
+  background:#f6f5f4;
+  border-radius:24px;
+}
+.copilot-iconbtn--expand:hover,
+.copilot-subpanel-toggle:hover {
+  background:#eae8e7;
+}
+body.copilot-mission.copilot-full .copilot-panel__mission-title {
+  display:block;
+  flex:1; min-width:0;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+body.copilot-mission.copilot-full .copilot-iconbtn--external { display:inline-flex; }
+body.copilot-mission.copilot-full .copilot-iconbtn[aria-label="New chat"] { display:none; }
+.copilot-panel__row {
+  position:relative;
+  display:flex; flex-direction:row;
+  flex:1; min-height:0;
+  width:100%;
+  padding-left:0;
+  transition:padding-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Full mode with subpanel open: sub-panel is 305px on the left, main column takes rest */
+body.copilot-subpanel-open.copilot-full .copilot-panel__row {
+  padding-left:305px;                      /* 304 sub-panel + 1px border */
+}
+.copilot-panel__main {
+  flex:1; min-width:0;
+  display:flex; flex-direction:column;
+  position:relative;
+}
+.copilot-subpanel {
+  position:absolute;
+  top:0; bottom:0; left:0;
+  width:305px;
+  background:#fff;
+  border-right:1px solid #dedcdb;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+  transform:translateX(-100%);
+  transition:transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+             width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+             border-right-color 320ms ease;
+  box-sizing:border-box;
+}
+body.copilot-subpanel-open .copilot-subpanel {
+  transform:translateX(0);
+}
+/* Side (collapsed) mode with sub-panel open: sub-panel takes the entire panel width and
+   the main column (chat + input) is hidden — the collapsed panel becomes a full-height
+   conversations list. No right-border since the sub-panel IS the panel edge here. */
+body.copilot-subpanel-open:not(.copilot-full) .copilot-subpanel {
+  width:100%;
+  border-right-color:transparent;
+}
+body.copilot-subpanel-open:not(.copilot-full) .copilot-panel__main {
+  visibility:hidden;
+  pointer-events:none;
+}
+/* Content is centered in the main column by the base flex layout (align-items: center
+   on the body + width: 720 on the view). When the sub-panel opens, the flex-row parent
+   automatically shrinks the main column and content re-centers in the new space. */
+@media (prefers-reduced-motion: reduce) {
+  .copilot-subpanel { transition:none; }
+}
+/* Views are stacked absolutely inside the sub-panel so we can animate between them.
+   States: [data-state="active"] visible, [data-state="left"] offscreen left,
+   [data-state="right"] (or no state) offscreen right. */
+.copilot-subpanel__view {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; gap:12px;
+  padding:20px 20px 16px;
+  overflow-y:auto;
+  transform:translateX(100%);
+  opacity:0;
+  pointer-events:none;
+  transition:transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+             opacity 220ms ease;
+  box-sizing:border-box;
+}
+.copilot-subpanel__view[data-state="active"] {
+  transform:translateX(0);
+  opacity:1;
+  pointer-events:auto;
+}
+.copilot-subpanel__view[data-state="left"] {
+  transform:translateX(-100%);
+  opacity:0;
+  pointer-events:none;
+}
+.copilot-subpanel__view[data-state="right"] {
+  transform:translateX(100%);
+  opacity:0;
+  pointer-events:none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copilot-subpanel__view { transition:none; }
+}
+/* "All Conversations" / "< Mission title" — 14px semibold header row */
+.copilot-subpanel__head {
+  display:flex; align-items:center; gap:12px;
+  padding:8px 0;
+  flex-shrink:0;
+}
+.copilot-subpanel__head-title {
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#2f3130;
+  flex:1; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.copilot-subpanel__back {
+  width:20px; height:20px; flex-shrink:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  border:none; padding:0; background:transparent; cursor:pointer;
+  color:#2f3130; border-radius:4px;
+}
+.copilot-subpanel__back:hover { background:rgba(17,17,13,0.04); }
+.copilot-subpanel__back svg { width:16px; height:16px; display:block; }
+/* "View all conversations" back link used in the mission subpanel
+   head. Replaces the plain title so users land on milestones/artifacts
+   by default and have an obvious way back to the conversations list. */
+.copilot-subpanel__back-link {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 10px 6px 6px;
+  margin:0 0 0 -10px;
+  border:0; background:transparent; cursor:pointer;
+  border-radius:8px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:13px; font-weight:500; line-height:16px; letter-spacing:-0.0004px;
+  color:#5c6970;
+  transition:background-color 150ms ease, color 150ms ease;
+}
+.copilot-subpanel__back-link:hover { background:rgba(17,17,13,0.04); color:#2f3130; }
+.copilot-subpanel__back-link svg { width:14px; height:14px; flex-shrink:0; }
+/* Search field — white with subtle border, pill */
+.copilot-subpanel__search {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 12px;
+  background:#fff; border:1px solid #dedcdb; border-radius:68px;
+  color:rgba(100,104,100,0.7);
+  flex-shrink:0;
+}
+.copilot-subpanel__search:focus-within { border-color:#d8dcde; }
+.copilot-subpanel__search svg { width:16px; height:16px; flex-shrink:0; color:#646864; }
+.copilot-subpanel__search input {
+  flex:1; min-width:0;
+  height:20px;
+  border:0; outline:none; background:transparent;
+  font-family:inherit; font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px;
+  color:#2f3130;
+}
+.copilot-subpanel__search input::placeholder { color:rgba(100,104,100,0.7); }
+/* Scrollable list container that holds section subheadings + items */
+.copilot-subpanel__list-wrap {
+  display:flex; flex-direction:column; gap:4px;
+  overflow-x:hidden; overflow-y:auto;
+  flex:1; min-height:0;
+}
+.copilot-subpanel__section-title {
+  display:flex; align-items:center; gap:8px;
+  padding:20px 0 8px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:#646864;
+  flex-shrink:0;
+}
+.copilot-subpanel__section-title svg,
+.copilot-subpanel__section-title img { width:16px; height:16px; flex-shrink:0; display:block; }
+.copilot-subpanel__item {
+  display:flex; align-items:center; gap:4px;
+  padding:8px 20px;
+  border:0; background:transparent; text-align:left; cursor:pointer;
+  border-radius:8px;
+  font-family:inherit; font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:#2f3130;
+  width:100%;
+  flex-shrink:0;
+}
+.copilot-subpanel__item:hover { background:rgba(17,17,13,0.04); }
+.copilot-subpanel__item.is-active {
+  background:rgba(100,104,100,0.08);
+}
+.copilot-subpanel__item-label {
+  flex:1; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.copilot-subpanel__item-chevron {
+  width:16px; height:16px; flex-shrink:0; color:#646864;
+}
+/* Divider between Missions and Conversations — 1px line with 12px above, 24px (2×) below */
+.copilot-subpanel__divider {
+  height:1px;
+  background:#eae8e7;
+  margin:12px 0 24px;
+  flex-shrink:0;
+}
+/* Section title right after divider skips its own top padding so the 24px below the
+   divider is the total gap before the next section title */
+.copilot-subpanel__divider + .copilot-subpanel__section-title {
+  padding-top:0;
+}
+/* Timeline items use the same visual style as regular items */
+.copilot-subpanel__timeline-item {
+  display:block; padding:8px 20px;
+  border:0; background:transparent; text-align:left; cursor:pointer;
+  border-radius:8px;
+  font-family:inherit; font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:#2f3130;
+  width:100%;
+  flex-shrink:0;
+}
+.copilot-subpanel__timeline-item:hover { background:rgba(17,17,13,0.04); }
+.copilot-subpanel__timeline-item.is-active {
+  background:rgba(100,104,100,0.08);
+}
+/* Artifact item: type row + title stacked, 12px vertical padding */
+.copilot-subpanel__artifact {
+  display:flex; flex-direction:column; gap:2px;
+  padding:12px 20px; border-radius:8px;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.copilot-subpanel__artifact:hover { background:rgba(17,17,13,0.04); }
+.copilot-subpanel__artifact-type {
+  display:inline-flex; align-items:center; gap:4px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:#646864;
+}
+.copilot-subpanel__artifact-type svg,
+.copilot-subpanel__artifact-type img { width:12px; height:12px; flex-shrink:0; display:block; }
+.copilot-subpanel__artifact-title {
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:#2f3130;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.copilot-subpanel__empty {
+  margin:0; padding:8px 20px 8px 24px;
+  font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:rgba(41,50,56,0.84);
+}
 
 .header-avatar {
   width:24px; height:24px; border-radius:50%;
@@ -311,9 +1020,14 @@ body.copilot-open .copilot-panel__inner { transform:translateX(0); }
 
 /* ─── Body: Nav + Subnav + Main ─── */
 .body {
+  position:relative;
   display:flex; flex:1; min-height:0; min-width:0;
   overflow:visible;
   padding:1px 6px 0 0;
+  background: linear-gradient(180deg, #F6F5F4 75%, #EAE8E7 100%);
+}
+body.subnav-visible .body {
+  background: none;
 }
 
 /* Conversation logs: opening right context panel hides subnav only (icon nav stays 56px) */
@@ -332,6 +1046,9 @@ body.logs-shell-compact .subnav.open {
   background: linear-gradient(180deg, #F6F5F4 75%, #EAE8E7 100%);
   display:flex; flex-direction:column; align-items:center;
   padding:4px 0 12px; flex-shrink:0; position:relative; z-index:1;
+}
+body:not(.subnav-visible) .nav {
+  background: transparent;
 }
 .nav-items { display:flex; flex-direction:column; align-items:center; gap:0; width:100%; }
 .nav-divider {
@@ -545,6 +1262,10 @@ body.logs-shell-compact .subnav.open {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 400;
+}
+.subnav-agent-picker-trigger .subnav-agent-picker-name {
+  font-size: 14px;
+  line-height: 20px;
 }
 .subnav-agent-picker-chevron {
   width: 16px;
@@ -5391,7 +6112,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="header-right">
       <button class="header-create-btn">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Create AI agent
+        Hire new AI agent
       </button>
       <button class="header-copilot-trigger" type="button" aria-label="Open Copilot" onclick="toggleCopilotPanel()">
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -7938,32 +8659,117 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="copilot-panel__bg" aria-hidden="true"></div>
       <div class="copilot-panel__inner">
         <div class="copilot-panel__header">
-          <button type="button" class="copilot-iconbtn" aria-label="Expand panel" onclick="closeCopilotPanel()">
+          <button type="button" class="copilot-iconbtn copilot-iconbtn--expand" aria-label="Expand panel" onclick="toggleCopilotPanelFull()">
             <img src="../assets/copilot-expand.svg" alt="" aria-hidden="true">
           </button>
-          <span class="copilot-panel__expand-label">Expand</span>
+          <button type="button" class="copilot-iconbtn copilot-subpanel-toggle" aria-label="Toggle conversations" onclick="toggleCopilotSubpanel()">
+            <img src="../assets/list-bullet.svg" alt="" aria-hidden="true">
+          </button>
+          <span class="copilot-panel__expand-label" id="copilotExpandLabel" hidden>Expand</span>
+          <span class="copilot-panel__mission-title" id="copilotMissionTitle">Copilot</span>
           <div class="copilot-panel__header-actions">
-            <button type="button" class="copilot-iconbtn" aria-label="History">
-              <img src="../assets/copilot-history.svg" alt="" aria-hidden="true">
+            <button type="button" class="copilot-iconbtn copilot-iconbtn--external" aria-label="Open in new">
+              <img src="../assets/🌸 Icon button.svg" alt="" aria-hidden="true">
             </button>
-            <button type="button" class="copilot-iconbtn" aria-label="New chat">
-              <img src="../assets/copilot-edit.svg" alt="" aria-hidden="true">
+            <button type="button" class="copilot-iconbtn" aria-label="New chat" onclick="setCopilotPanelView('default')">
+              <img src="../assets/Start new.svg" alt="" aria-hidden="true">
             </button>
             <button type="button" class="copilot-iconbtn" aria-label="Close panel" onclick="closeCopilotPanel()">
               <img src="../assets/copilot-close.svg" alt="" aria-hidden="true">
             </button>
           </div>
         </div>
-        <div class="copilot-panel__body">
-          <svg class="copilot-panel__sparkle" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M12.617 3.927c-.106-.353-.43-.594-.798-.594s-.692.241-.798.594c-.6 2-1.377 3.422-2.448 4.493-1.07 1.07-2.495 1.848-4.493 2.448-.353.106-.594.43-.594.798s.241.692.594.798c2 .6 3.422 1.377 4.493 2.448 1.07 1.07 1.848 2.495 2.448 4.493.106.353.43.594.798.594s.692-.241.798-.594c.6-1.999 1.377-3.423 2.448-4.493 1.07-1.07 2.495-1.848 4.493-2.448.353-.106.594-.43.594-.798s-.241-.692-.594-.798c-1.999-.6-3.423-1.377-4.493-2.448-1.07-1.07-1.848-2.495-2.448-4.493z" fill="url(#copilotPanelSparkle)"/>
-            <defs><linearGradient id="copilotPanelSparkle" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0.3" stop-color="#8D59B1"/><stop offset="1" stop-color="#406CC4"/></linearGradient></defs>
-          </svg>
-          <h2 class="copilot-panel__heading">How can I help?</h2>
-          <div class="copilot-suggestions">
-            <button type="button" class="copilot-suggestion">What are my suggested procedures?</button>
-            <button type="button" class="copilot-suggestion">Whats my AR rate?</button>
-            <button type="button" class="copilot-suggestion">How is my agent performing?</button>
+        <div class="copilot-panel__row">
+        <aside class="copilot-subpanel" id="copilotSubpanel" aria-label="Copilot conversations">
+          <div class="copilot-subpanel__view" data-subpanel-view="conversations" data-state="active">
+            <div class="copilot-subpanel__head">
+              <span class="copilot-subpanel__head-title">All Conversations</span>
+            </div>
+            <label class="copilot-subpanel__search">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg>
+              <input type="text" placeholder="Search conversations" aria-label="Search conversations">
+            </label>
+            <div class="copilot-subpanel__list-wrap">
+              <div class="copilot-subpanel__section-title">
+                <img src="../assets/Missions.svg" alt="" aria-hidden="true">
+                Agents
+              </div>
+              <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Uber agent')">
+                <span class="copilot-subpanel__item-label">Uber agent</span>
+                <svg class="copilot-subpanel__item-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 4 10 8 6 12"/></svg>
+              </button>
+              <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Driver agent')">
+                <span class="copilot-subpanel__item-label">Driver agent</span>
+                <svg class="copilot-subpanel__item-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 4 10 8 6 12"/></svg>
+              </button>
+              <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Uber Eats agent')">
+                <span class="copilot-subpanel__item-label">Uber Eats agent</span>
+                <svg class="copilot-subpanel__item-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 4 10 8 6 12"/></svg>
+              </button>
+              <div class="copilot-subpanel__divider" role="presentation"></div>
+              <div class="copilot-subpanel__section-title">
+                <img src="../assets/Previous convos.svg" alt="" aria-hidden="true">
+                Conversations
+              </div>
+              <button type="button" class="copilot-subpanel__item"><span class="copilot-subpanel__item-label">What are my suggested procedures?</span></button>
+              <button type="button" class="copilot-subpanel__item"><span class="copilot-subpanel__item-label">Whats my AR rate?</span></button>
+              <button type="button" class="copilot-subpanel__item"><span class="copilot-subpanel__item-label">How is my agent performing?</span></button>
+              <button type="button" class="copilot-subpanel__item"><span class="copilot-subpanel__item-label">Review automation insights</span></button>
+            </div>
+          </div>
+
+          <div class="copilot-subpanel__view" data-subpanel-view="agent" data-state="right">
+            <div class="copilot-subpanel__head">
+              <button type="button" class="copilot-subpanel__back-link" onclick="backToConversationsSubpanel()">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3 5 8 10 13"/></svg>
+                View all conversations
+              </button>
+              <span id="copilotSubpanelAgentTitle" hidden></span>
+            </div>
+            <div class="copilot-subpanel__list-wrap">
+              <div class="copilot-subpanel__section-title">
+                <img src="../assets/Icon.svg" alt="" aria-hidden="true">
+                Topics
+              </div>
+              <button type="button" class="copilot-subpanel__timeline-item is-active">Overview</button>
+              <button type="button" class="copilot-subpanel__timeline-item">Performance</button>
+              <button type="button" class="copilot-subpanel__timeline-item">Recommendations</button>
+              <button type="button" class="copilot-subpanel__timeline-item">Procedures</button>
+              <div class="copilot-subpanel__section-title">
+                <img src="../assets/Artifacts.svg" alt="" aria-hidden="true">
+                Artifacts generated
+              </div>
+              <div class="copilot-subpanel__artifact">
+                <span class="copilot-subpanel__artifact-type">
+                  <img src="../assets/Icon-2.svg" alt="" aria-hidden="true">
+                  Insight generated
+                </span>
+                <span class="copilot-subpanel__artifact-title">Automation rate summary</span>
+              </div>
+              <div class="copilot-subpanel__artifact">
+                <span class="copilot-subpanel__artifact-type">
+                  <img src="../assets/Icon-2.svg" alt="" aria-hidden="true">
+                  Procedure suggested
+                </span>
+                <span class="copilot-subpanel__artifact-title">Handle refund requests</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="copilot-panel__main">
+        <div class="copilot-panel__body" id="copilotPanelBody">
+          <div class="copilot-panel__view" data-copilot-view="default">
+            <svg class="copilot-panel__sparkle" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12.617 3.927c-.106-.353-.43-.594-.798-.594s-.692.241-.798.594c-.6 2-1.377 3.422-2.448 4.493-1.07 1.07-2.495 1.848-4.493 2.448-.353.106-.594.43-.594.798s.241.692.594.798c2 .6 3.422 1.377 4.493 2.448 1.07 1.07 1.848 2.495 2.448 4.493.106.353.43.594.798.594s.692-.241.798-.594c.6-1.999 1.377-3.423 2.448-4.493 1.07-1.07 2.495-1.848 4.493-2.448.353-.106.594-.43.594-.798s-.241-.692-.594-.798c-1.999-.6-3.423-1.377-4.493-2.448-1.07-1.07-1.848-2.495-2.448-4.493z" fill="url(#copilotPanelSparkle)"/>
+              <defs><linearGradient id="copilotPanelSparkle" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0.3" stop-color="#8D59B1"/><stop offset="1" stop-color="#406CC4"/></linearGradient></defs>
+            </svg>
+            <h2 class="copilot-panel__heading">How can I help?</h2>
+            <div class="copilot-suggestions">
+              <button type="button" class="copilot-suggestion">What are my suggested procedures?</button>
+              <button type="button" class="copilot-suggestion">Whats my AR rate?</button>
+              <button type="button" class="copilot-suggestion">How is my agent performing?</button>
+            </div>
           </div>
         </div>
         <div class="copilot-panel__footer">
@@ -7973,13 +8779,35 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           </p>
           <form class="copilot-input-wrap" onsubmit="event.preventDefault();return false;">
             <div class="copilot-input-inner">
+              <button type="button" class="copilot-input-attach" aria-label="Add attachment" aria-haspopup="menu" aria-expanded="false" onclick="toggleCopilotAttachMenu(this)">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M10 5v10M5 10h10"/></svg>
+              </button>
+              <div class="copilot-input-attach-menu" role="menu" hidden>
+                <button type="button" role="menuitem" onclick="selectCopilotAttach('file', this)">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5.5L9.5 2Z"/><path d="M9.5 2v3.5H13"/></svg>
+                  File
+                </button>
+                <button type="button" role="menuitem" onclick="selectCopilotAttach('link', this)">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 9.5 6.5"/><path d="M7 4.5 8.5 3a2.83 2.83 0 0 1 4 4L11 8.5"/><path d="M9 11.5 7.5 13a2.83 2.83 0 0 1-4-4L5 7.5"/></svg>
+                  Link
+                </button>
+                <button type="button" role="menuitem" onclick="selectCopilotAttach('xml', this)">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 3 8l3 4M10 4l3 4-3 4"/></svg>
+                  XML
+                </button>
+              </div>
               <input type="text" class="copilot-input" placeholder="Ask AI agent copilot" aria-label="Ask AI agent copilot" />
               <button type="submit" class="copilot-send" aria-label="Send message">
-                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9 L16 2 L9 16 L7.5 10.5 Z"/><path d="M7.5 10.5 L16 2"/></svg>
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect width="32" height="32" rx="16" fill="#646864" fill-opacity="0.08"/>
+                  <path d="M8.33546 10.6435C7.86867 9.24312 9.31833 7.97197 10.6457 8.61772L22.7403 14.5016C23.9904 15.1097 23.9904 16.8909 22.7403 17.4991L10.6457 23.3829C9.31833 24.0287 7.86868 22.7575 8.33546 21.3572L9.84335 16.8335H13.4995C13.9597 16.8335 14.3328 16.4604 14.3328 16.0002C14.3328 15.5399 13.9597 15.1668 13.4995 15.1668H9.84324L8.33546 10.6435Z" fill="#404241"/>
+                </svg>
               </button>
             </div>
           </form>
         </div>
+        </div><!-- /.copilot-panel__main -->
+        </div><!-- /.copilot-panel__row -->
       </div>
     </aside>
   </div>
@@ -8666,6 +9494,7 @@ document.addEventListener('DOMContentLoaded', function() {
   initStickyHeaderScroll();
   updateStickyHeader('home');
   initStickyPromptGlow();
+  initCopilotSuggestionGlow();
   
   // Initialize Expert mode state for Connect to channels page
   var expertSwitch = document.getElementById('gsExpertSwitch');
@@ -9374,19 +10203,168 @@ document.addEventListener('click', function(e) {
 </script>
 
 <script>
-function toggleCopilotPanel() {
+var __copilotFootnoteTimer = null;
+var COPILOT_FOOTNOTE_HOLD_MS = 5000;
+
+function setCopilotPanelView(name) {
+  var body = document.getElementById('copilotPanelBody');
+  if (!body) return;
+  body.querySelectorAll('.copilot-panel__view').forEach(function (view) {
+    view.hidden = view.getAttribute('data-copilot-view') !== name;
+  });
+  document.body.classList.remove('copilot-mission');
+  if (name === 'default') {
+    var headerTitle = document.getElementById('copilotMissionTitle');
+    if (headerTitle) headerTitle.textContent = 'Copilot';
+  }
+}
+
+function armCopilotFootnoteFade() {
+  var footnote = document.querySelector('.copilot-panel__footnote');
+  if (!footnote) return;
+  footnote.classList.remove('is-faded');
+  if (__copilotFootnoteTimer) clearTimeout(__copilotFootnoteTimer);
+  __copilotFootnoteTimer = setTimeout(function () {
+    footnote.classList.add('is-faded');
+    __copilotFootnoteTimer = null;
+  }, COPILOT_FOOTNOTE_HOLD_MS);
+}
+
+function openCopilotPanel() {
   var panel = document.getElementById('copilotPanel');
-  var willOpen = !document.body.classList.contains('copilot-open');
-  if (willOpen && typeof closeRecommendationsPanel === 'function') {
+  if (typeof closeRecommendationsPanel === 'function') {
     closeRecommendationsPanel();
   }
-  document.body.classList.toggle('copilot-open', willOpen);
-  if (panel) panel.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
+  document.body.classList.add('copilot-open');
+  if (panel) panel.setAttribute('aria-hidden', 'false');
+  armCopilotFootnoteFade();
 }
+
+function toggleCopilotPanel() {
+  var willOpen = !document.body.classList.contains('copilot-open');
+  if (willOpen) {
+    setCopilotPanelView('default');
+    openCopilotPanel();
+  } else {
+    closeCopilotPanel();
+  }
+}
+
 function closeCopilotPanel() {
   var panel = document.getElementById('copilotPanel');
   document.body.classList.remove('copilot-open');
+  document.body.classList.remove('copilot-full');
+  document.body.classList.remove('copilot-subpanel-open');
+  document.body.classList.remove('copilot-mission');
+  updateCopilotExpandLabel();
   if (panel) panel.setAttribute('aria-hidden', 'true');
+  if (__copilotFootnoteTimer) {
+    clearTimeout(__copilotFootnoteTimer);
+    __copilotFootnoteTimer = null;
+  }
+  var footnote = document.querySelector('.copilot-panel__footnote');
+  if (footnote) footnote.classList.remove('is-faded');
+  setTimeout(function () {
+    setCopilotPanelView('default');
+    setCopilotSubpanelView('conversations');
+  }, 500);
+}
+
+function updateCopilotExpandLabel() {
+  var label = document.getElementById('copilotExpandLabel');
+  var btn = document.querySelector('.copilot-iconbtn--expand');
+  var isFull = document.body.classList.contains('copilot-full');
+  if (label) label.textContent = isFull ? 'Collapse' : 'Expand';
+  if (btn) btn.setAttribute('aria-label', isFull ? 'Collapse panel' : 'Expand panel');
+}
+
+function toggleCopilotPanelFull() {
+  document.body.classList.toggle('copilot-full');
+  updateCopilotExpandLabel();
+}
+
+function toggleCopilotSubpanel() {
+  document.body.classList.toggle('copilot-subpanel-open');
+}
+
+function setCopilotSubpanelView(name) {
+  var subpanel = document.getElementById('copilotSubpanel');
+  if (!subpanel) return;
+  var conversations = subpanel.querySelector('[data-subpanel-view="conversations"]');
+  var agent = subpanel.querySelector('[data-subpanel-view="agent"]');
+  if (!conversations || !agent) return;
+  if (name === 'agent') {
+    conversations.setAttribute('data-state', 'left');
+    agent.setAttribute('data-state', 'active');
+  } else {
+    agent.setAttribute('data-state', 'right');
+    conversations.setAttribute('data-state', 'active');
+  }
+}
+
+function openAgentInSubpanel(el, agentName) {
+  if (el) {
+    var view = el.closest('.copilot-subpanel__view');
+    if (view) {
+      view.querySelectorAll('.copilot-subpanel__item').forEach(function (i) {
+        i.classList.remove('is-active');
+      });
+      el.classList.add('is-active');
+    }
+  }
+  var titleEl = document.getElementById('copilotSubpanelAgentTitle');
+  if (titleEl && agentName) titleEl.textContent = agentName;
+  var headerTitle = document.getElementById('copilotMissionTitle');
+  if (headerTitle && agentName) headerTitle.textContent = agentName;
+  setCopilotSubpanelView('agent');
+  setCopilotPanelView('default');
+}
+
+function backToConversationsSubpanel() {
+  setCopilotSubpanelView('conversations');
+}
+
+function toggleCopilotAttachMenu(btn) {
+  var menu = btn && btn.parentElement && btn.parentElement.querySelector('.copilot-input-attach-menu');
+  if (!menu) return;
+  var isOpen = !menu.hasAttribute('hidden');
+  if (isOpen) {
+    closeCopilotAttachMenu();
+  } else {
+    menu.removeAttribute('hidden');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+function closeCopilotAttachMenu() {
+  document.querySelectorAll('.copilot-input-attach-menu').forEach(function (menu) {
+    menu.setAttribute('hidden', '');
+  });
+  document.querySelectorAll('.copilot-input-attach').forEach(function (btn) {
+    btn.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function selectCopilotAttach(type, itemEl) {
+  closeCopilotAttachMenu();
+}
+
+document.addEventListener('click', function (e) {
+  if (e.target.closest && (e.target.closest('.copilot-input-attach') || e.target.closest('.copilot-input-attach-menu'))) return;
+  closeCopilotAttachMenu();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeCopilotAttachMenu();
+});
+
+function initCopilotSuggestionGlow() {
+  document.querySelectorAll('.copilot-suggestion').forEach(function (chip) {
+    chip.addEventListener('mousemove', function (e) {
+      var rect = chip.getBoundingClientRect();
+      chip.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      chip.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    });
+  });
 }
 </script>
 </body>
