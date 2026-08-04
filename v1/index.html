@@ -145,7 +145,7 @@ a, a:visited { color: #42433E; }
   width:16px; height:16px; color:var(--fg-subtle); flex-shrink:0;
   transition: transform 0.15s ease;
 }
-.header-brand-wrap.open .header-brand-selector svg { transform: rotate(180deg); }
+.header-brand-wrap.open .header-brand-selector svg.header-brand-chevron { transform: rotate(180deg); }
 .header-brand-menu {
   display: none;
   position: absolute;
@@ -184,8 +184,39 @@ a, a:visited { color: #42433E; }
   cursor:default; pointer-events:none;
 }
 .header-brand-wrap.is-static .header-brand-selector:hover { background:transparent; }
-.header-brand-wrap.is-static .header-brand-selector svg { display:none; }
+.header-brand-wrap.is-static .header-brand-selector svg.header-brand-chevron { display:none; }
 .header-brand-wrap.is-static .header-brand-menu { display:none !important; }
+.header-brand-icon {
+  width:24px; height:24px; border-radius:8px; overflow:hidden;
+  flex-shrink:0; display:none; align-items:center; justify-content:center;
+}
+.header-brand-wrap.is-agent .header-brand-icon { display:flex; }
+.header-brand-icon img { width:100%; height:100%; object-fit:cover; display:block; }
+.header-agent-menu {
+  display:none;
+  position:absolute; top:calc(100% + 4px); left:0;
+  min-width:240px; box-sizing:border-box;
+  background:var(--bg-default);
+  border:1px solid var(--border-default);
+  border-radius:12px;
+  box-shadow:var(--agent-picker-menu-shadow);
+  padding:4px; z-index:500;
+}
+.header-brand-wrap.is-agent.open .header-agent-menu { display:block; }
+.header-brand-wrap.is-agent .header-brand-menu { display:none !important; }
+.header-agent-option {
+  display:flex; align-items:center; gap:8px;
+  width:100%; box-sizing:border-box;
+  padding:8px 12px; border:none; border-radius:8px;
+  background:transparent; cursor:pointer;
+  font-size:14px; line-height:20px; font-weight:400;
+  letter-spacing:-0.154px; text-align:left;
+  font-family:inherit; color:var(--fg-default);
+  transition:background 0.1s ease;
+}
+.header-agent-option:hover { background:var(--bg-subtle); }
+.header-agent-option.selected { background:var(--royal-100); }
+.header-agent-option .subnav-agent-picker-avatar { width:24px; height:24px; border-radius:8px; }
 .header-brand-option.selected { background: var(--royal-100); }
 .header-right { margin-left:auto; display:flex; align-items:center; gap:8px; padding-right:4px; }
 .header-create-btn {
@@ -6146,8 +6177,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <span class="header-separator">|</span>
     <div class="header-brand-wrap" id="headerBrandWrap">
       <button type="button" class="header-brand-selector" id="headerBrandSelector" onclick="toggleHeaderBrandMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+        <span class="header-brand-icon" id="headerBrandIcon" aria-hidden="true"></span>
         <span id="headerBrandText">Uber (All brands)</span>
-        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="header-brand-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="header-brand-menu" id="headerBrandMenu" role="listbox" aria-label="Select brand">
         <button type="button" class="header-brand-option selected" data-brand="all" onclick="selectHeaderBrand('all', event)">Uber (All brands)</button>
@@ -6156,6 +6188,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <button type="button" class="header-brand-option" data-brand="uber-freight" onclick="selectHeaderBrand('uber-freight', event)">Uber freight</button>
         <button type="button" class="header-brand-option" data-brand="uber-fleet" onclick="selectHeaderBrand('uber-fleet', event)">Uber Fleet</button>
       </div>
+      <div class="header-agent-menu" id="headerAgentMenu" role="listbox" aria-label="Select agent"></div>
     </div>
     <div class="header-right">
       <button class="header-create-btn">
@@ -6366,11 +6399,11 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div style="font-size:14px;font-weight:400;margin-top:4px">01/01/2024 – 30/01/2024 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <div class="filter-bar"><div class="filter-chip">All AI agents <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
+  <div class="filter-bar"><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
   <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">Key metrics <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
   <div class="card-grid card-grid--metrics" style="margin-bottom:12px">
     <div class="card highlighted">
-      <div class="stat-label">Total tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-label">Ticket volume <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value">6,853</div>
     </div>
     <div class="card">
@@ -6456,15 +6489,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
   </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:28px;margin-bottom:10px">
-    <div style="font-size:14px;font-weight:400;display:flex;align-items:center;gap:6px">Uber leaderboard <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
-    <a href="#" class="link-text" style="text-decoration:none;font-weight:400" onclick="event.preventDefault();selectNav('home')">See all</a>
-  </div>
-  <div class="table-wrap"><table><thead><tr><th style="width:40px">#</th><th>Agent</th><th>Conversations</th><th>AR rate</th><th>Trend</th></tr></thead><tbody>
-    <tr><td><strong>1</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/uber.png" alt="" style="width:24px;height:24px;border-radius:8px"><span>Uber agent</span></div></td><td>12,450</td><td>82%</td><td><span class="trend-up">↑</span> +8%</td></tr>
-    <tr><td><strong>2</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/uber-eats.png" alt="" style="width:24px;height:24px;border-radius:8px"><span>Uber Eats agent</span></div></td><td>8,320</td><td>76%</td><td><span class="trend-up">↑</span> +3%</td></tr>
-    <tr><td><strong>3</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/uber-driver.png" alt="" style="width:24px;height:24px;border-radius:8px"><span>Driver agent</span></div></td><td>5,180</td><td>71%</td><td><span class="trend-down">↓</span> -2%</td></tr>
-  </tbody></table></div>
 </div>
 
 <div class="page" id="page-monitor-logs" data-nav="analyse">
@@ -6886,7 +6910,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div style="font-size:14px;font-weight:400;margin-top:4px">Last 30 days <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <div class="filter-bar"><div class="filter-chip">AI agent <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="btn-export-csv">Export CSV</button></div>
+  <div class="filter-bar"><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="btn-export-csv">Export CSV</button></div>
   <div class="card-grid" style="margin-bottom:20px">
     <div class="card"><div class="stat-label">Active topics</div><div class="stat-value">48</div></div>
     <div class="card"><div class="stat-label">New this period</div><div class="stat-value">6</div></div>
@@ -7673,78 +7697,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </div>
       </div>
     </div>
-
-    <!-- Custom configuration / Expert mode -->
-    <div class="ctc-card-section" id="ctcExpertSection">
-      <div class="ctc-expert-header">
-        <span class="ctc-expert-title">Custom connection</span>
-        <span class="ctc-expert-tag">Expert mode</span>
-      </div>
-      <p class="ctc-expert-desc">These settings allow you to do custom configurations, however they can also disconnect your default configurations.<span id="ctcExpertOffText" style="display:none;"> Turn off expert mode in <a href="#" onclick="selectNav('settings', 'settings-general'); return false;" style="color:#1f73b7;text-decoration:none;">settings</a>.</span></p>
-      
-      <!-- Expert mode OFF state: overlay with blur -->
-      <div class="ctc-expert-card ctc-expert-card--with-bg" id="ctcExpertOverlayCard">
-        <img class="ctc-expert-bg" src="assets/Background_image-058d8576-f9ae-4b69-bbe4-f122bf9d84a5.png" alt="" aria-hidden="true">
-        <div class="ctc-expert-overlay ctc-expert-overlay--on-bg">
-          <img class="ctc-expert-icon-img" src="assets/expert_mode-c8e55241-2ef6-42fb-a141-3c9dd6515cb2.png" alt="" aria-hidden="true">
-          <div class="ctc-expert-overlay-title">Expert mode</div>
-          <p class="ctc-expert-overlay-desc">These settings provide advanced options for channel connections. Modifying them can lead to unexpected errors or a broken default configuration. To view and edit these options, toggle on Expert Mode in the settings menu.</p>
-          <button type="button" class="btn btn-outline btn-sm" onclick="sessionStorage.setItem('returnToPage', 'deploy-connect-channels'); selectNav('settings', 'settings-general')">Settings</button>
-        </div>
-      </div>
-
-      <!-- Expert mode ON state: routing rules -->
-      <div class="ctc-routing-rules" id="ctcRoutingRules" style="display:none;">
-        <div class="ctc-routing-header">
-          <div class="ctc-routing-header-left">
-            <h3 class="ctc-routing-title">Routing rules</h3>
-            <p class="ctc-routing-desc">Routing rules determine which messaging AI agent should be assigned to a conversation. The first rule that matches applies. If no rules apply, the default AI agent will be assigned.</p>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:6px;">
-              <path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            Add rule
-          </button>
-        </div>
-        
-        <div class="ctc-routing-table">
-          <div class="ctc-routing-table-header">
-            <div class="ctc-routing-cell ctc-routing-cell--name">Name</div>
-            <div class="ctc-routing-cell ctc-routing-cell--agent">Assigned to agent</div>
-            <div class="ctc-routing-cell ctc-routing-cell--status">Status</div>
-            <div class="ctc-routing-cell ctc-routing-cell--actions"></div>
-          </div>
-          <div class="ctc-routing-table-body">
-            <div class="ctc-routing-row">
-              <div class="ctc-routing-cell ctc-routing-cell--name">Fallback</div>
-              <div class="ctc-routing-cell ctc-routing-cell--agent">BRL-Group 1</div>
-              <div class="ctc-routing-cell ctc-routing-cell--status">
-                <span class="ctc-tag-inactive">Inactive</span>
-              </div>
-              <div class="ctc-routing-cell ctc-routing-cell--actions">
-                <button class="ctc-overflow-btn" aria-label="More options">
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ctc-routing-warning">
-          <div class="ctc-routing-warning-icon">
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <circle cx="16" cy="16" r="16" fill="#DA9763" fill-opacity="0.15"/>
-              <path d="M16 10v6M16 20h.01" stroke="#DA9763" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="ctc-routing-warning-content">
-            <div class="ctc-routing-warning-title">This AI agent is not connected to a channel</div>
-            <p class="ctc-routing-warning-desc">Create a new routing rule or use the default channel configuration to connect the AI agent to customers.</p>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -7760,21 +7712,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg>
             <input type="search" placeholder="Search by name or configuration" aria-label="Search by name or configuration" autocomplete="off" />
           </label>
-        </div>
-      </div>
-    </div>
-
-    <div class="gs-mode-block">
-      <h2 class="gs-mode-heading" id="gsExpertHeading">Expert mode</h2>
-      <div class="gs-mode-card">
-        <div class="gs-mode-illu" aria-hidden="true">
-          <svg class="gs-mode-illu-icon" width="16" height="14" viewBox="0 0 16 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 0L0 4.66667L8 9.33333L14.6667 5.44467V10.3333H16V4.66667L8 0ZM2.666 7.66V10.6667C3.28662 11.495 4.09177 12.1673 5.01756 12.6302C5.94334 13.0931 6.96427 13.3339 7.99933 13.3333C9.0345 13.334 10.0556 13.0933 10.9815 12.6304C11.9074 12.1675 12.7126 11.4951 13.3333 10.6667V7.66067L8 10.772L2.666 7.66Z" fill="#293239"/>
-          </svg>
-        </div>
-        <div class="gs-mode-body">
-          <p class="gs-mode-text">Expert mode provides access to more complex configuration settings throughout the dashboard. These settings are powerful and allow you to customise your experience more, however modifying them can lead to unexpected errors or a broken default configuration.</p>
-          <div class="toggle" onclick="this.classList.toggle('on'); gsSwitchToggle(this);" role="switch" aria-checked="false" id="gsExpertSwitch" aria-labelledby="gsExpertHeading"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
         </div>
       </div>
     </div>
@@ -9294,6 +9231,39 @@ function syncOverviewAgentName() {
   }
 }
 
+function selectHeaderAgent(agentId, event) {
+  event.stopPropagation();
+  selectedAgentId = agentId;
+  updateHeaderAgentDisplay();
+  document.querySelectorAll('.header-agent-option').forEach(btn => {
+    const on = btn.dataset.agent === agentId;
+    btn.classList.toggle('selected', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const wrap = document.getElementById('headerBrandWrap');
+  const trigger = document.getElementById('headerBrandSelector');
+  if (wrap) wrap.classList.remove('open');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  syncOverviewAgentName();
+}
+
+function updateHeaderAgentDisplay() {
+  const agent = AGENT_PICKER_OPTIONS.find(a => a.id === selectedAgentId) || AGENT_PICKER_OPTIONS[0];
+  const brandText = document.getElementById('headerBrandText');
+  const brandIcon = document.getElementById('headerBrandIcon');
+  if (brandText) brandText.textContent = agent.label;
+  if (brandIcon && agent.iconSrc) {
+    brandIcon.innerHTML = `<img src="${agent.iconSrc}" alt="" />`;
+  }
+}
+
+function buildHeaderAgentMenuHtml() {
+  return AGENT_PICKER_OPTIONS.map(a => {
+    const sel = a.id === selectedAgentId ? ' selected' : '';
+    return `<button type="button" class="header-agent-option${sel}" role="option" aria-selected="${a.id === selectedAgentId ? 'true' : 'false'}" data-agent="${a.id}" onclick="selectHeaderAgent('${a.id}', event)">${agentPickerAvatarHtml(a)}<span>${a.label}</span></button>`;
+  }).join('');
+}
+
 const BRAND_OPTIONS = [
   { id: 'all', label: 'Uber (All brands)' },
   { id: 'uber', label: 'Uber' },
@@ -9349,31 +9319,6 @@ document.addEventListener('click', function (e) {
   }
 });
 
-function gsSwitchToggle(btn) {
-  var on = btn.getAttribute('aria-checked') === 'true';
-  btn.setAttribute('aria-checked', on ? 'false' : 'true');
-  
-  // If this is the Expert mode toggle, update the Connect to channels page
-  if (btn.id === 'gsExpertSwitch') {
-    var expertOverlay = document.getElementById('ctcExpertOverlayCard');
-    var routingRules = document.getElementById('ctcRoutingRules');
-    var expertOffText = document.getElementById('ctcExpertOffText');
-    if (expertOverlay && routingRules) {
-      if (on) {
-        // Turning OFF expert mode - show overlay, hide routing rules
-        expertOverlay.style.display = 'block';
-        routingRules.style.display = 'none';
-        if (expertOffText) expertOffText.style.display = 'none';
-      } else {
-        // Turning ON expert mode - hide overlay, show routing rules
-        expertOverlay.style.display = 'none';
-        routingRules.style.display = 'block';
-        if (expertOffText) expertOffText.style.display = 'inline';
-      }
-    }
-  }
-}
-
 function selectTovCard(card) {
   const cards = card.closest('.tov-cards');
   if (!cards) return;
@@ -9424,9 +9369,6 @@ function openSubnav(key) {
   if (!def || !def.groups) return;
   const sn = document.getElementById('subnavInner');
   let html = `<div class="subnav-heading"><span class="subnav-heading-text">${def.label}</span></div>`;
-  if (['analyse', 'agentbuilder', 'validate', 'launch'].includes(key)) {
-    html += buildAgentPickerHtml();
-  }
   def.groups.forEach(group => {
     if (group.label) {
       html += `<div class="subnav-group"><span class="subnav-group-label">${group.label}</span><div class="subnav-group-line"></div></div>`;
@@ -9539,15 +9481,27 @@ function updateStickyHeader(pageId) {
 function updateHeaderBrandSelector(pageId) {
   const wrap = document.getElementById('headerBrandWrap');
   const trigger = document.getElementById('headerBrandSelector');
-  if (!wrap || !trigger) return;
-  const isStatic = pageId === 'home';
-  wrap.classList.toggle('is-static', isStatic);
-  if (isStatic) {
-    wrap.classList.remove('open');
-    trigger.setAttribute('aria-expanded', 'false');
+  const brandText = document.getElementById('headerBrandText');
+  const brandIcon = document.getElementById('headerBrandIcon');
+  const agentMenu = document.getElementById('headerAgentMenu');
+  if (!wrap || !trigger || !brandText) return;
+
+  const isHome = pageId === 'home';
+  wrap.classList.toggle('is-static', isHome);
+  wrap.classList.toggle('is-agent', !isHome);
+  wrap.classList.remove('open');
+  trigger.setAttribute('aria-expanded', 'false');
+
+  if (isHome) {
     trigger.removeAttribute('aria-haspopup');
+    const opt = BRAND_OPTIONS.find(b => b.id === selectedBrandId) || BRAND_OPTIONS[0];
+    brandText.textContent = opt.label;
+    if (brandIcon) brandIcon.innerHTML = '';
+    if (agentMenu) agentMenu.innerHTML = '';
   } else {
     trigger.setAttribute('aria-haspopup', 'listbox');
+    updateHeaderAgentDisplay();
+    if (agentMenu) agentMenu.innerHTML = buildHeaderAgentMenuHtml();
   }
 }
 
@@ -9590,26 +9544,6 @@ document.addEventListener('DOMContentLoaded', function() {
   updateHeaderBrandSelector('home');
   initStickyPromptGlow();
   initCopilotSuggestionGlow();
-  
-  // Initialize Expert mode state for Connect to channels page
-  var expertSwitch = document.getElementById('gsExpertSwitch');
-  if (expertSwitch) {
-    var isOn = expertSwitch.classList.contains('on');
-    var expertOverlay = document.getElementById('ctcExpertOverlayCard');
-    var routingRules = document.getElementById('ctcRoutingRules');
-    var expertOffText = document.getElementById('ctcExpertOffText');
-    if (expertOverlay && routingRules) {
-      if (isOn) {
-        expertOverlay.style.display = 'none';
-        routingRules.style.display = 'block';
-        if (expertOffText) expertOffText.style.display = 'inline';
-      } else {
-        expertOverlay.style.display = 'block';
-        routingRules.style.display = 'none';
-        if (expertOffText) expertOffText.style.display = 'none';
-      }
-    }
-  }
 });
 
 function showPage(id) {
@@ -9658,6 +9592,15 @@ function showPage(id) {
 }
 
 function enterAgent(name) {
+  const agentNameMap = {
+    'Uber': 'uber',
+    'Uber driver': 'driver',
+    'Uber Eats': 'uber-eats',
+    'Uber eats restaurant': 'restaurant',
+    'Uber Freight': 'uber-freight',
+    'Uber Fleet': 'uber-fleet',
+  };
+  if (agentNameMap[name]) selectedAgentId = agentNameMap[name];
   selectNav('analyse', 'agentbuilder-overview');
 }
 
