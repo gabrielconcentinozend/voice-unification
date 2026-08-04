@@ -21,8 +21,9 @@
   --bg-success-emphasis: #037f52;
   --bg-emphasis: #5c6970;
   --nav-bg: #F6F5F4;
-  --nav-active-bg: #2F3130;
+  --nav-active-bg: #293239;
   --nav-active-fg: #fff;
+  --nav-icon-inactive: rgba(67, 66, 66, 0.9);
   --border-default: #d8dcde;
   --border-subtle: #e8eaec;
   --border-input: #b0b8be;
@@ -45,10 +46,10 @@
   --purple-600: #6743d9;
   --purple-100: #f0edfc;
   --orange-600: #e57800;
-  --radius-sm: 12px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  --radius-btn: 6px;
+  --radius-sm: 16px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-btn: 8px;
   --sp-xxs: 4px;
   --sp-xs: 8px;
   --sp-sm: 12px;
@@ -78,7 +79,7 @@
   --insight-ring-track: #e8eaec;
   --insight-ring-size: 32px;
   /* Agent picker menu — Figma 19961:45848 (Self-serve unified onboarding) */
-  --agent-picker-menu-radius: 16px;
+  --agent-picker-menu-radius: 20px;
   --agent-picker-menu-shadow: 0 10px 12px rgba(84, 82, 153, 0.1);
 }
 
@@ -112,7 +113,7 @@ a, a:visited { color: #42433E; }
 .header {
   height: var(--header-h); background: var(--nav-bg);
   display:flex; align-items:center; padding:0 8px; gap:8px;
-  flex-shrink:0; z-index:1; position:relative;
+  flex-shrink:0; z-index:200; position:relative;
 }
 .header-left { display:flex; align-items:center; gap:8px; }
 .header-logo { width:40px; height:32px; display:flex; align-items:center; justify-content:center; }
@@ -129,6 +130,9 @@ a, a:visited { color: #42433E; }
   font-size:18px; font-weight:400; color:var(--border-default);
   line-height:24px; letter-spacing:-0.45px;
 }
+.header-brand-wrap {
+  position: relative;
+}
 .header-brand-selector {
   display:flex; align-items:center; gap:8px;
   padding:6px 12px; border-radius:var(--radius-lg);
@@ -137,7 +141,46 @@ a, a:visited { color: #42433E; }
   cursor:pointer; line-height:20px; letter-spacing:-0.154px;
 }
 .header-brand-selector:hover { background:var(--opacity-neutral-200); }
-.header-brand-selector svg { width:16px; height:16px; color:var(--fg-subtle); flex-shrink:0; }
+.header-brand-selector svg {
+  width:16px; height:16px; color:var(--fg-subtle); flex-shrink:0;
+  transition: transform 0.15s ease;
+}
+.header-brand-wrap.open .header-brand-selector svg { transform: rotate(180deg); }
+.header-brand-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 220px;
+  box-sizing: border-box;
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  box-shadow: var(--agent-picker-menu-shadow);
+  padding: 4px;
+  z-index: 500;
+}
+.header-brand-wrap.open .header-brand-menu { display: block; }
+.header-brand-option {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: -0.154px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--fg-default);
+  transition: background 0.1s ease;
+}
+.header-brand-option:hover { background: var(--bg-subtle); }
+.header-brand-option.selected { background: var(--royal-100); }
 .header-right { margin-left:auto; display:flex; align-items:center; gap:8px; padding-right:4px; }
 .header-create-btn {
   display:flex; align-items:center; gap:8px;
@@ -166,7 +209,7 @@ a, a:visited { color: #42433E; }
   width:0; flex-shrink:0;
   margin-left:0;
   background:#fff;
-  border-radius:24px;
+  border-radius:28px;
   box-shadow:var(--shadow-xs);
   position:relative; z-index:10;
   overflow:hidden;
@@ -204,11 +247,11 @@ body.copilot-open .copilot-panel__inner { transform:translateX(0); }
   width:32px; height:32px; flex-shrink:0;
   display:inline-flex; align-items:center; justify-content:center;
   border:none; padding:0; background:transparent; cursor:pointer;
-  border-radius:8px; color:var(--fg-default);
+  border-radius:12px; color:var(--fg-default);
 }
 .copilot-iconbtn:hover { background:var(--opacity-neutral-200); }
 .copilot-iconbtn img,
-.copilot-iconbtn svg { width:24px; height:24px; display:block; }
+.copilot-iconbtn svg { width:28px; height:28px; display:block; }
 .copilot-iconbtn[aria-label="Expand panel"] img { width:20px; height:20px; }
 .copilot-panel__expand-label {
   font-size:14px; font-weight:400; color:var(--fg-default);
@@ -288,9 +331,16 @@ body.logs-shell-compact .subnav.open {
   width: var(--nav-w);
   background: linear-gradient(180deg, #F6F5F4 75%, #EAE8E7 100%);
   display:flex; flex-direction:column; align-items:center;
-  padding:12px 0; flex-shrink:0; position:relative; z-index:1;
+  padding:4px 0 12px; flex-shrink:0; position:relative; z-index:1;
 }
-.nav-items { display:flex; flex-direction:column; gap:0; }
+.nav-items { display:flex; flex-direction:column; align-items:center; gap:0; width:100%; }
+.nav-divider {
+  width:32px; height:8px; flex-shrink:0; position:relative;
+}
+.nav-divider::before {
+  content:''; position:absolute; left:0; right:0; top:50%;
+  height:1px; background:rgba(0,0,0,0.08);
+}
 .nav-item {
   width:56px; height:48px; display:flex; align-items:center; justify-content:center;
   cursor:pointer; position:relative;
@@ -299,11 +349,36 @@ body.logs-shell-compact .subnav.open {
   width:32px; height:32px; border-radius:var(--radius-lg);
   display:flex; align-items:center; justify-content:center;
   transition: background 0.15s, color 0.15s;
-  color: #646864;
+  color: var(--nav-icon-inactive);
 }
-.nav-item:hover .nav-item-inner { background:#E6E7E6; color:var(--fg-default); }
-.nav-item.active .nav-item-inner { background:var(--nav-active-bg); color:var(--nav-active-fg); }
+.nav-item:hover .nav-item-inner { background:#E6E7E6; color:var(--nav-icon-inactive); border-radius:8px; }
+.nav-item.active .nav-item-inner { background:var(--nav-active-bg); color:var(--nav-active-fg); border-radius:8px; }
 .nav-item-inner svg { width:20px; height:20px; }
+.nav-icon {
+  width:20px; height:20px; display:block; flex-shrink:0;
+  background-color:var(--nav-icon-inactive);
+  mask-repeat:no-repeat; mask-position:center; mask-size:contain;
+  -webkit-mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain;
+}
+.nav-item[data-nav="home"] .nav-icon {
+  mask-image:url('../assets/Dashboard.svg'); -webkit-mask-image:url('../assets/Dashboard.svg');
+}
+.nav-item[data-nav="analyse"] .nav-icon {
+  mask-image:url('../assets/Optimize.svg'); -webkit-mask-image:url('../assets/Optimize.svg');
+}
+.nav-item[data-nav="agentbuilder"] .nav-icon {
+  mask-image:url('../assets/build.svg'); -webkit-mask-image:url('../assets/build.svg');
+}
+.nav-item[data-nav="validate"] .nav-icon {
+  mask-image:url('../assets/Validate.svg'); -webkit-mask-image:url('../assets/Validate.svg');
+}
+.nav-item[data-nav="launch"] .nav-icon {
+  mask-image:url('../assets/Launch.svg'); -webkit-mask-image:url('../assets/Launch.svg');
+}
+.nav-item[data-nav="settings"] .nav-icon {
+  mask-image:url('../assets/Settings.svg'); -webkit-mask-image:url('../assets/Settings.svg');
+}
+.nav-item.active .nav-icon { background-color:var(--nav-active-fg); }
 .nav-bottom { margin-top:auto; position:relative; z-index:1; }
 .nav-toggle {
   width:32px; height:32px; border-radius:50%;
@@ -334,7 +409,7 @@ body.logs-shell-compact .subnav.open {
 .subnav.open { width:var(--subnav-w); }
 .subnav-inner { width:var(--subnav-w); padding:8px; display:flex; flex-direction:column; height:100%; overflow-y:auto; background:var(--nav-bg); }
 .subnav-inner::-webkit-scrollbar { width:4px; }
-.subnav-inner::-webkit-scrollbar-thumb { background:rgba(92,105,112,0.2); border-radius:4px; }
+.subnav-inner::-webkit-scrollbar-thumb { background:rgba(92,105,112,0.2); border-radius:6px; }
 .subnav-heading {
   display:flex; align-items:center; gap:8px; padding:12px 12px;
 }
@@ -368,7 +443,7 @@ body.logs-shell-compact .subnav.open {
 .subnav-item .sn-label { flex:1; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .subnav-badge {
   flex-shrink:0; font-size:10px; font-weight:600; line-height:14px;
-  padding:2px 7px; border-radius:10px; letter-spacing:0.02em;
+  padding:2px 7px; border-radius:14px; letter-spacing:0.02em;
   background:#fce8ec; color:#8b2942; text-transform:uppercase;
 }
 .subnav-item.active .subnav-badge {
@@ -404,7 +479,7 @@ body.logs-shell-compact .subnav.open {
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 8px;
   border: 1px solid #EAEBE6;
   border-radius: 60px;
   background: var(--bg-default);
@@ -456,8 +531,12 @@ body.logs-shell-compact .subnav.open {
   height: 10px;
 }
 .subnav-agent-picker-option .subnav-agent-picker-avatar svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
+}
+.subnav-agent-picker-option .subnav-agent-picker-avatar {
+  width: 28px;
+  height: 28px;
 }
 .subnav-agent-picker-name {
   flex: 1;
@@ -500,17 +579,17 @@ body.logs-shell-compact .subnav.open {
 .subnav-agent-picker-option {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
   width: 100%;
   height: 42px;
   box-sizing: border-box;
   padding: 8px 20px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   cursor: pointer;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 400;
   letter-spacing: -0.0004px;
   text-align: left;
@@ -526,16 +605,16 @@ body.logs-shell-compact .subnav.open {
   color: var(--table-header-color);
 }
 .subnav-agent-picker-option.selected:first-child {
-  border-radius: 14px 14px 2px 2px;
+  border-radius: 18px 18px 2px 2px;
 }
 .subnav-agent-picker-option.selected:last-child:not(:first-child) {
-  border-radius: 2px 2px 14px 14px;
+  border-radius: 2px 2px 18px 18px;
 }
 .subnav-agent-picker-option.selected:not(:first-child):not(:last-child) {
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .subnav-agent-picker-option.selected:only-child {
-  border-radius: 14px;
+  border-radius: 18px;
 }
 .subnav-agent-picker-add {
   display: flex;
@@ -546,7 +625,7 @@ body.logs-shell-compact .subnav.open {
   box-sizing: border-box;
   padding: 8px 12px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
   font-size: 14px;
@@ -572,7 +651,7 @@ body.logs-shell-compact .subnav.open {
   flex:1; min-height:0; min-width:0;
   display:flex; flex-direction:column; overflow:hidden;
   background:var(--bg-default);
-  border-radius:24px;
+  border-radius:28px;
   margin-bottom:8px;
   /* Shadow on .main (not .content): parent overflow:hidden clips child box-shadows */
   box-shadow:var(--shadow-xs);
@@ -640,15 +719,66 @@ body.logs-shell-compact .subnav.open {
 @media (min-width: 1440px) {
   .sticky-page-header { padding:48px 9.7% 16px; margin:0 -9.7% 24px; }
 }
+.sticky-page-header__titlewrap {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
 .sticky-page-header__title {
   font-family:var(--font-display);
-  font-size:24px;
+  font-size:26px;
   font-weight:400;
-  line-height:28px;
-  letter-spacing:0.352px;
+  line-height:32px;
+  letter-spacing:0.354px;
   color:var(--fg-default);
   margin:0;
 }
+.sticky-page-header__subtitle {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size:16px;
+  line-height:24px;
+  letter-spacing:-0.45px;
+  color:rgba(41,50,57,0.9);
+}
+.sticky-page-header__sparkle {
+  flex-shrink:0;
+  display:block;
+}
+.sticky-page-header__prompts {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:4px;
+}
+.sticky-prompt {
+  --glow:rgba(141,89,177,0);
+  background-color:rgba(100,104,100,0.08);
+  background-image:radial-gradient(90px circle at var(--mx,50%) var(--my,50%), var(--glow) 0%, rgba(141,89,177,0) 70%);
+  color:#2f3130;
+  border:none;
+  cursor:pointer;
+  border-radius:99px;
+  height:40px;
+  padding:10px 16px;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:400;
+  line-height:20px;
+  letter-spacing:-0.154px;
+  white-space:nowrap;
+  transition:background-color 0.2s ease;
+}
+.sticky-prompt:hover { --glow:rgba(141,89,177,0.28); }
+.sticky-prompt--more {
+  background-color:transparent;
+  font-weight:600;
+}
+.sticky-prompt--more:hover { background-color:rgba(141,89,177,0.06); }
 .sticky-page-header__brand {
   display:inline-flex;
   align-items:center;
@@ -690,6 +820,12 @@ body.logs-shell-compact .subnav.open {
   letter-spacing:-0.154px;
 }
 .sticky-page-header.is-scrolled .sticky-page-header__brand {
+  display:none;
+}
+.sticky-page-header.is-scrolled .sticky-page-header__subtitle {
+  display:none;
+}
+.sticky-page-header.is-scrolled .sticky-page-header__prompts {
   display:none;
 }
 .sticky-page-header.is-scrolled .btn {
@@ -813,7 +949,7 @@ body.logs-shell-compact .subnav.open {
 /* Cards */
 .card {
   background:var(--bg-default); border:1px solid var(--border-subtle);
-  border-radius:16px; padding:var(--sp-16) var(--sp-20);
+  border-radius:20px; padding:var(--sp-16) var(--sp-20);
 }
 .card-grid { display:flex; flex-wrap:wrap; gap:12px; }
 .card-grid > .card { flex:1; min-width:230px; }
@@ -824,7 +960,7 @@ body.logs-shell-compact .subnav.open {
   padding:20px;
   background:linear-gradient(270deg, rgba(224, 217, 240, 0.70) -9.55%, #F6F4F8 52.85%);
   border:1px solid #e7e9f8;
-  border-radius:16px; margin-bottom:24px; cursor:pointer;
+  border-radius:20px; margin-bottom:24px; cursor:pointer;
   transition:background 0.15s ease, box-shadow 0.15s ease;
 }
 .recommendations-banner:hover {
@@ -832,7 +968,7 @@ body.logs-shell-compact .subnav.open {
 }
 .recommendations-banner__icon {
   width:40px; height:40px; flex-shrink:0;
-  border-radius:10px; background:#e2dbed;
+  border-radius:14px; background:#e2dbed;
   display:flex; align-items:center; justify-content:center;
   position:relative;
 }
@@ -938,7 +1074,7 @@ body.logs-shell-compact .subnav.open {
 .banner {
   display:flex; align-items:center; flex-wrap:wrap; gap:20px;
   padding:20px; margin-bottom:20px;
-  border-radius:16px; border:1px solid var(--banner-promo-border);
+  border-radius:20px; border:1px solid var(--banner-promo-border);
   background:var(--banner-promo-surface); box-sizing:border-box;
   overflow:hidden; cursor:pointer;
 }
@@ -953,7 +1089,7 @@ body.logs-shell-compact .subnav.open {
 
 /* Table — unified data table (Figma: Self-serve unified onboarding / Garden table) */
 .table-wrap {
-  border:1px solid var(--border-subtle); border-radius:16px;
+  border:1px solid var(--border-subtle); border-radius:24px;
   background:var(--bg-subtle); padding:0;
   overflow-x:auto; overflow-y:hidden;
   -webkit-overflow-scrolling:touch;
@@ -982,15 +1118,15 @@ body.logs-shell-compact .subnav.open {
   background:#F6F6F6;
   background-clip:padding-box;
 }
-.table-wrap thead tr:first-child th:first-child { border-top-left-radius:16px; }
-.table-wrap thead tr:first-child th:last-child { border-top-right-radius:16px; }
-.table-wrap table:not(:has(thead)) tbody tr:first-child td:first-child { border-top-left-radius:16px; }
-.table-wrap table:not(:has(thead)) tbody tr:first-child td:last-child { border-top-right-radius:16px; }
+.table-wrap thead tr:first-child th:first-child { border-top-left-radius:24px; }
+.table-wrap thead tr:first-child th:last-child { border-top-right-radius:24px; }
+.table-wrap table:not(:has(thead)) tbody tr:first-child td:first-child { border-top-left-radius:24px; }
+.table-wrap table:not(:has(thead)) tbody tr:first-child td:last-child { border-top-right-radius:24px; }
 .table-wrap th .sort-icon { display:inline-flex; vertical-align:middle; margin-left:2px; }
 .table-wrap th .sort-icon svg { width:12px; height:20px; }
 .table-wrap tbody {
   display:table-row-group;
-  background:var(--bg-default); border-radius:16px;
+  background:var(--bg-default); border-radius:24px;
   box-shadow:0 -1px 4px rgba(0,0,0,0.05);
 }
 .table-wrap tbody td {
@@ -1038,16 +1174,16 @@ body.logs-shell-compact .subnav.open {
   background-clip:padding-box;
 }
 .table-wrap thead + tbody tr:first-child:not(.table-group-row) td:first-child {
-  border-top-left-radius:16px;
+  border-top-left-radius:24px;
 }
 .table-wrap thead + tbody tr:first-child:not(.table-group-row) td:last-child {
-  border-top-right-radius:16px;
+  border-top-right-radius:24px;
 }
 .table-wrap thead + tbody tr:first-child.table-group-row td {
-  border-radius:16px 16px 0px 0px;
+  border-radius:18px 18px 0 0;
 }
 .table-wrap table:not(:has(thead)) tbody tr:first-child.table-group-row td {
-  border-radius:16px 16px 0px 0px;
+  border-radius:24px 24px 0px 0px;
 }
 
 /* DataTable component — cell/column modifiers.
@@ -1091,15 +1227,17 @@ body.logs-shell-compact .subnav.open {
 #page-home .table-wrap.table-wrap--clickable-rows tbody tr.table-group-row td,
 #page-home .table-wrap.table-wrap--clickable-rows tbody tr.table-group-row td:first-child {
   background: rgba(255, 255, 255, 1);
+  border-radius: 20px 20px 0 0;
   border-top: none;
   border-right: none;
   border-bottom: 1px solid #F0F0F0;
   border-left: none;
   border-image: none;
-  box-shadow: none;
+  box-shadow: 0 -1px 4px 0 rgba(0, 0, 0, 0.06);
 }
 #page-home .table-wrap.table-wrap--clickable-rows tbody tr.table-group-row ~ tr.table-group-row td,
 #page-home .table-wrap.table-wrap--clickable-rows tbody tr.table-group-row ~ tr.table-group-row td:first-child {
+  border-radius: 0;
   box-shadow: none;
 }
 #page-home .table-wrap.table-wrap--clickable-rows tbody tr:last-child td,
@@ -1119,9 +1257,9 @@ body.logs-shell-compact .subnav.open {
 .agent-icon {
   width:32px; height:32px; border-radius:8px;
   display:flex; align-items:center;
-  justify-content:center; flex-shrink:0;
+  justify-content:center; flex-shrink:0; overflow:hidden;
 }
-.agent-icon img { width:32px; height:32px; }
+.agent-icon img { width:32px; height:32px; object-fit:cover; border-radius:8px; }
 .agent-name { font-size:14px; font-weight:400; line-height:20px; letter-spacing:-0.154px; }
 .agent-brand { font-size:12px; line-height:16px; color:var(--fg-subtle); }
 
@@ -1133,10 +1271,19 @@ body.logs-shell-compact .subnav.open {
 .status.ready .dot { background:var(--fg-primary); }
 .status.indexing { color:var(--yellow-700); }
 
+/* Neutral category tag (e.g. agent Type) */
+.type-tag {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:2px 10px; height:20px; border-radius:14px;
+  background:#F6F6F6; color:var(--fg-default);
+  font-size:12px; font-weight:500; line-height:16px; white-space:nowrap;
+  vertical-align:middle;
+}
+
 /* SVG-style status tags matching Figma design */
 .status-tag {
   display:inline-flex; align-items:center; gap:6px;
-  padding:2px 12px 2px 8px; height:20px; border-radius:10px;
+  padding:2px 12px 2px 8px; height:20px; border-radius:14px;
   font-size:12px; font-weight:500; line-height:1; white-space:nowrap;
   vertical-align:middle;
 }
@@ -1165,7 +1312,7 @@ body.logs-shell-compact .subnav.open {
 .recommendations-panel {
   position:fixed; top:49px; right:6px; bottom:6px; width:0;
   background:#fff;
-  border-radius:24px;
+  border-radius:28px;
   box-shadow:var(--shadow-xs);
   z-index:100; overflow:hidden;
   opacity:0; pointer-events:none;
@@ -1217,7 +1364,7 @@ body.logs-shell-compact .subnav.open {
 .rec-dropdown.open .rec-dropdown__chevron { transform:rotate(180deg); }
 .rec-dropdown__menu {
   display:none; position:absolute; top:calc(100% + 4px); left:0; right:0;
-  background:white; border:1px solid #d8dcde; border-radius:12px;
+  background:white; border:1px solid #d8dcde; border-radius:16px;
   box-shadow:0 10px 12px rgba(84,82,153,0.1);
   padding:2px; z-index:100;
 }
@@ -1225,17 +1372,17 @@ body.logs-shell-compact .subnav.open {
 .rec-dropdown__item {
   padding:8px 16px; height:42px; display:flex; align-items:center;
   font-size:12px; line-height:16px; color:var(--fg-default);
-  border-radius:6px; cursor:pointer; white-space:nowrap;
+  border-radius:8px; cursor:pointer; white-space:nowrap;
 }
 .rec-dropdown__item:hover { background:#f8f9f9; }
-.rec-dropdown__item.active { background:#f4f5fc; border-radius:10px; }
+.rec-dropdown__item.active { background:#f4f5fc; border-radius:14px; }
 .recommendations-panel__title {
   font-size:18px; line-height:24px; letter-spacing:-0.45px;
   font-weight:400; color:var(--fg-default, #11110d); margin:0;
 }
 .recommendations-panel__close {
   width:32px; height:32px; border:none; background:none;
-  cursor:pointer; border-radius:4px; display:flex;
+  cursor:pointer; border-radius:6px; display:flex;
   align-items:center; justify-content:center; color:var(--fg-subtle);
   transition:background 0.15s ease;
 }
@@ -1252,7 +1399,7 @@ body.logs-shell-compact .subnav.open {
 }
 .rec-card {
   background:#fff; border:1px solid var(--border-subtle, #e8eaec);
-  border-radius:12px; padding:20px; display:flex; gap:8px;
+  border-radius:16px; padding:20px; display:flex; gap:8px;
   align-items:center; cursor:pointer; transition:border-color 0.15s ease, box-shadow 0.15s ease;
   opacity:0; transform:translateY(12px);
 }
@@ -1280,7 +1427,7 @@ body.logs-shell-compact .subnav.open {
 .rec-card__tags { display:flex; flex-wrap:wrap; gap:8px; }
 .rec-tag {
   display:inline-flex; align-items:center; gap:4px;
-  padding:2px 8px; border-radius:16px; font-size:12px;
+  padding:2px 8px; border-radius:20px; font-size:12px;
   font-weight:600; line-height:16px; white-space:nowrap;
 }
 .rec-tag svg { width:12px; height:12px; }
@@ -1420,7 +1567,7 @@ body.logs-shell-compact .subnav.open {
 /* Tags */
 .tag {
   display:inline-flex; align-items:center; padding:2px 8px;
-  border-radius:16px; font-size:12px; font-weight:400;
+  border-radius:20px; font-size:12px; font-weight:400;
   line-height:16px; letter-spacing:-0.0004px;
   background:#F6F6F6;
 }
@@ -1484,7 +1631,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-agentbuilder-identity .persona-input {
   width:100%; max-width:none; padding:10px 20px; border:1px solid #e8eaec;
-  border-radius:8px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  border-radius:12px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
   font-family:var(--font); color:var(--fg-default); background:#fff;
   box-shadow:0 2px 6px rgba(0,0,0,0.04); box-sizing:border-box;
 }
@@ -1493,7 +1640,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-agentbuilder-identity .persona-textarea {
   width:100%; min-height:155px; padding:16px 20px; border:1px solid #e8eaec;
-  border-radius:8px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  border-radius:12px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
   font-family:var(--font); color:var(--fg-default); background:#fff;
   box-shadow:0 2px 6px rgba(0,0,0,0.04); resize:vertical; box-sizing:border-box;
 }
@@ -1509,7 +1656,7 @@ body.logs-shell-compact .subnav.open {
 #page-agentbuilder-identity .tov-card {
   display:flex; align-items:center; gap:20px;
   padding:16px 20px; background:#fff; border:1px solid #ededed;
-  border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.04);
+  border-radius:16px; box-shadow:0 2px 6px rgba(0,0,0,0.04);
   cursor:pointer; transition:border-color 0.15s, box-shadow 0.15s;
 }
 #page-agentbuilder-identity .tov-card:hover { border-color:#d8dcde; }
@@ -1542,14 +1689,14 @@ body.logs-shell-compact .subnav.open {
 }
 #page-agentbuilder-identity .avatar-well {
   display:flex; align-items:center; gap:16px; padding:20px;
-  background:#f8f9f9; border:1px dashed #e8eaec; border-radius:14px;
+  background:#f8f9f9; border:1px dashed #e8eaec; border-radius:18px;
 }
 #page-agentbuilder-identity .avatar-preview {
-  width:40px; height:40px; border-radius:8px;
+  width:40px; height:40px; border-radius:12px;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
 #page-agentbuilder-identity .avatar-preview svg { width:24px; height:24px; color:#2f3941; }
-#page-agentbuilder-identity .avatar-preview img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+#page-agentbuilder-identity .avatar-preview img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
 #page-agentbuilder-identity .avatar-info { flex:1; min-width:0; }
 #page-agentbuilder-identity .avatar-filename {
   font-size:14px; line-height:20px; letter-spacing:-0.154px; color:#49545c;
@@ -1582,10 +1729,10 @@ body.logs-shell-compact .subnav.open {
   padding:20px 24px 20px 20px;
   background:linear-gradient(263.48deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
   border:1px solid rgba(175,142,199,0.16);
-  border-radius:16px;
+  border-radius:20px;
 }
 .lang-info-icon {
-  width:40px; height:40px; flex-shrink:0; border-radius:6px;
+  width:40px; height:40px; flex-shrink:0; border-radius:8px;
   background:#e2dbed;
   overflow:hidden; display:flex; align-items:center; justify-content:center;
 }
@@ -1604,7 +1751,7 @@ body.logs-shell-compact .subnav.open {
 .lang-default-card {
   display:flex; align-items:center; justify-content:space-between;
   padding:16px 20px; background:#fff; border:1px solid #e8eaec;
-  border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.04);
+  border-radius:14px; box-shadow:0 2px 6px rgba(0,0,0,0.04);
 }
 .lang-default-card-left { display:flex; align-items:center; gap:20px; }
 .lang-flag { font-size:18px; line-height:24px; }
@@ -1647,7 +1794,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-settings-general .gs-search-wrap .search-field {
   width:100%; border:1px solid var(--border-default);
-  border-radius:8px; background:var(--bg-default);
+  border-radius:12px; background:var(--bg-default);
 }
 /* Tools — Connected actions (Figma 17470:21959) */
 #page-skills-actions .ca-tools-page { max-width:100%; }
@@ -1675,7 +1822,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-skills-actions .ca-tools-search-wrap .search-field {
   width:100%; border:1px solid var(--border-default);
-  border-radius:8px; background:var(--bg-default);
+  border-radius:12px; background:var(--bg-default);
 }
 #page-skills-actions .ca-tools-btns {
   display:flex; align-items:center; gap:8px; flex-shrink:0;
@@ -1698,7 +1845,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-skills-actions .ca-page-btn {
   min-width:32px; height:32px; padding:0 6px;
-  border:none; border-radius:4px; background:transparent;
+  border:none; border-radius:6px; background:transparent;
   font-size:14px; color:var(--fg-subtle);
   cursor:default; font-family:inherit;
 }
@@ -1715,14 +1862,14 @@ body.logs-shell-compact .subnav.open {
 }
 #page-settings-general .gs-mode-card {
   display:flex; gap:20px; align-items:flex-start;
-  padding:20px; border-radius:16px;
+  padding:20px; border-radius:20px;
   background:linear-gradient(265.34deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
   border:1px solid rgba(175,142,199,0.16);
   overflow:hidden;
 }
 #page-settings-general .gs-mode-illu {
   width:40px; height:40px; flex-shrink:0;
-  border-radius:10px; background:#e2dbed;
+  border-radius:14px; background:#e2dbed;
   position:relative; display:flex; align-items:center; justify-content:center;
   overflow:hidden;
 }
@@ -1799,21 +1946,45 @@ body.logs-shell-compact .subnav.open {
   opacity:0;
 }
 
-/* Toolbar (compact segmented control) */
-.segmented {
-  display:flex; border:1px solid var(--border-subtle);
-  border-radius:var(--radius-lg); overflow:hidden; background:var(--bg-default);
+/* Pill toggle (reusable compact segmented control).
+   Note: container is .pill-toggle to avoid colliding with the on/off switch .toggle. */
+.pill-toggle {
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  padding:4px 8px;
+  border:1px solid #e5e5e2;
+  border-radius:24px;
+  background:var(--bg-default);
 }
-.seg-item {
-  padding:6px 8px; font-size:12px; line-height:16px;
-  letter-spacing:-0.0004px; cursor:pointer; color:var(--fg-subtle);
+.toggle-item {
+  padding:6px 10px;
+  font-family:inherit;
+  font-size:12px;
+  line-height:16px;
+  letter-spacing:-0.0004px;
+  color:var(--fg-subtle);
+  cursor:pointer;
+  border-radius:4px;
+  white-space:nowrap;
+  transition:background 0.15s ease, color 0.15s ease, border-radius 0.15s ease;
 }
-.seg-item.active { background:rgba(236, 233, 246, 1); color:var(--fg-default); }
+.toggle-item:hover:not(.active) { background:var(--bg-subtle); }
+.toggle-item.active {
+  background:#ece6f5;
+  color:var(--fg-default);
+  border-radius:44px;
+}
+
+/* Back-compat aliases (legacy segmented control markup) */
+.segmented { display:inline-flex; align-items:center; gap:2px; padding:4px 8px; border:1px solid #e5e5e2; border-radius:24px; background:var(--bg-default); }
+.seg-item { padding:6px 10px; font-family:inherit; font-size:12px; line-height:16px; letter-spacing:-0.0004px; color:var(--fg-subtle); cursor:pointer; border-radius:4px; white-space:nowrap; transition:background 0.15s ease, color 0.15s ease, border-radius 0.15s ease; }
 .seg-item:hover:not(.active) { background:var(--bg-subtle); }
+.seg-item.active { background:#ece6f5; color:var(--fg-default); border-radius:44px; }
 
 /* Chart placeholder */
 .chart-area {
-  border:1px solid #e5e5e2; border-radius:16px;
+  border:1px solid #e5e5e2; border-radius:20px;
   padding:24px; margin-top:12px; background:var(--bg-default);
 }
 .chart-header { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; }
@@ -1826,7 +1997,7 @@ body.logs-shell-compact .subnav.open {
   display:inline-flex; align-items:center; gap:2px;
   background:var(--bg-default);
   border:1px solid #e5e5e2;
-  border-radius:24px;
+  border-radius:28px;
   padding:4px;
 }
 .chart-toolbar-btn {
@@ -1916,14 +2087,14 @@ body.logs-shell-compact .subnav.open {
 }
 
 .proc-rec-card {
-  background:var(--bg-default); border-radius:24px;
+  background:var(--bg-default); border-radius:28px;
   border:1px solid #EAE9E8;
   padding:20px; display:flex; flex-direction:column;
   gap:6px; min-height:180px; box-sizing:border-box;
   color:rgba(41,50,57,0.7);
 }
 .proc-rec-illu {
-  width:32px; height:32px; border-radius:6px; background:#f5f5f2;
+  width:32px; height:32px; border-radius:8px; background:#f5f5f2;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
 .proc-rec-illu svg { flex-shrink:0; color:var(--fg-default); }
@@ -1951,7 +2122,7 @@ body.logs-shell-compact .subnav.open {
 }
 .proc-rec-tag {
   display:inline-flex; align-items:center; padding:2px 8px;
-  border-radius:6px; font-size:12px; font-weight:600; line-height:16px;
+  border-radius:8px; font-size:12px; font-weight:600; line-height:16px;
   letter-spacing:-0.0004px; color:#293239; align-self:flex-start;
   margin-top:4px;
 }
@@ -1965,7 +2136,7 @@ body.logs-shell-compact .subnav.open {
 }
 .procedures-table-shell {
   background:var(--bg-subtle); border:1px solid var(--border-subtle);
-  border-radius:16px;
+  border-radius:24px;
   padding:0;
   overflow:hidden;
 }
@@ -1985,7 +2156,7 @@ body.logs-shell-compact .subnav.open {
 .proc-cell-view .action-link:hover { text-decoration:underline; }
 .proc-table-head {
   padding:0;
-  border-radius:16px 16px 0 0;
+  border-radius:24px 24px 0 0;
   overflow:hidden;
 }
 .proc-table-head .proc-th {
@@ -1997,13 +2168,13 @@ body.logs-shell-compact .subnav.open {
 }
 .proc-table-head .proc-th:first-child {
   padding-left:20px;
-  border-top-left-radius:16px;
+  border-top-left-radius:24px;
 }
 .proc-table-head .proc-th:last-child {
-  border-top-right-radius:16px;
+  border-top-right-radius:24px;
 }
 .proc-table-body-card {
-  background:var(--bg-default); border-radius:16px;
+  background:var(--bg-default); border-radius:24px;
   box-shadow:0 -1px 4px rgba(0,0,0,0.05);
   overflow:hidden;
   transition:box-shadow var(--ease-interactive);
@@ -2115,7 +2286,7 @@ body.logs-shell-compact .subnav.open {
 .proc-detail-field textarea {
   padding:10px 16px;
   border:1px solid var(--border-default);
-  border-radius:8px; background:var(--bg-default);
+  border-radius:12px; background:var(--bg-default);
   font-size:14px; line-height:20px; color:var(--fg-default);
   font-family:inherit;
 }
@@ -2135,9 +2306,9 @@ body.logs-shell-compact .subnav.open {
   display:flex; align-items:center; gap:8px;
   padding:10px 12px;
   border:1px solid var(--border-default);
-  border-radius:8px; background:var(--bg-default);
+  border-radius:12px; background:var(--bg-default);
 }
-.proc-detail-action-item img { width:22px; height:22px; border-radius:4px; }
+.proc-detail-action-item img { width:22px; height:22px; border-radius:6px; }
 .proc-detail-action-item span {
   font-size:12px; font-weight:600; line-height:16px;
   color:var(--fg-default);
@@ -2147,7 +2318,7 @@ body.logs-shell-compact .subnav.open {
   flex:1; min-width:0;
   background:rgba(240,240,240,0.5);
   border-left:1px solid var(--border-subtle);
-  border-top-left-radius:20px;
+  border-top-left-radius:24px;
   padding:32px 40px 20px;
   overflow:auto;
 }
@@ -2164,18 +2335,18 @@ body.logs-shell-compact .subnav.open {
   display:flex; align-items:center; gap:12px;
   min-height:60px; padding:12px 20px 12px 60px;
   border:1px solid var(--border-default);
-  border-radius:16px; background:var(--bg-subtle);
+  border-radius:20px; background:var(--bg-subtle);
   position:relative; flex-shrink:0;
 }
-.proc-flow-step--start { border-radius:16px; }
+.proc-flow-step--start { border-radius:20px; }
 .proc-flow-step--node {
-  background:var(--bg-default); border-radius:12px;
+  background:var(--bg-default); border-radius:16px;
   padding:12px 16px 12px 60px; min-width:300px;
   flex-direction:column; align-items:flex-start; gap:0;
 }
 .proc-flow-step-icon {
   position:absolute; left:15px; top:50%; transform:translateY(-50%);
-  width:32px; height:32px; border-radius:8px;
+  width:32px; height:32px; border-radius:12px;
   display:flex; align-items:center; justify-content:center;
 }
 .proc-flow-step-icon--grey { background:#e8eaec; }
@@ -2205,7 +2376,7 @@ body.logs-shell-compact .subnav.open {
 .proc-flow-group {
   display:flex; flex-direction:column; gap:20px;
   padding:20px; border:1px solid var(--border-default);
-  border-radius:16px; background:var(--bg-subtle);
+  border-radius:20px; background:var(--bg-subtle);
   flex-shrink:0;
 }
 .proc-flow-group-title {
@@ -2272,7 +2443,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-monitor-automation .ap-metric-card {
   background:var(--bg-default); border:1px solid var(--border-subtle);
-  border-radius:24px; padding:24px; min-height:240px;
+  border-radius:28px; padding:24px; min-height:240px;
   box-sizing:border-box; display:flex; flex-direction:column; gap:32px;
 }
 #page-monitor-automation .ap-metric-card--tight {
@@ -2385,7 +2556,7 @@ body.logs-shell-compact .subnav.open {
 #page-monitor-automation .ap-channel-shell {
   display:flex; align-items:stretch; gap:32px;
   background:var(--bg-default); border:1px solid var(--border-subtle);
-  border-radius:16px; padding:24px 32px; box-sizing:border-box;
+  border-radius:20px; padding:24px 32px; box-sizing:border-box;
 }
 @media (max-width:900px) {
   #page-monitor-automation .ap-channel-shell { flex-direction:column; }
@@ -2439,7 +2610,7 @@ body.logs-shell-compact .subnav.open {
 }
 #page-monitor-automation .ap-gap-list { display:flex; flex-direction:column; gap:12px; }
 #page-monitor-automation .ap-gap-card {
-  background:#fff; border:1px solid #eae9e8; border-radius:16px;
+  background:#fff; border:1px solid #eae9e8; border-radius:20px;
   padding:0 12px; box-sizing:border-box;
 }
 #page-monitor-automation .ap-gap-card[open] { padding-bottom:12px; }
@@ -2499,7 +2670,7 @@ body.logs-shell-compact .subnav.open {
   display:flex; flex-direction:column; gap:8px;
 }
 #page-monitor-automation .ap-gap-sublist {
-  background:#f7f7f7; border:1px solid #eae9e8; border-radius:8px;
+  background:#f7f7f7; border:1px solid #eae9e8; border-radius:12px;
   overflow:hidden;
 }
 #page-monitor-automation .ap-gap-subrow {
@@ -2591,7 +2762,7 @@ body.logs-shell-compact .subnav.open {
 }
 .knowledge-card {
   display:flex; align-items:center; gap:14px; padding:14px 20px;
-  border:1px solid var(--border-subtle); border-radius:16px;
+  border:1px solid var(--border-subtle); border-radius:20px;
   background:var(--bg-default); height:80px;
 }
 .knowledge-section-cards { display:flex; flex-direction:column; gap:12px; }
@@ -2636,12 +2807,12 @@ body.logs-shell-compact .subnav.open {
   flex:1 1 0;
   min-width:280px;
   padding:24px 24px 20px;
-  border:1px solid #eae8e7; border-radius:24px;
+  border:1px solid #eae8e7; border-radius:28px;
   background:var(--bg-default);
   display:flex; flex-direction:column; gap:12px;
 }
 .knowledge-metric-icon {
-  width:32px; height:32px; border-radius:8px;
+  width:32px; height:32px; border-radius:12px;
   background:#F5F5F2;
   display:flex; align-items:center; justify-content:center;
   flex-shrink:0;
@@ -2693,7 +2864,7 @@ body.logs-shell-compact .subnav.open {
 #knowledgeRemoveBackdrop .c-dialog {
   position:relative; display:flex; flex-direction:column;
   width:100%; max-width:544px; min-height:60px; margin:0;
-  border:1px solid #d8dcde; border-radius:20px; box-sizing:border-box;
+  border:1px solid #d8dcde; border-radius:24px; box-sizing:border-box;
   box-shadow:0 20px 28px rgba(47,57,65,0.35);
   background:#fff; overflow:hidden;
 }
@@ -2786,7 +2957,7 @@ body.logs-shell-compact .subnav.open {
   box-sizing:content-box;
   margin:0;
   padding:0;
-  border-radius:12px 0 0 0;
+  border-radius:16px 0 0 0;
   background:var(--bg-default);
   overflow:hidden;
 }
@@ -2856,7 +3027,7 @@ body.logs-shell-compact .subnav.open {
   box-sizing:border-box;
   background:transparent;
   border:1px solid #E8EAEC;
-  border-radius:14px;
+  border-radius:18px;
   font-family:inherit;
   font-size:12px;
   line-height:20px;
@@ -2953,7 +3124,7 @@ body.logs-shell-compact .subnav.open {
 .ab-det-acc__summary:focus-visible {
   outline:2px solid var(--border-primary);
   outline-offset:2px;
-  border-radius:4px;
+  border-radius:6px;
 }
 .ab-det-acc__summary::-webkit-details-marker { display:none; }
 .ab-det-acc__summary::marker { display:none; }
@@ -3033,7 +3204,7 @@ body.logs-shell-compact .subnav.open {
   box-sizing:border-box;
   background:var(--bg-default);
   border:1px solid #e9ebed;
-  border-radius:10px;
+  border-radius:14px;
 }
 .ab-det-action + .ab-det-action {
   margin-top:8px;
@@ -3086,7 +3257,7 @@ body.logs-shell-compact .subnav.open {
   border:none; background:transparent;
   cursor:pointer;
   display:inline-flex; align-items:center; justify-content:center;
-  border-radius:8px;
+  border-radius:12px;
 }
 .ab-test-composer__attach:hover { background:var(--bg-subtle); }
 .ab-test-composer__attach img {
@@ -3102,7 +3273,7 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-test-composer__field {
   position:relative;
-  border-radius:20px;
+  border-radius:24px;
   border:1px solid rgba(0,0,0,0.55);
   background:var(--bg-default);
   padding:10px 48px 10px 12px;
@@ -3179,12 +3350,12 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-test-msg--user .ab-test-msg__bubble {
   background:#efefef;
-  border-radius:16px 16px 16px 0;
+  border-radius:20px 20px 20px 0;
   max-width:280px;
 }
 .ab-test-msg--agent .ab-test-msg__bubble {
   background:#e7e9f8;
-  border-radius:16px 16px 0 16px;
+  border-radius:20px 20px 0 20px;
   max-width:601px;
 }
 /* Actions accordion in conversation */
@@ -3232,7 +3403,7 @@ body.logs-shell-compact .subnav.open {
 /* Refresh icon button with border */
 .ab-test-refresh-btn {
   width:28px; height:28px;
-  border-radius:14px;
+  border-radius:18px;
   border:1px solid #E8EAEC;
   background:transparent;
   display:inline-flex; align-items:center; justify-content:center;
@@ -3243,7 +3414,7 @@ body.logs-shell-compact .subnav.open {
 /* Run simulation button */
 .ab-test-runsim-btn {
   height:32px; padding:0 12px;
-  border-radius:4px;
+  border-radius:6px;
   background:#2F3130;
   border:none;
   font-family:system-ui, -apple-system, BlinkMacSystemFont, sans-serif; font-size:12px; font-weight:500;
@@ -3255,7 +3426,7 @@ body.logs-shell-compact .subnav.open {
 @media (max-width: 960px) {
   .ab-test-shell {
     flex-direction:column;
-    border-radius:12px 0 0 0;
+    border-radius:16px 0 0 0;
     min-height:0;
   }
   .ab-test-main {
@@ -3301,7 +3472,7 @@ body.logs-shell-compact .subnav.open {
 .ab-ov-welcome {
   position:relative;
   min-height:110px;
-  border-radius:16px;
+  border-radius:20px;
   overflow:hidden;
   background-color:#f8f8f8;
   background-image:
@@ -3422,7 +3593,7 @@ body.logs-shell-compact .subnav.open {
   font-size:14px; line-height:20px; letter-spacing:0px;
   color:#42433E; text-decoration:none; cursor:pointer;
   white-space:nowrap; flex-shrink:0; margin-left:auto;
-  border-radius:8px;
+  border-radius:12px;
 }
 .ab-ov-all-metrics:hover { text-decoration:underline; }
 .ab-ov-all-metrics:focus-visible {
@@ -3432,7 +3603,7 @@ body.logs-shell-compact .subnav.open {
 
 .ab-ov-issues-section { display:flex; flex-direction:column; gap:12px; width:100%; }
 .ab-ov-issues-list {
-  border:1px solid #e7e9f8; border-radius:16px;
+  border:1px solid #e7e9f8; border-radius:20px;
   overflow:hidden; background:#f4f5fc;
 }
 .ab-ov-issues-row {
@@ -3442,7 +3613,7 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-ov-issues-row:last-child { border-bottom:none; }
 .ab-ov-issues-illu {
-  width:32px; height:32px; border-radius:6px; flex-shrink:0;
+  width:32px; height:32px; border-radius:8px; flex-shrink:0;
   position:relative; display:flex; align-items:center; justify-content:center;
   overflow:hidden;
 }
@@ -3465,7 +3636,7 @@ body.logs-shell-compact .subnav.open {
 .ab-ov-hero-banner {
   position:relative;
   height:164px;
-  border-radius:16px;
+  border-radius:20px;
   overflow:hidden;
   background:#f4f5fc;
   border:1px solid #e7e9f8;
@@ -3648,7 +3819,7 @@ body.logs-shell-compact .subnav.open {
   padding:24px;
   background:#fff;
   border:1px solid var(--border-subtle);
-  border-radius:12px;
+  border-radius:16px;
   cursor:pointer;
   transition:border-color 0.15s, box-shadow 0.15s;
   text-decoration:none;
@@ -3698,7 +3869,7 @@ body.logs-shell-compact .subnav.open {
   outline:2px solid var(--fg-primary); outline-offset:2px; border-radius:2px;
 }
 .ab-ov-rec-list {
-  border:1px solid rgba(234, 233, 232, 1); border-radius:16px;
+  border:1px solid rgba(234, 233, 232, 1); border-radius:20px;
   overflow:hidden; background:var(--bg-default);
 }
 .ab-ov-rec-row {
@@ -3721,7 +3892,7 @@ body.logs-shell-compact .subnav.open {
 .ab-ov-rec-tags { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .ab-ov-tag {
   display:inline-flex; align-items:center; gap:4px;
-  padding:2px 8px; border-radius:16px;
+  padding:2px 8px; border-radius:20px;
   font-size:12px; font-weight:600; line-height:16px;
   letter-spacing:-0.0004px; white-space:nowrap;
 }
@@ -3737,7 +3908,7 @@ body.logs-shell-compact .subnav.open {
   font-size:14px; line-height:20px; letter-spacing:0px;
   font-weight:400; font-family:inherit;
   color:#42433E; text-decoration:none; cursor:pointer;
-  padding:4px 0; border:none; background:none; border-radius:8px;
+  padding:4px 0; border:none; background:none; border-radius:12px;
 }
 .ab-ov-detail-link:hover { text-decoration:underline; }
 .ab-ov-detail-link:focus-visible {
@@ -3753,13 +3924,13 @@ body.logs-shell-compact .subnav.open {
 .ab-ov-action-cards { display:flex; flex-wrap:wrap; gap:20px; align-items:stretch; }
 .ab-ov-action-card {
   flex:1 1 280px; min-width:260px; max-width:100%;
-  border:1px solid #eae9e8; border-radius:24px;
+  border:1px solid #eae9e8; border-radius:28px;
   padding:24px 24px 20px;
   display:flex; flex-direction:column; gap:16px;
   background:rgba(255,255,255,0.7);
 }
 .ab-ov-action-icon-wrap {
-  width:32px; height:32px; border-radius:8px;
+  width:32px; height:32px; border-radius:12px;
   background:#e7e9f8; display:flex; align-items:center; justify-content:center;
   position:relative; overflow:hidden; flex-shrink:0;
 }
@@ -3783,13 +3954,13 @@ body.logs-shell-compact .subnav.open {
 }
 .ab-ov-action-link:hover { text-decoration:underline; color:#2f3130; }
 .ab-ov-action-link:focus-visible {
-  outline:2px solid #2f3130; outline-offset:2px; border-radius:4px;
+  outline:2px solid #2f3130; outline-offset:2px; border-radius:6px;
 }
 
 /* Automation tracker */
 .ov-tracker-section { display:flex; flex-direction:column; gap:8px; padding-top:12px; }
 .ov-tracker-section__heading { margin:0; font-size:14px; font-weight:400; line-height:24px; letter-spacing:-0.45px; color:rgba(100, 104, 100, 1); }
-.ov-tracker { position:relative; height:36px; border-radius:12px; background:#EEEAF6; overflow:hidden; margin-top:20px; }
+.ov-tracker { position:relative; height:36px; border-radius:16px; background:#EEEAF6; overflow:hidden; margin-top:20px; }
 .ov-tracker-section > .ov-tracker { margin-top:0; }
 .ov-tracker__fill { position:absolute; left:0; top:0; height:100%; width:0; background:linear-gradient(90deg, rgba(255,255,255,0) 19%, rgba(175,142,199,0.56) 100%); border-right:1px solid rgba(0,0,0,0.09); animation:ovTrackerFill 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s forwards; }
 .ov-tracker__label { position:absolute; left:20px; top:50%; transform:translateY(-50%); font-size:14px; line-height:16px; color:#000; white-space:nowrap; }
@@ -3800,9 +3971,9 @@ body.logs-shell-compact .subnav.open {
 /* Agent health cards */
 .ov-health-section { display:flex; flex-direction:column; gap:12px; }
 .ov-health-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-.ov-health-card { background:#fff; border:1px solid #eae9e8; border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:24px; }
+.ov-health-card { background:#fff; border:1px solid #eae9e8; border-radius:28px; padding:24px; display:flex; flex-direction:column; gap:24px; }
 .ov-health-card__top { display:flex; gap:12px; align-items:flex-start; }
-.ov-health-card__icon { width:32px; height:32px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.ov-health-card__icon { width:32px; height:32px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
 .ov-health-card__icon img { width:16px; height:16px; display:block; }
 .ov-health-card__icon--issues { background:rgba(247,215,190,0.4); }
 .ov-health-card__icon--content { background:rgba(127,155,211,0.16); }
@@ -3829,7 +4000,7 @@ body.logs-shell-compact .subnav.open {
 /* Changelog Table */
 .changelog-table {
   border:1px solid var(--border-subtle, #e8eaec);
-  border-radius:16px;
+  border-radius:24px;
   background:var(--bg-subtle, #f8f9f9);
   overflow:hidden;
 }
@@ -3849,7 +4020,7 @@ body.logs-shell-compact .subnav.open {
 }
 .changelog-table tbody {
   background:#fff;
-  border-radius:16px;
+  border-radius:24px;
   box-shadow:0 -1px 4px rgba(0,0,0,0.06);
 }
 .changelog-table tbody td {
@@ -3859,19 +4030,19 @@ body.logs-shell-compact .subnav.open {
   vertical-align:middle;
 }
 .changelog-table tbody tr:first-child td:first-child {
-  border-top-left-radius:16px;
+  border-top-left-radius:24px;
 }
 .changelog-table tbody tr:first-child td:last-child {
-  border-top-right-radius:16px;
+  border-top-right-radius:24px;
 }
 .changelog-table tbody tr:last-child td {
   border-bottom:none;
 }
 .changelog-table tbody tr:last-child td:first-child {
-  border-bottom-left-radius:16px;
+  border-bottom-left-radius:24px;
 }
 .changelog-table tbody tr:last-child td:last-child {
-  border-bottom-right-radius:16px;
+  border-bottom-right-radius:24px;
 }
 .changelog-user {
   display:flex;
@@ -3922,7 +4093,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .inst-tip-banner {
   display:flex; align-items:center; flex-wrap:wrap; gap:20px;
   padding:20px; margin-bottom:20px;
-  border-radius:16px; border:1px solid var(--banner-promo-border);
+  border-radius:20px; border:1px solid var(--banner-promo-border);
   background:var(--banner-promo-surface); box-sizing:border-box;
 }
 .cr-toggle-banner .toggle { flex-shrink:0; }
@@ -3938,7 +4109,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .inst-tip-banner .ui-promo-banner__lead { gap:20px; }
 .inst-tip-banner .btn { font-weight:600; }
 .inst-tip-illu {
-  width:40px; height:40px; border-radius:6px;
+  width:40px; height:40px; border-radius:8px;
   background:#e2dbed;
 }
 .inst-tip-illu svg { width:20px; height:20px; }
@@ -3971,7 +4142,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .zero-state-illu__sheet-bg {
   width:137px; box-sizing:border-box;
   background:linear-gradient(180deg, #e8ebec 0%, rgba(216,220,222,0) 69%);
-  border-radius:10px; padding:7px; display:flex; flex-direction:column; gap:3px;
+  border-radius:14px; padding:7px; display:flex; flex-direction:column; gap:3px;
 }
 .zero-state-illu__row {
   display:flex; align-items:flex-start; gap:8px;
@@ -4024,7 +4195,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 @media (max-width:960px) { .sd-template-grid { grid-template-columns:1fr; } }
 .sd-template-card {
-  background:var(--bg-default); border-radius:24px;
+  background:var(--bg-default); border-radius:28px;
   border:1px solid #EAE9E8;
   padding:20px 12px 20px 20px; display:flex; flex-direction:column;
   gap:10px; min-height:180px; box-sizing:border-box; text-align:left;
@@ -4066,7 +4237,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .ui-promo-banner__illu,
 .inst-tip-illu {
-  width:40px; height:40px; border-radius:6px; flex-shrink:0;
+  width:40px; height:40px; border-radius:8px; flex-shrink:0;
   background:var(--banner-promo-illu-bg); display:flex; align-items:center; justify-content:center;
   overflow:hidden;
 }
@@ -4077,7 +4248,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .ui-promo-banner__illu > img,
 .inst-tip-illu > img {
   width:40px; height:40px; display:block; object-fit:cover;
-  border-radius:6px; flex-shrink:0;
+  border-radius:8px; flex-shrink:0;
   image-rendering:-webkit-optimize-contrast;
 }
 .inst-tip-body { flex:1; min-width:0; }
@@ -4147,7 +4318,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   min-height:0;
   overflow:hidden;
   background:var(--bg-default);
-  border-radius:12px 12px 0 0;
+  border-radius:16px 16px 0 0;
   box-shadow:var(--shadow-xs);
 }
 #page-monitor-logs .cl-list-panel {
@@ -4184,7 +4355,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   height:28px;
   padding:4px 12px 4px 8px;
   border:1px solid #e2e8f0;
-  border-radius:8px;
+  border-radius:12px;
   background:var(--bg-default);
   font-family:inherit;
   font-size:12px;
@@ -4223,7 +4394,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   flex-direction:column;
   gap:4px;
   padding:12px;
-  border-radius:8px;
+  border-radius:12px;
   cursor:pointer;
   border-bottom:1px solid var(--table-divider);
   transition:background 0.12s ease;
@@ -4506,7 +4677,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   width:32px;
   height:32px;
   border:none;
-  border-radius:8px;
+  border-radius:12px;
   background:transparent;
   display:flex;
   align-items:center;
@@ -4630,15 +4801,15 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 #page-monitor-logs .cl-bubble--visitor {
   background:#efefef;
-  border-radius:16px 16px 16px 4px;
+  border-radius:20px 20px 20px 6px;
 }
 #page-monitor-logs .cl-bubble--agent {
   background:#f2e7f6;
-  border-radius:16px 16px 4px 16px;
+  border-radius:20px 20px 6px 20px;
 }
 #page-monitor-logs .cl-bubble--agent-success {
   background:#ddecf8;
-  border-radius:16px 16px 4px 16px;
+  border-radius:20px 20px 6px 20px;
 }
 
 #page-monitor-logs .cl-actionacc {
@@ -4659,7 +4830,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   padding:4px 32px;
   margin:0;
   border:none;
-  border-radius:10px;
+  border-radius:14px;
   background:transparent;
   cursor:pointer;
   font:inherit;
@@ -4737,7 +4908,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .ctc-select {
   width:100%; height:48px; padding:10px 20px; border:1px solid var(--border-subtle);
-  border-radius:12px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  border-radius:16px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
   font-family:var(--font); color:var(--fg-default); background:var(--bg-default);
   appearance:none; cursor:pointer;
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23293239' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -4754,7 +4925,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .ctc-card {
   background:var(--bg-default); border:1px solid var(--border-subtle);
-  border-radius:16px; padding:24px; box-shadow:0 0 1px rgba(0,0,0,0.16);
+  border-radius:20px; padding:24px; box-shadow:0 0 1px rgba(0,0,0,0.16);
 }
 .ctc-card-section { margin-bottom:24px; }
 .ctc-card-section:last-child { margin-bottom:0; }
@@ -4793,7 +4964,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   padding:0;
 }
 .ctc-checkbox {
-  width:16px; height:16px; border-radius:4px; background:#1f73b7;
+  width:16px; height:16px; border-radius:6px; background:#1f73b7;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
 .ctc-checkbox svg { width:10px; height:8px; color:#fff; }
@@ -4819,7 +4990,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .chb-card {
   background:var(--bg-default); border:1px solid rgba(234, 233, 232, 1);
-  border-radius:16px; padding:20px 24px;
+  border-radius:20px; padding:20px 24px;
   box-shadow:none;
   display:flex; align-items:center; gap:8px;
 }
@@ -4874,7 +5045,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .chb-dropdown-menu {
   position:absolute; top:100%; right:0; margin-top:4px;
   background:var(--bg-default); border:1px solid var(--border-subtle);
-  border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1);
   min-width:180px; padding:4px 0; display:none; z-index:10;
 }
 .chb-dropdown.open .chb-dropdown-menu { display:block; }
@@ -4890,7 +5061,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .chb-dropdown svg { width:20px; height:20px; color:var(--fg-subtle); }
 .chb-widget-preview {
   width:320px; background:var(--bg-default);
-  border:1px solid var(--border-default); border-radius:20px;
+  border:1px solid var(--border-default); border-radius:24px;
   box-shadow:0 2px 10px rgba(0,0,0,0.06); overflow:hidden;
   display:flex; flex-direction:column;
 }
@@ -4899,7 +5070,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   padding:20px 20px 12px; border-bottom:1px solid var(--border-subtle);
 }
 .chb-widget-logo {
-  width:32px; height:32px; background:#16140c; border-radius:6px;
+  width:32px; height:32px; background:#16140c; border-radius:8px;
   display:flex; align-items:center; justify-content:center;
 }
 .chb-widget-logo svg { width:12px; height:12px; color:white; }
@@ -4917,7 +5088,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .chb-widget-attach svg { width:24px; height:24px; color:var(--fg-subtle); }
 .chb-widget-input {
   flex:1; height:40px; border:1px solid rgba(0,0,0,0.55);
-  border-radius:20px; padding:10px 12px;
+  border-radius:24px; padding:10px 12px;
   font-size:14px; color:rgba(0,0,0,0.55);
 }
 .chb-msg {
@@ -4929,7 +5100,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   opacity:1; transform:translateY(0);
 }
 .chb-msg-avatar {
-  width:32px; height:32px; background:#94eec7; border-radius:8px;
+  width:32px; height:32px; background:#94eec7; border-radius:12px;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
 .chb-msg-avatar svg { width:14px; height:14px; }
@@ -4942,7 +5113,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   font-size:12px; line-height:16px; color:var(--fg-default);
 }
 .chb-msg-bubble {
-  background:#f4f6f8; border-radius:16px; padding:10px 12px;
+  background:#f4f6f8; border-radius:20px; padding:10px 12px;
 }
 .chb-msg-text {
   font-size:14px; line-height:20px; color:var(--fg-default);
@@ -4970,7 +5141,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .widget-preview-panel__close {
   width:32px; height:32px; border:none; background:none;
-  cursor:pointer; border-radius:4px; display:flex;
+  cursor:pointer; border-radius:6px; display:flex;
   align-items:center; justify-content:center; color:var(--fg-subtle);
 }
 .widget-preview-panel__close:hover { background:var(--bg-subtle); }
@@ -4999,21 +5170,21 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   color:var(--fg-default); margin-bottom:24px;
 }
 .ctc-expert-card {
-  position:relative; border:1px solid transparent; border-radius:16px;
+  position:relative; border:1px solid transparent; border-radius:20px;
   padding:24px; min-height:400px; overflow:hidden;
 }
 .ctc-expert-card--with-bg {
   padding:0; border:none;
 }
 .ctc-expert-bg {
-  width:100%; height:auto; display:block; border-radius:16px;
+  width:100%; height:auto; display:block; border-radius:20px;
 }
 .ctc-expert-placeholder {
   opacity:0.7; display:flex; flex-direction:column; gap:12px;
   margin-left:42px;
 }
 .ctc-expert-placeholder-bar {
-  background:#e9ebed; border-radius:8px; height:42px;
+  background:#e9ebed; border-radius:12px; height:42px;
 }
 .ctc-expert-placeholder-bar--short { width:225px; }
 .ctc-expert-placeholder-bar--wide { width:100%; max-width:883px; height:120px; }
@@ -5024,7 +5195,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   position:absolute; inset:0; display:flex; flex-direction:column;
   align-items:center; justify-content:center; padding:24px;
   background:linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(248,249,249,0) 13%, rgba(255,255,255,0.9) 76%);
-  border-radius:16px;
+  border-radius:20px;
 }
 .ctc-expert-overlay--on-bg {
   background:linear-gradient(180deg, #f5f5f5 0%, #ffffff 100%);
@@ -5049,7 +5220,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 /* Routing Rules (Expert Mode ON) */
 .ctc-routing-rules {
   background:rgba(255,255,255,0.9); border:1px solid var(--border-default);
-  border-radius:16px; padding:24px;
+  border-radius:20px; padding:24px;
 }
 .ctc-routing-header {
   display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;
@@ -5065,7 +5236,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .ctc-routing-table {
   background:var(--bg-subtle); border:1px solid var(--border-subtle);
-  border-radius:16px; overflow:hidden; margin-bottom:20px;
+  border-radius:20px; overflow:hidden; margin-bottom:20px;
 }
 .ctc-routing-table-header {
   display:grid; grid-template-columns:1fr 1fr 120px 48px;
@@ -5096,7 +5267,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .ctc-routing-warning {
   display:flex; gap:16px; align-items:flex-start;
-  padding:20px; border-radius:12px;
+  padding:20px; border-radius:16px;
   background:rgba(218,151,99,0.07); border:1px solid rgba(219,154,103,0.35);
 }
 .ctc-routing-warning-icon { flex-shrink:0; }
@@ -5118,7 +5289,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   display:flex; align-items:center; gap:6px;
   padding:8px 14px; height:36px;
   background:#111; border:1px solid #111;
-  border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.2);
+  border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.2);
   font-size:13px; font-weight:500; color:#fff;
   cursor:pointer; transition:all 0.15s ease;
 }
@@ -5130,7 +5301,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   position:absolute; bottom:calc(100% + 8px); right:0;
   width:380px; background:#fff;
   border:1px solid var(--border-default, #d8dcde);
-  border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,0.14);
+  border-radius:14px; box-shadow:0 4px 16px rgba(0,0,0,0.14);
   padding:16px; opacity:0; visibility:hidden;
   transform:translateY(8px); transition:all 0.15s ease;
 }
@@ -5148,7 +5319,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   flex-shrink:0; display:flex; align-items:center; justify-content:center;
   width:20px; height:20px; margin:-2px -4px 0 0;
   background:none; border:none; cursor:pointer;
-  color:var(--fg-subtle, #68737d); border-radius:4px;
+  color:var(--fg-subtle, #68737d); border-radius:6px;
   transition:background 0.15s ease, color 0.15s ease;
 }
 .feedback-popover__close:hover {
@@ -5165,7 +5336,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .feedback-popover input, .feedback-popover textarea {
   width:100%; box-sizing:border-box;
   border:1px solid var(--border-default, #d8dcde);
-  border-radius:6px; font-size:13px; color:var(--fg-default, #2f3941);
+  border-radius:8px; font-size:13px; color:var(--fg-default, #2f3941);
   padding:8px 10px; font-family:inherit; outline:none;
   transition:border-color 0.15s ease; resize:none; background:#fff;
 }
@@ -5178,7 +5349,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .feedback-popover__submit {
   flex-shrink:0; padding:6px 14px; height:30px;
   background:var(--action-primary-base, #5452D5);
-  border:none; border-radius:6px;
+  border:none; border-radius:8px;
   font-size:12px; font-weight:500; color:#fff;
   cursor:pointer; transition:opacity 0.15s ease;
 }
@@ -5204,10 +5375,19 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
     <span class="header-separator">|</span>
-    <button class="header-brand-selector" id="headerBrandSelector">
-      <span id="headerBrandText">All brands</span>
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
+    <div class="header-brand-wrap" id="headerBrandWrap">
+      <button type="button" class="header-brand-selector" id="headerBrandSelector" onclick="toggleHeaderBrandMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+        <span id="headerBrandText">Uber technologies (All)</span>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="header-brand-menu" id="headerBrandMenu" role="listbox" aria-label="Select brand">
+        <button type="button" class="header-brand-option selected" data-brand="all" onclick="selectHeaderBrand('all', event)">Uber technologies (All)</button>
+        <button type="button" class="header-brand-option" data-brand="uber" onclick="selectHeaderBrand('uber', event)">Uber</button>
+        <button type="button" class="header-brand-option" data-brand="uber-eats" onclick="selectHeaderBrand('uber-eats', event)">Uber eats</button>
+        <button type="button" class="header-brand-option" data-brand="uber-freight" onclick="selectHeaderBrand('uber-freight', event)">Uber freight</button>
+        <button type="button" class="header-brand-option" data-brand="uber-fleet" onclick="selectHeaderBrand('uber-fleet', event)">Uber Fleet</button>
+      </div>
+    </div>
     <div class="header-right">
       <button class="header-create-btn">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -5237,31 +5417,39 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="nav-items">
         <div class="nav-item active" data-nav="home" onclick="selectNav('home')">
           <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M11.4163 2.87935C10.5632 2.29282 9.43683 2.29282 8.58367 2.87935L3.58367 6.31685C2.90529 6.78324 2.5 7.55371 2.5 8.37695V15.0002C2.5 16.381 3.61929 17.5002 5 17.5002H7.08333C7.54357 17.5002 7.91667 17.1271 7.91667 16.6669V13.7502C7.91667 12.5996 8.84942 11.6669 10 11.6669C11.1506 11.6669 12.0833 12.5996 12.0833 13.7502V16.6669C12.0833 17.1271 12.4564 17.5002 12.9167 17.5002H15C16.3808 17.5002 17.5 16.381 17.5 15.0002V8.37695C17.5 7.55371 17.0947 6.78324 16.4163 6.31685L11.4163 2.87935Z"/></svg>
+            <span class="nav-icon" aria-hidden="true"></span>
           </div>
-          <span class="tooltip">Home</span>
+          <span class="tooltip">Dashboard</span>
         </div>
+        <div class="nav-divider" aria-hidden="true"></div>
         <div class="nav-item" data-nav="analyse" onclick="selectNav('analyse')">
           <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10.0667 9.93333V2C14.4527 2 18 5.54733 18 9.93333H10.0667ZM8.93333 3.13333V11.0667H16.8667C16.8667 15.4527 13.3193 19 8.93333 19C4.54733 19 1 15.4527 1 11.0667C1 6.68067 4.54733 3.13333 8.93333 3.13333Z"/></svg>
+            <span class="nav-icon" aria-hidden="true"></span>
           </div>
-          <span class="tooltip">Analyse</span>
+          <span class="tooltip">Optimize</span>
         </div>
         <div class="nav-item" data-nav="agentbuilder" onclick="selectNav('agentbuilder')">
           <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.8333 2.50033C10.8333 2.04009 10.4602 1.66699 10 1.66699C9.53975 1.66699 9.16667 2.04009 9.16667 2.50033V3.33366H4.58333C3.20262 3.33366 2.08333 4.45295 2.08333 5.83366V6.88996C1.58517 7.17813 1.25 7.71676 1.25 8.33366C1.25 8.95058 1.58517 9.48916 2.08333 9.77733V13.3337C2.08333 15.1746 3.57572 16.667 5.41667 16.667H14.5833C16.4242 16.667 17.9167 15.1746 17.9167 13.3337V9.77733C18.4148 9.48916 18.75 8.95058 18.75 8.33366C18.75 7.71676 18.4148 7.17813 17.9167 6.88996V5.83366C17.9167 4.45295 16.7974 3.33366 15.4167 3.33366H10.8333V2.50033ZM7.08333 7.08366C6.39297 7.08366 5.83333 7.6433 5.83333 8.33366C5.83333 9.02399 6.39297 9.58366 7.08333 9.58366C7.77369 9.58366 8.33333 9.02399 8.33333 8.33366C8.33333 7.6433 7.77369 7.08366 7.08333 7.08366ZM12.9167 7.08366C12.2263 7.08366 11.6667 7.6433 11.6667 8.33366C11.6667 9.02399 12.2263 9.58366 12.9167 9.58366C13.607 9.58366 14.1667 9.02399 14.1667 8.33366C14.1667 7.6433 13.607 7.08366 12.9167 7.08366ZM8.33333 11.667C7.8731 11.667 7.5 12.0401 7.5 12.5003C7.5 12.9606 7.8731 13.3337 8.33333 13.3337H11.6667C12.1269 13.3337 12.5 12.9606 12.5 12.5003C12.5 12.0401 12.1269 11.667 11.6667 11.667H8.33333Z"/></svg>
+            <span class="nav-icon" aria-hidden="true"></span>
           </div>
           <span class="tooltip">Build</span>
         </div>
-        <div class="nav-item" data-nav="tools" onclick="selectNav('tools')">
+        <div class="nav-item" data-nav="validate" onclick="selectNav('validate')">
           <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M1 3.99832C1 2.3424 2.3424 1 3.99833 1H5.99889C7.65483 1 8.99722 2.3424 8.99722 3.99832V5.99887C8.99722 7.65481 7.65483 8.99725 5.99889 8.99725H3.99833C2.3424 8.99725 1 7.65481 1 5.99887V3.99832Z"/><path d="M1 14.0011C1 12.3452 2.3424 11.0028 3.99833 11.0028H5.99889C7.65483 11.0028 8.99722 12.3452 8.99722 14.0011V16.0017C8.99722 17.6575 7.65483 19 5.99889 19H3.99833C2.3424 19 1 17.6575 1 16.0017V14.0011Z"/><path d="M11.0028 3.99832C11.0028 2.3424 12.3452 1 14.0011 1H16.0017C17.6576 1 19 2.3424 19 3.99832V5.99887C19 7.65481 17.6576 8.99725 16.0017 8.99725H14.0011C12.3452 8.99725 11.0028 7.65481 11.0028 5.99887V3.99832Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M15.0014 11.0028C12.793 11.0028 11.0028 12.793 11.0028 15.0014C11.0028 17.2097 12.793 19 15.0014 19C17.2098 19 19 17.2097 19 15.0014C19 12.793 17.2098 11.0028 15.0014 11.0028ZM12.9983 15.0014C12.9983 13.8951 13.8952 12.9983 15.0014 12.9983C16.1077 12.9983 17.0044 13.8951 17.0044 15.0014C17.0044 16.1076 16.1077 17.0045 15.0014 17.0045C13.8952 17.0045 12.9983 16.1076 12.9983 15.0014Z"/></svg>
+            <span class="nav-icon" aria-hidden="true"></span>
           </div>
-          <span class="tooltip">Tools</span>
+          <span class="tooltip">Validate</span>
         </div>
+        <div class="nav-item" data-nav="launch" onclick="selectNav('launch')">
+          <div class="nav-item-inner">
+            <span class="nav-icon" aria-hidden="true"></span>
+          </div>
+          <span class="tooltip">Launch</span>
+        </div>
+        <div class="nav-divider" aria-hidden="true"></div>
         <div class="nav-item" data-nav="settings" onclick="selectNav('settings')">
           <div class="nav-item-inner">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.15565 2.65475C8.56705 2.03765 9.25964 1.66699 10.0013 1.66699C10.743 1.66699 11.4356 2.03765 11.847 2.65475L12.3105 3.34998C12.4981 3.63136 12.8402 3.76723 13.1697 3.69119L13.7415 3.55924C14.4981 3.38463 15.2913 3.61213 15.8404 4.16122C16.3895 4.7103 16.617 5.50352 16.4424 6.26016L16.3105 6.83192C16.2344 7.16143 16.3703 7.50361 16.6516 7.69119L17.3469 8.15468C17.964 8.56608 18.3346 9.25866 18.3346 10.0003C18.3346 10.742 17.964 11.4346 17.3469 11.846L16.6516 12.3095C16.3703 12.4971 16.2344 12.8392 16.3105 13.1687L16.4424 13.7405C16.617 14.4972 16.3895 15.2903 15.8404 15.8394C15.2913 16.3885 14.4981 16.616 13.7415 16.4414L13.1697 16.3095C12.8402 16.2334 12.4981 16.3693 12.3105 16.6507L11.847 17.3459C11.4356 17.963 10.743 18.3337 10.0013 18.3337C9.25964 18.3337 8.56705 17.963 8.15565 17.3459L7.69217 16.6507C7.50459 16.3693 7.16241 16.2334 6.83289 16.3095L6.26114 16.4414C5.50449 16.616 4.71128 16.3885 4.16219 15.8394C3.6131 15.2903 3.38561 14.4972 3.56022 13.7405L3.69217 13.1687C3.76821 12.8392 3.63234 12.4971 3.35095 12.3095L2.65573 11.846C2.03863 11.4346 1.66797 10.742 1.66797 10.0003C1.66797 9.25866 2.03864 8.56608 2.65573 8.15468L3.35095 7.69119C3.63234 7.50361 3.76821 7.16143 3.69217 6.83192L3.56022 6.26016C3.38561 5.50352 3.6131 4.7103 4.16219 4.16122C4.71128 3.61213 5.50449 3.38463 6.26114 3.55924L6.83289 3.69119C7.16241 3.76723 7.50459 3.63136 7.69217 3.34998L8.15565 2.65475ZM7.08464 10.0003C7.08464 8.38949 8.39047 7.08366 10.0013 7.08366C11.6121 7.08366 12.918 8.38949 12.918 10.0003C12.918 11.6112 11.6121 12.917 10.0013 12.917C8.39047 12.917 7.08464 11.6112 7.08464 10.0003Z"/></svg>
+            <span class="nav-icon" aria-hidden="true"></span>
           </div>
           <span class="tooltip">Settings</span>
         </div>
@@ -5285,9 +5473,23 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 <!-- ═══ STICKY PAGE HEADER ═══ -->
 <header class="sticky-page-header" id="stickyPageHeader">
-  <div style="display:flex;align-items:center">
-    <h1 class="sticky-page-header__title" id="stickyHeaderTitle">Welcome back, Caroline</h1>
-    <span class="sticky-page-header__brand" id="stickyHeaderBrand">All</span>
+  <div class="sticky-page-header__titlewrap">
+    <div style="display:flex;align-items:center">
+      <h1 class="sticky-page-header__title" id="stickyHeaderTitle">Good morning, Caroline</h1>
+      <span class="sticky-page-header__brand" id="stickyHeaderBrand">All</span>
+    </div>
+    <div class="sticky-page-header__subtitle" id="stickyHeaderSubtitle">
+      <span id="stickyHeaderSubtitleText">View and manage all of your Agentic teams or ask copilot for insights</span>
+      <svg class="sticky-page-header__sparkle" width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M16.6169 8.26038C16.5111 7.9079 16.1867 7.6665 15.8187 7.6665C15.4507 7.6665 15.1263 7.9079 15.0205 8.26038C14.421 10.2586 13.644 11.6835 12.5732 12.7543C11.5024 13.8251 10.0774 14.6022 8.07923 15.2017C7.72674 15.3074 7.48535 15.6318 7.48535 15.9998C7.48535 16.3678 7.72674 16.6923 8.07923 16.798C10.0774 17.3975 11.5024 18.1745 12.5732 19.2453C13.644 20.3162 14.421 21.7411 15.0205 23.7393C15.1263 24.0918 15.4507 24.3332 15.8187 24.3332C16.1867 24.3332 16.5111 24.0918 16.6169 23.7393C17.2164 21.7411 17.9934 20.3162 19.0642 19.2453C20.135 18.1745 21.5599 17.3975 23.5581 16.798C23.9106 16.6923 24.152 16.3678 24.152 15.9998C24.152 15.6318 23.9106 15.3074 23.5581 15.2017C21.5599 14.6022 20.135 13.8251 19.0642 12.7543C17.9934 11.6835 17.2164 10.2586 16.6169 8.26038Z" fill="#8D59B1"/>
+      </svg>
+    </div>
+    <div class="sticky-page-header__prompts" id="stickyHeaderPrompts">
+      <button type="button" class="sticky-prompt">How is my Agent performing?</button>
+      <button type="button" class="sticky-prompt">What's the AI agent CSAT?</button>
+      <button type="button" class="sticky-prompt">Suggest some recommendations</button>
+      <button type="button" class="sticky-prompt sticky-prompt--more">Show more</button>
+    </div>
   </div>
   <div class="sticky-page-header__cta" id="stickyHeaderCta"></div>
 </header>
@@ -5305,25 +5507,25 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
   <div class="section-row">
     <span class="section-title">Insights</span>
-    <div class="segmented">
-      <div class="seg-item">24h</div>
-      <div class="seg-item">7D</div>
-      <div class="seg-item active">30D</div>
-      <div class="seg-item">YTD</div>
+    <div class="pill-toggle" data-insight-period-toggle>
+      <div class="toggle-item" data-period="24h">24h</div>
+      <div class="toggle-item" data-period="7D">7D</div>
+      <div class="toggle-item active" data-period="30D">30D</div>
+      <div class="toggle-item" data-period="YTD">YTD</div>
     </div>
   </div>
   <div class="card-grid" style="margin-bottom:8px">
-    <div class="card">
+    <div class="card" data-insight-card="ar">
       <div class="stat-label">Automated resolutions (AR) <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-row"><div class="insight-ring" aria-hidden="true"><svg class="insight-ring__svg" viewBox="0 0 32 32"><circle class="insight-ring__track" cx="16" cy="16" r="12.5"/><circle class="insight-ring__arc" cx="16" cy="16" r="12.5" pathLength="100" transform="rotate(-90 16 16)" style="--insight-dashoff:37"/></svg></div><div class="stat-value">63%</div></div>
       <div class="stat-change"><svg viewBox="0 0 16 16" fill="none" stroke="var(--green-700)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,13 5,9 8,12 15,4"/><polyline points="10,4 15,4 15,9"/></svg><span class="val">25%</span><span class="lbl">from last month</span></div>
     </div>
-    <div class="card">
+    <div class="card" data-insight-card="escalations">
       <div class="stat-label">Escalations <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-row"><div class="insight-ring yellow" aria-hidden="true"><svg class="insight-ring__svg" viewBox="0 0 32 32"><circle class="insight-ring__track" cx="16" cy="16" r="12.5"/><circle class="insight-ring__arc" cx="16" cy="16" r="12.5" pathLength="100" transform="rotate(-90 16 16)" style="--insight-dashoff:82"/></svg></div><div class="stat-value">18%</div></div>
       <div class="stat-change"><svg viewBox="0 0 16 16" fill="none" stroke="var(--fg-subtle)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 6,9 9,6 15,13"/><polyline points="10,13 15,13 15,8"/></svg><span class="val">7%</span><span class="lbl">from last month</span></div>
     </div>
-    <div class="card">
+    <div class="card" data-insight-card="conversations">
       <div class="stat-label">Conversations <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value">32,260</div>
       <div class="stat-change"><svg viewBox="0 0 16 16" fill="none" stroke="var(--green-700)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,13 5,9 8,12 15,4"/><polyline points="10,4 15,4 15,9"/></svg><span class="val">15%</span><span class="lbl">from last month</span></div>
@@ -5365,16 +5567,18 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
   <div class="table-wrap table-wrap--clickable-rows" style="margin-top:16px">
     <table>
-      <thead><tr><th style="width:500px">Name <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:180px">Health</th><th style="width:140px">AR <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:180px">Conversations <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:80px">Action</th><th style="width:40px"></th></tr></thead>
+      <thead><tr><th style="width:320px">Name <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:120px">Type</th><th style="width:180px">Health</th><th style="width:140px">AR <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:180px">Conversations <span class="sort-icon"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z" fill="#5C6970"/></svg></span></th><th style="width:80px">Action</th><th style="width:40px"></th></tr></thead>
       <tbody>
-        <tr class="table-group-row"><td colspan="6">Chewbarka</td></tr>
-        <tr onclick="enterAgent('Chewie')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="status-tag good">Good</span></td><td>42%</td><td>1,620</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Chewie')">View</a><span class="tag-circle">3</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr onclick="enterAgent('Chewie\\'s pack')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewies-pack-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie's pack</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="status-tag insights">New insights</span></td><td>40%</td><td>17,620</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Chewie\\'s pack')">View</a><span class="tag-circle">5</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr onclick="enterAgent('Chewie\\'s daycare')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-daycare-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie's daycare</div><div class="agent-brand">Email</div></div></div></td><td><span class="status-tag good">Good</span></td><td>63%</td><td>10,820</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Chewie\\'s daycare')">View</a><span class="tag-circle">2</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr onclick="enterAgent('Chewie voice')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/chewie-avatar.svg" alt="Agent"></div><div><div class="agent-name">Chewie voice</div><div class="agent-brand">Voice</div></div></div></td><td><span class="status-tag attention">Needs attention</span></td><td>48%</td><td>2,248</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Chewie voice')">View</a><span class="tag-circle">8</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr class="table-group-row"><td colspan="6">Jabba the mutt</td></tr>
-        <tr onclick="enterAgent('Jabbawalkies')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/Jabba.svg" alt="Agent"></div><div><div class="agent-name">Jabbawalkies</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="status-tag insights">New insights</span></td><td>55%</td><td>8,450</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Jabbawalkies')">View</a><span class="tag-circle">4</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr onclick="enterAgent('Jabba\\'s Hut')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/Jabba.svg" alt="Agent"></div><div><div class="agent-name">Jabba's Hut</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="status-tag good">Good</span></td><td>72%</td><td>5,320</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Jabba\\'s Hut')">View</a><span class="tag-circle">1</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr class="table-group-row" data-brand="uber"><td colspan="7">Uber</td></tr>
+        <tr data-brand="uber" onclick="enterAgent('Uber')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber.png" alt="Agent"></div><div><div class="agent-name">Uber agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>42%</td><td>1,620</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber')">View</a><span class="tag-circle">3</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber" onclick="enterAgent('Uber driver')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-driver.png" alt="Agent"></div><div><div class="agent-name">Driver agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">ES</span></td><td><span class="status-tag insights">New insights</span></td><td>40%</td><td>17,620</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber driver')">View</a><span class="tag-circle">5</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr class="table-group-row" data-brand="uber-eats"><td colspan="7">Uber eats</td></tr>
+        <tr data-brand="uber-eats" onclick="enterAgent('Uber Eats')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats.png" alt="Agent"></div><div><div class="agent-name">Uber Eats agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Commerce</span></td><td><span class="status-tag insights">New insights</span></td><td>55%</td><td>8,450</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber Eats')">View</a><span class="tag-circle">4</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber-eats" onclick="enterAgent('Uber eats restaurant')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats-restaurant.png" alt="Agent"></div><div><div class="agent-name">Restaurant agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Commerce</span></td><td><span class="status-tag good">Good</span></td><td>72%</td><td>5,320</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber eats restaurant')">View</a><span class="tag-circle">1</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr class="table-group-row" data-brand="uber-freight"><td colspan="7">Uber freight</td></tr>
+        <tr data-brand="uber-freight" onclick="enterAgent('Uber Freight')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-freight.png" alt="Agent"></div><div><div class="agent-name">Uber Freight agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Sales</span></td><td><span class="status-tag good">Good</span></td><td>61%</td><td>4,180</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber Freight')">View</a><span class="tag-circle">3</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr class="table-group-row" data-brand="uber-fleet"><td colspan="7">Uber Fleet</td></tr>
+        <tr data-brand="uber-fleet" onclick="enterAgent('Uber Fleet')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-fleet.png" alt="Agent"></div><div><div class="agent-name">Uber Fleet agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">Sales</span></td><td><span class="status-tag insights">New insights</span></td><td>49%</td><td>3,510</td><td><div class="action-cell"><a class="btn btn-basic btn-sm" onclick="event.stopPropagation();enterAgent('Uber Fleet')">View</a><span class="tag-circle">1</span></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
       </tbody>
     </table>
   </div>
@@ -5453,13 +5657,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     </div>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-top:28px;margin-bottom:10px">
-    <div style="font-size:14px;font-weight:400;display:flex;align-items:center;gap:6px">Chewbarka leaderboard <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
+    <div style="font-size:14px;font-weight:400;display:flex;align-items:center;gap:6px">Uber leaderboard <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
     <a href="#" class="link-text" style="text-decoration:none;font-weight:400" onclick="event.preventDefault();selectNav('home')">See all</a>
   </div>
   <div class="table-wrap"><table><thead><tr><th style="width:40px">#</th><th>Agent</th><th>Conversations</th><th>AR rate</th><th>Trend</th></tr></thead><tbody>
-    <tr><td><strong>1</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/chewie-avatar.svg" alt="" style="width:24px;height:24px;border-radius:50%"><span>Chewie</span></div></td><td>12,450</td><td>82%</td><td><span class="trend-up">↑</span> +8%</td></tr>
-    <tr><td><strong>2</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/chewie-avatar.svg" alt="" style="width:24px;height:24px;border-radius:50%"><span>Chewie's daycare</span></div></td><td>8,320</td><td>76%</td><td><span class="trend-up">↑</span> +3%</td></tr>
-    <tr><td><strong>3</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/chewie-avatar.svg" alt="" style="width:24px;height:24px;border-radius:50%"><span>Chewie's pack</span></div></td><td>5,180</td><td>71%</td><td><span class="trend-down">↓</span> -2%</td></tr>
+    <tr><td><strong>1</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/uber.png" alt="" style="width:24px;height:24px;border-radius:8px"><span>Uber agent</span></div></td><td>12,450</td><td>82%</td><td><span class="trend-up">↑</span> +8%</td></tr>
+    <tr><td><strong>2</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/uber-eats.png" alt="" style="width:24px;height:24px;border-radius:8px"><span>Uber Eats agent</span></div></td><td>8,320</td><td>76%</td><td><span class="trend-up">↑</span> +3%</td></tr>
+    <tr><td><strong>3</strong></td><td><div style="display:flex;align-items:center;gap:12px"><img src="assets/uber-driver.png" alt="" style="width:24px;height:24px;border-radius:8px"><span>Driver agent</span></div></td><td>5,180</td><td>71%</td><td><span class="trend-down">↓</span> -2%</td></tr>
   </tbody></table></div>
 </div>
 
@@ -5814,9 +6018,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
   <div class="journey-subhead">
     <p style="font-size:14px;color:var(--fg-default)"><strong>10,000</strong> conversations triggered one use case</p>
-    <div class="segmented">
-      <div class="seg-item active">Single-step conversations</div>
-      <div class="seg-item">Multi-step conversations</div>
+    <div class="pill-toggle">
+      <div class="toggle-item active">Single-step conversations</div>
+      <div class="toggle-item">Multi-step conversations</div>
     </div>
   </div>
   <div class="card journey-sankey-card">
@@ -5863,11 +6067,11 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <button class="btn-export-csv">Export CSV</button>
   </div>
   <div class="table-wrap"><table><thead><tr><th>Use case</th><th>AI agent</th><th>Channel</th><th>Coverage</th><th>Automated resolutions</th><th>Escalated %</th></tr></thead><tbody>
-    <tr><td><strong>I want to speak with an agent</strong></td><td>Orion Helper</td><td><span class="tag ch-pill-msg">Messaging</span></td><td>5% <span style="color:var(--fg-subtle)">(3,424)</span></td><td>65% <span style="color:var(--fg-subtle)">(2,225)</span> <span class="trend-down">↓</span></td><td>15%</td></tr>
-    <tr><td><strong>Inappropriate content</strong></td><td>Luna Guide</td><td><span class="tag ch-pill-voice">Voice</span></td><td>12% <span style="color:var(--fg-subtle)">(1,102)</span></td><td>34% <span style="color:var(--fg-subtle)">(18,551)</span> <span class="trend-up">↑</span></td><td>43%</td></tr>
-    <tr><td><strong>Technical support</strong></td><td>Atlas Advisor</td><td><span class="tag ch-pill-email">Email</span></td><td>8% <span style="color:var(--fg-subtle)">(2,890)</span></td><td>71% <span style="color:var(--fg-subtle)">(4,120)</span> <span class="trend-up">↑</span></td><td>22%</td></tr>
-    <tr><td><strong>Order status</strong></td><td>Orion Helper</td><td><span class="tag ch-pill-msg">Messaging</span></td><td>18% <span style="color:var(--fg-subtle)">(5,200)</span></td><td>82% <span style="color:var(--fg-subtle)">(8,440)</span> <span class="trend-up">↑</span></td><td>11%</td></tr>
-    <tr><td><strong>Billing &amp; payments</strong></td><td>Luna Guide</td><td><span class="tag ch-pill-email">Email</span></td><td>6% <span style="color:var(--fg-subtle)">(980)</span></td><td>48% <span style="color:var(--fg-subtle)">(1,200)</span> <span class="trend-down">↓</span></td><td>31%</td></tr>
+    <tr><td><strong>I want to speak with an agent</strong></td><td>Orion Helper agent</td><td><span class="tag ch-pill-msg">Messaging</span></td><td>5% <span style="color:var(--fg-subtle)">(3,424)</span></td><td>65% <span style="color:var(--fg-subtle)">(2,225)</span> <span class="trend-down">↓</span></td><td>15%</td></tr>
+    <tr><td><strong>Inappropriate content</strong></td><td>Luna Guide agent</td><td><span class="tag ch-pill-voice">Voice</span></td><td>12% <span style="color:var(--fg-subtle)">(1,102)</span></td><td>34% <span style="color:var(--fg-subtle)">(18,551)</span> <span class="trend-up">↑</span></td><td>43%</td></tr>
+    <tr><td><strong>Technical support</strong></td><td>Atlas Advisor agent</td><td><span class="tag ch-pill-email">Email</span></td><td>8% <span style="color:var(--fg-subtle)">(2,890)</span></td><td>71% <span style="color:var(--fg-subtle)">(4,120)</span> <span class="trend-up">↑</span></td><td>22%</td></tr>
+    <tr><td><strong>Order status</strong></td><td>Orion Helper agent</td><td><span class="tag ch-pill-msg">Messaging</span></td><td>18% <span style="color:var(--fg-subtle)">(5,200)</span></td><td>82% <span style="color:var(--fg-subtle)">(8,440)</span> <span class="trend-up">↑</span></td><td>11%</td></tr>
+    <tr><td><strong>Billing &amp; payments</strong></td><td>Luna Guide agent</td><td><span class="tag ch-pill-email">Email</span></td><td>6% <span style="color:var(--fg-subtle)">(980)</span></td><td>48% <span style="color:var(--fg-subtle)">(1,200)</span> <span class="trend-down">↓</span></td><td>31%</td></tr>
   </tbody></table></div>
 </div>
 
@@ -5974,11 +6178,11 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="knowledge-card">
         <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/book-open.svg" width="20" height="20" alt="" decoding="async" /></div>
         <div class="knowledge-card-body">
-          <div class="knowledge-card-title">Chewbarka</div>
+          <div class="knowledge-card-title">Uber agent</div>
           <div class="knowledge-card-meta">52 articles connected</div>
         </div>
         <div class="knowledge-card-aside">
-          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Chewbarka knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Uber knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
           <button type="button" class="btn btn-outline btn-sm btn-knowledge-edit">Edit <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5z" clip-rule="evenodd"/><path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 001.06.053L16.5 4.44v2.81a.75.75 0 001.5 0v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 000 1.5h2.553l-9.056 9.194a.75.75 0 00-.053 1.06z" clip-rule="evenodd"/></svg></button>
         </div>
       </div>
@@ -6080,7 +6284,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions" onclick="event.stopPropagation()"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
       <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Chewie's philosophy</div><div class="proc-topic-sub">General information on the business</div></div>
+        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Uber's philosophy</div><div class="proc-topic-sub">General information on the business</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">43%</div>
         <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
@@ -6148,8 +6352,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         Back
       </button>
       <div class="proc-detail-titles">
-        <h1 class="proc-detail-title">About Chewbarka procedure</h1>
-        <p class="proc-detail-subtitle">Chewie AI agent</p>
+        <h1 class="proc-detail-title">About Uber procedure</h1>
+        <p class="proc-detail-subtitle">Uber agent</p>
       </div>
     </div>
     <button type="button" class="btn btn-primary">Edit procedure</button>
@@ -6500,7 +6704,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <tr>
           <td>12 Jan 2026 at 8:15am</td>
           <td>Procedure update</td>
-          <td>Chewie</td>
+          <td>Uber agent</td>
           <td>
             <div class="changelog-user">
               <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
@@ -6511,7 +6715,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <tr>
           <td>3 Jan 2026 at 5:15pm</td>
           <td>New AI agent added</td>
-          <td>Chewie's pack</td>
+          <td>Driver agent</td>
           <td>
             <div class="changelog-user">
               <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
@@ -6522,7 +6726,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <tr>
           <td>26 Dec 2025 at 5:15pm</td>
           <td>Tone of voice updated</td>
-          <td>Chewie</td>
+          <td>Uber agent</td>
           <td>
             <div class="changelog-user">
               <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
@@ -6533,7 +6737,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <tr>
           <td>18 Dec 2025 at 5:15pm</td>
           <td>Avatar update</td>
-          <td>Chewie's daycare</td>
+          <td>Uber Eats agent</td>
           <td>
             <div class="changelog-user">
               <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
@@ -6544,7 +6748,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <tr>
           <td>06 Dec 2025 at 5:15pm</td>
           <td>New knowledge source added</td>
-          <td>Chewie voice</td>
+          <td>Restaurant agent</td>
           <td>
             <div class="changelog-user">
               <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
@@ -6570,7 +6774,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="ctc-form-group">
         <label class="ctc-label">AI agent brand</label>
         <select class="ctc-select">
-          <option>Chewbarka</option>
+          <option>Uber agent</option>
           <option>Support Bot</option>
           <option>Sales Assistant</option>
         </select>
@@ -6816,14 +7020,14 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <label class="persona-field-label">Name</label>
         <span class="persona-field-hint">This will appear in conversations with customers.</span>
       </div>
-      <input type="text" class="persona-input" value="Chewie" />
+      <input type="text" class="persona-input" value="Uber agent" />
     </div>
     <div class="persona-field">
       <div class="persona-field-header">
         <label class="persona-field-label">Business profile</label>
         <span class="persona-field-hint">Describe what you do in a few simple sentences to help shape your AI agent's behavior and responses.</span>
       </div>
-      <textarea class="persona-textarea">Chewbarka is a dog food company, we provide natural alternatives to traditional kibble and pride ourselves on our high quality ingredients. We are dog lovers and we often use dog puns with the occasional Star wars pun thrown in. We care about our customers and offer the highest levels of support to our loyal members.</textarea>
+      <textarea class="persona-textarea">Uber is a global mobility platform connecting riders, drivers, restaurants, and businesses. We provide clear, reliable support across every journey and help customers resolve issues quickly.</textarea>
     </div>
     <div class="tov-section">
       <label class="tov-section-label">Select tone of voice</label>
@@ -6885,7 +7089,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
       <div class="avatar-well">
         <div class="avatar-preview">
-          <img src="assets/chewie-avatar.svg" alt="Chewie avatar">
+          <img src="assets/uber.png" alt="Uber agent">
         </div>
         <div class="avatar-info">
           <div class="avatar-filename">chewie...png</div>
@@ -7488,7 +7692,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <p class="ab-ov-action-title">Add actions</p>
           <p class="ab-ov-action-desc">Connect tools and manage configured actions</p>
         </div>
-        <button type="button" class="ab-ov-action-link" onclick="selectNav('tools', 'skills-actions')">
+        <button type="button" class="ab-ov-action-link" onclick="selectNav('validate', 'skills-actions')">
           Go to connected actions
         </button>
       </div>
@@ -7680,8 +7884,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </summary>
         <div class="ab-det-acc__panel">
           <div class="ab-det-kv ab-det-kv--gap4">
-            <p class="ab-det-kv__lbl">Chewbarka brand name</p>
-            <p class="ab-det-kv__val">Always say Chewie’s pack™ instead of Chewbarka’s customers.</p>
+            <p class="ab-det-kv__lbl">Uber brand name</p>
+            <p class="ab-det-kv__val">Use the correct Uber product name for each customer journey.</p>
           </div>
           <div class="ab-det-kv ab-det-kv--gap4">
             <p class="ab-det-kv__lbl">No summarization</p>
@@ -7935,9 +8139,8 @@ function confirmKnowledgeRemove() {
 })();
 
 const NAV = {
-  home: { label: 'Home', groups: [] },
-  /* Subnav matches Figma Monitor IA (18640:14084): Performance + Review */
-  analyse: { label: 'Analyse', groups: [
+  home: { label: 'Dashboard', groups: [] },
+  analyse: { label: 'Optimize', groups: [
     { label: 'Performance', pages: [
       { id: 'monitor-overview',      label: 'Performance' },
       { id: 'monitor-topics',        label: 'Topics' },
@@ -7948,7 +8151,7 @@ const NAV = {
       { id: 'monitor-journey',       label: 'Conversation journey' },
     ]},
   ]},
-  agentbuilder: { label: 'Agent builder', groups: [
+  agentbuilder: { label: 'Build', groups: [
     { label: null, pages: [
       { id: 'agentbuilder-overview',      label: 'Agent overview' },
     ]},
@@ -7965,16 +8168,12 @@ const NAV = {
       { id: 'agentbuilder-identity',      label: 'Persona' },
       { id: 'agentbuilder-languages',     label: 'Languages' },
     ]},
+  ]},
+  validate: { label: 'Validate', groups: [
     { label: 'Test', pages: [
       { id: 'testdeploy-test',            label: 'Test AI agent' },
       { id: 'testdeploy-simulation',      label: 'Simulation tests' },
     ]},
-    { label: 'Deploy', pages: [
-      { id: 'deploy-connect-channels',    label: 'Channel connection' },
-      { id: 'deploy-settings',            label: 'Channel behaviour' },
-    ]},
-  ]},
-  tools: { label: 'Capabilities', groups: [
     { label: 'Actions', pages: [
       { id: 'skills-actions',       label: 'Connected actions' },
     ]},
@@ -7987,6 +8186,13 @@ const NAV = {
     ]},
     { label: 'Filtering', pages: [
       { id: 'skills-entities',      label: 'Entities' },
+    ]},
+  ]},
+  launch: { label: 'Launch', groups: [
+    { label: 'Deploy', pages: [
+      { id: 'deploy-connect-channels',    label: 'Channel connection' },
+      { id: 'deploy-settings',            label: 'Channel behaviour' },
+      { id: 'deploy-channels',            label: 'Channels' },
     ]},
   ]},
   settings: { label: 'Settings', groups: [
@@ -8089,11 +8295,14 @@ function monitorLogsResetContextPanel() {
 
 /** Prototype agent list for Agent builder sidebar switcher — Figma 19961:45823/45848, 24px avatars + asset icons */
 const AGENT_PICKER_OPTIONS = [
-  { id: 'chewie', label: 'Chewie', iconSrc: 'assets/agent-picker-chewie.svg' },
-  { id: 'chewie-pack', label: "Chewie's pack", iconSrc: 'assets/agent-picker-pack.svg' },
-  { id: 'chewie-daycare', label: "Chewie's daycare", iconSrc: 'assets/agent-picker-daycare.svg' },
+  { id: 'uber', label: 'Uber agent', iconSrc: 'assets/uber.png' },
+  { id: 'driver', label: 'Driver agent', iconSrc: 'assets/uber-driver.png' },
+  { id: 'uber-eats', label: 'Uber Eats agent', iconSrc: 'assets/uber-eats.png' },
+  { id: 'restaurant', label: 'Restaurant agent', iconSrc: 'assets/uber-eats-restaurant.png' },
+  { id: 'uber-freight', label: 'Uber Freight agent', iconSrc: 'assets/uber-freight.png' },
+  { id: 'uber-fleet', label: 'Uber Fleet agent', iconSrc: 'assets/uber-fleet.png' },
 ];
-let selectedAgentId = 'chewie';
+let selectedAgentId = 'uber';
 
 function agentPickerChevronSvg() {
   return '<svg class="subnav-agent-picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
@@ -8172,17 +8381,65 @@ function syncOverviewAgentName() {
   const label = opt ? opt.label : 'Agent';
   const descEl = document.getElementById('abOverviewHeroDesc');
   if (descEl) descEl.textContent = label + ' is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.';
-  const headerTitleEl = document.getElementById('stickyHeaderTitle');
-  if (headerTitleEl) headerTitleEl.textContent = label + ' AI agent overview';
+  if (currentPage === 'agentbuilder-overview') {
+    const headerTitleEl = document.getElementById('stickyHeaderTitle');
+    if (headerTitleEl) headerTitleEl.textContent = label + ' overview';
+  }
+}
+
+const BRAND_OPTIONS = [
+  { id: 'all', label: 'Uber technologies (All)' },
+  { id: 'uber', label: 'Uber' },
+  { id: 'uber-eats', label: 'Uber eats' },
+  { id: 'uber-freight', label: 'Uber freight' },
+  { id: 'uber-fleet', label: 'Uber Fleet' },
+];
+let selectedBrandId = 'all';
+
+function toggleHeaderBrandMenu(event) {
+  event.stopPropagation();
+  const wrap = document.getElementById('headerBrandWrap');
+  const trigger = document.getElementById('headerBrandSelector');
+  if (!wrap || !trigger) return;
+  const open = wrap.classList.toggle('open');
+  trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function selectHeaderBrand(brandId, event) {
+  event.stopPropagation();
+  selectedBrandId = brandId;
+  const opt = BRAND_OPTIONS.find(b => b.id === brandId) || BRAND_OPTIONS[0];
+  const brandText = document.getElementById('headerBrandText');
+  if (brandText) brandText.textContent = opt.label;
+  document.querySelectorAll('.header-brand-option').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.brand === brandId);
+  });
+  const wrap = document.getElementById('headerBrandWrap');
+  const trigger = document.getElementById('headerBrandSelector');
+  if (wrap) wrap.classList.remove('open');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  applyHomeBrandFilter(brandId);
+}
+
+function applyHomeBrandFilter(brandId) {
+  document.querySelectorAll('#page-home tbody tr[data-brand]').forEach(row => {
+    row.style.display = (brandId === 'all' || row.dataset.brand === brandId) ? '' : 'none';
+  });
 }
 
 document.addEventListener('click', function (e) {
   const wrap = document.getElementById('subnavAgentPickerWrap');
   const tri = document.getElementById('subnavAgentPickerTrigger');
-  if (!wrap || !wrap.classList.contains('open')) return;
-  if (wrap.contains(e.target)) return;
-  wrap.classList.remove('open');
-  if (tri) tri.setAttribute('aria-expanded', 'false');
+  if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) {
+    wrap.classList.remove('open');
+    if (tri) tri.setAttribute('aria-expanded', 'false');
+  }
+  const brandWrap = document.getElementById('headerBrandWrap');
+  const brandTrigger = document.getElementById('headerBrandSelector');
+  if (brandWrap && brandWrap.classList.contains('open') && !brandWrap.contains(e.target)) {
+    brandWrap.classList.remove('open');
+    if (brandTrigger) brandTrigger.setAttribute('aria-expanded', 'false');
+  }
 });
 
 function gsSwitchToggle(btn) {
@@ -8253,12 +8510,6 @@ function selectNav(key, pageId) {
     openSubnav(key);
     showPage(target);
   }
-  
-  // Update brand selector text based on current page
-  const brandText = document.getElementById('headerBrandText');
-  if (brandText) {
-    brandText.textContent = key === 'home' ? 'All brands' : 'Chewbarka';
-  }
 }
 
 function openSubnav(key) {
@@ -8266,7 +8517,7 @@ function openSubnav(key) {
   if (!def || !def.groups) return;
   const sn = document.getElementById('subnavInner');
   let html = `<div class="subnav-heading"><span class="subnav-heading-text">${def.label}</span></div>`;
-  if (key === 'agentbuilder') {
+  if (['analyse', 'agentbuilder', 'validate', 'launch'].includes(key)) {
     html += buildAgentPickerHtml();
   }
   def.groups.forEach(group => {
@@ -8299,14 +8550,14 @@ function toggleSubnav() {
 
 /* ─── Sticky Header Configuration ─── */
 const PAGE_HEADER_CONFIG = {
-  'home': { title: 'Welcome back, Caroline', showBrand: true },
+  'home': { title: 'Good morning, Caroline', showBrand: true, subtitle: 'View and manage all of your Agentic teams or ask copilot for insights', quickPrompts: true },
   'monitor-overview': { title: 'Overview', showBrand: true },
   'monitor-topics': { title: 'Topics', showBrand: true },
   'monitor-automation': { title: 'Automation insights', showBrand: true },
   'monitor-journey': { title: 'Conversation journey', showBrand: true },
   'monitor-reasons': { title: 'Topics', showBrand: true },
   'monitor-resolutions': { title: 'Custom Resolutions', showBrand: true },
-  'agentbuilder-overview': { title: 'Chewie AI agent overview', showBrand: false },
+  'agentbuilder-overview': { title: 'Uber agent overview', showBrand: false },
   'agentbuilder-knowledge': { title: 'Connected knowledge', showBrand: true, cta: { label: '+ Add source', primary: true } },
   'agentbuilder-procedures': { title: 'Procedures', showBrand: true, cta: { label: '+ Add procedure', primary: true } },
   'agentbuilder-scripted': { title: 'Scripted replies', showBrand: true, cta: { label: '+ Add reply', primary: true } },
@@ -8342,14 +8593,27 @@ function updateStickyHeader(pageId) {
   const titleEl = document.getElementById('stickyHeaderTitle');
   const brandEl = document.getElementById('stickyHeaderBrand');
   const ctaEl = document.getElementById('stickyHeaderCta');
+  const subtitleEl = document.getElementById('stickyHeaderSubtitle');
+  const subtitleTextEl = document.getElementById('stickyHeaderSubtitleText');
+  const promptsEl = document.getElementById('stickyHeaderPrompts');
   if (!header || !titleEl) return;
 
   const config = PAGE_HEADER_CONFIG[pageId] || { title: pageId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), showBrand: false };
 
   titleEl.textContent = config.title;
   if (brandEl) {
-    brandEl.style.display = config.showBrand ? '' : 'none';
-    brandEl.textContent = pageId === 'home' ? 'All' : ((pageId.startsWith('agentbuilder-') || pageId.startsWith('testdeploy-') || pageId.startsWith('deploy-')) && pageId !== 'deploy-changelog') ? 'Agent' : 'Brand';
+    brandEl.style.display = 'none';
+  }
+  if (subtitleEl) {
+    if (config.subtitle) {
+      if (subtitleTextEl) subtitleTextEl.textContent = config.subtitle;
+      subtitleEl.style.display = '';
+    } else {
+      subtitleEl.style.display = 'none';
+    }
+  }
+  if (promptsEl) {
+    promptsEl.style.display = config.quickPrompts ? '' : 'none';
   }
 
   if (ctaEl) {
@@ -8386,10 +8650,22 @@ function initStickyHeaderScroll() {
   });
 }
 
+function initStickyPromptGlow() {
+  const prompts = document.querySelectorAll('.sticky-prompt');
+  prompts.forEach(function(btn) {
+    btn.addEventListener('mousemove', function(e) {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      btn.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+}
+
 // Initialize sticky header scroll behavior on load
 document.addEventListener('DOMContentLoaded', function() {
   initStickyHeaderScroll();
   updateStickyHeader('home');
+  initStickyPromptGlow();
   
   // Initialize Expert mode state for Connect to channels page
   var expertSwitch = document.getElementById('gsExpertSwitch');
@@ -8506,12 +8782,67 @@ document.querySelectorAll('.tab-item').forEach(tab => {
   });
 });
 
-document.querySelectorAll('.seg-item').forEach(seg => {
+document.querySelectorAll('.toggle-item, .seg-item').forEach(seg => {
   seg.addEventListener('click', function() {
-    this.parentElement.querySelectorAll('.seg-item').forEach(s => s.classList.remove('active'));
+    this.parentElement.querySelectorAll('.toggle-item, .seg-item').forEach(s => s.classList.remove('active'));
     this.classList.add('active');
+    if (this.dataset.period) updateHomeInsights(this.dataset.period);
   });
 });
+
+const HOME_INSIGHT_PERIODS = {
+  '24h': {
+    comparison: 'from yesterday',
+    ar: { value: 58, change: 3 },
+    escalations: { value: 21, change: 2 },
+    conversations: { value: '1,284', change: 8 }
+  },
+  '7D': {
+    comparison: 'from last week',
+    ar: { value: 61, change: 8 },
+    escalations: { value: 19, change: 4 },
+    conversations: { value: '7,940', change: 12 }
+  },
+  '30D': {
+    comparison: 'from last month',
+    ar: { value: 63, change: 25 },
+    escalations: { value: 18, change: 7 },
+    conversations: { value: '32,260', change: 15 }
+  },
+  'YTD': {
+    comparison: 'from last year',
+    ar: { value: 68, change: 14 },
+    escalations: { value: 15, change: 11 },
+    conversations: { value: '287,430', change: 22 }
+  }
+};
+
+function updateHomeInsights(period) {
+  const periodData = HOME_INSIGHT_PERIODS[period];
+  if (!periodData) return;
+
+  ['ar', 'escalations', 'conversations'].forEach(function(key) {
+    const card = document.querySelector(`[data-insight-card="${key}"]`);
+    if (!card) return;
+
+    const valueEl = card.querySelector('.stat-value');
+    const changeEl = card.querySelector('.stat-change .val');
+    const comparisonEl = card.querySelector('.stat-change .lbl');
+    const metric = periodData[key];
+
+    if (valueEl) valueEl.textContent = key === 'conversations' ? metric.value : metric.value + '%';
+    if (changeEl) changeEl.textContent = metric.change + '%';
+    if (comparisonEl) comparisonEl.textContent = periodData.comparison;
+
+    const ring = card.querySelector('.insight-ring__arc');
+    if (ring && typeof metric.value === 'number') {
+      ring.style.setProperty('--insight-dashoff', String(100 - metric.value));
+      ring.style.animation = 'none';
+      ring.getBoundingClientRect();
+      ring.style.animation = '';
+    }
+  });
+}
 
 document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
   btn.addEventListener('click', function() {
@@ -8660,24 +8991,24 @@ DataTable.mount('dt-api-integrations', {
     <div class="chb-widget-preview">
       <div class="chb-widget-header">
         <div class="chb-widget-logo" style="background:none; overflow:hidden;">
-          <img src="assets/chewie-avatar.svg" alt="Chewie" style="width:32px; height:32px; border-radius:6px;">
+          <img src="assets/uber.png" alt="Uber agent" style="width:32px; height:32px; border-radius:8px;">
         </div>
         <div class="chb-widget-info">
-          <p class="chb-widget-title">Chewbarka</p>
+          <p class="chb-widget-title">Uber agent</p>
           <p class="chb-widget-subtitle">Serving your needs 24/7</p>
         </div>
       </div>
       <div class="chb-widget-body">
         <div class="chb-msg">
           <div class="chb-msg-avatar" style="background:none; overflow:hidden;">
-            <img src="assets/chewie-avatar.svg" alt="Chewie" style="width:32px; height:32px; border-radius:8px;">
+            <img src="assets/uber.png" alt="Uber agent" style="width:32px; height:32px; border-radius:8px;">
           </div>
           <div class="chb-msg-content">
             <div class="chb-msg-label">
-              <span>Chewie</span>
+              <span>Uber agent</span>
             </div>
             <div class="chb-msg-bubble">
-              <p class="chb-msg-text">Chewbarka is a specialist in alternative dog foods, we believe dogs are family and deserve the very best of health and nutrition when it comes to food. We offer human grade fresh alternatives to kibble, helping your dog stay healthy and happy for as long as possible.</p>
+              <p class="chb-msg-text">Uber connects riders, drivers, restaurants, and businesses through one mobility platform. How can I help with your journey today?</p>
               <div class="chb-msg-sources">View sources</div>
             </div>
           </div>
@@ -8712,11 +9043,12 @@ DataTable.mount('dt-api-integrations', {
         </button>
         <div class="rec-dropdown__menu">
           <div class="rec-dropdown__item active" data-value="all" onclick="selectRecAgent(this, 'All Agents')">All</div>
-          <div class="rec-dropdown__item" data-value="chewie" onclick="selectRecAgent(this, 'Chewie')">Chewie</div>
-          <div class="rec-dropdown__item" data-value="chewies-pack" onclick="selectRecAgent(this, 'Chewie\'s pack')">Chewie's pack</div>
-          <div class="rec-dropdown__item" data-value="chewies-daycare" onclick="selectRecAgent(this, 'Chewie\'s daycare')">Chewie's daycare</div>
-          <div class="rec-dropdown__item" data-value="jabbawalkies" onclick="selectRecAgent(this, 'Jabbawalkies')">Jabbawalkies</div>
-          <div class="rec-dropdown__item" data-value="jabbas-hut" onclick="selectRecAgent(this, 'Jabba\'s hut')">Jabba's hut</div>
+          <div class="rec-dropdown__item" data-value="uber" onclick="selectRecAgent(this, 'Uber agent')">Uber agent</div>
+          <div class="rec-dropdown__item" data-value="driver" onclick="selectRecAgent(this, 'Driver agent')">Driver agent</div>
+          <div class="rec-dropdown__item" data-value="uber-eats" onclick="selectRecAgent(this, 'Uber Eats agent')">Uber Eats agent</div>
+          <div class="rec-dropdown__item" data-value="restaurant" onclick="selectRecAgent(this, 'Restaurant agent')">Restaurant agent</div>
+          <div class="rec-dropdown__item" data-value="uber-freight" onclick="selectRecAgent(this, 'Uber Freight agent')">Uber Freight agent</div>
+          <div class="rec-dropdown__item" data-value="uber-fleet" onclick="selectRecAgent(this, 'Uber Fleet agent')">Uber Fleet agent</div>
         </div>
       </div>
     </div>
@@ -8891,9 +9223,12 @@ function openRecommendationsPanel() {
   if (isOnAgentBuilder && typeof selectedAgentId !== 'undefined') {
     // Map agent picker IDs to dropdown values
     var agentIdMap = {
-      'chewie': 'chewie',
-      'chewie-pack': 'chewies-pack',
-      'chewie-daycare': 'chewies-daycare'
+      'uber': 'uber',
+      'driver': 'driver',
+      'uber-eats': 'uber-eats',
+      'restaurant': 'restaurant',
+      'uber-freight': 'uber-freight',
+      'uber-fleet': 'uber-fleet'
     };
     var dropdownValue = agentIdMap[selectedAgentId] || selectedAgentId;
     if (dropdown) {
@@ -8957,7 +9292,7 @@ function goToRecommendation(nav, page) {
 
 <script>
 // ── Feedback Widget ──────────────────────────────────────────────────────────
-var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjfYrhsNXThZX_wtHt4sYcLv2OelfUlg619aTr4IzDpubC6XmsdVUo4lgJjV5-tJL3/exec';
+var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhWkqXpXViRlFGjWDbzE8gxUnkkB50IruoNHdK4Cru8H0hQJ8_NmCbrTFt-RIwe_bC/exec';
 
 function getActivePage() {
   if (typeof NAV !== 'undefined' && typeof currentNav !== 'undefined' && typeof currentPage !== 'undefined') {
@@ -8983,18 +9318,12 @@ function getActivePage() {
   if (active) return active.textContent.trim();
   return window.location.pathname;
 }
-function getVersion() {
-  var path = window.location.pathname;
-  if (path.includes('/v2')) return 'Version 2';
-  if (path.includes('/v1')) return 'Version 1';
-  return 'Version 1';
-}
 function toggleFeedback(e) {
   e.stopPropagation();
   var widget = document.getElementById('feedbackWidget');
   var isOpen = widget.classList.toggle('open');
   if (isOpen) {
-    document.getElementById('feedbackPage').textContent = getVersion() + ' · ' + getActivePage();
+    document.getElementById('feedbackPage').textContent = getActivePage();
     document.getElementById('feedbackText').focus();
     var popover = document.getElementById('feedbackPopover');
     var success = popover.querySelector('.feedback-popover__success');
@@ -9013,7 +9342,6 @@ function submitFeedback() {
   var btn = document.getElementById('feedbackSubmit');
   btn.disabled = true;
   btn.textContent = 'Sending…';
-  var version = getVersion();
   var page = getActivePage();
   var timestamp = new Date().toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
   function showSuccess() {
@@ -9034,7 +9362,7 @@ function submitFeedback() {
   fetch(GOOGLE_SCRIPT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ version: version, page: page, name: name, feedback: text, timestamp: timestamp })
+    body: JSON.stringify({ page: page, name: name, feedback: text, timestamp: timestamp })
   }).then(function(res) {
     if (res.ok) { showSuccess(); } else { showError(); }
   }).catch(function() { showError(); });
