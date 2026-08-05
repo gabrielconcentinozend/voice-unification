@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified CX Agent Experience — Presentation</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <style>
+    :root {
+      --fg-default: #293239;
+      --fg-subtle: #5c6970;
+      --fg-primary: #1f73b7;
+      --bg-default: #fff;
+      --bg-subtle: #F8F9F9;
+      --border-subtle: #e8eaec;
+      --purple: #8d59b1;
+      --purple-light: #eee7f3;
+      --green: #4b7d04;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--fg-default);
+      background: var(--bg-default);
+    }
+
+    .deck {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .deck__toolbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      z-index: 10;
+    }
+
+    .deck__home {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-primary);
+      text-decoration: none;
+    }
+
+    .deck__home:hover { text-decoration: underline; }
+
+    .deck__counter {
+      font-size: 13px;
+      color: var(--fg-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deck__progress {
+      position: absolute;
+      top: 49px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border-subtle);
+      z-index: 9;
+    }
+
+    .deck__progress-bar {
+      height: 100%;
+      background: var(--purple);
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+
+    .deck__viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 64px 64px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .slide--title {
+      background: linear-gradient(135deg, #f8f7fc 0%, #fff 50%, #f5f9f2 100%);
+      align-items: center;
+      text-align: center;
+    }
+
+    .slide__eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin: 0 0 12px;
+    }
+
+    .slide__title {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      max-width: 800px;
+    }
+
+    .slide--title .slide__title {
+      font-size: clamp(36px, 6vw, 56px);
+    }
+
+    .slide__subtitle {
+      margin: 0;
+      font-size: clamp(16px, 2.5vw, 22px);
+      line-height: 1.5;
+      color: var(--fg-subtle);
+      max-width: 640px;
+    }
+
+    .slide__body {
+      font-size: clamp(16px, 2vw, 20px);
+      line-height: 1.6;
+      color: var(--fg-subtle);
+      max-width: 720px;
+      margin: 0;
+    }
+
+    .slide__list {
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 680px;
+    }
+
+    .slide__list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.5;
+    }
+
+    .slide__list li::before {
+      content: '';
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--purple);
+      margin-top: 8px;
+    }
+
+    .slide__list strong {
+      color: var(--fg-default);
+      font-weight: 600;
+    }
+
+    .ia-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    @media (max-width: 720px) {
+      .ia-grid { grid-template-columns: repeat(2, 1fr); }
+      .slide { padding: 32px 24px 48px; }
+    }
+
+    .ia-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .ia-card__label {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--fg-default);
+      margin: 0 0 8px;
+    }
+
+    .ia-card__desc {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--fg-subtle);
+      margin: 0;
+    }
+
+    .deck__nav {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .deck__nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .deck__nav-btn:focus-visible {
+      outline: 2px solid var(--fg-primary);
+      outline-offset: -4px;
+    }
+
+    .deck__hint {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--fg-subtle);
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 6;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <header class="deck__toolbar">
+      <a class="deck__home" href="../">← Home</a>
+      <span class="deck__counter" id="counter">1 / 9</span>
+    </header>
+    <div class="deck__progress" aria-hidden="true">
+      <div class="deck__progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="deck__viewport" id="viewport">
+      <section class="slide slide--title active" data-slide="0">
+        <p class="slide__eyebrow">FT Unify</p>
+        <h1 class="slide__title">Unified CX Agent Experience</h1>
+        <p class="slide__subtitle">Building a cohesive dashboard for AI agent optimization, configuration, validation, and launch.</p>
+      </section>
+
+      <section class="slide" data-slide="1">
+        <p class="slide__eyebrow">Context</p>
+        <h2 class="slide__title">Why unification matters</h2>
+        <ul class="slide__list">
+          <li><strong>Fragmented workflows</strong> — admins jump between tools to optimize, build, test, and deploy agents.</li>
+          <li><strong>Unclear automation path</strong> — hard to see what's working, what's missing, and what to do next.</li>
+          <li><strong>Opportunity</strong> — a single IA that guides admins from insight → action → launch.</li>
+        </ul>
+      </section>
+
+      <section class="slide" data-slide="2">
+        <p class="slide__eyebrow">Information architecture</p>
+        <h2 class="slide__title">Four pillars of the agent lifecycle</h2>
+        <div class="ia-grid">
+          <div class="ia-card">
+            <p class="ia-card__label">Optimize</p>
+            <p class="ia-card__desc">Overview, performance, automation opportunities, topics, logs</p>
+          </div>
+          <div class="ia-card">
+            <p class="ia-card__label">Build</p>
+            <p class="ia-card__desc">Knowledge, procedures, actions, instructions, persona</p>
+          </div>
+          <div class="ia-card">
+            <p class="ia-card__label">Validate</p>
+            <p class="ia-card__desc">Test agent, A/B testing, simulation tests</p>
+          </div>
+          <div class="ia-card">
+            <p class="ia-card__label">Launch</p>
+            <p class="ia-card__desc">Messaging, email, voice channels, escalation rules</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-slide="3">
+        <p class="slide__eyebrow">Optimize</p>
+        <h2 class="slide__title">Agent overview</h2>
+        <ul class="slide__list">
+          <li><strong>At-a-glance health</strong> — AR, escalations, conversation volume with period toggles.</li>
+          <li><strong>Agent details</strong> — status, channels, tone of voice in one panel.</li>
+          <li><strong>Performance chart</strong> — AR and conversation trends over time.</li>
+          <li><strong>Actionable recommendations</strong> — prioritized tasks with direct links to build flows.</li>
+        </ul>
+      </section>
+
+      <section class="slide" data-slide="4">
+        <p class="slide__eyebrow">Optimize</p>
+        <h2 class="slide__title">Performance &amp; automation opportunities</h2>
+        <p class="slide__body">Dedicated views for deep analytics (Performance) and identifying automation gaps (Automation opportunities). Admins can drill into topics, channel breakdowns, and knowledge gaps — then jump straight into build tasks.</p>
+      </section>
+
+      <section class="slide" data-slide="5">
+        <p class="slide__eyebrow">Build</p>
+        <h2 class="slide__title">Train, guide, and personalize</h2>
+        <ul class="slide__list">
+          <li><strong>Train</strong> — connected knowledge, procedures, scripted replies, actions, entities.</li>
+          <li><strong>Guide</strong> — instructions that shape agent behavior beyond tone.</li>
+          <li><strong>Personalize</strong> — persona and language configuration.</li>
+        </ul>
+      </section>
+
+      <section class="slide" data-slide="6">
+        <p class="slide__eyebrow">Validate &amp; Launch</p>
+        <h2 class="slide__title">Test before you ship</h2>
+        <ul class="slide__list">
+          <li><strong>Validate</strong> — test the AI agent, run A/B tests, simulation tests.</li>
+          <li><strong>Launch</strong> — deploy across messaging, email, and voice channels.</li>
+          <li><strong>Escalation rules</strong> — define when and how conversations hand off to humans.</li>
+        </ul>
+      </section>
+
+      <section class="slide" data-slide="7">
+        <p class="slide__eyebrow">What's next</p>
+        <h2 class="slide__title">Open questions &amp; next steps</h2>
+        <ul class="slide__list">
+          <li>Validate IA with admin user research — does the four-pillar model match mental models?</li>
+          <li>Prioritize MVP scope — which Build and Launch flows ship first?</li>
+          <li>Connect recommendations engine to real automation gap data.</li>
+          <li>Align with Zendesk Garden components for production handoff.</li>
+        </ul>
+      </section>
+
+      <section class="slide slide--title" data-slide="8">
+        <p class="slide__eyebrow">Thank you</p>
+        <h2 class="slide__title">Questions?</h2>
+        <p class="slide__subtitle">Explore the interactive prototype or reach out to the FT Unify team.</p>
+      </section>
+
+      <div class="deck__nav" aria-hidden="true">
+        <button type="button" class="deck__nav-btn" id="prevZone" aria-label="Previous slide"></button>
+        <button type="button" class="deck__nav-btn" id="nextZone" aria-label="Next slide"></button>
+      </div>
+    </div>
+
+    <p class="deck__hint">← → arrow keys to navigate</p>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const total = slides.length;
+      let current = 0;
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        slides[current].classList.remove('active');
+        current = index;
+        slides[current].classList.add('active');
+        counter.textContent = (current + 1) + ' / ' + total;
+        progressBar.style.width = ((current + 1) / total * 100) + '%';
+      }
+
+      function next() { goTo(current + 1); }
+      function prev() { goTo(current - 1); }
+
+      document.getElementById('nextZone').addEventListener('click', next);
+      document.getElementById('prevZone').addEventListener('click', prev);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          next();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          prev();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(total - 1);
+        }
+      });
+
+      progressBar.style.width = (1 / total * 100) + '%';
+    })();
+  </script>
+</body>
+</html>
