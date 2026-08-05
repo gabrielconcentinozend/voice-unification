@@ -1598,7 +1598,7 @@ body:not(.subnav-visible) .nav {
 }
 /* Remove gap below sticky header on Agent Builder overview page */
 .content-inner:has(#page-agentbuilder-overview.active) .sticky-page-header {
-  margin-bottom:0;
+  display:none;
 }
 /* Hide old page headers when sticky header is active (except logs page) */
 .page:not(#page-monitor-logs) .page-header,
@@ -1983,6 +1983,7 @@ body:not(.subnav-visible) .nav {
 /* Home — AI agents table: chrome #F8F9F9, data/group rows #FFFFFF */
 #page-home .table-wrap.table-wrap--clickable-rows {
   background: #F8F9F9;
+  margin-bottom: 64px;
 }
 #page-home .table-wrap.table-wrap--clickable-rows table {
   background: #F8F9F9;
@@ -4241,7 +4242,280 @@ body:not(.subnav-visible) .nav {
   }
 }
 
-/* Agent builder — AI agent overview (Figma node 17893:244681) */
+/* Agent builder — AI agent overview (Figma node 16:16132) */
+.ao-page {
+  display:flex; flex-direction:column; gap:32px;
+  width:100%; max-width:100%;
+}
+.ao-header {
+  display:flex; align-items:center; justify-content:space-between;
+  width:100%;
+}
+.ao-header__brand {
+  display:flex; align-items:center; gap:12px;
+}
+.ao-header__avatar {
+  width:40px; height:40px; border-radius:50%;
+  object-fit:cover; display:block;
+}
+.ao-header__title {
+  margin:0;
+  font-family:var(--font-display);
+  font-size:22px; font-weight:400; line-height:28px;
+  letter-spacing:0.352px; color:#2f3130;
+}
+.ao-header__menu {
+  width:32px; height:32px; border-radius:50%; border:none;
+  background:transparent; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  color:#5c6970;
+}
+.ao-header__menu:hover { background:var(--opacity-neutral-200); }
+.ao-header__menu svg { width:20px; height:20px; }
+
+.ao-section { display:flex; flex-direction:column; gap:8px; width:100%; }
+.ao-section-head {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; flex-wrap:wrap;
+}
+.ao-section-head__title {
+  margin:0;
+  font-size:18px; font-weight:400; line-height:24px;
+  letter-spacing:-0.45px; color:#1c1600;
+}
+.ao-section-head__actions {
+  display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+}
+.ao-section-head__link {
+  font-size:14px; line-height:20px; color:#42433e;
+  text-decoration:none;
+}
+.ao-section-head__link:hover { text-decoration:underline; }
+
+.ao-period-toggle {
+  display:flex; align-items:center;
+  background:#fff; border:1px solid #e8eaec;
+  border-radius:99px; padding:4px 8px; gap:0;
+}
+.ao-period-toggle__item {
+  padding:6px 8px; border-radius:99px;
+  font-size:12px; line-height:16px; letter-spacing:-0.0004px;
+  color:#5c6970; cursor:pointer; border:none; background:transparent;
+  font-family:inherit;
+}
+.ao-period-toggle__item.active {
+  background:#eee7f3; color:#293239;
+}
+
+.ao-metrics-row {
+  display:flex; flex-wrap:wrap; gap:12px; width:100%;
+}
+.ao-metric-card {
+  flex:1 1 230px; min-width:230px;
+  background:#fff; border:1px solid #e5e5e2;
+  border-radius:16px; padding:20px;
+  display:flex; flex-direction:column; gap:8px;
+  box-sizing:border-box;
+}
+.ao-metric-card__head {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.ao-metric-card__label {
+  font-size:12px; line-height:16px; letter-spacing:-0.0004px;
+  color:#5c6970;
+}
+.ao-metric-card__info {
+  width:16px; height:16px; color:#68737d; flex-shrink:0;
+}
+.ao-metric-card__value-row {
+  display:flex; align-items:flex-end; gap:12px;
+}
+.ao-metric-card__value {
+  font-family:var(--font-display);
+  font-size:26px; font-weight:600; line-height:32px;
+  letter-spacing:0.3536px; color:#42433e;
+}
+.ao-metric-card__delta {
+  display:flex; align-items:center; gap:4px;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#4b7d04;
+  padding-bottom:4px;
+}
+.ao-metric-card__delta svg { width:16px; height:16px; flex-shrink:0; }
+.ao-metric-card__delta--down svg { transform:rotate(180deg); }
+
+.ao-split {
+  display:flex; gap:12px; align-items:stretch; width:100%;
+}
+.ao-split__col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.ao-panel {
+  background:#f7f7f7; border-radius:24px;
+  padding:12px 0 0; display:flex; flex-direction:column; gap:12px;
+  height:100%;
+}
+.ao-panel__title {
+  margin:0; padding:0 20px;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#2f3130;
+}
+.ao-panel__card {
+  background:#fff; border:1px solid #dcdcda;
+  border-radius:24px; padding:12px;
+  display:flex; flex-direction:column; gap:8px;
+  flex:1;
+}
+.ao-detail-row {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:12px; border-radius:12px;
+}
+.ao-detail-row__left {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.ao-detail-divider { height:1px; background:#e8eaec; width:100%; }
+.ao-status-tag {
+  display:inline-flex; align-items:center; gap:8px;
+  height:32px; padding:4px 12px; border-radius:99px;
+  background:#ddf0c9; font-size:12px; font-weight:600;
+  line-height:16px; color:#25390f;
+}
+.ao-status-tag__dot {
+  width:8px; height:8px; border-radius:50%; background:#4b7d04;
+}
+.ao-type-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  height:32px; padding:4px 12px 4px 6px; border-radius:32px;
+  background:#f1f1f1; font-size:12px; font-weight:600;
+  line-height:16px; color:#293239;
+}
+.ao-type-tag__icon {
+  width:20px; height:20px; display:flex; align-items:center; justify-content:center;
+}
+.ao-type-tag__icon svg { width:16px; height:16px; }
+.ao-detail-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  height:32px; padding:8px 12px; border:none; border-radius:99px;
+  background:transparent; cursor:pointer;
+  font-size:12px; font-weight:600; line-height:16px;
+  color:#2f3130; font-family:inherit; flex-shrink:0;
+}
+.ao-detail-btn:hover { background:var(--opacity-neutral-200); }
+.ao-detail-btn svg { width:16px; height:16px; }
+.ao-channels { display:flex; align-items:center; gap:4px; }
+.ao-channels__icon {
+  width:28px; height:28px; border-radius:50%;
+  overflow:hidden; flex-shrink:0;
+}
+.ao-channels__icon img { width:100%; height:100%; object-fit:cover; display:block; }
+.ao-tov {
+  display:flex; align-items:center; gap:12px;
+}
+.ao-tov__avatar {
+  width:28px; height:28px; border-radius:50%;
+  background:#2f3130; overflow:hidden; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.ao-tov__avatar img { width:24px; height:24px; object-fit:contain; }
+.ao-tov__label {
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  color:#293239;
+}
+
+.ao-chart-wrap {
+  position:relative; flex:1; min-height:200px;
+  padding:12px 20px 20px; display:flex; flex-direction:column;
+}
+.ao-chart-area {
+  flex:1; display:flex; gap:12px; align-items:stretch; min-height:160px;
+}
+.ao-chart-y {
+  display:flex; flex-direction:column; justify-content:space-between;
+  font-size:10px; line-height:16px; color:#2f3130; text-align:right;
+  padding:6px 0 4px;
+}
+.ao-chart-y--right { text-align:center; }
+.ao-chart-main {
+  flex:1; position:relative; display:flex; flex-direction:column;
+  justify-content:space-between; padding:6px 0 4px;
+}
+.ao-chart-grid-line {
+  height:1px; background:#e8eaec; width:100%;
+}
+.ao-chart-lines {
+  position:absolute; left:0; top:6px; right:0; height:136px;
+  pointer-events:none;
+}
+.ao-chart-lines img { width:100%; height:100%; object-fit:fill; display:block; }
+.ao-chart-x {
+  display:flex; justify-content:space-between;
+  font-size:10px; line-height:16px; color:#2f3130;
+  padding:0 44px; margin-top:12px;
+}
+.ao-chart-tooltip {
+  position:absolute; left:135px; top:57px;
+  background:#fff; border:1px solid #dcdcda;
+  border-radius:12px; padding:12px;
+  box-shadow:0 4px 4px rgba(10,13,14,0.16);
+  display:flex; flex-direction:column; gap:12px;
+  z-index:2;
+}
+.ao-chart-tooltip__date {
+  font-size:12px; font-weight:600; line-height:16px;
+  color:#2f3130; margin:0;
+}
+.ao-chart-tooltip__items { display:flex; flex-direction:column; gap:8px; }
+.ao-chart-tooltip__item {
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; color:#2f3130;
+}
+.ao-chart-tooltip__swatch {
+  width:20px; height:5px; border-radius:99px; flex-shrink:0;
+}
+.ao-chart-tooltip__swatch--ar { background:#8d59b1; }
+.ao-chart-tooltip__swatch--conv { background:#8b8e89; }
+.ao-chart-tooltip__val { font-weight:600; }
+.ao-chart-tooltip__lbl { font-size:10px; }
+
+.ao-auto-grid {
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px; width:100%;
+}
+@media (max-width:900px) {
+  .ao-auto-grid { grid-template-columns:1fr; }
+  .ao-split { flex-direction:column; }
+}
+.ao-auto-card {
+  position:relative;
+  background:#fff; border:1px solid #dcdcda;
+  border-radius:16px; padding:24px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.ao-auto-card__eyebrow {
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#8d59b1; margin:0;
+}
+.ao-auto-card__value {
+  font-family:var(--font-display);
+  font-size:26px; font-weight:600; line-height:32px;
+  letter-spacing:0.3536px; color:#2f3130; margin:0;
+}
+.ao-auto-card__label {
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  color:#2f3130; margin:0;
+}
+.ao-auto-card__info {
+  position:absolute; top:11px; right:11px;
+  width:16px; height:16px; color:#68737d;
+}
+
+.ab-ov-rec-h2, .ab-ov-quick-h2 {
+  font-size:18px; font-weight:400; line-height:24px;
+  letter-spacing:-0.45px; color:#1c1600; margin:0;
+}
+.ab-ov-rec-list { border-color:#eae9e8; border-radius:24px; }
+.ab-ov-rec-row { padding:20px 30px 20px 20px; border-color:#eae9e8; }
+.ab-ov-rec-desc { color:#706f6e; }
+
+/* Agent builder — AI agent overview (legacy ab-ov) */
 .ab-ov-layout {
   display:flex; flex-direction:column; gap:40px;
   width:100%; max-width:100%;
@@ -4696,8 +4970,10 @@ body:not(.subnav-visible) .nav {
   font-size:12px; font-weight:600; line-height:16px;
   letter-spacing:-0.0004px; white-space:nowrap;
 }
-.ab-ov-tag--proc { background:var(--green-200); color:var(--green-800); }
-.ab-ov-tag--proc svg { width:16px; height:16px; flex-shrink:0; color:var(--green-800); }
+.ab-ov-tag--article { background:var(--green-200); color:var(--green-800); }
+.ab-ov-tag--article svg { width:16px; height:16px; flex-shrink:0; color:var(--green-800); }
+.ab-ov-tag--proc { background:var(--opacity-primary-200); color:#1f335a; }
+.ab-ov-tag--proc svg { width:16px; height:16px; flex-shrink:0; color:#1f335a; }
 .ab-ov-tag--opt { background:#f4f5f6; color:#293239; }
 .ab-ov-tag--ar { background:#e9ebee; color:#68737d; }
 .ab-ov-tag--inst { background:var(--royal-100); color:var(--royal-700); }
@@ -4721,17 +4997,17 @@ body:not(.subnav-visible) .nav {
   font-size:18px; font-weight:400; line-height:24px;
   letter-spacing:-0.45px; color:#2f3941; margin:0;
 }
-.ab-ov-action-cards { display:flex; flex-wrap:wrap; gap:20px; align-items:stretch; }
+.ab-ov-action-cards { display:flex; flex-wrap:wrap; gap:12px; align-items:stretch; }
 .ab-ov-action-card {
   flex:1 1 280px; min-width:260px; max-width:100%;
-  border:1px solid #eae9e8; border-radius:28px;
-  padding:24px 24px 20px;
-  display:flex; flex-direction:column; gap:16px;
+  border:1px solid #eae9e8; border-radius:24px;
+  padding:20px;
+  display:flex; flex-direction:column; gap:12px;
   background:rgba(255,255,255,0.7);
 }
 .ab-ov-action-icon-wrap {
-  width:32px; height:32px; border-radius:12px;
-  background:#e7e9f8; display:flex; align-items:center; justify-content:center;
+  width:32px; height:32px; border-radius:8px;
+  background:#f6f5f4; display:flex; align-items:center; justify-content:center;
   position:relative; overflow:hidden; flex-shrink:0;
 }
 .ab-ov-action-icon-wrap svg { width:16px; height:16px; color:var(--fg-default); }
@@ -4743,16 +5019,16 @@ body:not(.subnav-visible) .nav {
   letter-spacing:-0.154px; color:#2f3941; margin:0;
 }
 .ab-ov-action-desc {
-  font-size:14px; font-weight:400; line-height:16px;
+  font-size:12px; font-weight:400; line-height:16px;
   letter-spacing:-0.0004px; color:#2f3941; margin:0;
 }
 .ab-ov-action-link {
   display:inline-flex; align-items:center; gap:6px;
-  font-size:14px; line-height:16px; letter-spacing:-0.0004px;
-  color:#2f3130; text-decoration:underline; cursor:pointer;
+  font-size:12px; line-height:16px; letter-spacing:-0.0004px;
+  color:#1f73b7; text-decoration:none; cursor:pointer;
   background:none; border:none; padding:0; font-family:inherit;
 }
-.ab-ov-action-link:hover { text-decoration:underline; color:#2f3130; }
+.ab-ov-action-link:hover { text-decoration:underline; color:#1f73b7; }
 .ab-ov-action-link:focus-visible {
   outline:2px solid #2f3130; outline-offset:2px; border-radius:6px;
 }
@@ -7700,6 +7976,34 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
+<div class="page" id="page-deploy-email">
+  <div class="page-header">
+    <h1 class="page-title">Email</h1>
+    <p class="page-desc">Configure email as a channel for your AI agent to receive and respond to customer messages.</p>
+  </div>
+  <div class="zero-state zero-state--tight" data-use-illu>
+    <p class="zero-state__title">Email not configured</p>
+    <p class="zero-state__desc">Connect an email address to let your agent handle customer email conversations</p>
+    <div class="zero-state__cta">
+      <button type="button" class="btn btn-primary">Connect email <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-deploy-voice">
+  <div class="page-header">
+    <h1 class="page-title">Voice channels</h1>
+    <p class="page-desc">Set up voice channels so your AI agent can handle phone and voice conversations.</p>
+  </div>
+  <div class="zero-state zero-state--tight" data-use-illu>
+    <p class="zero-state__title">Voice not configured</p>
+    <p class="zero-state__desc">Connect a voice channel to enable phone-based customer support</p>
+    <div class="zero-state__cta">
+      <button type="button" class="btn btn-primary">Connect voice channel <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button>
+    </div>
+  </div>
+</div>
+
 <!-- ███ SETTINGS PAGES ███ -->
 <div class="page" id="page-settings-general">
   <div class="gs-settings">
@@ -8297,60 +8601,170 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 </div>
 
 <div class="page" id="page-agentbuilder-overview">
-<div class="ab-ov-layout">
-  <section class="ov-tracker-section">
-    <h2 class="ov-tracker-section__heading">Track your automation goal</h2>
-    <div class="ov-tracker">
-      <div class="ov-tracker__fill"></div>
-      <span class="ov-tracker__label">Current automation rate</span>
-      <span class="ov-tracker__pct">54%</span>
-      <span class="ov-tracker__goal">Goal <strong>82%</strong></span>
+<div class="ao-page">
+  <header class="ao-header">
+    <div class="ao-header__brand">
+      <img class="ao-header__avatar" id="aoHeaderAvatar" src="assets/uber.png" alt="" />
+      <h1 class="ao-header__title" id="aoHeaderTitle">Uber</h1>
     </div>
-  </section>
+    <button type="button" class="ao-header__menu" aria-label="More options">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM8.5 16.5a1.5 1.5 0 103 0 1.5 1.5 0 00-3 0z"/></svg>
+    </button>
+  </header>
 
-  <section class="ov-health-section" aria-labelledby="ov-health-heading">
-    <h2 class="ab-ov-rec-h2" id="ov-health-heading">Agent health</h2>
-    <div class="ov-health-grid">
-      <div class="ov-health-card">
-        <div class="ov-health-card__top">
-          <div class="ov-health-card__icon ov-health-card__icon--issues"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 0C5.71375 0 4.6375 0.455 3.78 1.365C2.03 3.22 1.7675 6.4925 1.74125 8.00625C0.48125 8.4 0 9.625 0 10.5C0 10.9812 0.39375 11.375 0.875 11.375H13.125C13.6062 11.375 14 10.9812 14 10.5C14 9.625 13.5187 8.4 12.2587 8.00625C12.2325 6.4925 11.97 3.22 10.22 1.365C9.3625 0.455 8.28625 0 7 0ZM7 14C7.9625 14 8.75 13.2125 8.75 12.25H5.25C5.25 13.2125 6.0375 14 7 14Z" fill="#434242"/></svg></div>
-          <span class="ov-health-card__title">Issues identified</span>
-          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
-        </div>
-        <div class="ov-health-card__bottom">
-          <span class="ov-health-card__value">0</span>
-          <span class="ov-health-card__sub">No issues identified</span>
-        </div>
-      </div>
-      <div class="ov-health-card">
-        <div class="ov-health-card__top">
-          <div class="ov-health-card__icon ov-health-card__icon--content"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.3335 3.50254L3.76736 2.71006C2.51833 2.4325 1.3335 3.38294 1.3335 4.66244V11.264C1.3335 12.2014 1.98456 13.0131 2.89964 13.2164L7.3335 14.2017V3.50254Z" fill="#434242"/><path d="M8.66683 14.2017L13.1007 13.2164C14.0158 13.0131 14.6668 12.2014 14.6668 11.264V4.66244C14.6668 3.38294 13.482 2.4325 12.233 2.71006L8.66683 3.50254V14.2017Z" fill="#434242"/></svg></div>
-          <span class="ov-health-card__title">Content gaps</span>
-          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
-        </div>
-        <div class="ov-health-card__bottom">
-          <span class="ov-health-card__value">8</span>
-          <span class="ov-health-card__sub">topics needing article/procedure creation</span>
-        </div>
-      </div>
-      <div class="ov-health-card">
-        <div class="ov-health-card__top">
-          <div class="ov-health-card__icon ov-health-card__icon--ai"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.5911 1.56358C12.5763 1.43262 12.4656 1.33363 12.3338 1.3335C12.202 1.33336 12.091 1.43212 12.076 1.56305C12.0056 2.17257 11.8246 2.59072 11.541 2.87434C11.2574 3.15796 10.8392 3.33898 10.2297 3.40928C10.0988 3.42438 10 3.5353 10.0002 3.6671C10.0003 3.79889 10.0993 3.90961 10.2302 3.92444C10.8294 3.99232 11.2572 4.17329 11.548 4.45886C11.8372 4.74288 12.0216 5.16044 12.0752 5.76384C12.0872 5.89772 12.1994 6.00032 12.3338 6.00016C12.4682 6.00001 12.5802 5.89717 12.5918 5.76326C12.6432 5.17005 12.8274 4.74308 13.1186 4.45192C13.4098 4.16077 13.8367 3.97647 14.4299 3.92512C14.5638 3.91353 14.6667 3.80153 14.6668 3.66712C14.667 3.53272 14.5644 3.42048 14.4305 3.40859C13.8271 3.35499 13.4096 3.17054 13.1255 2.8813C12.84 2.59046 12.659 2.16279 12.5911 1.56358Z" fill="#0C0C0D" fill-opacity="0.8"/><path d="M7.9959 3.25846C7.95776 2.92172 7.6731 2.66718 7.33416 2.66683C6.9953 2.66648 6.71003 2.92044 6.67123 3.25711C6.49044 4.82446 6.02499 5.89969 5.29568 6.62901C4.56636 7.3583 3.49112 7.82376 1.92378 8.00456C1.58711 8.04336 1.33315 8.32863 1.3335 8.6675C1.33384 9.00643 1.58839 9.2911 1.92513 9.32923C3.46597 9.50376 4.5657 9.96916 5.31355 10.7035C6.05734 11.4338 6.53162 12.5075 6.66943 14.0592C6.70003 14.4034 6.98863 14.6672 7.33423 14.6668C7.6799 14.6664 7.9679 14.402 7.9977 14.0576C8.1297 12.5322 8.60363 11.4344 9.3523 10.6856C10.101 9.93696 11.1989 9.46303 12.7243 9.33103C13.0686 9.30123 13.3331 9.01323 13.3335 8.66756C13.3339 8.32196 13.0701 8.03336 12.7258 8.00276C11.1742 7.86496 10.1005 7.3907 9.37016 6.64688C8.63583 5.89903 8.17043 4.7993 7.9959 3.25846Z" fill="#0C0C0D" fill-opacity="0.8"/></svg></div>
-          <span class="ov-health-card__title">AI recommendations</span>
-          <svg class="ov-health-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
-        </div>
-        <div class="ov-health-card__bottom">
-          <span class="ov-health-card__value">11</span>
-          <span class="ov-health-card__sub">New recommendations for this Agent</span>
+  <section class="ao-section" aria-labelledby="ao-insights-heading">
+    <div class="ao-section-head">
+      <h2 class="ao-section-head__title" id="ao-insights-heading">Agent Insights</h2>
+      <div class="ao-section-head__actions">
+        <a href="#" class="ao-section-head__link" onclick="selectNav('analyse', 'monitor-overview'); return false;">View all analytics</a>
+        <div class="ao-period-toggle" role="group" aria-label="Time period">
+          <button type="button" class="ao-period-toggle__item">24h</button>
+          <button type="button" class="ao-period-toggle__item">7D</button>
+          <button type="button" class="ao-period-toggle__item active">30D</button>
+          <button type="button" class="ao-period-toggle__item">YTD</button>
         </div>
       </div>
     </div>
+    <div class="ao-metrics-row">
+      <div class="ao-metric-card">
+        <div class="ao-metric-card__head">
+          <span class="ao-metric-card__label">Automated resolutions (AR)</span>
+          <svg class="ao-metric-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
+        </div>
+        <div class="ao-metric-card__value-row">
+          <span class="ao-metric-card__value">63.5%</span>
+          <span class="ao-metric-card__delta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 6,7 9,10 14,4"/></svg>3.2%</span>
+        </div>
+      </div>
+      <div class="ao-metric-card">
+        <div class="ao-metric-card__head">
+          <span class="ao-metric-card__label">Escalations</span>
+          <svg class="ao-metric-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
+        </div>
+        <div class="ao-metric-card__value-row">
+          <span class="ao-metric-card__value">18.2</span>
+          <span class="ao-metric-card__delta ao-metric-card__delta--down"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 6,7 9,10 14,4"/></svg>1.2%</span>
+        </div>
+      </div>
+      <div class="ao-metric-card">
+        <div class="ao-metric-card__head">
+          <span class="ao-metric-card__label">Total Conversations</span>
+          <svg class="ao-metric-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
+        </div>
+        <div class="ao-metric-card__value-row">
+          <span class="ao-metric-card__value">1,278</span>
+          <span class="ao-metric-card__delta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 6,7 9,10 14,4"/></svg>6.5%</span>
+        </div>
+      </div>
+    </div>
   </section>
 
+  <div class="ao-split">
+    <div class="ao-split__col">
+      <section class="ao-panel" aria-labelledby="ao-details-heading">
+        <h3 class="ao-panel__title" id="ao-details-heading">Agent Details</h3>
+        <div class="ao-panel__card">
+          <div class="ao-detail-row">
+            <div class="ao-detail-row__left">
+              <span class="ao-status-tag"><span class="ao-status-tag__dot" aria-hidden="true"></span>Active</span>
+              <span class="ao-type-tag">
+                <span class="ao-type-tag__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M13 2H3a1 1 0 00-1 1v8l2-2h9a1 1 0 001-1V3a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.2"/></svg></span>
+                Messaging
+              </span>
+            </div>
+            <button type="button" class="ao-detail-btn">Manage<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></button>
+          </div>
+          <div class="ao-detail-divider"></div>
+          <div class="ao-detail-row">
+            <div class="ao-channels">
+              <span class="ao-channels__icon"><img src="assets/overview/channel-ios.svg" alt="" /></span>
+              <span class="ao-channels__icon"><img src="assets/overview/channel-web.svg" alt="" /></span>
+              <span class="ao-channels__icon"><img src="assets/overview/channel-whatsapp.svg" alt="" /></span>
+              <span class="ao-channels__icon"><img src="assets/overview/channel-messenger.svg" alt="" /></span>
+            </div>
+            <button type="button" class="ao-detail-btn" onclick="selectNav('launch', 'deploy-connect-channels')">Manage channels<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></button>
+          </div>
+          <div class="ao-detail-divider"></div>
+          <div class="ao-detail-row">
+            <div class="ao-tov">
+              <span class="ao-tov__avatar"><img src="assets/overview/tov-emoji.svg" alt="" /></span>
+              <span class="ao-tov__label">Professional</span>
+            </div>
+            <button type="button" class="ao-detail-btn" onclick="selectNav('agentbuilder', 'agentbuilder-identity')">Tone of voice<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="ao-split__col">
+      <section class="ao-panel" aria-labelledby="ao-performance-heading">
+        <h3 class="ao-panel__title" id="ao-performance-heading">Performance</h3>
+        <div class="ao-panel__card ao-chart-wrap">
+          <div class="ao-chart-area">
+            <div class="ao-chart-y">
+              <span>1.5k</span><span>1.0k</span><span>0.5k</span><span>0</span>
+            </div>
+            <div class="ao-chart-main">
+              <div class="ao-chart-grid-line"></div>
+              <div class="ao-chart-grid-line"></div>
+              <div class="ao-chart-grid-line"></div>
+              <div class="ao-chart-grid-line"></div>
+              <div class="ao-chart-grid-line"></div>
+              <div class="ao-chart-lines"><img src="assets/overview/performance-chart.svg" alt="" /></div>
+              <div class="ao-chart-tooltip">
+                <p class="ao-chart-tooltip__date">May 18, 2026</p>
+                <div class="ao-chart-tooltip__items">
+                  <div class="ao-chart-tooltip__item">
+                    <span class="ao-chart-tooltip__swatch ao-chart-tooltip__swatch--ar"></span>
+                    <span class="ao-chart-tooltip__val">82%</span>
+                    <span class="ao-chart-tooltip__lbl">AR</span>
+                  </div>
+                  <div class="ao-chart-tooltip__item">
+                    <span class="ao-chart-tooltip__swatch ao-chart-tooltip__swatch--conv"></span>
+                    <span class="ao-chart-tooltip__val">256</span>
+                    <span class="ao-chart-tooltip__lbl">Conversations</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ao-chart-y ao-chart-y--right">
+              <span>100%</span><span>80%</span><span>60%</span><span>40%</span>
+            </div>
+          </div>
+          <div class="ao-chart-x">
+            <span>1 May</span><span>8 May</span><span>15 May</span><span>22 May</span><span>29 May</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="ao-section" aria-labelledby="ao-auto-heading">
+    <h2 class="ao-section-head__title" id="ao-auto-heading">Automation potential</h2>
+    <div class="ao-auto-grid">
+      <div class="ao-auto-card">
+        <p class="ao-auto-card__eyebrow">Up to</p>
+        <p class="ao-auto-card__value">82%</p>
+        <p class="ao-auto-card__label">Automation potential</p>
+        <svg class="ao-auto-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
+      </div>
+      <div class="ao-auto-card">
+        <p class="ao-auto-card__eyebrow">Up to</p>
+        <p class="ao-auto-card__value">6,346</p>
+        <p class="ao-auto-card__label">Automated conversations</p>
+        <svg class="ao-auto-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
+      </div>
+      <div class="ao-auto-card">
+        <p class="ao-auto-card__eyebrow">Currently</p>
+        <p class="ao-auto-card__value">3,280</p>
+        <p class="ao-auto-card__label">Conversations covered by knowledge</p>
+        <svg class="ao-auto-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
+      </div>
+    </div>
+  </section>
 
   <section class="ab-ov-rec-section" aria-labelledby="ab-ov-rec-heading">
     <div class="ab-ov-rec-head">
-      <h2 class="ab-ov-rec-h2" id="ab-ov-rec-heading">Agent recommendations</h2>
+      <h2 class="ab-ov-rec-h2" id="ab-ov-rec-heading">Your recommendations</h2>
       <a href="#" class="ab-ov-anchor" onclick="openRecommendationsForCurrentAgent(); return false;">View all</a>
     </div>
     <div class="ab-ov-rec-list">
@@ -8361,7 +8775,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <p class="ab-ov-rec-desc">Increase automation by 28% this quarter by addressing these topics</p>
           </div>
           <div class="ab-ov-rec-tags">
-            <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.15 3.95L13 5.3l-3.1 2.25L10.9 12 8 9.5 5.1 12l.95-4.45L3 5.3l3.85-.35L8 1z"/></svg>Procedures</span>
+            <span class="ab-ov-tag ab-ov-tag--article"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 013.5 2h6.879a1.5 1.5 0 011.06.44l2.121 2.12A1.5 1.5 0 0114 5.621V12.5A1.5 1.5 0 0112.5 14h-9A1.5 1.5 0 012 12.5v-9zM3.5 3a.5.5 0 00-.5.5V12.5a.5.5 0 00.5.5h9a.5.5 0 00.5-.5V6H9.5A1.5 1.5 0 018 4.5V3H3.5z"/></svg>Article</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
           </div>
         </div>
@@ -8374,7 +8788,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <p class="ab-ov-rec-desc">Create repeatable procedures or scripted dialogues for complex cases.</p>
           </div>
           <div class="ab-ov-rec-tags">
-            <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.15 3.95L13 5.3l-3.1 2.25L10.9 12 8 9.5 5.1 12l.95-4.45L3 5.3l3.85-.35L8 1z"/></svg>Procedures</span>
+            <span class="ab-ov-tag ab-ov-tag--proc"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2h5.5L14 6.5V14a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1zm4 1v4h4"/></svg>Procedure</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
           </div>
         </div>
@@ -8387,7 +8801,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <p class="ab-ov-rec-desc">Instruct your AI agent to follow specific rules when responding.</p>
           </div>
           <div class="ab-ov-rec-tags">
-            <span class="ab-ov-tag ab-ov-tag--inst"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10 2H5a1 1 0 00-1 1v9.25a.75.75 0 001.5 0V11h4.25L13 8.25V3a1 1 0 00-1-1zm-.5 6h-4V3.5h4V8zm1-1.19V3.31l2.13 2.5H10.5zM4 13.5h6v1H4v-1z"/></svg>Instructions</span>
+            <span class="ab-ov-tag ab-ov-tag--inst"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10 2H5a1 1 0 00-1 1v9.25a.75.75 0 001.5 0V11h4.25L13 8.25V3a1 1 0 00-1-1z"/></svg>Instructions</span>
             <span class="ab-ov-tag ab-ov-tag--opt">Optimization</span>
           </div>
         </div>
@@ -8400,8 +8814,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <h2 class="ab-ov-quick-h2" id="ab-ov-quick-heading">Quick actions</h2>
     <div class="ab-ov-action-cards">
       <div class="ab-ov-action-card">
-        <div class="ab-ov-action-icon-wrap" aria-hidden="true" style="background:transparent">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px"><rect width="32" height="32" rx="8" fill="#F5F5F2"/><path d="M15.332 11.5021L11.7659 10.7096C10.5169 10.432 9.33203 11.3825 9.33203 12.662V19.2635C9.33203 20.2009 9.9831 21.0126 10.8982 21.2159L15.332 22.2012V11.5021Z" fill="#293239"/><path d="M16.6654 22.2012L21.0992 21.2159C22.0143 21.0126 22.6654 20.2009 22.6654 19.2635V12.662C22.6654 11.3825 21.4805 10.432 20.2315 10.7096L16.6654 11.5021V22.2012Z" fill="#293239"/></svg>
+        <div class="ab-ov-action-icon-wrap" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3.5A1.5 1.5 0 013.5 2h6.879a1.5 1.5 0 011.06.44l2.121 2.12A1.5 1.5 0 0114 5.621V12.5A1.5 1.5 0 0112.5 14h-9A1.5 1.5 0 012 12.5v-9z" fill="#293239"/></svg>
         </div>
         <div class="ab-ov-action-body">
           <p class="ab-ov-action-title">Add new article</p>
@@ -8409,11 +8823,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </div>
         <button type="button" class="ab-ov-action-link" onclick="selectNav('agentbuilder', 'agentbuilder-knowledge')">
           Go to knowledge builder
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M10.5 1.5v6M10.5 1.5H4.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <div class="ab-ov-action-card">
-        <div class="ab-ov-action-icon-wrap" aria-hidden="true" style="background:transparent">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px"><path d="M0 8C0 3.58172 3.58172 0 8 0H24C28.4183 0 32 3.58172 32 8V24C32 28.4183 28.4183 32 24 32H8C3.58172 32 0 28.4183 0 24V8Z" fill="#F5F5F2"/><path d="M19.0374 9.52174C19.0374 8.12902 20.1483 7 21.5187 7C22.8891 7 24 8.12902 24 9.52174C24 10.9145 22.8891 12.0435 21.5187 12.0435C20.1483 12.0435 19.0374 10.9145 19.0374 9.52174ZM21.5187 8.3913C20.9044 8.3913 20.4064 8.89742 20.4064 9.52174C20.4064 10.1461 20.9044 10.6522 21.5187 10.6522C22.133 10.6522 22.631 10.1461 22.631 9.52174C22.631 8.89742 22.133 8.3913 21.5187 8.3913Z" fill="#293239"/><path d="M13.3899 13.1672C12.7206 12.5488 12.2466 12.3964 11.8529 12.5298C11.7132 12.5771 11.5459 12.7158 11.383 13.06C11.2212 13.4016 11.1059 13.8613 11.0303 14.3841C10.8984 15.2952 10.9044 16.2553 10.9081 16.8496C10.9087 16.9371 10.9092 17.0169 10.9092 17.0872C10.9092 17.4714 10.6027 17.7829 10.2247 17.7829C9.84667 17.7829 9.54021 17.4714 9.54021 17.0872C9.54021 17.0259 9.53969 16.9533 9.5391 16.8708C9.53492 16.2864 9.52722 15.2087 9.67584 14.1817C9.76062 13.5957 9.90196 12.9793 10.1493 12.4568C10.3955 11.9369 10.7897 11.4234 11.42 11.2099C12.5664 10.8215 13.5684 11.4518 14.3108 12.1377C14.8964 12.6787 15.4674 13.3941 15.9774 14.033C16.1228 14.2151 16.2632 14.391 16.3976 14.5549C16.5603 14.7533 16.7195 14.9526 16.8768 15.1494C17.3747 15.7725 17.8527 16.3705 18.3536 16.8333C19.0229 17.4518 19.4969 17.6041 19.8906 17.4707C20.0616 17.4128 20.2253 17.2737 20.3757 16.9919C20.5295 16.7039 20.6413 16.3155 20.7153 15.8642C20.8444 15.0768 20.839 14.2414 20.8354 13.6737L20.8354 13.6728C20.8348 13.5871 20.8343 13.5074 20.8343 13.435C20.8343 13.0508 21.1408 12.7394 21.5188 12.7394C21.8969 12.7394 22.2033 13.0508 22.2033 13.435C22.2033 13.497 22.2039 13.5689 22.2045 13.6493C22.2087 14.2069 22.2161 15.1754 22.0657 16.0929C21.9792 16.6198 21.8344 17.1771 21.579 17.6554C21.3204 18.1399 20.9226 18.5877 20.3235 18.7906C19.1771 19.179 18.1751 18.5488 17.4327 17.8628C16.8471 17.3218 16.2761 16.6064 15.7661 15.9676C15.6207 15.7854 15.4803 15.6095 15.3459 15.4456C15.1832 15.2472 15.0239 15.0478 14.8666 14.851C14.3687 14.2279 13.8909 13.63 13.3899 13.1672Z" fill="#293239"/><path d="M12.4492 18.4783H8V23H12.4492V18.4783ZM9.36898 21.6087V19.8696H11.0802V21.6087H9.36898Z" fill="#293239"/></svg>
+        <div class="ab-ov-action-icon-wrap" aria-hidden="true">
+          <img src="assets/overview/procedure-icon.svg" alt="" width="32" height="32" style="display:block" />
         </div>
         <div class="ab-ov-action-body">
           <p class="ab-ov-action-title">Add procedures</p>
@@ -8422,15 +8837,16 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <button type="button" class="ab-ov-action-link" onclick="selectNav('agentbuilder', 'agentbuilder-procedures')">Add procedures</button>
       </div>
       <div class="ab-ov-action-card">
-        <div class="ab-ov-action-icon-wrap" aria-hidden="true" style="background:transparent">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px"><path d="M0 8C0 3.58172 3.58172 0 8 0H24C28.4183 0 32 3.58172 32 8V24C32 28.4183 28.4183 32 24 32H8C3.58172 32 0 28.4183 0 24V8Z" fill="#F5F5F2"/><path d="M16.6681 9.33301L16.6801 9.33367L16.6908 9.33434L16.7461 9.33767L16.7535 9.33901H16.7608L16.7861 9.34501L16.8208 9.35034L16.8315 9.35434L16.8388 9.35501L16.8581 9.36234L16.8928 9.37167L16.9055 9.37767L16.9155 9.38034L16.9341 9.38967L16.9608 9.40101L16.9748 9.40901L16.9895 9.41567L17.0048 9.42567L17.0255 9.43701L17.0481 9.45301L17.0601 9.46034L17.0688 9.46834L17.0848 9.47967L17.1101 9.50234L17.1248 9.51367L17.1301 9.52034L17.1395 9.52834L17.1635 9.55567L17.1808 9.57367L17.1848 9.57967C17.2648 9.67767 17.3155 9.79434 17.3301 9.92167L17.3308 9.92967L17.3321 9.95701L17.3348 9.99967V13.9997H20.6681C20.785 13.9996 20.8998 14.0303 21.001 14.0886C21.1023 14.147 21.1864 14.2309 21.245 14.3319C21.3036 14.433 21.3347 14.5477 21.335 14.6646C21.3353 14.7814 21.3049 14.8963 21.2468 14.9977L21.2068 15.0583L15.8735 22.3917C15.4948 22.9137 14.6681 22.645 14.6681 21.9997V17.9997H11.3348C11.218 17.9997 11.1032 17.969 11.0019 17.9107C10.9007 17.8524 10.8165 17.7685 10.7579 17.6674C10.6993 17.5663 10.6683 17.4516 10.668 17.3348C10.6677 17.2179 10.6981 17.1031 10.7561 17.0017L10.7961 16.941L16.1295 9.60767L16.1361 9.59901L16.1481 9.58301L16.1701 9.55767L16.1821 9.54301L16.1881 9.53767L16.1968 9.52834L16.2235 9.50434L16.2421 9.48701L16.2475 9.48301C16.3256 9.41906 16.4172 9.3737 16.5155 9.35034L16.5228 9.34967L16.5408 9.34634L16.5901 9.33767L16.5975 9.33701L16.6248 9.33567L16.6681 9.33301Z" fill="#293239"/></svg>
+        <div class="ab-ov-action-icon-wrap" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M9.2 2.5L7.3 6.3 3.5 7.3 6.3 10.1 5.3 14 9.2 12 13 14 12 10.1 14.8 7.3 11 6.3 9.2 2.5z" fill="#293239"/></svg>
         </div>
         <div class="ab-ov-action-body">
           <p class="ab-ov-action-title">Add actions</p>
-          <p class="ab-ov-action-desc">Connect tools and manage configured actions</p>
+          <p class="ab-ov-action-desc">New action flows available in library</p>
         </div>
-        <button type="button" class="ab-ov-action-link" onclick="selectNav('validate', 'skills-actions')">
-          Go to connected actions
+        <button type="button" class="ab-ov-action-link" onclick="selectNav('agentbuilder', 'skills-actions')">
+          Go to action flows
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M10.5 1.5v6M10.5 1.5H4.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
     </div>
@@ -8503,6 +8919,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 <div class="page" id="page-skills-segments"><div class="page-header"><h1 class="page-title">Segments</h1><p class="page-desc">Select the knowledge sources AI agents will search and set filter criteria to narrow down the results.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No segments in sight</p><p class="zero-state__desc">Create a segment to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create segment <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
 <div class="page" id="page-skills-entities"><div class="page-header"><h1 class="page-title">Entities</h1><p class="page-desc">Define and manage custom entities that your agent can extract from conversations.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No entities yet</p><p class="zero-state__desc">Create an entity to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create entity <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
+
+<div class="page" id="page-testdeploy-ab"><div class="page-header"><h1 class="page-title">A/B testing</h1><p class="page-desc">Compare agent variants side by side to measure which configuration performs best.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No A/B tests yet</p><p class="zero-state__desc">Create an A/B test to compare agent variants</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create A/B test <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
 <div class="page" id="page-testdeploy-simulation"><div class="page-header"><h1 class="page-title">Simulation tests</h1><p class="page-desc">Run scenario-based simulations against your AI agent to validate behaviour at scale.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No simulations yet</p><p class="zero-state__desc">Create a simulation test to evaluate how your agent handles common scenarios</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create simulation <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
@@ -8989,24 +9407,24 @@ const NAV = {
       { id: 'agentbuilder-overview',      label: 'Agent overview' },
     ]},
     { label: 'Analyze', pages: [
-      { id: 'monitor-overview',      label: 'Insights' },
-      { id: 'monitor-automation',    label: 'Opportunities' },
+      { id: 'monitor-overview',      label: 'Performance' },
+      { id: 'monitor-automation',    label: 'Automation opportunities' },
       { id: 'monitor-topics',        label: 'Topics' },
     ]},
     { label: 'Monitor', pages: [
       { id: 'monitor-logs',          label: 'Conversation logs' },
-      { id: 'monitor-journey',       label: 'Conversation journey' },
     ]},
   ]},
   agentbuilder: { label: 'Build', groups: [
     { label: 'Train', pages: [
       { id: 'agentbuilder-knowledge',     label: 'Connected knowledge' },
-      { id: 'agentbuilder-scripted',      label: 'Scripted replies' },
       { id: 'agentbuilder-procedures',    label: 'Procedures' },
+      { id: 'agentbuilder-scripted',      label: 'Scripted replies' },
+      { id: 'skills-actions',             label: 'Connected actions' },
+      { id: 'skills-entities',            label: 'Entities' },
     ]},
     { label: 'Guide', pages: [
       { id: 'agentbuilder-instructions',  label: 'Instructions' },
-      { id: 'agentbuilder-escalation',    label: 'Escalation rules' },
     ]},
     { label: 'Personalize', pages: [
       { id: 'agentbuilder-identity',      label: 'Persona' },
@@ -9016,27 +9434,16 @@ const NAV = {
   validate: { label: 'Validate', groups: [
     { label: 'Test', pages: [
       { id: 'testdeploy-test',            label: 'Test AI agent' },
+      { id: 'testdeploy-ab',              label: 'A/B testing' },
       { id: 'testdeploy-simulation',      label: 'Simulation tests' },
-    ]},
-    { label: 'Actions', pages: [
-      { id: 'skills-actions',       label: 'Connected actions' },
-    ]},
-    { label: 'Connectors', pages: [
-      { id: 'skills-api',           label: 'API connections' },
-    ]},
-    { label: 'Segmentation', pages: [
-      { id: 'skills-segments',      label: 'Audience segments' },
-      { id: 'skills-search',        label: 'Search rules' },
-    ]},
-    { label: 'Filtering', pages: [
-      { id: 'skills-entities',      label: 'Entities' },
     ]},
   ]},
   launch: { label: 'Launch', groups: [
     { label: 'Deploy', pages: [
-      { id: 'deploy-connect-channels',    label: 'Channel connection' },
-      { id: 'deploy-settings',            label: 'Channel behaviour' },
-      { id: 'deploy-channels',            label: 'Channels' },
+      { id: 'deploy-connect-channels',    label: 'Messaging channels' },
+      { id: 'deploy-email',               label: 'Email' },
+      { id: 'deploy-voice',               label: 'Voice channels' },
+      { id: 'agentbuilder-escalation',    label: 'Escalation rules' },
     ]},
   ]},
   settings: { label: 'Settings', groups: [
@@ -9047,6 +9454,18 @@ const NAV = {
     ]},
   ]},
 };
+
+function buildPageNavMap() {
+  const map = { home: 'home' };
+  Object.entries(NAV).forEach(([navKey, def]) => {
+    if (!def.groups) return;
+    def.groups.forEach(group => {
+      group.pages.forEach(p => { map[p.id] = navKey; });
+    });
+  });
+  return map;
+}
+const PAGE_NAV = buildPageNavMap();
 
 let currentNav = 'home';
 let currentPage = 'home';
@@ -9220,15 +9639,18 @@ function selectAgentFromPicker(agentId, event) {
   syncOverviewAgentName();
 }
 
+function overviewAgentDisplayName(opt) {
+  if (!opt) return 'Agent';
+  return opt.label.replace(/\s+agent$/i, '');
+}
+
 function syncOverviewAgentName() {
   const opt = AGENT_PICKER_OPTIONS.find(a => a.id === selectedAgentId);
-  const label = opt ? opt.label : 'Agent';
-  const descEl = document.getElementById('abOverviewHeroDesc');
-  if (descEl) descEl.textContent = label + ' is performing very well with an automation resolution percentage of 65%. Keep going to reach your goal of 82% automation.';
-  if (currentPage === 'agentbuilder-overview') {
-    const headerTitleEl = document.getElementById('stickyHeaderTitle');
-    if (headerTitleEl) headerTitleEl.textContent = label + ' overview';
-  }
+  const displayName = overviewAgentDisplayName(opt);
+  const titleEl = document.getElementById('aoHeaderTitle');
+  const avatarEl = document.getElementById('aoHeaderAvatar');
+  if (titleEl) titleEl.textContent = displayName;
+  if (avatarEl && opt && opt.iconSrc) avatarEl.src = opt.iconSrc;
 }
 
 function selectHeaderAgent(agentId, event) {
@@ -9400,9 +9822,9 @@ function toggleSubnav() {
 /* ─── Sticky Header Configuration ─── */
 const PAGE_HEADER_CONFIG = {
   'home': { title: 'Good morning, Caroline', showBrand: true, subtitle: 'View and manage all of your Agentic teams or ask copilot for insights', quickPrompts: true },
-  'monitor-overview': { title: 'Overview', showBrand: true },
+  'monitor-overview': { title: 'Performance', showBrand: true },
   'monitor-topics': { title: 'Topics', showBrand: true },
-  'monitor-automation': { title: 'Opportunities', showBrand: true },
+  'monitor-automation': { title: 'Automation opportunities', showBrand: true },
   'monitor-journey': { title: 'Conversation journey', showBrand: true },
   'monitor-reasons': { title: 'Topics', showBrand: true },
   'monitor-resolutions': { title: 'Custom Resolutions', showBrand: true },
@@ -9424,8 +9846,11 @@ const PAGE_HEADER_CONFIG = {
   'deploy-channels': { title: 'Channels', showBrand: true },
   'deploy-settings': { title: 'Channel behavior', showBrand: true, cta: { label: 'Preview', primary: true, onclick: 'toggleWidgetPreviewPanel()' } },
   'deploy-changelog': { title: 'Change Log', showBrand: true },
-  'deploy-connect-channels': { title: 'Channel connection', showBrand: true, cta: { label: 'Edit', primary: false } },
+  'deploy-connect-channels': { title: 'Messaging channels', showBrand: true, cta: { label: 'Edit', primary: false } },
+  'deploy-email': { title: 'Email', showBrand: true },
+  'deploy-voice': { title: 'Voice channels', showBrand: true },
   'testdeploy-test': { title: 'Test AI agent', showBrand: true, cta: { label: 'Run simulation', primary: true } },
+  'testdeploy-ab': { title: 'A/B testing', showBrand: true },
   'testdeploy-simulation': { title: 'Simulation tests', showBrand: true },
   'settings-general': { title: 'General settings', showBrand: false },
   'settings-account': { title: 'Account', showBrand: false },
@@ -9544,6 +9969,15 @@ document.addEventListener('DOMContentLoaded', function() {
   updateHeaderBrandSelector('home');
   initStickyPromptGlow();
   initCopilotSuggestionGlow();
+  syncOverviewAgentName();
+  document.querySelectorAll('.ao-period-toggle').forEach(toggle => {
+    toggle.addEventListener('click', function(e) {
+      const btn = e.target.closest('.ao-period-toggle__item');
+      if (!btn || !toggle.contains(btn)) return;
+      toggle.querySelectorAll('.ao-period-toggle__item').forEach(item => item.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
 });
 
 function showPage(id) {
@@ -9584,10 +10018,18 @@ function showPage(id) {
   }
   if (id === 'procedure-detail') {
     closeSubnav();
-  } else if (id === 'agentbuilder-overview' && !subnavOpen) {
-    openSubnav('analyse');
-  } else if (id.startsWith('agentbuilder-') && !subnavOpen) {
-    openSubnav('agentbuilder');
+  } else {
+    const navKey = PAGE_NAV[id];
+    if (navKey && navKey !== 'home') {
+      const navChanged = navKey !== currentNav;
+      if (navChanged) {
+        currentNav = navKey;
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.nav === navKey));
+      }
+      if (!subnavOpen || navChanged) {
+        openSubnav(navKey);
+      }
+    }
   }
 }
 
