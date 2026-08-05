@@ -254,11 +254,53 @@
 
     /* IA map */
     .ia-map {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 0.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
       margin-top: 1.4rem;
+    }
+
+    .ia-map__row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
       align-items: start;
+    }
+
+    .ia-map__row--global {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: calc(50% - 0.275rem);
+    }
+
+    .ia-map__row--global .ia-col__head {
+      background: linear-gradient(135deg, var(--purple-glow), var(--purple-400));
+      box-shadow: 0 4px 16px rgba(184, 158, 245, 0.3);
+    }
+
+    .ia-map__label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding-left: 0.2rem;
+    }
+
+    .ia-map__label::before {
+      content: '↳';
+      color: var(--purple-400);
+      font-size: 0.85rem;
+    }
+
+    .ia-map__label--top::before {
+      content: '';
+    }
+
+    .ia-map__label--top {
+      color: var(--purple-glow);
     }
 
     .ia-col {
@@ -279,10 +321,11 @@
     .slide.active .ia-col:nth-child(2) { transition-delay: 0.1s; }
     .slide.active .ia-col:nth-child(3) { transition-delay: 0.15s; }
     .slide.active .ia-col:nth-child(4) { transition-delay: 0.2s; }
-    .slide.active .ia-col:nth-child(5) { transition-delay: 0.25s; }
-    .slide.active .ia-col:nth-child(6) { transition-delay: 0.3s; }
-    .slide.active .ia-col:nth-child(7) { transition-delay: 0.35s; }
-    .slide.active .ia-col:nth-child(8) { transition-delay: 0.4s; }
+
+    .ia-map__row--agent .ia-col:nth-child(1) { transition-delay: 0.25s; }
+    .ia-map__row--agent .ia-col:nth-child(2) { transition-delay: 0.3s; }
+    .ia-map__row--agent .ia-col:nth-child(3) { transition-delay: 0.35s; }
+    .ia-map__row--agent .ia-col:nth-child(4) { transition-delay: 0.4s; }
 
     .ia-col__head {
       background: linear-gradient(135deg, var(--purple-600), var(--purple-500));
@@ -315,7 +358,7 @@
     }
 
     .ia-map__note {
-      margin-top: 1.1rem;
+      margin-top: 0.9rem;
       font-size: 0.7rem;
       color: var(--text-dim);
     }
@@ -612,6 +655,17 @@
       }
     }
 
+    .journey-note {
+      margin-top: 1.1rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .journey-note strong {
+      color: var(--purple-400);
+      font-weight: 500;
+    }
+
     h2.slide-title {
       font-size: clamp(2.1rem, 4.5vw, 3.4rem);
       letter-spacing: -0.025em;
@@ -813,7 +867,7 @@
       <div class="slide-body">
         <div class="context-intro">
           <p class="context-kicker">Data architecture</p>
-          <h2 class="slide-title">Built for the Zendesk ecosystem</h2>
+          <h2 class="slide-title">Building for the Zendesk ecosystem</h2>
           <p class="slide-lead">How the CX Agent will map to the Zendesk ecosystem — the same account and brand model Support admins use today.</p>
         </div>
 
@@ -880,61 +934,58 @@
       </header>
       <div class="slide-body">
         <h2 class="slide-title">The IA map</h2>
-        <p class="slide-lead">Every admin surface, from Dashboard to Global settings, organized into one structure — the blueprint for navigation and where features live.</p>
+        <p class="slide-lead">Simplifying the complexity behind the scenes and presenting features in a simple, intuitive, jobs-focused information architecture that we know resonates with our users.</p>
         <div class="ia-map">
-          <div class="ia-col">
-            <span class="ia-col__head">Dashboard</span>
-            <span class="ia-col__item">High level insights</span>
-            <span class="ia-col__item">CX Agents</span>
+          <span class="ia-map__label ia-map__label--top">Global level</span>
+          <div class="ia-map__row ia-map__row--global">
+            <div class="ia-col">
+              <span class="ia-col__head">Dashboard</span>
+              <span class="ia-col__item">High level insights</span>
+              <span class="ia-col__item">CX Agents</span>
+            </div>
+            <div class="ia-col">
+              <span class="ia-col__head">Global settings</span>
+              <span class="ia-col__item">Brand settings</span>
+              <span class="ia-col__item">Audience / segments</span>
+              <span class="ia-col__item">3rd-party configuration</span>
+              <span class="ia-col__item">Logs</span>
+            </div>
           </div>
-          <div class="ia-col">
-            <span class="ia-col__head">Optimize</span>
-            <span class="ia-col__item">Agent overview &amp; recommendations</span>
-            <span class="ia-col__item">Agent performance</span>
-            <span class="ia-col__item">Automation opportunities</span>
-            <span class="ia-col__item">Convo logs</span>
-            <span class="ia-col__item">Topics</span>
-          </div>
-          <div class="ia-col">
-            <span class="ia-col__head">Build</span>
-            <span class="ia-col__item">Knowledge connections</span>
-            <span class="ia-col__item">Procedures</span>
-            <span class="ia-col__item">Scripted replies</span>
-            <span class="ia-col__item">Instructions / guidance</span>
-            <span class="ia-col__item">Actions</span>
-            <span class="ia-col__item">Persona / TOV / identity</span>
-            <span class="ia-col__item">Languages</span>
-          </div>
-          <div class="ia-col">
-            <span class="ia-col__head">Validate</span>
-            <span class="ia-col__item">Manual testing</span>
-            <span class="ia-col__item">A/B testing</span>
-            <span class="ia-col__item">Simulation tests</span>
-          </div>
-          <div class="ia-col">
-            <span class="ia-col__head">Launch</span>
-            <span class="ia-col__item">Messaging channels</span>
-            <span class="ia-col__item">Email</span>
-            <span class="ia-col__item">Voice channels</span>
-            <span class="ia-col__item">Escalation rules</span>
-          </div>
-          <div class="ia-col">
-            <span class="ia-col__head">Global settings</span>
-            <span class="ia-col__item">Brand settings</span>
-            <span class="ia-col__item">Audience / segments</span>
-            <span class="ia-col__item">3rd-party configuration</span>
-            <span class="ia-col__item">Logs</span>
-          </div>
-          <div class="ia-col">
-            <span class="ia-col__head">Admin Copilot</span>
-            <span class="ia-col__item">Auto-serve flow</span>
-          </div>
-          <div class="ia-col">
-            <span class="ia-col__head">Hire new AI agent</span>
-            <span class="ia-col__item ia-col__item--ghost">Onboarding flow</span>
+          <span class="ia-map__label">Agent level</span>
+          <div class="ia-map__row ia-map__row--agent">
+            <div class="ia-col">
+              <span class="ia-col__head">Optimize</span>
+              <span class="ia-col__item">Agent overview &amp; recommendations</span>
+              <span class="ia-col__item">Agent performance</span>
+              <span class="ia-col__item">Automation opportunities</span>
+              <span class="ia-col__item">Convo logs</span>
+              <span class="ia-col__item">Topics</span>
+            </div>
+            <div class="ia-col">
+              <span class="ia-col__head">Build</span>
+              <span class="ia-col__item">Knowledge connections</span>
+              <span class="ia-col__item">Procedures</span>
+              <span class="ia-col__item">Scripted replies</span>
+              <span class="ia-col__item">Instructions / guidance</span>
+              <span class="ia-col__item">Actions</span>
+              <span class="ia-col__item">Persona / TOV / identity</span>
+              <span class="ia-col__item">Languages</span>
+            </div>
+            <div class="ia-col">
+              <span class="ia-col__head">Validate</span>
+              <span class="ia-col__item">Manual testing</span>
+              <span class="ia-col__item">A/B testing</span>
+              <span class="ia-col__item">Simulation tests</span>
+            </div>
+            <div class="ia-col">
+              <span class="ia-col__head">Launch</span>
+              <span class="ia-col__item">Messaging channels</span>
+              <span class="ia-col__item">Email</span>
+              <span class="ia-col__item">Voice channels</span>
+              <span class="ia-col__item">Escalation rules</span>
+            </div>
           </div>
         </div>
-        <p class="ia-map__note"><strong>↳</strong> Admin Copilot can create artifacts directly into Build.</p>
       </div>
       <footer class="slide-footer">
         <a class="deck__home" href="/">← Home</a>
@@ -951,10 +1002,11 @@
       <div class="slide-body">
         <h2 class="slide-title">From sign-up to scale</h2>
         <p class="slide-lead">One admin path through CX Agents — the same five stages whether you're a net-new customer or migrating from legacy AI Agents.</p>
+        <p class="journey-note"><strong>Assumption:</strong> the admin already has a Zendesk account with a default brand configured.</p>
         <div class="journey-flow">
           <article class="journey-step">
             <span class="journey-step__num">01</span>
-            <h3 class="journey-step__title">Sign up</h3>
+            <h3 class="journey-step__title">Onboard</h3>
             <p class="journey-step__desc">Land in CX Agents directly — no Forethought or legacy admin detour.</p>
           </article>
           <div class="journey-arrow" aria-hidden="true"></div>
@@ -982,6 +1034,7 @@
             <p class="journey-step__desc">Review performance and automation opportunities, then iterate.</p>
           </article>
         </div>
+        <p class="journey-note"><strong>Assumption:</strong> the admin already has a Zendesk account with a default brand configured.</p>
       </div>
       <footer class="slide-footer">
         <a class="deck__home" href="/">← Home</a>

@@ -116,7 +116,8 @@ a, a:visited { color: #42433E; }
   flex-shrink:0; z-index:200; position:relative;
 }
 .header-left { display:flex; align-items:center; gap:8px; }
-.header-logo { width:40px; height:32px; display:flex; align-items:center; justify-content:center; }
+.header-logo { width:40px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:6px; transition:background 0.15s ease; }
+.header-logo:hover { background:rgba(0,0,0,0.05); }
 .header-logo img { width:fit-content; height:fit-content; }
 .header-product {
   display:flex; align-items:center; gap:8px; padding:6px 12px;
@@ -6481,9 +6482,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <!-- ════ HEADER ════ -->
   <header class="header">
     <div class="header-left">
-      <div class="header-logo">
+      <a class="header-logo" href="/" aria-label="Back to home">
         <img src="zendesk-logo.png" alt="Zendesk" />
-      </div>
+      </a>
       <div class="header-product" id="headerProduct">
         AI agents
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
