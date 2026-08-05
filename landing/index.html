@@ -5,189 +5,274 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FT Unify — CX Agent</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;1,14..32,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --fg-default: #293239;
-      --fg-subtle: #5c6970;
-      --fg-primary: #1f73b7;
-      --bg-default: #fff;
-      --bg-subtle: #F8F9F9;
-      --border-subtle: #e8eaec;
-      --purple-accent: #8d59b1;
-      --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+      --bg-deep: #08080f;
+      --bg-card: #12121c;
+      --bg-elevated: #1a1a28;
+      --purple-600: #6743d9;
+      --purple-500: #7c5ce0;
+      --purple-400: #9b7aed;
+      --purple-glow: #b89ef5;
+      --purple-soft: #ece6f5;
+      --fuchsia: #b34496;
+      --text: #f2f0f6;
+      --text-muted: #a8a3b8;
+      --text-dim: #6e687c;
+      --border: rgba(236, 230, 245, 0.1);
+      --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: var(--font);
-      color: var(--fg-default);
-      background: var(--bg-subtle);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 24px;
+    html, body {
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(103, 67, 217, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 85% 75%, rgba(179, 68, 150, 0.12) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 30% at 50% 100%, rgba(103, 67, 217, 0.08) 0%, transparent 60%),
+        var(--bg-deep);
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+
+    .hero-glow {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(103, 67, 217, 0.25) 0%, transparent 70%);
+      top: 8%;
+      right: 12%;
+      pointer-events: none;
+      z-index: 0;
+      animation: pulse 6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
     }
 
     .landing {
-      width: 100%;
-      max-width: 720px;
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 40px;
-    }
-
-    .landing__brand {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      text-align: center;
-    }
-
-    .landing__logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: var(--bg-default);
-      border: 1px solid var(--border-subtle);
-      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 3rem 2rem 2.5rem;
     }
 
-    .landing__logo img {
+    .landing__header {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
+      max-width: 52rem;
+      margin-bottom: 3rem;
+      text-align: left;
+    }
+
+    .slide-tag {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ddd6f2;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid rgba(155, 122, 237, 0.32);
+      border-radius: 100px;
+      background: rgba(103, 67, 217, 0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .landing__kicker {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--purple-400);
+      margin-bottom: 1.25rem;
+      opacity: 0.9;
     }
 
     .landing__title {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 600;
-      line-height: 36px;
-      letter-spacing: -0.5px;
-      color: var(--fg-default);
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 7vw, 5rem);
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      padding: 0.06em 0 0.14em;
+      overflow: visible;
+      background: linear-gradient(148deg, #ffffff 0%, #e8e0f8 38%, var(--purple-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.25rem;
+    }
+
+    .landing__title em {
+      font-style: italic;
+      -webkit-text-fill-color: inherit;
+      padding-right: 0.04em;
     }
 
     .landing__subtitle {
-      margin: 0;
-      font-size: 16px;
-      line-height: 24px;
-      color: var(--fg-subtle);
-      max-width: 480px;
+      font-family: var(--font-sans);
+      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+      font-weight: 300;
+      color: var(--text-muted);
+      max-width: 34rem;
+      line-height: 1.75;
+      letter-spacing: 0.01em;
     }
 
     .landing__cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 1rem;
       width: 100%;
+      max-width: 52rem;
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 640px) {
       .landing__cards { grid-template-columns: 1fr; }
+      .landing { padding: 2rem 1.25rem; }
     }
 
     .landing__card {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 28px 24px;
-      background: var(--bg-default);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
+      gap: 0.75rem;
+      padding: 1.35rem 1.5rem 1.5rem;
+      background: linear-gradient(135deg, rgba(18, 18, 28, 0.95), rgba(26, 26, 40, 0.6));
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--purple-500);
+      border-radius: 12px;
       text-decoration: none;
       color: inherit;
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      transition: border-color 0.25s var(--slide-ease), transform 0.25s var(--slide-ease), box-shadow 0.25s var(--slide-ease);
     }
 
     .landing__card:hover {
-      border-color: #d0d4d8;
-      box-shadow: 0 4px 16px rgba(10, 13, 14, 0.08);
-      transform: translateY(-2px);
+      border-color: rgba(155, 122, 237, 0.35);
+      border-left-color: var(--purple-400);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35), 0 0 40px rgba(103, 67, 217, 0.08);
     }
 
     .landing__card:focus-visible {
-      outline: 2px solid var(--fg-primary);
-      outline-offset: 2px;
+      outline: 2px solid var(--purple-400);
+      outline-offset: 3px;
     }
 
     .landing__card-num {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 16px;
-      letter-spacing: 0.04em;
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--purple-accent);
+      color: var(--text-dim);
     }
 
     .landing__card-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 400;
+      font-style: italic;
+      letter-spacing: -0.01em;
+      color: var(--purple-soft);
       margin: 0;
-      font-size: 22px;
-      font-weight: 600;
-      line-height: 28px;
-      letter-spacing: -0.3px;
     }
 
     .landing__card-desc {
-      margin: 0;
-      font-size: 14px;
-      line-height: 20px;
-      color: var(--fg-subtle);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--text-muted);
       flex: 1;
+      margin: 0;
     }
 
     .landing__card-arrow {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--fg-primary);
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--purple-400);
+      margin-top: 0.25rem;
     }
 
     .landing__footer {
-      font-size: 12px;
-      color: var(--fg-subtle);
-      text-align: center;
+      margin-top: 3rem;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-dim);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
+  <div class="atmosphere"></div>
+  <div class="grain"></div>
+  <div class="hero-glow"></div>
+
   <main class="landing">
-    <div class="landing__brand">
-      <div class="landing__logo" aria-hidden="true">
-        <img src="assets/favicon.svg" alt="">
-      </div>
-      <h1 class="landing__title">FT Unify — CX Agent</h1>
-      <p class="landing__subtitle">Unified AI agent experience for building, optimizing, and launching customer support automation.</p>
-    </div>
+    <header class="landing__header">
+      <span class="slide-tag">AI Agents · FT Unify</span>
+      <p class="landing__kicker">Zendesk CX Agent</p>
+      <h1 class="landing__title">Unified CX<br>Agent <em>Experience</em></h1>
+      <p class="landing__subtitle">A cohesive dashboard for optimizing, building, validating, and launching AI agents — from insight to action.</p>
+    </header>
 
     <div class="landing__cards">
       <a class="landing__card" href="prototype/">
-        <span class="landing__card-num">1</span>
+        <span class="landing__card-num">1 · Interactive</span>
         <h2 class="landing__card-title">Prototype</h2>
-        <p class="landing__card-desc">Interactive dashboard prototype — explore Optimize, Build, Validate, and Launch workflows.</p>
+        <p class="landing__card-desc">Explore Optimize, Build, Validate, and Launch workflows in the interactive dashboard prototype.</p>
         <span class="landing__card-arrow">Open prototype →</span>
       </a>
 
       <a class="landing__card" href="presentation/">
-        <span class="landing__card-num">2</span>
+        <span class="landing__card-num">2 · Slide deck</span>
         <h2 class="landing__card-title">Presentation</h2>
-        <p class="landing__card-desc">Slide deck covering the unified CX agent vision, IA, and key prototype highlights.</p>
+        <p class="landing__card-desc">Vision, information architecture, and key prototype highlights for the unified CX agent experience.</p>
         <span class="landing__card-arrow">View presentation →</span>
       </a>
     </div>
 
-    <p class="landing__footer">Zendesk · FT Unify</p>
+    <p class="landing__footer">Zendesk · FT Unify · 2026</p>
   </main>
 </body>
 </html>

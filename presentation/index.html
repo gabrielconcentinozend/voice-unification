@@ -5,386 +5,704 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Unified CX Agent Experience — Presentation</title>
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;1,14..32,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --fg-default: #293239;
-      --fg-subtle: #5c6970;
-      --fg-primary: #1f73b7;
-      --bg-default: #fff;
-      --bg-subtle: #F8F9F9;
-      --border-subtle: #e8eaec;
-      --purple: #8d59b1;
-      --purple-light: #eee7f3;
-      --green: #4b7d04;
-      --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+      --bg-deep: #08080f;
+      --bg-card: #12121c;
+      --bg-elevated: #1a1a28;
+      --purple-600: #6743d9;
+      --purple-500: #7c5ce0;
+      --purple-400: #9b7aed;
+      --purple-glow: #b89ef5;
+      --purple-soft: #ece6f5;
+      --text: #f2f0f6;
+      --text-muted: #a8a3b8;
+      --text-dim: #6e687c;
+      --border: rgba(236, 230, 245, 0.1);
+      --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      margin: 0;
       height: 100%;
       overflow: hidden;
-      font-family: var(--font);
-      color: var(--fg-default);
-      background: var(--bg-default);
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, .point strong, .ia-card__label, .closing h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+    }
+
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(103, 67, 217, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 85% 75%, rgba(179, 68, 150, 0.12) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 30% at 50% 100%, rgba(103, 67, 217, 0.08) 0%, transparent 60%),
+        var(--bg-deep);
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+      background-size: 180px;
     }
 
     .deck {
+      position: relative;
+      z-index: 2;
       height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .deck__toolbar {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border-subtle);
-      background: var(--bg-subtle);
-      z-index: 10;
-    }
-
-    .deck__home {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--fg-primary);
-      text-decoration: none;
-    }
-
-    .deck__home:hover { text-decoration: underline; }
-
-    .deck__counter {
-      font-size: 13px;
-      color: var(--fg-subtle);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .deck__progress {
-      position: absolute;
-      top: 49px;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--border-subtle);
-      z-index: 9;
-    }
-
-    .deck__progress-bar {
-      height: 100%;
-      background: var(--purple);
-      transition: width 0.25s ease;
-      width: 0%;
-    }
-
-    .deck__viewport {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
+      width: 100vw;
     }
 
     .slide {
       position: absolute;
       inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 48px 64px 64px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 2.75rem 4.5rem 2.25rem;
       opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
+      visibility: hidden;
+      transform: translateY(28px) scale(0.985);
+      transition:
+        opacity 0.7s var(--slide-ease),
+        transform 0.7s var(--slide-ease),
+        visibility 0.7s;
     }
 
     .slide.active {
       opacity: 1;
-      pointer-events: auto;
+      visibility: visible;
+      transform: translateY(0) scale(1);
     }
 
-    .slide--title {
-      background: linear-gradient(135deg, #f8f7fc 0%, #fff 50%, #f5f9f2 100%);
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-40px) scale(0.98);
+    }
+
+    .slide-header {
+      display: flex;
       align-items: center;
-      text-align: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
     }
 
-    .slide__eyebrow {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+    .slide-tag {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--purple);
-      margin: 0 0 12px;
+      color: #ddd6f2;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid rgba(155, 122, 237, 0.32);
+      border-radius: 100px;
+      background: rgba(103, 67, 217, 0.1);
     }
 
-    .slide__title {
-      margin: 0 0 16px;
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 600;
-      line-height: 1.15;
-      letter-spacing: -0.5px;
-      max-width: 800px;
+    .slide-num {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
     }
 
-    .slide--title .slide__title {
-      font-size: clamp(36px, 6vw, 56px);
-    }
-
-    .slide__subtitle {
-      margin: 0;
-      font-size: clamp(16px, 2.5vw, 22px);
-      line-height: 1.5;
-      color: var(--fg-subtle);
-      max-width: 640px;
-    }
-
-    .slide__body {
-      font-size: clamp(16px, 2vw, 20px);
-      line-height: 1.6;
-      color: var(--fg-subtle);
-      max-width: 720px;
-      margin: 0;
-    }
-
-    .slide__list {
-      margin: 24px 0 0;
-      padding: 0;
-      list-style: none;
+    .slide-body {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      max-width: 680px;
+      justify-content: center;
+      min-height: 0;
     }
 
-    .slide__list li {
+    .slide-footer {
       display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      font-size: clamp(15px, 2vw, 18px);
-      line-height: 1.5;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
     }
 
-    .slide__list li::before {
-      content: '';
-      flex-shrink: 0;
-      width: 8px;
-      height: 8px;
+    .nav-hint {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .nav-hint kbd {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      margin: 0 0.15rem;
+    }
+
+    .deck__home {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--purple-400);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(155, 122, 237, 0.35);
+      padding-bottom: 1px;
+    }
+
+    .deck__home:hover { color: var(--purple-glow); }
+
+    /* Title slide */
+    .title-slide .slide-header { margin-bottom: 0; }
+    .title-slide .slide-footer { border-top: none; padding-top: 0; }
+    .title-slide .slide-body {
+      position: relative;
+      justify-content: flex-end;
+      padding-bottom: 3.5rem;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
       border-radius: 50%;
-      background: var(--purple);
-      margin-top: 8px;
+      background: radial-gradient(circle, rgba(103, 67, 217, 0.25) 0%, transparent 70%);
+      top: 10%;
+      right: 10%;
+      pointer-events: none;
+      animation: pulse 6s ease-in-out infinite;
     }
 
-    .slide__list strong {
-      color: var(--fg-default);
-      font-weight: 600;
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .title-slide .kicker {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--purple-400);
+      margin-bottom: 1.25rem;
+      opacity: 0.9;
+    }
+
+    .title-slide h1 {
+      font-size: clamp(3.5rem, 7.5vw, 6rem);
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      padding: 0.06em 0 0.14em;
+      overflow: visible;
+      background: linear-gradient(148deg, #ffffff 0%, #e8e0f8 38%, var(--purple-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .title-slide h1 em {
+      font-style: italic;
+      -webkit-text-fill-color: inherit;
+      padding-right: 0.04em;
+    }
+
+    .title-slide .subtitle {
+      font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+      font-weight: 300;
+      color: var(--text-muted);
+      max-width: 34rem;
+      line-height: 1.75;
+      margin-top: 1.75rem;
+    }
+
+    .title-slide .meta {
+      margin-top: 3.25rem;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Content slides */
+    .slide--content .slide-header { margin-bottom: 1.5rem; }
+    .slide--content .slide-body { max-width: 42rem; width: 100%; margin: 0 auto; }
+
+    h2.slide-title {
+      font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      margin-bottom: 0.65rem;
+    }
+
+    h2.slide-title::after {
+      content: '';
+      display: block;
+      width: 2.5rem;
+      height: 1px;
+      margin-top: 1rem;
+      background: linear-gradient(90deg, var(--purple-500), transparent);
+      opacity: 0.7;
+    }
+
+    .slide-lead {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      max-width: 38rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .slide-lead strong {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .points-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .point {
+      padding: 1.1rem 1.35rem 1.15rem;
+      background: linear-gradient(135deg, rgba(18, 18, 28, 0.95), rgba(26, 26, 40, 0.6));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-left: 2px solid var(--purple-500);
+      opacity: 0;
+      transform: translateX(-16px);
+      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+    }
+
+    .slide.active .point {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .slide.active .point:nth-child(1) { transition-delay: 0.15s; }
+    .slide.active .point:nth-child(2) { transition-delay: 0.28s; }
+    .slide.active .point:nth-child(3) { transition-delay: 0.41s; }
+    .slide.active .point:nth-child(4) { transition-delay: 0.54s; }
+
+    .point strong {
+      display: block;
+      font-size: 1.08rem;
+      font-style: italic;
+      color: var(--purple-soft);
+      margin-bottom: 0.45rem;
+    }
+
+    .point p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
     }
 
     .ia-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 32px;
-      width: 100%;
-      max-width: 900px;
-    }
-
-    @media (max-width: 720px) {
-      .ia-grid { grid-template-columns: repeat(2, 1fr); }
-      .slide { padding: 32px 24px 48px; }
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      margin-top: 0.5rem;
     }
 
     .ia-card {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 20px 16px;
-      text-align: center;
+      padding: 1rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(103, 67, 217, 0.06);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.4s var(--slide-ease), transform 0.4s var(--slide-ease);
     }
 
+    .slide.active .ia-card:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.1s; }
+    .slide.active .ia-card:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.2s; }
+    .slide.active .ia-card:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
+    .slide.active .ia-card:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 0.4s; }
+
     .ia-card__label {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--fg-default);
-      margin: 0 0 8px;
+      display: block;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--purple-soft);
+      margin-bottom: 0.35rem;
     }
 
     .ia-card__desc {
-      font-size: 13px;
-      line-height: 1.4;
-      color: var(--fg-subtle);
-      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.55;
     }
 
-    .deck__nav {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      z-index: 5;
-      pointer-events: none;
+    /* Closing */
+    .closing .slide-body { justify-content: center; }
+    .closing h2 {
+      font-size: clamp(2.6rem, 5.2vw, 4.2rem);
+      font-style: italic;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #fff 20%, var(--purple-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
-    .deck__nav-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      pointer-events: auto;
+    .closing .subtitle {
+      font-weight: 300;
+      color: var(--text-muted);
+      max-width: 32rem;
+      margin-top: 1rem;
+      line-height: 1.65;
     }
 
-    .deck__nav-btn:focus-visible {
-      outline: 2px solid var(--fg-primary);
-      outline-offset: -4px;
+    .closing-link {
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      margin-top: 1.5rem;
     }
 
-    .deck__hint {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
-      color: var(--fg-subtle);
-      opacity: 0.7;
-      pointer-events: none;
-      z-index: 6;
+    .closing-link a {
+      color: var(--purple-400);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(155, 122, 237, 0.4);
+      padding-bottom: 2px;
+    }
+
+    .closing-link a:hover { color: var(--purple-glow); }
+
+    .progress-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--purple-600);
+      transition: width 0.5s var(--slide-ease);
+    }
+
+    @media (max-width: 1100px) {
+      .slide { padding: 2rem 2rem 1.5rem; }
+      .ia-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 700px) {
+      .slide { padding: 1.5rem 1.25rem 1.25rem; }
+      .ia-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div class="atmosphere"></div>
+  <div class="grain"></div>
+
   <div class="deck" id="deck">
-    <header class="deck__toolbar">
-      <a class="deck__home" href="../">← Home</a>
-      <span class="deck__counter" id="counter">1 / 9</span>
-    </header>
-    <div class="deck__progress" aria-hidden="true">
-      <div class="deck__progress-bar" id="progressBar"></div>
-    </div>
+    <!-- 0 · Title -->
+    <section class="slide title-slide active" data-slide="0">
+      <div class="hero-glow"></div>
+      <header class="slide-header">
+        <span class="slide-tag">AI Agents · FT Unify</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <p class="kicker">Zendesk CX Agent</p>
+        <h1>Unified CX<br>Agent <em>Experience</em></h1>
+        <p class="subtitle">A cohesive dashboard for optimizing, building, validating, and launching AI agents — from insight to action.</p>
+        <p class="meta">Zendesk · FT Unify · 2026</p>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>→</kbd> or <kbd>Space</kbd> to advance</span>
+      </footer>
+    </section>
 
-    <div class="deck__viewport" id="viewport">
-      <section class="slide slide--title active" data-slide="0">
-        <p class="slide__eyebrow">FT Unify</p>
-        <h1 class="slide__title">Unified CX Agent Experience</h1>
-        <p class="slide__subtitle">Building a cohesive dashboard for AI agent optimization, configuration, validation, and launch.</p>
-      </section>
+    <!-- 1 · Context -->
+    <section class="slide slide--content" data-slide="1">
+      <header class="slide-header">
+        <span class="slide-tag">Context</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Why unification matters</h2>
+        <p class="slide-lead">Admins today jump between tools to optimize, build, test, and deploy agents. A unified experience reframes around <strong>outcomes, not artifacts</strong>.</p>
+        <div class="points-list">
+          <div class="point">
+            <strong>Fragmented workflows</strong>
+            <p>Scattered surfaces make it hard to see what's working, what's missing, and what to do next.</p>
+          </div>
+          <div class="point">
+            <strong>Unclear automation path</strong>
+            <p>Metrics, gaps, and recommendations live in different places — disconnected from build actions.</p>
+          </div>
+          <div class="point">
+            <strong>The opportunity</strong>
+            <p>A single IA that guides admins from insight → action → launch across the full agent lifecycle.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
 
-      <section class="slide" data-slide="1">
-        <p class="slide__eyebrow">Context</p>
-        <h2 class="slide__title">Why unification matters</h2>
-        <ul class="slide__list">
-          <li><strong>Fragmented workflows</strong> — admins jump between tools to optimize, build, test, and deploy agents.</li>
-          <li><strong>Unclear automation path</strong> — hard to see what's working, what's missing, and what to do next.</li>
-          <li><strong>Opportunity</strong> — a single IA that guides admins from insight → action → launch.</li>
-        </ul>
-      </section>
-
-      <section class="slide" data-slide="2">
-        <p class="slide__eyebrow">Information architecture</p>
-        <h2 class="slide__title">Four pillars of the agent lifecycle</h2>
+    <!-- 2 · IA -->
+    <section class="slide slide--content" data-slide="2">
+      <header class="slide-header">
+        <span class="slide-tag">Information architecture</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Four pillars</h2>
+        <p class="slide-lead">The agent lifecycle organized into four clear sections — each with a distinct job to be done.</p>
         <div class="ia-grid">
           <div class="ia-card">
-            <p class="ia-card__label">Optimize</p>
+            <span class="ia-card__label">Optimize</span>
             <p class="ia-card__desc">Overview, performance, automation opportunities, topics, logs</p>
           </div>
           <div class="ia-card">
-            <p class="ia-card__label">Build</p>
+            <span class="ia-card__label">Build</span>
             <p class="ia-card__desc">Knowledge, procedures, actions, instructions, persona</p>
           </div>
           <div class="ia-card">
-            <p class="ia-card__label">Validate</p>
+            <span class="ia-card__label">Validate</span>
             <p class="ia-card__desc">Test agent, A/B testing, simulation tests</p>
           </div>
           <div class="ia-card">
-            <p class="ia-card__label">Launch</p>
+            <span class="ia-card__label">Launch</span>
             <p class="ia-card__desc">Messaging, email, voice channels, escalation rules</p>
           </div>
         </div>
-      </section>
-
-      <section class="slide" data-slide="3">
-        <p class="slide__eyebrow">Optimize</p>
-        <h2 class="slide__title">Agent overview</h2>
-        <ul class="slide__list">
-          <li><strong>At-a-glance health</strong> — AR, escalations, conversation volume with period toggles.</li>
-          <li><strong>Agent details</strong> — status, channels, tone of voice in one panel.</li>
-          <li><strong>Performance chart</strong> — AR and conversation trends over time.</li>
-          <li><strong>Actionable recommendations</strong> — prioritized tasks with direct links to build flows.</li>
-        </ul>
-      </section>
-
-      <section class="slide" data-slide="4">
-        <p class="slide__eyebrow">Optimize</p>
-        <h2 class="slide__title">Performance &amp; automation opportunities</h2>
-        <p class="slide__body">Dedicated views for deep analytics (Performance) and identifying automation gaps (Automation opportunities). Admins can drill into topics, channel breakdowns, and knowledge gaps — then jump straight into build tasks.</p>
-      </section>
-
-      <section class="slide" data-slide="5">
-        <p class="slide__eyebrow">Build</p>
-        <h2 class="slide__title">Train, guide, and personalize</h2>
-        <ul class="slide__list">
-          <li><strong>Train</strong> — connected knowledge, procedures, scripted replies, actions, entities.</li>
-          <li><strong>Guide</strong> — instructions that shape agent behavior beyond tone.</li>
-          <li><strong>Personalize</strong> — persona and language configuration.</li>
-        </ul>
-      </section>
-
-      <section class="slide" data-slide="6">
-        <p class="slide__eyebrow">Validate &amp; Launch</p>
-        <h2 class="slide__title">Test before you ship</h2>
-        <ul class="slide__list">
-          <li><strong>Validate</strong> — test the AI agent, run A/B tests, simulation tests.</li>
-          <li><strong>Launch</strong> — deploy across messaging, email, and voice channels.</li>
-          <li><strong>Escalation rules</strong> — define when and how conversations hand off to humans.</li>
-        </ul>
-      </section>
-
-      <section class="slide" data-slide="7">
-        <p class="slide__eyebrow">What's next</p>
-        <h2 class="slide__title">Open questions &amp; next steps</h2>
-        <ul class="slide__list">
-          <li>Validate IA with admin user research — does the four-pillar model match mental models?</li>
-          <li>Prioritize MVP scope — which Build and Launch flows ship first?</li>
-          <li>Connect recommendations engine to real automation gap data.</li>
-          <li>Align with Zendesk Garden components for production handoff.</li>
-        </ul>
-      </section>
-
-      <section class="slide slide--title" data-slide="8">
-        <p class="slide__eyebrow">Thank you</p>
-        <h2 class="slide__title">Questions?</h2>
-        <p class="slide__subtitle">Explore the interactive prototype or reach out to the FT Unify team.</p>
-      </section>
-
-      <div class="deck__nav" aria-hidden="true">
-        <button type="button" class="deck__nav-btn" id="prevZone" aria-label="Previous slide"></button>
-        <button type="button" class="deck__nav-btn" id="nextZone" aria-label="Next slide"></button>
       </div>
-    </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
 
-    <p class="deck__hint">← → arrow keys to navigate</p>
+    <!-- 3 · Overview -->
+    <section class="slide slide--content" data-slide="3">
+      <header class="slide-header">
+        <span class="slide-tag">Optimize · Overview</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Agent overview</h2>
+        <p class="slide-lead">The home base for each agent — health, performance, and what to do next.</p>
+        <div class="points-list">
+          <div class="point">
+            <strong>At-a-glance metrics</strong>
+            <p>AR, escalations, and conversation volume with period toggles and trend indicators.</p>
+          </div>
+          <div class="point">
+            <strong>Agent details</strong>
+            <p>Status, channels, and tone of voice in one panel with quick links to manage.</p>
+          </div>
+          <div class="point">
+            <strong>Recommendations</strong>
+            <p>Prioritized tasks with direct links into Build flows — articles, procedures, instructions.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 4 · Performance -->
+    <section class="slide slide--content" data-slide="4">
+      <header class="slide-header">
+        <span class="slide-tag">Optimize · Analytics</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Performance &amp; opportunities</h2>
+        <p class="slide-lead">Dedicated views for deep analytics and identifying automation gaps — then jumping straight into build tasks.</p>
+        <div class="points-list">
+          <div class="point">
+            <strong>Performance</strong>
+            <p>Comprehensive metrics by channel, topic, and segment with export and filtering.</p>
+          </div>
+          <div class="point">
+            <strong>Automation opportunities</strong>
+            <p>Knowledge gaps, topic-level impact scores, and actionable cards to close automation potential.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 5 · Build -->
+    <section class="slide slide--content" data-slide="5">
+      <header class="slide-header">
+        <span class="slide-tag">Build</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Train, guide, personalize</h2>
+        <p class="slide-lead">Everything needed to configure what the agent knows, how it behaves, and who it is.</p>
+        <div class="points-list">
+          <div class="point">
+            <strong>Train</strong>
+            <p>Connected knowledge, procedures, scripted replies, actions, and entities.</p>
+          </div>
+          <div class="point">
+            <strong>Guide</strong>
+            <p>Instructions that shape agent behavior beyond tone and formality.</p>
+          </div>
+          <div class="point">
+            <strong>Personalize</strong>
+            <p>Persona, languages, and tone of voice configuration.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 6 · Validate & Launch -->
+    <section class="slide slide--content" data-slide="6">
+      <header class="slide-header">
+        <span class="slide-tag">Validate &amp; Launch</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Test before you ship</h2>
+        <p class="slide-lead">Validate agent behavior, then deploy across channels with clear escalation paths.</p>
+        <div class="points-list">
+          <div class="point">
+            <strong>Validate</strong>
+            <p>Test the AI agent, run A/B tests, and simulation tests before going live.</p>
+          </div>
+          <div class="point">
+            <strong>Launch</strong>
+            <p>Deploy across messaging, email, and voice channels.</p>
+          </div>
+          <div class="point">
+            <strong>Escalation rules</strong>
+            <p>Define when and how conversations hand off to human agents.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 7 · Next steps -->
+    <section class="slide slide--content" data-slide="7">
+      <header class="slide-header">
+        <span class="slide-tag">What's next</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Open questions</h2>
+        <p class="slide-lead">Areas to validate and prioritize as the prototype evolves toward production.</p>
+        <div class="points-list">
+          <div class="point">
+            <strong>User research</strong>
+            <p>Does the four-pillar IA match admin mental models?</p>
+          </div>
+          <div class="point">
+            <strong>MVP scope</strong>
+            <p>Which Build and Launch flows ship first?</p>
+          </div>
+          <div class="point">
+            <strong>Recommendations engine</strong>
+            <p>Connect overview tasks to real automation gap data.</p>
+          </div>
+          <div class="point">
+            <strong>Production handoff</strong>
+            <p>Align with Zendesk Garden components and design system.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 8 · Close -->
+    <section class="slide closing slide--content" data-slide="8">
+      <header class="slide-header">
+        <span class="slide-tag">Q&amp;A</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2>Any questions?</h2>
+        <p class="subtitle">Explore the interactive prototype or reach out to the FT Unify team.</p>
+        <p class="closing-link"><a href="../prototype/">View the prototype →</a></p>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="../">← Home</a>
+        <span class="nav-hint">Thank you · <kbd id="restartBtn" style="cursor:pointer">Home</kbd> to restart</span>
+      </footer>
+    </section>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress"></div>
   </div>
 
   <script>
     (function () {
-      const slides = Array.from(document.querySelectorAll('.slide'));
-      const counter = document.getElementById('counter');
-      const progressBar = document.getElementById('progressBar');
-      const total = slides.length;
-      let current = 0;
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var current = 0;
+      var progress = document.getElementById('progress');
+      var total = slides.length;
+
+      function updateSlideNumbers() {
+        slides.forEach(function (s, i) {
+          var el = s.querySelector('.slide-num');
+          if (el) el.textContent = (i + 1) + ' / ' + total;
+        });
+      }
 
       function goTo(index) {
-        if (index < 0 || index >= total) return;
+        if (index < 0 || index >= total || index === current) return;
         slides[current].classList.remove('active');
+        slides[current].classList.add('exit-left');
         current = index;
-        slides[current].classList.add('active');
-        counter.textContent = (current + 1) + ' / ' + total;
-        progressBar.style.width = ((current + 1) / total * 100) + '%';
+        slides.forEach(function (s, i) {
+          s.classList.toggle('active', i === current);
+          if (i !== current) s.classList.remove('exit-left');
+        });
+        progress.style.width = ((current + 1) / total * 100) + '%';
       }
 
       function next() { goTo(current + 1); }
       function prev() { goTo(current - 1); }
-
-      document.getElementById('nextZone').addEventListener('click', next);
-      document.getElementById('prevZone').addEventListener('click', prev);
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
@@ -402,7 +720,22 @@
         }
       });
 
-      progressBar.style.width = (1 / total * 100) + '%';
+      var restartBtn = document.getElementById('restartBtn');
+      if (restartBtn) {
+        restartBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          goTo(0);
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('#restartBtn') || e.target.closest('a')) return;
+        if (e.clientX > window.innerWidth * 0.65) next();
+        else if (e.clientX < window.innerWidth * 0.35) prev();
+      });
+
+      updateSlideNumbers();
+      progress.style.width = (1 / total * 100) + '%';
     })();
   </script>
 </body>
