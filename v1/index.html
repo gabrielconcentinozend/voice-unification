@@ -2822,24 +2822,54 @@ body:not(.subnav-visible) .nav {
 #segmentModalBackdrop .seg-example-hint {
   margin:6px 0 0; font-size:12px; line-height:16px; color:var(--fg-subtle);
 }
-#segmentModalBackdrop .seg-example-meta {
-  margin-top:12px; padding:12px 14px;
-  background:var(--bg-subtle); border-radius:var(--radius-md);
-  border:1px solid var(--border-subtle);
+#segmentModalBackdrop .seg-example-dd { position:relative; }
+#segmentModalBackdrop .seg-example-dd__wrap { position:relative; }
+#segmentModalBackdrop .seg-example-dd__trigger {
+  display:flex; align-items:center; gap:8px; width:100%;
+  min-height:40px; padding:8px 12px;
+  border:1px solid var(--border-default); border-radius:12px;
+  background:var(--bg-default); cursor:pointer; text-align:left; font-family:inherit;
 }
-#segmentModalBackdrop .seg-example-meta[hidden] { display:none !important; }
-#segmentModalBackdrop .seg-example-use-case {
-  margin:0 0 8px; font-size:13px; line-height:18px; color:var(--fg-default);
+#segmentModalBackdrop .seg-example-dd__trigger:hover { border-color:var(--border-subtle); }
+#segmentModalBackdrop .seg-example-dd.open .seg-example-dd__trigger {
+  border-color:#1f73b7;
+  box-shadow:0 0 0 3px rgba(31,115,183,0.2);
 }
-#segmentModalBackdrop .seg-example-used-in {
-  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+#segmentModalBackdrop .seg-example-dd__value {
+  flex:1; min-width:0; font-size:14px; line-height:20px; color:var(--fg-default);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-#segmentModalBackdrop .seg-example-used-in-label {
-  font-size:12px; color:var(--fg-subtle); margin-right:2px;
+#segmentModalBackdrop .seg-example-dd__chevron {
+  width:16px; height:16px; flex-shrink:0; color:var(--fg-subtle);
+  transition:transform 0.2s;
 }
-#segmentModalBackdrop .seg-example-used-in-chip {
-  font-size:11px; padding:2px 8px; border-radius:999px;
-  background:var(--bg-default); border:1px solid var(--border-subtle); color:var(--fg-default);
+#segmentModalBackdrop .seg-example-dd.open .seg-example-dd__chevron { transform:rotate(180deg); }
+#segmentModalBackdrop .seg-example-dd__menu {
+  position:absolute; top:calc(100% + 4px); left:0; right:0;
+  background:var(--bg-default); border:1px solid var(--border-subtle);
+  border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.12);
+  z-index:10; overflow:hidden;
+}
+#segmentModalBackdrop .seg-example-dd__menu[hidden] { display:none !important; }
+#segmentModalBackdrop .seg-example-dd__list {
+  max-height:280px; overflow-y:auto; padding:4px;
+}
+#segmentModalBackdrop .seg-example-dd__option {
+  display:flex; align-items:flex-start; width:100%;
+  padding:8px 12px; border:none; border-radius:8px;
+  background:none; cursor:pointer; text-align:left; font-family:inherit;
+}
+#segmentModalBackdrop .seg-example-dd__option:hover { background:var(--bg-subtle); }
+#segmentModalBackdrop .seg-example-dd__option.is-selected { background:var(--bg-subtle); }
+#segmentModalBackdrop .seg-example-dd__option-text {
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+}
+#segmentModalBackdrop .seg-example-dd__option-name {
+  font-size:14px; line-height:20px; font-weight:600; color:var(--fg-default);
+}
+#segmentModalBackdrop .seg-example-dd__option--blank .seg-example-dd__option-name { font-weight:400; }
+#segmentModalBackdrop .seg-example-dd__option-desc {
+  font-size:12px; line-height:16px; color:var(--fg-subtle);
 }
 
 /* Segment detail drawer — WideDrawer ~530px (parameter-management SegmentDrawer) */
@@ -9738,18 +9768,19 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
       <div id="segmentModalExampleSection" class="seg-example-section">
         <div class="form-group">
-          <label class="form-label" for="segmentExampleSelect">Start from example</label>
-          <select class="form-input form-select" id="segmentExampleSelect" onchange="onSegmentExampleSelectChange()">
-            <option value="">Start blank</option>
-          </select>
-          <p class="seg-example-hint">Examples show common segment types. Customize name and conditions before creating.</p>
-        </div>
-        <div id="segmentExampleMeta" class="seg-example-meta" hidden>
-          <p class="seg-example-use-case" id="segmentExampleUseCase"></p>
-          <div class="seg-example-used-in">
-            <span class="seg-example-used-in-label">Used in:</span>
-            <span id="segmentExampleUsedIn"></span>
+          <label class="form-label" id="segmentExampleDdLabel">Start from example</label>
+          <div class="seg-example-dd" id="segmentExampleDd">
+            <div class="seg-example-dd__wrap">
+              <button type="button" class="seg-example-dd__trigger" id="segmentExampleDdTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="segmentExampleDdLabel">
+                <span class="seg-example-dd__value" id="segmentExampleDdValue">Start blank</span>
+                <svg class="seg-example-dd__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6"/></svg>
+              </button>
+              <div class="seg-example-dd__menu" id="segmentExampleDdMenu" role="listbox" aria-labelledby="segmentExampleDdLabel" hidden>
+                <div class="seg-example-dd__list" id="segmentExampleDdList"></div>
+              </div>
+            </div>
           </div>
+          <p class="seg-example-hint">Examples show common segment types. Customize name and conditions before creating.</p>
         </div>
       </div>
 
@@ -10759,28 +10790,24 @@ const SEGMENT_EXAMPLE_PRESETS = [
     id: 'example-language',
     label: 'Language — Spanish speakers in LATAM',
     useCase: 'Tailor search rules and replies for Spanish-speaking customers in Latin America.',
-    usedIn: ['Search rule', 'Reply', 'Procedure'],
     sourceId: 'latam-spanish-speakers',
   },
   {
     id: 'example-region',
     label: 'Region — California residents',
     useCase: 'Apply region-specific privacy and refund copy for customers in California.',
-    usedIn: ['Procedure', 'Reply', 'Search rule'],
     sourceId: 'california-residents',
   },
   {
     id: 'example-account',
     label: 'Account state — Guest riders',
     useCase: 'Route visitors without a signed-in account to onboarding or guest checkout flows.',
-    usedIn: ['Procedure', 'Reply'],
     sourceId: 'guest-riders',
   },
   {
     id: 'example-lifecycle',
     label: 'Lifecycle — First-time riders',
     useCase: 'Offer onboarding guidance to riders who have not completed a trip yet.',
-    usedIn: ['Procedure', 'Search rule'],
     sourceId: 'first-time-riders',
   },
 ];
@@ -11928,32 +11955,86 @@ function initSegmentsInventory() {
 function setSegmentExampleSectionVisible(visible) {
   const section = document.getElementById('segmentModalExampleSection');
   if (section) section.hidden = !visible;
+  if (!visible) closeSegmentExampleMenu();
+}
+
+function updateSegmentExampleTriggerLabel() {
+  const valueEl = document.getElementById('segmentExampleDdValue');
+  if (!valueEl) return;
+  if (!segmentModalAppliedExampleId) {
+    valueEl.textContent = 'Start blank';
+    return;
+  }
+  const preset = SEGMENT_EXAMPLE_PRESETS.find(function(item) {
+    return item.id === segmentModalAppliedExampleId;
+  });
+  valueEl.textContent = preset ? preset.label : 'Start blank';
+}
+
+function renderSegmentExampleMenu() {
+  const list = document.getElementById('segmentExampleDdList');
+  if (!list) return;
+  const selected = segmentModalAppliedExampleId || '';
+  const blankSelected = !selected;
+
+  let html = ''
+    + '<button type="button" class="seg-example-dd__option seg-example-dd__option--blank' + (blankSelected ? ' is-selected' : '') + '" role="option" aria-selected="' + blankSelected + '" onclick="event.stopPropagation(); selectSegmentExample(\'\')">'
+    + '<span class="seg-example-dd__option-text">'
+    + '<span class="seg-example-dd__option-name">Start blank</span>'
+    + '<span class="seg-example-dd__option-desc">Build your own conditions from scratch</span>'
+    + '</span>'
+    + '</button>';
+
+  html += SEGMENT_EXAMPLE_PRESETS.map(function(preset) {
+    const isSelected = selected === preset.id;
+    return ''
+      + '<button type="button" class="seg-example-dd__option' + (isSelected ? ' is-selected' : '') + '" role="option" aria-selected="' + isSelected + '" onclick="event.stopPropagation(); selectSegmentExample(\'' + preset.id + '\')">'
+      + '<span class="seg-example-dd__option-text">'
+      + '<span class="seg-example-dd__option-name">' + escapeSegmentHtml(preset.label) + '</span>'
+      + '<span class="seg-example-dd__option-desc">' + escapeSegmentHtml(preset.useCase) + '</span>'
+      + '</span>'
+      + '</button>';
+  }).join('');
+
+  list.innerHTML = html;
+}
+
+function openSegmentExampleMenu() {
+  const root = document.getElementById('segmentExampleDd');
+  const menu = document.getElementById('segmentExampleDdMenu');
+  const trigger = document.getElementById('segmentExampleDdTrigger');
+  if (!root || !menu || !trigger) return;
+  renderSegmentExampleMenu();
+  root.classList.add('open');
+  menu.hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
+}
+
+function closeSegmentExampleMenu() {
+  const root = document.getElementById('segmentExampleDd');
+  const menu = document.getElementById('segmentExampleDdMenu');
+  const trigger = document.getElementById('segmentExampleDdTrigger');
+  if (!root || !menu || !trigger) return;
+  root.classList.remove('open');
+  menu.hidden = true;
+  trigger.setAttribute('aria-expanded', 'false');
+}
+
+function toggleSegmentExampleMenu() {
+  const root = document.getElementById('segmentExampleDd');
+  if (!root) return;
+  if (root.classList.contains('open')) {
+    closeSegmentExampleMenu();
+  } else {
+    openSegmentExampleMenu();
+  }
 }
 
 function resetSegmentExamplePickerUI() {
-  const select = document.getElementById('segmentExampleSelect');
-  const meta = document.getElementById('segmentExampleMeta');
-  if (select) select.value = '';
-  if (meta) meta.hidden = true;
   segmentModalAppliedExampleId = null;
-}
-
-function updateSegmentExampleMeta(preset) {
-  const meta = document.getElementById('segmentExampleMeta');
-  const useCaseEl = document.getElementById('segmentExampleUseCase');
-  const usedInEl = document.getElementById('segmentExampleUsedIn');
-  if (!meta || !useCaseEl || !usedInEl) return;
-
-  if (!preset) {
-    meta.hidden = true;
-    return;
-  }
-
-  useCaseEl.textContent = preset.useCase;
-  usedInEl.innerHTML = (preset.usedIn || []).map(function(label) {
-    return '<span class="seg-example-used-in-chip">' + escapeSegmentHtml(label) + '</span>';
-  }).join('');
-  meta.hidden = false;
+  updateSegmentExampleTriggerLabel();
+  renderSegmentExampleMenu();
+  closeSegmentExampleMenu();
 }
 
 function segmentModalHasUserDraft() {
@@ -11999,35 +12080,35 @@ function applySegmentExample(presetId) {
   if (descriptionInput) descriptionInput.value = row.description;
   if (logicSelect) logicSelect.value = detail.rootLogic;
 
-  updateSegmentExampleMeta(preset);
+  updateSegmentExampleTriggerLabel();
+  renderSegmentExampleMenu();
   updateSegmentFormCounters();
   clearSegmentFieldErrors();
   renderSegmentConditionRows();
 }
 
-function onSegmentExampleSelectChange() {
-  const select = document.getElementById('segmentExampleSelect');
-  const presetId = select ? select.value : '';
-
+function selectSegmentExample(presetId) {
   if (!presetId) {
     if (segmentModalAppliedExampleId && segmentModalHasUserDraft()) {
       if (!window.confirm('Replace your current draft with a blank form?')) {
-        select.value = segmentModalAppliedExampleId;
+        renderSegmentExampleMenu();
         return;
       }
     }
     resetCreateSegmentModalFormFields();
+    closeSegmentExampleMenu();
     return;
   }
 
   if (segmentModalAppliedExampleId !== presetId && segmentModalHasUserDraft()) {
     if (!window.confirm('Replace your current draft with this example?')) {
-      select.value = segmentModalAppliedExampleId || '';
+      renderSegmentExampleMenu();
       return;
     }
   }
 
   applySegmentExample(presetId);
+  closeSegmentExampleMenu();
 }
 
 function resetCreateSegmentModalFormFields() {
@@ -12060,16 +12141,25 @@ function resetCreateSegmentModal() {
   setSegmentExampleSectionVisible(true);
 }
 
-function populateSegmentExampleSelect() {
-  const select = document.getElementById('segmentExampleSelect');
-  if (!select || select.dataset.examplesInit === '1') return;
-  select.dataset.examplesInit = '1';
-  SEGMENT_EXAMPLE_PRESETS.forEach(function(preset) {
-    const option = document.createElement('option');
-    option.value = preset.id;
-    option.textContent = preset.label;
-    select.appendChild(option);
+function initSegmentExampleDropdown() {
+  const root = document.getElementById('segmentExampleDd');
+  const trigger = document.getElementById('segmentExampleDdTrigger');
+  if (!root || !trigger || root.dataset.examplesInit === '1') return;
+  root.dataset.examplesInit = '1';
+
+  trigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    toggleSegmentExampleMenu();
   });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#segmentExampleDd')) {
+      closeSegmentExampleMenu();
+    }
+  });
+
+  renderSegmentExampleMenu();
+  updateSegmentExampleTriggerLabel();
 }
 
 function updateSegmentFormCounters() {
@@ -12370,6 +12460,7 @@ function openCreateSegmentModal() {
 }
 
 function closeCreateSegmentModal() {
+  closeSegmentExampleMenu();
   const backdrop = document.getElementById('segmentModalBackdrop');
   const dialog = document.getElementById('segmentModalDialog');
   if (backdrop) {
@@ -12421,7 +12512,7 @@ function initCreateSegmentModal() {
   const backdrop = document.getElementById('segmentModalBackdrop');
   if (!backdrop || backdrop.dataset.segmentsModalInit === '1') return;
   backdrop.dataset.segmentsModalInit = '1';
-  populateSegmentExampleSelect();
+  initSegmentExampleDropdown();
   initSegmentBuilderDrag();
 
   backdrop.addEventListener('click', function(e) {
@@ -12434,6 +12525,12 @@ function initCreateSegmentModal() {
   document.addEventListener('keydown', function(e) {
     if (e.key !== 'Escape') return;
     if (backdrop.hasAttribute('hidden')) return;
+    const exampleRoot = document.getElementById('segmentExampleDd');
+    if (exampleRoot && exampleRoot.classList.contains('open')) {
+      e.preventDefault();
+      closeSegmentExampleMenu();
+      return;
+    }
     e.preventDefault();
     closeCreateSegmentModal();
   });
