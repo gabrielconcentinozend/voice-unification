@@ -8250,8 +8250,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <label class="ctc-label">Visibility</label>
         <select class="ctc-select">
           <option>All segments</option>
-          <option>Premium customers</option>
-          <option>New customers</option>
+          <option>Signed-in US riders</option>
+          <option>Uber One members</option>
+          <option>Active trip in progress</option>
+          <option>Guest riders</option>
         </select>
       </div>
     </div>
@@ -9269,7 +9271,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="page-header-row">
       <div>
         <h1 class="page-title">Segments</h1>
-        <p class="page-desc">Segments group customers by shared traits like language or service plan. Use them to tailor AI agent replies through search rules. <a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
+        <p class="page-desc">Target riders, drivers, and partners across Uber&rsquo;s global brands&mdash;Rides, Eats, Freight, and Fleet&mdash;with segments that tailor search rules and channel behavior. <a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
       </div>
       <button type="button" class="btn btn-primary" onclick="openCreateSegmentModal()">Create segment</button>
     </div>
@@ -9282,7 +9284,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
   </header>
-  <p class="seg-inventory-count" id="segmentsResultCount">6 results</p>
+  <p class="seg-inventory-count" id="segmentsResultCount">16 results</p>
   <div class="seg-inventory-empty-search" id="segmentsEmptySearch" hidden>
     <p class="seg-inventory-empty-search__title">No segments match your search</p>
     <p class="seg-inventory-empty-search__desc">Try a different search term.</p>
@@ -9661,7 +9663,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <label class="form-label" for="segmentNameInput"><span class="req" aria-hidden="true">*</span> Name</label>
           <span class="seg-form-char-count" id="segmentNameCount" aria-live="polite">0/60</span>
         </div>
-        <input type="text" class="form-input" id="segmentNameInput" maxlength="60" placeholder="For example, 'Signed-in US customers'" autocomplete="off" />
+        <input type="text" class="form-input" id="segmentNameInput" maxlength="60" placeholder="For example, 'Signed-in US Uber Eats customers'" autocomplete="off" />
         <p class="seg-form-error" id="segmentNameError" hidden></p>
       </div>
 
@@ -9670,7 +9672,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <label class="form-label" for="segmentDescriptionInput"><span class="req" aria-hidden="true">*</span> Description</label>
           <span class="seg-form-char-count" id="segmentDescriptionCount" aria-live="polite">0/300</span>
         </div>
-        <textarea class="form-input form-textarea" id="segmentDescriptionInput" maxlength="300" rows="3" placeholder="For example, 'Customers in the United States who are signed in to their account'"></textarea>
+        <textarea class="form-input form-textarea" id="segmentDescriptionInput" maxlength="300" rows="3" placeholder="For example, 'Riders in the United States with an active Uber account who contact support about food delivery orders'"></textarea>
         <p class="seg-form-error" id="segmentDescriptionError" hidden></p>
       </div>
 
@@ -10533,49 +10535,119 @@ function toggleOverflowMenu(btn) {
   if (!isOpen) menu.classList.add('open');
 }
 
-/* ─── Segments inventory (ported from parameter-management seed + domain spec) ─ */
+/* ─── Segments inventory — Uber global demo seed ─ */
 const SEGMENTS_DEMO_ROWS = [
   {
-    id: 'us-customers',
-    name: 'US customers',
-    description: 'Customers located in the United States across all sign-in states',
-    referencesCount: 1,
+    id: 'signed-in-us-riders',
+    name: 'Signed-in US riders',
+    description: 'Riders in the United States with an active Uber account signed in to the rider app',
+    referencesCount: 6,
     updatedAt: 'Mon, Jul 07, 2025, 13:24',
   },
   {
-    id: 'eu-customers',
-    name: 'EU customers',
-    description: 'Customers located in the EU, including guest riders in European service cities',
+    id: 'guest-riders',
+    name: 'Guest riders',
+    description: 'Visitors without a rider_id who may need account creation or guest checkout help',
     referencesCount: 2,
-    updatedAt: 'Fri, Jun 27, 2025, 14:50',
+    updatedAt: 'Mon, Jul 07, 2025, 12:10',
   },
   {
-    id: 'apac-riders',
-    name: 'APAC riders',
-    description: 'Riders in Asia-Pacific operating cities with English or local language preferences',
-    referencesCount: 1,
-    updatedAt: 'Fri, Jun 27, 2025, 13:45',
+    id: 'uber-eats-customers',
+    name: 'Uber Eats customers',
+    description: 'Customers contacting support about food delivery orders across Uber Eats markets',
+    referencesCount: 4,
+    updatedAt: 'Fri, Jul 04, 2025, 16:45',
   },
   {
-    id: 'premium-subscribers',
-    name: 'Premium subscribers',
-    description: 'Riders with an active ride pass, commuter bundle, or other paid subscription',
+    id: 'driver-partners-active',
+    name: 'Driver partners (active)',
+    description: 'Active supply-side partners on Uber Rides with a linked driver account',
+    referencesCount: 5,
+    updatedAt: 'Fri, Jul 04, 2025, 15:30',
+  },
+  {
+    id: 'restaurant-partners-eats',
+    name: 'Restaurant partners (Uber Eats)',
+    description: 'Merchants on Uber Eats asking about menus, hours, payouts, or order issues',
+    referencesCount: 3,
+    updatedAt: 'Thu, Jul 03, 2025, 11:20',
+  },
+  {
+    id: 'uber-freight-shippers',
+    name: 'Uber Freight shippers',
+    description: 'B2B shippers using Uber Freight for loads, contracts, and logistics support',
+    referencesCount: 2,
+    updatedAt: 'Thu, Jul 03, 2025, 09:55',
+  },
+  {
+    id: 'emea-riders-gdpr',
+    name: 'EMEA riders (GDPR markets)',
+    description: 'Signed-in riders in European service cities subject to GDPR privacy and consent rules',
+    referencesCount: 5,
+    updatedAt: 'Wed, Jul 02, 2025, 14:50',
+  },
+  {
+    id: 'latam-spanish-speakers',
+    name: 'LATAM Spanish speakers',
+    description: 'Riders in Latin America who prefer Spanish-language support across Rides and Eats',
+    referencesCount: 3,
+    updatedAt: 'Wed, Jul 02, 2025, 13:15',
+  },
+  {
+    id: 'apac-english-preferring',
+    name: 'APAC English-preferring riders',
+    description: 'Asia-Pacific riders in English-first or bilingual operating cities',
+    referencesCount: 3,
+    updatedAt: 'Tue, Jul 01, 2025, 17:40',
+  },
+  {
+    id: 'california-residents',
+    name: 'California residents',
+    description: 'Riders whose service city is in California for CPRA-specific privacy and refund copy',
+    referencesCount: 4,
+    updatedAt: 'Tue, Jul 01, 2025, 10:05',
+  },
+  {
+    id: 'cross-border-travelers',
+    name: 'Cross-border travelers',
+    description: 'Riders whose phone country code does not match their current service city market',
     referencesCount: 0,
-    updatedAt: 'Fri, Jun 27, 2025, 12:30',
-  },
-  {
-    id: 'signed-in-us-customers',
-    name: 'Signed-in US customers',
-    description: 'Customers in the United States who are signed in to their ScootRide account',
-    referencesCount: 1,
-    updatedAt: 'Fri, Jun 27, 2025, 11:20',
+    updatedAt: 'Mon, Jun 30, 2025, 18:22',
   },
   {
     id: 'first-time-riders',
     name: 'First-time riders',
-    description: 'Riders who have not completed a trip yet and may need onboarding help',
+    description: 'Riders who have not completed a trip yet and may need onboarding guidance',
+    referencesCount: 2,
+    updatedAt: 'Mon, Jun 30, 2025, 11:20',
+  },
+  {
+    id: 'uber-one-members',
+    name: 'Uber One members',
+    description: 'Riders with an active Uber One membership or ride pass subscription',
+    referencesCount: 4,
+    updatedAt: 'Fri, Jun 27, 2025, 12:30',
+  },
+  {
+    id: 'active-trip-in-progress',
+    name: 'Active trip in progress',
+    description: 'Riders or eaters with an in-progress ride or delivery requiring real-time support',
+    referencesCount: 7,
+    updatedAt: 'Fri, Jun 27, 2025, 16:05',
+  },
+  {
+    id: 'post-trip-dispute-window',
+    name: 'Post-trip dispute window',
+    description: 'Riders with a recently completed trip eligible for fare review or refund requests',
+    referencesCount: 3,
+    updatedAt: 'Fri, Jun 27, 2025, 09:40',
+  },
+  {
+    id: 'high-value-riders-vip',
+    name: 'High-value riders (VIP tier)',
+    description: 'Loyalty-tier riders flagged for priority escalation and white-glove handling',
     referencesCount: 0,
-    updatedAt: 'Fri, Jun 27, 2025, 10:15',
+    updatedAt: 'Thu, Jun 26, 2025, 15:18',
   },
 ];
 
@@ -10586,51 +10658,111 @@ const SEGMENTS_ROOT_LOGIC_LABELS = {
 };
 
 const SEGMENTS_DETAIL_BY_ID = {
-  'us-customers': {
+  'signed-in-us-riders': {
     rootLogic: 'match_all',
-    nodes: [
-      { nodeType: 'condition', variableName: 'service_city', operator: 'is', value: 'US' },
-      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is', value: 'en-US' },
-      { nodeType: 'condition', variableName: 'rider_phone', operator: 'does not begin with', value: '+44' },
-      { nodeType: 'condition', variableName: 'rider_email', operator: 'does not end with', value: '.eu' },
-    ],
-  },
-  'eu-customers': {
-    rootLogic: 'match_all',
-    nodes: [
-      { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Berlin,Paris,Amsterdam' },
-      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is not', value: 'en-US' },
-      { nodeType: 'condition', variableName: 'subscription_or_pass', operator: 'not in', value: 'none,expired' },
-    ],
-  },
-  'apac-riders': {
-    rootLogic: 'match_any',
     nodes: [
       { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'US' },
+      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'rides' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is', value: 'en-US' },
+    ],
+  },
+  'guest-riders': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is not present', value: '' },
+      { nodeType: 'condition', variableName: 'product_line', operator: 'in', value: 'rides,eats' },
+    ],
+  },
+  'uber-eats-customers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'eats' },
+      { nodeType: 'condition', variableName: 'order_status', operator: 'in', value: 'placed,preparing,delivering,delivered' },
+    ],
+  },
+  'driver-partners-active': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'driver_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'rides' },
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'in', value: 'active,completed,scheduled' },
+    ],
+  },
+  'restaurant-partners-eats': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'restaurant_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'eats' },
+    ],
+  },
+  'uber-freight-shippers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'freight' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'emea-riders-gdpr': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'EMEA' },
+      {
+        nodeType: 'group',
+        logic: 'match_any',
+        children: [
+          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Berlin,Paris,Amsterdam,Dublin,London' },
+          { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'de,fr,nl,es,it,pt' },
+        ],
+      },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'uber_one_status', operator: 'not in', value: 'none,expired' },
+    ],
+  },
+  'latam-spanish-speakers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'LATAM' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'es,es-MX,es-419' },
+      {
+        nodeType: 'group',
+        logic: 'match_any',
+        children: [
+          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Mexico City,São Paulo,Bogotá,Lima' },
+          { nodeType: 'condition', variableName: 'rider_phone', operator: 'begins with', value: '+52,+55,+57' },
+        ],
+      },
+    ],
+  },
+  'apac-english-preferring': {
+    rootLogic: 'match_any',
+    nodes: [
       {
         nodeType: 'group',
         logic: 'match_all',
         children: [
-          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Singapore,Sydney,Tokyo' },
-          { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'en,en-AU,ja' },
+          { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'APAC' },
+          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Singapore,Sydney,Tokyo,Mumbai' },
         ],
       },
-      { nodeType: 'condition', variableName: 'trip_status', operator: 'in', value: 'active,completed' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'en,en-AU,en-IN' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
     ],
   },
-  'premium-subscribers': {
+  'california-residents': {
     rootLogic: 'match_all',
     nodes: [
-      { nodeType: 'condition', variableName: 'subscription_or_pass', operator: 'is not', value: 'none' },
-      { nodeType: 'condition', variableName: 'subscription_or_pass', operator: 'not in', value: 'expired,trial' },
+      { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'San Francisco,Los Angeles,San Diego,Sacramento' },
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'US' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
     ],
   },
-  'signed-in-us-customers': {
+  'cross-border-travelers': {
     rootLogic: 'match_all',
     nodes: [
       { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
-      { nodeType: 'condition', variableName: 'service_city', operator: 'is', value: 'US' },
-      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is', value: 'en-US' },
+      { nodeType: 'condition', variableName: 'rider_phone', operator: 'does not begin with', value: '+1' },
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'US' },
     ],
   },
   'first-time-riders': {
@@ -10638,23 +10770,122 @@ const SEGMENTS_DETAIL_BY_ID = {
     nodes: [
       { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
       { nodeType: 'condition', variableName: 'trip_status', operator: 'is not present', value: '' },
+      { nodeType: 'condition', variableName: 'account_age_days', operator: 'is', value: '0' },
+    ],
+  },
+  'uber-one-members': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'uber_one_status', operator: 'is', value: 'active' },
+      { nodeType: 'condition', variableName: 'uber_one_status', operator: 'not in', value: 'expired,trial' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'active-trip-in-progress': {
+    rootLogic: 'match_any',
+    nodes: [
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'is', value: 'active' },
+      { nodeType: 'condition', variableName: 'order_status', operator: 'in', value: 'preparing,picked_up,delivering' },
+    ],
+  },
+  'post-trip-dispute-window': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'is', value: 'completed' },
+      { nodeType: 'condition', variableName: 'account_age_days', operator: 'is not', value: '0' },
+      { nodeType: 'condition', variableName: 'product_line', operator: 'in', value: 'rides,eats' },
+    ],
+  },
+  'high-value-riders-vip': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'loyalty_tier', operator: 'is', value: 'vip' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
     ],
   },
 };
 
 const SEGMENTS_REFERENCES = {
-  'us-customers': [
-    { id: 'ref-us-1', title: 'US policies and pricing', subtitle: 'Search rule' },
+  'signed-in-us-riders': [
+    { id: 'ref-us-1', title: 'US ride pricing & surcharges', subtitle: 'Search rule' },
+    { id: 'ref-us-2', title: 'Cancel active ride', subtitle: 'Procedure' },
+    { id: 'ref-us-3', title: 'Rider app — trip tracking', subtitle: 'Search rule' },
+    { id: 'ref-us-4', title: 'Messaging — signed-in riders', subtitle: 'Channel behavior' },
+    { id: 'ref-us-5', title: 'Lost item after trip', subtitle: 'Procedure' },
+    { id: 'ref-us-6', title: 'Payment method update block', subtitle: 'Reply' },
   ],
-  'eu-customers': [
-    { id: 'ref-eu-1', title: 'EU regional content', subtitle: 'Search rule' },
-    { id: 'ref-eu-2', title: 'Block showcase', subtitle: 'Reply' },
+  'guest-riders': [
+    { id: 'ref-guest-1', title: 'Guest checkout onboarding', subtitle: 'Search rule' },
+    { id: 'ref-guest-2', title: 'Create Uber account prompt', subtitle: 'Reply' },
   ],
-  'apac-riders': [
-    { id: 'ref-apac-1', title: 'APAC help center', subtitle: 'Search rule' },
+  'uber-eats-customers': [
+    { id: 'ref-eats-1', title: 'Eats — missing or wrong items', subtitle: 'Procedure' },
+    { id: 'ref-eats-2', title: 'Eats refund policy — US', subtitle: 'Search rule' },
+    { id: 'ref-eats-3', title: 'Order status updates block', subtitle: 'Reply' },
+    { id: 'ref-eats-4', title: 'Delivery ETA troubleshooting', subtitle: 'Search rule' },
   ],
-  'signed-in-us-customers': [
-    { id: 'ref-signed-1', title: 'Rider app help', subtitle: 'Search rule' },
+  'driver-partners-active': [
+    { id: 'ref-driver-1', title: 'Driver deactivation appeal', subtitle: 'Procedure' },
+    { id: 'ref-driver-2', title: 'Earnings & payout FAQ', subtitle: 'Search rule' },
+    { id: 'ref-driver-3', title: 'Document upload — driver onboarding', subtitle: 'Procedure' },
+    { id: 'ref-driver-4', title: 'Voice — driver supply support', subtitle: 'Channel behavior' },
+    { id: 'ref-driver-5', title: 'Trip cancellation by driver', subtitle: 'Search rule' },
+  ],
+  'restaurant-partners-eats': [
+    { id: 'ref-rest-1', title: 'Menu & hours update guide', subtitle: 'Procedure' },
+    { id: 'ref-rest-2', title: 'Merchant payout schedule', subtitle: 'Search rule' },
+    { id: 'ref-rest-3', title: 'Order throttling block', subtitle: 'Reply' },
+  ],
+  'uber-freight-shippers': [
+    { id: 'ref-freight-1', title: 'Load tracking & BOL requests', subtitle: 'Search rule' },
+    { id: 'ref-freight-2', title: 'Contract rate disputes', subtitle: 'Procedure' },
+  ],
+  'emea-riders-gdpr': [
+    { id: 'ref-emea-1', title: 'EU regional content', subtitle: 'Search rule' },
+    { id: 'ref-emea-2', title: 'GDPR data request reply', subtitle: 'Reply' },
+    { id: 'ref-emea-3', title: 'Refund policy — EMEA', subtitle: 'Procedure' },
+    { id: 'ref-emea-4', title: 'Consent & marketing preferences', subtitle: 'Search rule' },
+    { id: 'ref-emea-5', title: 'Block showcase — EU pricing', subtitle: 'Reply' },
+  ],
+  'latam-spanish-speakers': [
+    { id: 'ref-latam-1', title: 'LATAM Spanish help center', subtitle: 'Search rule' },
+    { id: 'ref-latam-2', title: 'Precios y tarifas — LATAM', subtitle: 'Search rule' },
+    { id: 'ref-latam-3', title: 'Spanish greeting block', subtitle: 'Reply' },
+  ],
+  'apac-english-preferring': [
+    { id: 'ref-apac-1', title: 'APAC help center — English', subtitle: 'Search rule' },
+    { id: 'ref-apac-2', title: 'Cross-border payment issues', subtitle: 'Procedure' },
+    { id: 'ref-apac-3', title: 'Airport pickup instructions', subtitle: 'Search rule' },
+  ],
+  'california-residents': [
+    { id: 'ref-ca-1', title: 'CPRA privacy disclosure', subtitle: 'Reply' },
+    { id: 'ref-ca-2', title: 'California refund policy', subtitle: 'Search rule' },
+    { id: 'ref-ca-3', title: 'Prop 22 driver information', subtitle: 'Search rule' },
+    { id: 'ref-ca-4', title: 'Clean air fee explanation', subtitle: 'Reply' },
+  ],
+  'first-time-riders': [
+    { id: 'ref-first-1', title: 'First trip onboarding', subtitle: 'Procedure' },
+    { id: 'ref-first-2', title: 'How to request a ride', subtitle: 'Search rule' },
+  ],
+  'uber-one-members': [
+    { id: 'ref-one-1', title: 'Uber One benefits block', subtitle: 'Reply' },
+    { id: 'ref-one-2', title: 'Membership cancellation', subtitle: 'Procedure' },
+    { id: 'ref-one-3', title: 'Pass & promo stacking rules', subtitle: 'Search rule' },
+    { id: 'ref-one-4', title: 'Eats delivery fee waiver', subtitle: 'Search rule' },
+  ],
+  'active-trip-in-progress': [
+    { id: 'ref-active-1', title: 'Real-time trip support — priority', subtitle: 'Channel behavior' },
+    { id: 'ref-active-2', title: 'Cancel active ride', subtitle: 'Procedure' },
+    { id: 'ref-active-3', title: 'Driver location & ETA', subtitle: 'Search rule' },
+    { id: 'ref-active-4', title: 'Voice — escalate active trip', subtitle: 'Channel behavior' },
+    { id: 'ref-active-5', title: 'Eats — courier not moving', subtitle: 'Procedure' },
+    { id: 'ref-active-6', title: 'Safety check-in block', subtitle: 'Reply' },
+    { id: 'ref-active-7', title: 'Live trip map troubleshooting', subtitle: 'Search rule' },
+  ],
+  'post-trip-dispute-window': [
+    { id: 'ref-dispute-1', title: 'Fare review request', subtitle: 'Procedure' },
+    { id: 'ref-dispute-2', title: '7-day refund eligibility', subtitle: 'Search rule' },
+    { id: 'ref-dispute-3', title: 'Duplicate charge dispute', subtitle: 'Procedure' },
   ],
 };
 
@@ -10667,12 +10898,19 @@ const SEGMENTS_HELP_HREF = 'https://support.zendesk.com/hc/en-us/articles/941304
 const SEGMENT_VARIABLE_OPTIONS = [
   { value: '', label: 'Select variable' },
   { value: 'rider_id', label: 'rider_id' },
+  { value: 'driver_id', label: 'driver_id' },
+  { value: 'restaurant_id', label: 'restaurant_id' },
+  { value: 'product_line', label: 'product_line' },
   { value: 'service_city', label: 'service_city' },
+  { value: 'service_region', label: 'service_region' },
   { value: 'conversation_language', label: 'conversation_language' },
   { value: 'trip_status', label: 'trip_status' },
-  { value: 'subscription_or_pass', label: 'subscription_or_pass' },
+  { value: 'order_status', label: 'order_status' },
+  { value: 'uber_one_status', label: 'uber_one_status' },
   { value: 'rider_phone', label: 'rider_phone' },
   { value: 'rider_email', label: 'rider_email' },
+  { value: 'account_age_days', label: 'account_age_days' },
+  { value: 'loyalty_tier', label: 'loyalty_tier' },
 ];
 
 const SEGMENT_OPERATOR_OPTIONS = [
