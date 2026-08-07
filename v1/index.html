@@ -2655,6 +2655,130 @@ body:not(.subnav-visible) .nav {
   background:rgba(130,91,180,0.08);
   color:var(--fg-default); font-weight:600;
 }
+/* Segments inventory — ported from parameter-management segments-domain-spec */
+#page-skills-segments .seg-inventory-toolbar {
+  margin-top:8px; padding-bottom:8px;
+}
+#page-skills-segments .seg-inventory-search-wrap {
+  max-width:400px; min-width:200px;
+}
+#page-skills-segments .seg-inventory-search-wrap .search-field {
+  width:100%; border:1px solid var(--border-default);
+  border-radius:12px; background:var(--bg-default);
+}
+#page-skills-segments .seg-inventory-count {
+  margin:0 0 8px; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#page-skills-segments .seg-inventory-empty-search {
+  padding:24px 0 8px;
+}
+#page-skills-segments .seg-inventory-empty-search__title {
+  margin:0 0 4px; font-size:14px; line-height:20px; color:var(--fg-default);
+}
+#page-skills-segments .seg-inventory-empty-search__desc {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#page-skills-segments .page-desc a {
+  color:#42433E; text-decoration:none;
+}
+#page-skills-segments .page-desc a:hover { text-decoration:underline; }
+
+/* Create segment modal — large Garden dialog (parameter-management CreateSegmentModal) */
+#segmentModalBackdrop[hidden] { display:none !important; }
+#segmentModalBackdrop.l-backdrop {
+  display:flex; position:fixed; inset:0; z-index:500;
+  background-color:rgba(47,57,65,0.85); overflow:auto; -webkit-overflow-scrolling:touch;
+  align-items:flex-start; justify-content:center; padding:24px;
+  box-sizing:border-box;
+}
+#segmentModalBackdrop.l-backdrop.is-visible {
+  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+}
+#segmentModalBackdrop .c-dialog {
+  position:relative; display:flex; flex-direction:column;
+  width:100%; max-width:900px; min-height:60px; margin:24px 0;
+  border:1px solid #d8dcde; border-radius:24px; box-sizing:border-box;
+  box-shadow:0 20px 28px rgba(47,57,65,0.35);
+  background:#fff; overflow:hidden;
+}
+#segmentModalBackdrop .c-dialog.is-open {
+  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+}
+#segmentModalBackdrop .c-dialog__header {
+  margin:0; padding:20px 56px 20px 40px; border-bottom:1px solid #e9ebed;
+  font-size:14px; font-weight:600; line-height:1.42857; color:#2f3941;
+}
+#segmentModalBackdrop .c-dialog__close {
+  position:absolute; top:10px; right:16px;
+  display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px; padding:0; border:none; border-radius:50%;
+  background:transparent; cursor:pointer; color:#68737d;
+  transition:background-color 0.1s ease-in-out, color 0.1s;
+}
+#segmentModalBackdrop .c-dialog__close:hover {
+  background:rgba(104,115,125,0.15); color:#2f3941;
+}
+#segmentModalBackdrop .c-dialog__body {
+  margin:0; padding:20px 40px;
+  font-size:14px; line-height:1.42857; color:#2f3941;
+  max-height:calc(100vh - 220px); overflow-y:auto;
+}
+#segmentModalBackdrop .c-dialog__footer {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+  gap:12px; padding:20px 40px 32px; border-top:1px solid #e9ebed;
+}
+#segmentModalBackdrop .c-dialog__footer .btn { margin:0; }
+#segmentModalBackdrop .seg-form-label-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px;
+}
+#segmentModalBackdrop .seg-form-label-row .form-label { margin-bottom:0; }
+#segmentModalBackdrop .seg-form-label-row .form-label .req { color:var(--red-700); margin-right:2px; }
+#segmentModalBackdrop .seg-form-char-count {
+  font-size:12px; line-height:16px; color:var(--fg-subtle); flex-shrink:0;
+}
+#segmentModalBackdrop .form-input.is-error,
+#segmentModalBackdrop .form-textarea.is-error { border-color:var(--red-700); }
+#segmentModalBackdrop .seg-form-error {
+  margin:0 0 4px; font-size:12px; line-height:16px; color:var(--red-700);
+}
+#segmentModalBackdrop .seg-form-alert {
+  margin:0 0 16px; padding:12px 16px; border-radius:12px;
+  background:var(--red-100); color:var(--red-700); font-size:14px; line-height:20px;
+}
+#segmentModalBackdrop .seg-form-section-title {
+  margin:0 0 8px; font-size:14px; font-weight:600; line-height:20px; color:var(--fg-default);
+}
+#segmentModalBackdrop .seg-form-section-intro {
+  margin:0 0 4px; font-size:14px; line-height:20px; color:var(--fg-default);
+}
+#segmentModalBackdrop .seg-form-section-intro a {
+  color:#42433E; text-decoration:none;
+}
+#segmentModalBackdrop .seg-form-section-intro a:hover { text-decoration:underline; }
+#segmentModalBackdrop .seg-conditions-wrap { margin-top:16px; }
+#segmentModalBackdrop .seg-logic-field { max-width:320px; margin-bottom:12px; }
+#segmentModalBackdrop .seg-condition-and {
+  margin:8px 0; font-size:12px; line-height:16px; color:var(--fg-subtle); font-weight:600;
+}
+#segmentModalBackdrop .seg-condition-row {
+  display:grid; grid-template-columns:minmax(140px,1.2fr) minmax(120px,0.9fr) minmax(160px,1.4fr) 32px;
+  gap:8px; align-items:start;
+}
+#segmentModalBackdrop .seg-condition-row .form-label {
+  font-size:12px; line-height:16px; color:var(--fg-subtle); margin-bottom:4px;
+}
+#segmentModalBackdrop .seg-condition-remove {
+  width:32px; height:32px; margin-top:22px;
+  display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; border-radius:var(--radius-btn);
+  color:var(--fg-subtle); cursor:pointer;
+}
+#segmentModalBackdrop .seg-condition-remove:hover { background:var(--opacity-neutral-200); }
+#segmentModalBackdrop .seg-condition-actions {
+  display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;
+}
+#segmentModalBackdrop .seg-condition-value[hidden] { display:none !important; }
+
 #page-settings-general .gs-mode-block { margin-top:32px; }
 #page-settings-general .gs-mode-block:first-of-type { margin-top:24px; }
 #page-settings-general .gs-mode-heading {
@@ -8950,7 +9074,43 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 <div class="page" id="page-skills-search"><div class="page-header"><h1 class="page-title">Search rules</h1><p class="page-desc">Configure rules for how your agent searches and retrieves information.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No search rules yet</p><p class="zero-state__desc">Create a search rule to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create search rule <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
-<div class="page" id="page-skills-segments"><div class="page-header"><h1 class="page-title">Segments</h1><p class="page-desc">Select the knowledge sources AI agents will search and set filter criteria to narrow down the results.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No segments in sight</p><p class="zero-state__desc">Create a segment to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create segment <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
+<div class="page" id="page-skills-segments">
+  <header class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h1 class="page-title">Segments</h1>
+        <p class="page-desc">Segments group customers by shared traits like language or service plan. Use them to tailor AI agent replies through search rules. <a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="openCreateSegmentModal()">Create segment</button>
+    </div>
+    <div class="seg-inventory-toolbar">
+      <div class="seg-inventory-search-wrap">
+        <label class="search-field">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg>
+          <input type="search" id="segmentsSearchInput" placeholder="Search by name or description" aria-label="Search by name or description" autocomplete="off" />
+        </label>
+      </div>
+    </div>
+  </header>
+  <p class="seg-inventory-count" id="segmentsResultCount">6 results</p>
+  <div class="seg-inventory-empty-search" id="segmentsEmptySearch" hidden>
+    <p class="seg-inventory-empty-search__title">No segments match your search</p>
+    <p class="seg-inventory-empty-search__desc">Try a different search term.</p>
+  </div>
+  <div class="table-wrap table-wrap--clickable-rows" id="segmentsTableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Segment</th>
+          <th class="table-cell--nowrap">Usage</th>
+          <th class="table-cell--nowrap">Last updated</th>
+          <th class="table-cell--end table-cell--shrink" aria-hidden="true"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="segmentsTableBody"></tbody>
+    </table>
+  </div>
+</div>
 
 <div class="page" id="page-skills-entities"><div class="page-header"><h1 class="page-title">Entities</h1><p class="page-desc">Define and manage custom entities that your agent can extract from conversations.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No entities yet</p><p class="zero-state__desc">Create an entity to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create entity <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
@@ -9297,6 +9457,62 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
+<div id="segmentModalBackdrop" class="l-backdrop l-backdrop--center" hidden role="presentation">
+  <div id="segmentModalDialog" class="c-dialog" role="dialog" aria-modal="true" aria-labelledby="segmentModalTitle" tabindex="-1">
+    <button type="button" class="c-dialog__close" aria-label="Close modal" onclick="closeCreateSegmentModal()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+    </button>
+    <h2 id="segmentModalTitle" class="c-dialog__header">Create segment</h2>
+    <div class="c-dialog__body">
+      <div id="segmentModalAlert" class="seg-form-alert" hidden role="alert"></div>
+
+      <div class="form-group">
+        <div class="seg-form-label-row">
+          <label class="form-label" for="segmentNameInput"><span class="req" aria-hidden="true">*</span> Name</label>
+          <span class="seg-form-char-count" id="segmentNameCount" aria-live="polite">0/60</span>
+        </div>
+        <input type="text" class="form-input" id="segmentNameInput" maxlength="60" placeholder="For example, 'Signed-in US customers'" autocomplete="off" />
+        <p class="seg-form-error" id="segmentNameError" hidden></p>
+      </div>
+
+      <div class="form-group">
+        <div class="seg-form-label-row">
+          <label class="form-label" for="segmentDescriptionInput"><span class="req" aria-hidden="true">*</span> Description</label>
+          <span class="seg-form-char-count" id="segmentDescriptionCount" aria-live="polite">0/300</span>
+        </div>
+        <textarea class="form-input form-textarea" id="segmentDescriptionInput" maxlength="300" rows="3" placeholder="For example, 'Customers in the United States who are signed in to their account'"></textarea>
+        <p class="seg-form-error" id="segmentDescriptionError" hidden></p>
+      </div>
+
+      <section class="seg-conditions-wrap" aria-labelledby="segmentConditionsHeading">
+        <h3 class="seg-form-section-title" id="segmentConditionsHeading">Conditions</h3>
+        <p class="seg-form-section-intro">Choose the conditions a customer must meet to be included in this segment.</p>
+        <p class="seg-form-section-intro"><a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
+
+        <div class="form-group seg-logic-field">
+          <label class="form-label" for="segmentRootLogicSelect">Match conditions</label>
+          <select class="form-input form-select" id="segmentRootLogicSelect">
+            <option value="match_all">Match ALL conditions</option>
+            <option value="match_any">Match ANY conditions</option>
+            <option value="match_none">Match NONE of these conditions</option>
+          </select>
+        </div>
+
+        <div id="segmentConditionRows"></div>
+
+        <div class="seg-condition-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addSegmentConditionRow()">Add condition</button>
+          <button type="button" class="btn btn-basic btn-sm" disabled title="Condition groups — coming soon">Add condition group</button>
+        </div>
+      </section>
+    </div>
+    <div class="c-dialog__footer">
+      <button type="button" class="btn btn-outline" onclick="closeCreateSegmentModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="segmentModalSubmitBtn" onclick="submitCreateSegmentModal()">Create segment</button>
+    </div>
+  </div>
+</div>
+
 <template id="tpl-zero-state-illu">
   <div class="zero-state-illu" aria-hidden="true">
     <div class="zero-state-illu__disc"></div>
@@ -9455,6 +9671,7 @@ const NAV = {
       { id: 'agentbuilder-procedures',    label: 'Procedures' },
       { id: 'agentbuilder-scripted',      label: 'Scripted replies' },
       { id: 'skills-actions',             label: 'Connected actions' },
+      { id: 'skills-segments',            label: 'Segments' },
       { id: 'skills-entities',            label: 'Entities' },
     ]},
     { label: 'Guide', pages: [
@@ -9875,7 +10092,7 @@ const PAGE_HEADER_CONFIG = {
   'skills-actions': { title: 'Configured actions', showBrand: true, cta: { label: 'Action flows <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.25 10.5V7.875C11.25 7.66789 11.0821 7.5 10.875 7.5C10.6679 7.5 10.5 7.66789 10.5 7.875V10.5H1.5V1.5H4.125C4.33211 1.5 4.5 1.33211 4.5 1.125C4.5 0.917893 4.33211 0.75 4.125 0.75H1.5C1.06789 0.75 0.75 1.06789 0.75 1.5V10.5C0.75 10.9321 1.06789 11.25 1.5 11.25H10.5C10.9321 11.25 11.25 10.9321 11.25 10.5Z" fill="currentColor"/><path d="M5.73484 5.73484C5.58839 5.88128 5.58839 6.11872 5.73484 6.26516C5.88128 6.41161 6.11872 6.41161 6.26516 6.26516L10.5 2.03033V5.625C10.5 5.83211 10.6679 6 10.875 6C11.0821 6 11.25 5.83211 11.25 5.625V1.12537C11.25 1.12462 11.25 1.1235 11.25 1.12275C11.2497 1.07272 11.2396 1.02502 11.2215 0.981457C11.2032 0.937227 11.1761 0.895789 11.1402 0.859835C11.1042 0.823881 11.0628 0.796754 11.0185 0.778454C10.9743 0.760119 10.9258 0.75 10.875 0.75H6.375C6.16789 0.75 6 0.917893 6 1.125C6 1.33211 6.16789 1.5 6.375 1.5H9.96967L5.73484 5.73484Z" fill="currentColor"/></svg>', primary: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
   'skills-search': { title: 'Search rules', showBrand: true },
-  'skills-segments': { title: 'Segments', showBrand: true },
+  'skills-segments': { title: 'Segments', showBrand: true, cta: { label: 'Create segment', primary: true, onclick: 'openCreateSegmentModal()' } },
   'skills-entities': { title: 'Entities', showBrand: true },
   'deploy-channels': { title: 'Channels', showBrand: true },
   'deploy-settings': { title: 'Channel behavior', showBrand: true, cta: { label: 'Preview', primary: true, onclick: 'toggleWidgetPreviewPanel()' } },
@@ -10004,6 +10221,8 @@ document.addEventListener('DOMContentLoaded', function() {
   initStickyPromptGlow();
   initCopilotSuggestionGlow();
   syncOverviewAgentName();
+  initSegmentsInventory();
+  initCreateSegmentModal();
   document.querySelectorAll('.ao-period-toggle').forEach(toggle => {
     toggle.addEventListener('click', function(e) {
       const btn = e.target.closest('.ao-period-toggle__item');
@@ -10098,6 +10317,424 @@ function toggleOverflowMenu(btn) {
   const isOpen = menu.classList.contains('open');
   document.querySelectorAll('.overflow-menu.open').forEach(m => m.classList.remove('open'));
   if (!isOpen) menu.classList.add('open');
+}
+
+/* ─── Segments inventory (ported from parameter-management seed + domain spec) ─ */
+const SEGMENTS_DEMO_ROWS = [
+  {
+    id: 'us-customers',
+    name: 'US customers',
+    description: 'Customers located in the United States across all sign-in states',
+    referencesCount: 1,
+    updatedAt: 'Mon, Jul 07, 2025, 13:24',
+  },
+  {
+    id: 'eu-customers',
+    name: 'EU customers',
+    description: 'Customers located in the EU, including guest riders in European service cities',
+    referencesCount: 2,
+    updatedAt: 'Fri, Jun 27, 2025, 14:50',
+  },
+  {
+    id: 'apac-riders',
+    name: 'APAC riders',
+    description: 'Riders in Asia-Pacific operating cities with English or local language preferences',
+    referencesCount: 1,
+    updatedAt: 'Fri, Jun 27, 2025, 13:45',
+  },
+  {
+    id: 'premium-subscribers',
+    name: 'Premium subscribers',
+    description: 'Riders with an active ride pass, commuter bundle, or other paid subscription',
+    referencesCount: 0,
+    updatedAt: 'Fri, Jun 27, 2025, 12:30',
+  },
+  {
+    id: 'signed-in-us-customers',
+    name: 'Signed-in US customers',
+    description: 'Customers in the United States who are signed in to their ScootRide account',
+    referencesCount: 1,
+    updatedAt: 'Fri, Jun 27, 2025, 11:20',
+  },
+  {
+    id: 'first-time-riders',
+    name: 'First-time riders',
+    description: 'Riders who have not completed a trip yet and may need onboarding help',
+    referencesCount: 0,
+    updatedAt: 'Fri, Jun 27, 2025, 10:15',
+  },
+];
+
+const SEGMENTS_MORE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>';
+
+const SEGMENTS_NAME_MAX = 60;
+const SEGMENTS_DESCRIPTION_MAX = 300;
+const SEGMENTS_HELP_HREF = 'https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations';
+
+const SEGMENT_VARIABLE_OPTIONS = [
+  { value: '', label: 'Select variable' },
+  { value: 'rider_id', label: 'rider_id' },
+  { value: 'service_city', label: 'service_city' },
+  { value: 'conversation_language', label: 'conversation_language' },
+  { value: 'trip_status', label: 'trip_status' },
+  { value: 'subscription_or_pass', label: 'subscription_or_pass' },
+  { value: 'rider_phone', label: 'rider_phone' },
+  { value: 'rider_email', label: 'rider_email' },
+];
+
+const SEGMENT_OPERATOR_OPTIONS = [
+  'is', 'is not', 'contains', 'begins with', 'ends with', 'is present',
+  'does not contain', 'does not begin with', 'does not end with', 'in', 'not in', 'is not present',
+];
+
+let segmentModalConditions = [];
+let segmentModalValidated = false;
+
+function segmentOperatorRequiresValue(operator) {
+  return operator !== 'is present' && operator !== 'is not present';
+}
+
+function segmentCreateClientId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'segment-condition-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+}
+
+function formatSegmentUpdatedAt(date) {
+  return date.toLocaleString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).replace(',', ',');
+}
+
+function segmentUsageLabel(referencesCount) {
+  return referencesCount === 0 ? 'Not used' : 'References: ' + referencesCount;
+}
+
+function escapeSegmentHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderSegmentsInventory() {
+  const input = document.getElementById('segmentsSearchInput');
+  const tbody = document.getElementById('segmentsTableBody');
+  const countEl = document.getElementById('segmentsResultCount');
+  const emptyEl = document.getElementById('segmentsEmptySearch');
+  const tableWrap = document.getElementById('segmentsTableWrap');
+  if (!tbody) return;
+
+  const query = (input ? input.value : '').trim().toLowerCase();
+  const rows = query
+    ? SEGMENTS_DEMO_ROWS.filter(function(row) {
+        return row.name.toLowerCase().includes(query) || row.description.toLowerCase().includes(query);
+      })
+    : SEGMENTS_DEMO_ROWS.slice();
+
+  if (countEl) {
+    countEl.textContent = rows.length === 1 ? '1 result' : rows.length + ' results';
+  }
+
+  const showEmptySearch = Boolean(query) && rows.length === 0;
+  if (emptyEl) emptyEl.hidden = !showEmptySearch;
+  if (tableWrap) tableWrap.hidden = showEmptySearch;
+
+  tbody.innerHTML = rows.map(function(row) {
+    const safeName = escapeSegmentHtml(row.name);
+    const safeDescription = escapeSegmentHtml(row.description);
+    return ''
+      + '<tr data-segment-id="' + row.id + '" onclick="openSegmentDrawer(\'' + row.id + '\')">'
+      + '<td><span class="sd-topic-main">' + safeName + '</span><span class="sd-topic-sub">' + safeDescription + '</span></td>'
+      + '<td class="table-cell--nowrap">' + segmentUsageLabel(row.referencesCount) + '</td>'
+      + '<td class="table-cell--nowrap">' + row.updatedAt + '</td>'
+      + '<td class="table-cell--end table-cell--shrink overflow-cell">'
+      + '<button type="button" class="more-btn" aria-label="Actions for ' + safeName + '" onclick="event.stopPropagation(); toggleOverflowMenu(this)">' + SEGMENTS_MORE_ICON + '</button>'
+      + '<div class="overflow-menu">'
+      + '<button type="button" class="danger" onclick="event.stopPropagation(); openSegmentDeleteModal(\'' + row.id + '\')">Delete</button>'
+      + '</div>'
+      + '</td>'
+      + '</tr>';
+  }).join('');
+}
+
+function initSegmentsInventory() {
+  const input = document.getElementById('segmentsSearchInput');
+  if (!input || input.dataset.segmentsInit === '1') return;
+  input.dataset.segmentsInit = '1';
+  let debounceTimer;
+  input.addEventListener('input', function() {
+    window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(renderSegmentsInventory, 300);
+  });
+  renderSegmentsInventory();
+}
+
+function openSegmentDrawer(segmentId) {
+  /* Detail drawer — next slice */
+  void segmentId;
+}
+
+function resetCreateSegmentModal() {
+  segmentModalValidated = false;
+  segmentModalConditions = [{
+    id: segmentCreateClientId(),
+    variableName: '',
+    operator: 'is',
+    value: '',
+  }];
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
+  const alertEl = document.getElementById('segmentModalAlert');
+  const titleEl = document.getElementById('segmentModalTitle');
+  const submitBtn = document.getElementById('segmentModalSubmitBtn');
+
+  if (nameInput) nameInput.value = '';
+  if (descriptionInput) descriptionInput.value = '';
+  if (logicSelect) logicSelect.value = 'match_all';
+  if (alertEl) alertEl.hidden = true;
+  if (titleEl) titleEl.textContent = 'Create segment';
+  if (submitBtn) submitBtn.textContent = 'Create segment';
+
+  updateSegmentFormCounters();
+  clearSegmentFieldErrors();
+  renderSegmentConditionRows();
+}
+
+function updateSegmentFormCounters() {
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const nameCount = document.getElementById('segmentNameCount');
+  const descriptionCount = document.getElementById('segmentDescriptionCount');
+  if (nameCount && nameInput) nameCount.textContent = nameInput.value.length + '/' + SEGMENTS_NAME_MAX;
+  if (descriptionCount && descriptionInput) {
+    descriptionCount.textContent = descriptionInput.value.length + '/' + SEGMENTS_DESCRIPTION_MAX;
+  }
+}
+
+function clearSegmentFieldErrors() {
+  ['segmentNameInput', 'segmentDescriptionInput'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('is-error');
+  });
+  ['segmentNameError', 'segmentDescriptionError'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.hidden = true;
+      el.textContent = '';
+    }
+  });
+}
+
+function setSegmentFieldError(inputId, errorId, message) {
+  const input = document.getElementById(inputId);
+  const error = document.getElementById(errorId);
+  if (input) input.classList.add('is-error');
+  if (error) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+}
+
+function renderSegmentVariableOptions(selected) {
+  return SEGMENT_VARIABLE_OPTIONS.map(function(opt) {
+    const sel = opt.value === selected ? ' selected' : '';
+    return '<option value="' + escapeSegmentHtml(opt.value) + '"' + sel + '>' + escapeSegmentHtml(opt.label) + '</option>';
+  }).join('');
+}
+
+function renderSegmentOperatorOptions(selected) {
+  return SEGMENT_OPERATOR_OPTIONS.map(function(op) {
+    const sel = op === selected ? ' selected' : '';
+    return '<option value="' + escapeSegmentHtml(op) + '"' + sel + '>' + escapeSegmentHtml(op) + '</option>';
+  }).join('');
+}
+
+function renderSegmentConditionRows() {
+  const container = document.getElementById('segmentConditionRows');
+  if (!container) return;
+
+  container.innerHTML = segmentModalConditions.map(function(condition, index) {
+    const showRemove = segmentModalConditions.length > 1;
+    const showValue = segmentOperatorRequiresValue(condition.operator);
+    const variableError = segmentModalValidated && !condition.variableName.trim();
+    const valueError = segmentModalValidated && showValue && !condition.value.trim();
+    const andConnector = index > 0
+      ? '<div class="seg-condition-and" aria-hidden="true">And</div>'
+      : '';
+
+    return andConnector
+      + '<div class="seg-condition-block" data-condition-id="' + condition.id + '">'
+      + '<div class="seg-condition-row">'
+      + '<div><label class="form-label" for="segmentVar-' + condition.id + '">Variable</label>'
+      + '<select class="form-input form-select' + (variableError ? ' is-error' : '') + '" id="segmentVar-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'variableName\', this.value)">'
+      + renderSegmentVariableOptions(condition.variableName)
+      + '</select>'
+      + (variableError ? '<p class="seg-form-error">Select a variable.</p>' : '')
+      + '</div>'
+      + '<div><label class="form-label" for="segmentOp-' + condition.id + '">Operator</label>'
+      + '<select class="form-input form-select" id="segmentOp-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'operator\', this.value)">'
+      + renderSegmentOperatorOptions(condition.operator)
+      + '</select></div>'
+      + '<div class="seg-condition-value"' + (showValue ? '' : ' hidden') + '>'
+      + '<label class="form-label" for="segmentVal-' + condition.id + '">Value</label>'
+      + '<input type="text" class="form-input' + (valueError ? ' is-error' : '') + '" id="segmentVal-' + condition.id + '" value="' + escapeSegmentHtml(condition.value) + '" placeholder="Type a value or {{ to insert a variable" oninput="updateSegmentCondition(\'' + condition.id + '\', \'value\', this.value)" />'
+      + (valueError ? '<p class="seg-form-error">Enter a value.</p>' : '')
+      + '</div>'
+      + (showRemove
+        ? '<button type="button" class="seg-condition-remove" aria-label="Remove condition" onclick="removeSegmentConditionRow(\'' + condition.id + '\')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
+        : '<span aria-hidden="true"></span>')
+      + '</div></div>';
+  }).join('');
+}
+
+function updateSegmentCondition(conditionId, field, value) {
+  const condition = segmentModalConditions.find(function(row) { return row.id === conditionId; });
+  if (!condition) return;
+  condition[field] = value;
+  if (field === 'operator' && !segmentOperatorRequiresValue(value)) {
+    condition.value = '';
+  }
+  renderSegmentConditionRows();
+}
+
+function addSegmentConditionRow() {
+  segmentModalConditions.push({
+    id: segmentCreateClientId(),
+    variableName: '',
+    operator: 'is',
+    value: '',
+  });
+  renderSegmentConditionRows();
+}
+
+function removeSegmentConditionRow(conditionId) {
+  if (segmentModalConditions.length <= 1) return;
+  segmentModalConditions = segmentModalConditions.filter(function(row) { return row.id !== conditionId; });
+  renderSegmentConditionRows();
+}
+
+function validateCreateSegmentForm() {
+  clearSegmentFieldErrors();
+  segmentModalValidated = true;
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const name = (nameInput ? nameInput.value : '').trim();
+  const description = (descriptionInput ? descriptionInput.value : '').trim();
+  let valid = true;
+
+  if (!name) {
+    setSegmentFieldError('segmentNameInput', 'segmentNameError', 'Name is required.');
+    valid = false;
+  } else if (name.length > SEGMENTS_NAME_MAX) {
+    setSegmentFieldError('segmentNameInput', 'segmentNameError', 'Name must be ' + SEGMENTS_NAME_MAX + ' characters or fewer.');
+    valid = false;
+  } else if (SEGMENTS_DEMO_ROWS.some(function(row) { return row.name.toLowerCase() === name.toLowerCase(); })) {
+    setSegmentFieldError('segmentNameInput', 'segmentNameError', 'A segment with this name already exists.');
+    valid = false;
+  }
+
+  if (!description) {
+    setSegmentFieldError('segmentDescriptionInput', 'segmentDescriptionError', 'Description is required.');
+    valid = false;
+  } else if (description.length > SEGMENTS_DESCRIPTION_MAX) {
+    setSegmentFieldError('segmentDescriptionInput', 'segmentDescriptionError', 'Description must be ' + SEGMENTS_DESCRIPTION_MAX + ' characters or fewer.');
+    valid = false;
+  }
+
+  const completeConditions = segmentModalConditions.filter(function(condition) {
+    if (!condition.variableName.trim()) return false;
+    if (segmentOperatorRequiresValue(condition.operator) && !condition.value.trim()) return false;
+    return true;
+  });
+
+  if (completeConditions.length === 0) {
+    valid = false;
+  }
+
+  renderSegmentConditionRows();
+  return valid && completeConditions.length > 0;
+}
+
+function openCreateSegmentModal() {
+  resetCreateSegmentModal();
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  const dialog = document.getElementById('segmentModalDialog');
+  if (!backdrop || !dialog) return;
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  document.getElementById('segmentNameInput')?.focus();
+}
+
+function closeCreateSegmentModal() {
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  const dialog = document.getElementById('segmentModalDialog');
+  if (backdrop) {
+    backdrop.classList.remove('is-visible');
+    backdrop.setAttribute('hidden', '');
+  }
+  if (dialog) dialog.classList.remove('is-open');
+}
+
+function submitCreateSegmentModal() {
+  const alertEl = document.getElementById('segmentModalAlert');
+  if (alertEl) alertEl.hidden = true;
+  if (!validateCreateSegmentForm()) return;
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const name = (nameInput ? nameInput.value : '').trim();
+  const description = (descriptionInput ? descriptionInput.value : '').trim();
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('segment-' + Date.now());
+
+  SEGMENTS_DEMO_ROWS.unshift({
+    id: slug,
+    name: name,
+    description: description,
+    referencesCount: 0,
+    updatedAt: formatSegmentUpdatedAt(new Date()),
+  });
+
+  closeCreateSegmentModal();
+  renderSegmentsInventory();
+}
+
+function initCreateSegmentModal() {
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  if (!backdrop || backdrop.dataset.segmentsModalInit === '1') return;
+  backdrop.dataset.segmentsModalInit = '1';
+
+  backdrop.addEventListener('click', function(e) {
+    if (e.target === backdrop) closeCreateSegmentModal();
+  });
+
+  document.getElementById('segmentNameInput')?.addEventListener('input', updateSegmentFormCounters);
+  document.getElementById('segmentDescriptionInput')?.addEventListener('input', updateSegmentFormCounters);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    if (backdrop.hasAttribute('hidden')) return;
+    e.preventDefault();
+    closeCreateSegmentModal();
+  });
+}
+
+function openSegmentDeleteModal(segmentId) {
+  document.querySelectorAll('.overflow-menu.open').forEach(function(menu) {
+    menu.classList.remove('open');
+  });
+  /* Delete confirmation modal — next slice */
+  void segmentId;
 }
 
 document.addEventListener('click', function(e) {
