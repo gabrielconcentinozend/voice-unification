@@ -1115,7 +1115,7 @@ body:not(.subnav-visible) .nav {
   mask-image:url('../assets/Optimize.svg'); -webkit-mask-image:url('../assets/Optimize.svg');
 }
 .nav-item[data-nav="agentbuilder"] .nav-icon {
-  mask-image:url('../assets/build.svg'); -webkit-mask-image:url('../assets/build.svg');
+  mask-image:url('../assets/Build.svg'); -webkit-mask-image:url('../assets/Build.svg');
 }
 .nav-item[data-nav="validate"] .nav-icon {
   mask-image:url('../assets/Validate.svg'); -webkit-mask-image:url('../assets/Validate.svg');
@@ -2989,17 +2989,26 @@ body:not(.subnav-visible) .nav {
 /* Anchored to <body> because the table shell clips overflow */
 .topic-popover {
   position:fixed; top:0; left:0; z-index:1000;
-  max-width:340px; padding:8px 12px; box-sizing:border-box;
+  width:280px; padding:12px 14px; box-sizing:border-box;
   background:var(--bg-default); border:1px solid var(--border-subtle);
   border-radius:var(--radius-lg); box-shadow:0 6px 16px rgba(0,0,0,0.12);
-  font-size:12px; line-height:16px; letter-spacing:-0.0004px;
-  color:var(--fg-subtle); white-space:nowrap;
+  font-size:12px; line-height:18px; letter-spacing:-0.0004px;
+  color:var(--fg-subtle);
   opacity:0; visibility:hidden; pointer-events:none;
   transition:opacity var(--ease-interactive);
 }
-.topic-popover.is-visible { opacity:1; visibility:visible; }
-.topic-popover__sep { margin:0 6px; color:var(--fg-placeholder); }
+.topic-popover.is-visible { opacity:1; visibility:visible; pointer-events:auto; }
+.topic-popover__path { margin:0; }
+.topic-popover__sep { margin:0 5px; color:var(--fg-placeholder); }
 .topic-popover__leaf { font-weight:600; color:var(--fg-default); }
+.topic-popover__cta {
+  margin-top:10px; padding-top:10px;
+  border-top:1px solid var(--border-subtle);
+}
+.topic-popover__cta .link-text {
+  font-size:12px; line-height:16px;
+  background:none; border:none; padding:0; font-family:var(--font);
+}
 .proc-cell-actions {
   display:flex; align-items:center; justify-content:center;
   padding:12px 8px;
@@ -9469,10 +9478,10 @@ const NAV = {
   analyse: { label: 'Optimize', groups: [
     { label: null, pages: [
       { id: 'agentbuilder-overview',      label: 'Agent overview' },
+      { id: 'monitor-automation',         label: 'Automation opportunities' },
     ]},
     { label: 'Analyze', pages: [
       { id: 'monitor-overview',      label: 'Performance' },
-      { id: 'monitor-automation',    label: 'Automation opportunities' },
       { id: 'monitor-topics',        label: 'Topics' },
     ]},
     { label: 'Monitor', pages: [
@@ -9883,41 +9892,66 @@ function showViewTab(group, name) {
 /* Topic grouping popover — shows the full hierarchy for a topic on hover/focus */
 (function () {
   var popover = null;
+  var pathEl = null;
+  var activeTrigger = null;
+  var hideTimer = null;
 
   function build() {
     if (popover) return popover;
     popover = document.createElement('div');
     popover.className = 'topic-popover';
     popover.id = 'topicPathPopover';
-    popover.setAttribute('role', 'tooltip');
+
+    pathEl = document.createElement('p');
+    pathEl.className = 'topic-popover__path';
+    popover.appendChild(pathEl);
+
+    var cta = document.createElement('div');
+    cta.className = 'topic-popover__cta';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'link-text';
+    btn.textContent = 'View topic';
+    btn.addEventListener('click', function () {
+      hide();
+      showPage('monitor-topics');
+    });
+    cta.appendChild(btn);
+    popover.appendChild(cta);
+
+    popover.addEventListener('mouseenter', cancelHide);
+    popover.addEventListener('mouseleave', scheduleHide);
     document.body.appendChild(popover);
     return popover;
   }
 
   function render(path) {
-    var el = build();
-    el.textContent = '';
+    build();
+    pathEl.textContent = '';
     var parts = path.split('/').map(function (p) { return p.trim(); }).filter(Boolean);
     parts.forEach(function (part, i) {
       if (i > 0) {
         var sep = document.createElement('span');
         sep.className = 'topic-popover__sep';
         sep.textContent = '/';
-        el.appendChild(sep);
+        pathEl.appendChild(sep);
       }
       var seg = document.createElement('span');
       if (i === parts.length - 1) seg.className = 'topic-popover__leaf';
       seg.textContent = part;
-      el.appendChild(seg);
+      pathEl.appendChild(seg);
     });
-    return el;
+    return popover;
   }
 
   function show(target) {
     var path = target.getAttribute('data-topic-path');
     if (!path) return;
+    cancelHide();
     var el = render(path);
     el.classList.add('is-visible');
+    if (activeTrigger && activeTrigger !== target) activeTrigger.removeAttribute('aria-describedby');
+    activeTrigger = target;
     target.setAttribute('aria-describedby', el.id);
 
     var anchor = target.getBoundingClientRect();
@@ -9933,9 +9967,25 @@ function showViewTab(group, name) {
     el.style.top = Math.round(top) + 'px';
   }
 
-  function hide(target) {
+  function hide() {
+    cancelHide();
     if (popover) popover.classList.remove('is-visible');
-    if (target) target.removeAttribute('aria-describedby');
+    if (activeTrigger) {
+      activeTrigger.removeAttribute('aria-describedby');
+      activeTrigger = null;
+    }
+  }
+
+  function scheduleHide() {
+    cancelHide();
+    hideTimer = setTimeout(hide, 160);
+  }
+
+  function cancelHide() {
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
   }
 
   ['mouseover', 'focusin'].forEach(function (evt) {
@@ -9947,10 +9997,10 @@ function showViewTab(group, name) {
   ['mouseout', 'focusout'].forEach(function (evt) {
     document.addEventListener(evt, function (e) {
       var t = e.target.closest ? e.target.closest('[data-topic-path]') : null;
-      if (t) hide(t);
+      if (t && !(e.relatedTarget && popover && popover.contains(e.relatedTarget))) scheduleHide();
     });
   });
-  window.addEventListener('scroll', function () { hide(); }, true);
+  window.addEventListener('scroll', hide, true);
 })();
 
 function selectTovCard(card) {
