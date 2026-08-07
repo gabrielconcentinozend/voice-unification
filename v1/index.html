@@ -3411,6 +3411,88 @@ body:not(.subnav-visible) .nav {
 .proc-detail-field textarea:focus {
   outline:none; border-color:var(--fg-primary);
 }
+.proc-detail-field-hint {
+  font-size:12px; line-height:16px; color:var(--fg-subtle);
+  margin:-4px 0 0;
+}
+.proc-segment-ms { position:relative; }
+.proc-segment-ms__wrap { position:relative; }
+.proc-segment-ms__trigger {
+  display:flex; align-items:center; gap:8px; width:100%;
+  min-height:40px; padding:6px 12px 6px 8px;
+  border:1px solid var(--border-default); border-radius:12px;
+  background:var(--bg-default); cursor:pointer; text-align:left;
+  font-family:inherit;
+}
+.proc-segment-ms__trigger:hover { border-color:var(--border-subtle); }
+.proc-segment-ms.open .proc-segment-ms__trigger {
+  border-color:#1f73b7;
+  box-shadow:0 0 0 3px rgba(31,115,183,0.2);
+}
+.proc-segment-ms__chips {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px; flex:1; min-width:0;
+}
+.proc-segment-ms__chip {
+  display:inline-flex; align-items:center; gap:4px;
+  height:20px; padding:0 8px; border-radius:4px;
+  background:#e9ebed; font-size:12px; line-height:16px;
+  color:var(--fg-default); max-width:100%;
+}
+.proc-segment-ms__chip-label {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.proc-segment-ms__chip-remove {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:16px; padding:0; border:none; background:none;
+  border-radius:4px; cursor:pointer; color:var(--fg-subtle); flex-shrink:0;
+}
+.proc-segment-ms__chip-remove:hover { background:rgba(0,0,0,0.06); color:var(--fg-default); }
+.proc-segment-ms__chip-remove svg { width:10px; height:10px; }
+.proc-segment-ms__chevron {
+  width:16px; height:16px; flex-shrink:0; color:var(--fg-subtle);
+  transition:transform 0.2s;
+}
+.proc-segment-ms.open .proc-segment-ms__chevron { transform:rotate(180deg); }
+.proc-segment-ms__menu {
+  position:absolute; top:calc(100% + 4px); left:0; right:0;
+  background:var(--bg-default); border:1px solid var(--border-subtle);
+  border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.12);
+  z-index:50; overflow:hidden;
+}
+.proc-segment-ms__list {
+  max-height:240px; overflow-y:auto; padding:4px;
+}
+.proc-segment-ms__option {
+  display:flex; align-items:flex-start; gap:8px; width:100%;
+  padding:8px 12px; border:none; border-radius:8px;
+  background:none; cursor:pointer; text-align:left; font-family:inherit;
+}
+.proc-segment-ms__option:hover { background:var(--bg-subtle); }
+.proc-segment-ms__option-check {
+  width:16px; height:20px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--fg-primary); visibility:hidden;
+}
+.proc-segment-ms__option.is-selected .proc-segment-ms__option-check { visibility:visible; }
+.proc-segment-ms__option-text {
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+}
+.proc-segment-ms__option-name {
+  font-size:14px; line-height:20px; font-weight:600; color:var(--fg-default);
+}
+.proc-segment-ms__option-desc {
+  font-size:12px; line-height:16px; color:var(--fg-subtle);
+}
+.proc-segment-ms__footer {
+  border-top:1px solid var(--border-subtle); padding:8px 12px;
+}
+.proc-segment-ms__create {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:0; border:none; background:none; cursor:pointer;
+  font-size:14px; line-height:20px; color:var(--fg-primary);
+  font-family:inherit;
+}
+.proc-segment-ms__create:hover { text-decoration:underline; }
 .proc-detail-actions-title {
   font-size:14px; line-height:20px; color:var(--fg-default);
   margin:0 0 8px;
@@ -7730,67 +7812,67 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
     <div class="proc-table-body-card" role="rowgroup">
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('about-chewbarka')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">About chewbarka</div><div class="proc-topic-sub">General information on the business</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">15%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('about-chewbarka'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions" onclick="event.stopPropagation()"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('ubers-philosophy')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Uber's philosophy</div><div class="proc-topic-sub">General information on the business</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">43%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('ubers-philosophy'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('refunds')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Refunds</div><div class="proc-topic-sub">Refund requests for orders made less than 28 days since purchase.</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">33%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('refunds'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('knowledge-reply')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Knowledge reply</div><div class="proc-topic-sub">How the AI agent responds when it finds a knowledge based answer</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('knowledge-reply'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('subscription-cancellation')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Subscription cancellation</div><div class="proc-topic-sub">How the AI agent responds when customer messages fall below the language detection threshold.</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">65%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('subscription-cancellation'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('more-information-needed')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">More information needed</div><div class="proc-topic-sub">How the AI agent responds when a generative reply can&#8217;t be provided and no other topic is recognized.</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">23%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('more-information-needed'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('dog-food-selector')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Dog food selector</div><div class="proc-topic-sub">Helping customers pick the right dog food for their pooch.</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('dog-food-selector'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('allergies')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Allergies</div><div class="proc-topic-sub">Helping customers pick the right dog food for their pooch.</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('allergies'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
+      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('collect-feedback')">
         <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Collect feedback</div><div class="proc-topic-sub">The AI agent will collect feedback from the customer.</div></div>
         <div class="proc-cell-plain" role="cell">None</div>
         <div class="proc-cell-plain" role="cell">32%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
+        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('collect-feedback'); return false;">View</button></div>
         <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
       </div>
     </div>
@@ -7806,7 +7888,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         Back
       </button>
       <div class="proc-detail-titles">
-        <h1 class="proc-detail-title">About Uber procedure</h1>
+        <h1 class="proc-detail-title" id="procDetailTitle">About Uber procedure</h1>
         <p class="proc-detail-subtitle">Uber agent</p>
       </div>
     </div>
@@ -7816,16 +7898,34 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <aside class="proc-detail-sidebar">
       <h2 class="proc-detail-sidebar-title">Procedure details</h2>
       <div class="proc-detail-field">
-        <label>Name</label>
-        <input type="text" value="About chewbarka" readonly />
+        <label for="procDetailName">Name</label>
+        <input type="text" id="procDetailName" value="About chewbarka" readonly />
       </div>
       <div class="proc-detail-field">
-        <label>Category</label>
-        <input type="text" value="General" readonly />
+        <label for="procDetailCategory">Category</label>
+        <input type="text" id="procDetailCategory" value="General" readonly />
       </div>
       <div class="proc-detail-field">
-        <label>When it's used</label>
-        <textarea readonly>When a customer makes a general inquiry or they want to know regulatory information</textarea>
+        <label for="procDetailWhenUsed">When it's used</label>
+        <textarea id="procDetailWhenUsed" readonly>When a customer makes a general inquiry or they want to know regulatory information</textarea>
+      </div>
+      <div class="proc-detail-field">
+        <label id="procSegmentMsLabel">Segments</label>
+        <p class="proc-detail-field-hint">Target specific customer groups (like language or plan) to tailor replies.</p>
+        <div class="proc-segment-ms" id="procSegmentMs">
+          <div class="proc-segment-ms__wrap">
+            <button type="button" class="proc-segment-ms__trigger" id="procSegmentMsTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="procSegmentMsLabel">
+              <div class="proc-segment-ms__chips" id="procSegmentMsChips"></div>
+              <svg class="proc-segment-ms__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6"/></svg>
+            </button>
+            <div class="proc-segment-ms__menu" id="procSegmentMsMenu" role="listbox" aria-labelledby="procSegmentMsLabel" hidden>
+              <div class="proc-segment-ms__list" id="procSegmentMsList"></div>
+              <div class="proc-segment-ms__footer">
+                <button type="button" class="proc-segment-ms__create" onclick="event.stopPropagation(); closeProcedureSegmentMenu(); openCreateSegmentModal();">+ Create segment</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div>
         <p class="proc-detail-actions-title">Actions used</p>
@@ -10487,6 +10587,7 @@ function showPage(id) {
   }
   if (id === 'procedure-detail') {
     closeSubnav();
+    initProcedureSegmentPicker();
   } else {
     const navKey = PAGE_NAV[id];
     if (navKey && navKey !== 'home') {
@@ -11429,6 +11530,243 @@ function escapeSegmentHtml(value) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+/* ─── Procedure detail — demo data + segment multiselect ─ */
+const PROCEDURE_SEGMENT_EVERYONE = { id: 'everyone', name: 'Everyone' };
+
+const PROCEDURES_DEMO_BY_ID = {
+  'about-chewbarka': {
+    id: 'about-chewbarka',
+    name: 'About chewbarka',
+    category: 'General',
+    whenUsed: 'General information on the business',
+    segmentIds: ['everyone'],
+  },
+  'ubers-philosophy': {
+    id: 'ubers-philosophy',
+    name: "Uber's philosophy",
+    category: 'General',
+    whenUsed: 'General information on the business',
+    segmentIds: ['everyone'],
+  },
+  'refunds': {
+    id: 'refunds',
+    name: 'Refunds',
+    category: 'Orders',
+    whenUsed: 'Refund requests for orders made less than 28 days since purchase.',
+    segmentIds: ['signed-in-us-riders', 'california-residents'],
+  },
+  'knowledge-reply': {
+    id: 'knowledge-reply',
+    name: 'Knowledge reply',
+    category: 'General',
+    whenUsed: 'How the AI agent responds when it finds a knowledge based answer',
+    segmentIds: ['everyone'],
+  },
+  'subscription-cancellation': {
+    id: 'subscription-cancellation',
+    name: 'Subscription cancellation',
+    category: 'Account',
+    whenUsed: 'How the AI agent responds when customer messages fall below the language detection threshold.',
+    segmentIds: ['uber-eats-customers', 'guest-riders'],
+  },
+  'more-information-needed': {
+    id: 'more-information-needed',
+    name: 'More information needed',
+    category: 'General',
+    whenUsed: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
+    segmentIds: ['everyone'],
+  },
+  'dog-food-selector': {
+    id: 'dog-food-selector',
+    name: 'Dog food selector',
+    category: 'Product',
+    whenUsed: 'Helping customers pick the right dog food for their pooch.',
+    segmentIds: ['everyone'],
+  },
+  'allergies': {
+    id: 'allergies',
+    name: 'Allergies',
+    category: 'Product',
+    whenUsed: 'Helping customers pick the right dog food for their pooch.',
+    segmentIds: ['latam-spanish-speakers'],
+  },
+  'collect-feedback': {
+    id: 'collect-feedback',
+    name: 'Collect feedback',
+    category: 'General',
+    whenUsed: 'The AI agent will collect feedback from the customer.',
+    segmentIds: ['everyone'],
+  },
+};
+
+let currentProcedureId = 'about-chewbarka';
+let procedureSegmentPickerInitialized = false;
+
+function getProcedureSegmentIds() {
+  const proc = PROCEDURES_DEMO_BY_ID[currentProcedureId];
+  return proc ? proc.segmentIds.slice() : ['everyone'];
+}
+
+function setProcedureSegmentIds(ids) {
+  const proc = PROCEDURES_DEMO_BY_ID[currentProcedureId];
+  if (!proc) return;
+  proc.segmentIds = ids.length ? ids.slice() : ['everyone'];
+}
+
+function normalizeProcedureSegmentIds(ids) {
+  const specific = ids.filter(function(id) { return id !== 'everyone'; });
+  return specific.length ? specific : ['everyone'];
+}
+
+function getProcedureSegmentRow(segmentId) {
+  if (segmentId === 'everyone') return PROCEDURE_SEGMENT_EVERYONE;
+  return SEGMENTS_DEMO_ROWS.find(function(row) { return row.id === segmentId; }) || null;
+}
+
+function initProcedureSegmentPicker() {
+  if (procedureSegmentPickerInitialized) return;
+  const root = document.getElementById('procSegmentMs');
+  const trigger = document.getElementById('procSegmentMsTrigger');
+  if (!root || !trigger) return;
+
+  trigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    toggleProcedureSegmentMenu();
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#procSegmentMs')) {
+      closeProcedureSegmentMenu();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    closeProcedureSegmentMenu();
+  });
+
+  procedureSegmentPickerInitialized = true;
+  renderProcedureSegmentMenu();
+  renderProcedureSegmentChips();
+}
+
+function openProcedureDetail(procedureId) {
+  const proc = PROCEDURES_DEMO_BY_ID[procedureId];
+  if (!proc) return;
+  currentProcedureId = procedureId;
+  loadProcedureDetailSidebar(proc);
+  initProcedureSegmentPicker();
+  renderProcedureSegmentMenu();
+  renderProcedureSegmentChips();
+  closeProcedureSegmentMenu();
+  showPage('procedure-detail');
+}
+
+function loadProcedureDetailSidebar(proc) {
+  const titleEl = document.getElementById('procDetailTitle');
+  const nameEl = document.getElementById('procDetailName');
+  const categoryEl = document.getElementById('procDetailCategory');
+  const whenUsedEl = document.getElementById('procDetailWhenUsed');
+  if (titleEl) titleEl.textContent = proc.name;
+  if (nameEl) nameEl.value = proc.name;
+  if (categoryEl) categoryEl.value = proc.category;
+  if (whenUsedEl) whenUsedEl.value = proc.whenUsed;
+}
+
+function toggleProcedureSegmentMenu() {
+  const root = document.getElementById('procSegmentMs');
+  if (!root) return;
+  if (root.classList.contains('open')) {
+    closeProcedureSegmentMenu();
+  } else {
+    openProcedureSegmentMenu();
+  }
+}
+
+function openProcedureSegmentMenu() {
+  const root = document.getElementById('procSegmentMs');
+  const menu = document.getElementById('procSegmentMsMenu');
+  const trigger = document.getElementById('procSegmentMsTrigger');
+  if (!root || !menu || !trigger) return;
+  root.classList.add('open');
+  menu.hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
+}
+
+function closeProcedureSegmentMenu() {
+  const root = document.getElementById('procSegmentMs');
+  const menu = document.getElementById('procSegmentMsMenu');
+  const trigger = document.getElementById('procSegmentMsTrigger');
+  if (!root || !menu || !trigger) return;
+  root.classList.remove('open');
+  menu.hidden = true;
+  trigger.setAttribute('aria-expanded', 'false');
+}
+
+function renderProcedureSegmentChips() {
+  const container = document.getElementById('procSegmentMsChips');
+  if (!container) return;
+  const ids = normalizeProcedureSegmentIds(getProcedureSegmentIds());
+  container.innerHTML = ids.map(function(segmentId) {
+    const row = getProcedureSegmentRow(segmentId);
+    const label = row ? row.name : segmentId;
+    const safeLabel = escapeSegmentHtml(label);
+    if (segmentId === 'everyone') {
+      return '<span class="proc-segment-ms__chip"><span class="proc-segment-ms__chip-label">' + safeLabel + '</span></span>';
+    }
+    return ''
+      + '<span class="proc-segment-ms__chip">'
+      + '<span class="proc-segment-ms__chip-label">' + safeLabel + '</span>'
+      + '<button type="button" class="proc-segment-ms__chip-remove" aria-label="Remove ' + safeLabel + '" onclick="event.stopPropagation(); removeProcedureSegmentChip(\'' + segmentId + '\')">'
+      + '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>'
+      + '</button>'
+      + '</span>';
+  }).join('');
+}
+
+function renderProcedureSegmentMenu() {
+  const list = document.getElementById('procSegmentMsList');
+  if (!list) return;
+  const selected = normalizeProcedureSegmentIds(getProcedureSegmentIds());
+  const checkIcon = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6 11 13 4"/></svg>';
+  list.innerHTML = SEGMENTS_DEMO_ROWS.map(function(row) {
+    const isSelected = selected.indexOf(row.id) >= 0;
+    const safeName = escapeSegmentHtml(row.name);
+    const safeDesc = escapeSegmentHtml(row.description);
+    return ''
+      + '<button type="button" class="proc-segment-ms__option' + (isSelected ? ' is-selected' : '') + '" role="option" aria-selected="' + isSelected + '" onclick="event.stopPropagation(); toggleProcedureSegment(\'' + row.id + '\')">'
+      + '<span class="proc-segment-ms__option-check" aria-hidden="true">' + checkIcon + '</span>'
+      + '<span class="proc-segment-ms__option-text">'
+      + '<span class="proc-segment-ms__option-name">' + safeName + '</span>'
+      + '<span class="proc-segment-ms__option-desc">' + safeDesc + '</span>'
+      + '</span>'
+      + '</button>';
+  }).join('');
+}
+
+function toggleProcedureSegment(segmentId) {
+  let ids = getProcedureSegmentIds().filter(function(id) { return id !== 'everyone'; });
+  const index = ids.indexOf(segmentId);
+  if (index >= 0) {
+    ids.splice(index, 1);
+  } else {
+    ids.push(segmentId);
+  }
+  ids = normalizeProcedureSegmentIds(ids);
+  setProcedureSegmentIds(ids);
+  renderProcedureSegmentChips();
+  renderProcedureSegmentMenu();
+}
+
+function removeProcedureSegmentChip(segmentId) {
+  if (segmentId === 'everyone') return;
+  let ids = getProcedureSegmentIds().filter(function(id) { return id !== segmentId && id !== 'everyone'; });
+  ids = normalizeProcedureSegmentIds(ids);
+  setProcedureSegmentIds(ids);
+  renderProcedureSegmentChips();
+  renderProcedureSegmentMenu();
 }
 
 function renderSegmentsInventory() {
