@@ -3258,8 +3258,22 @@ body:not(.subnav-visible) .nav {
 }
 .proc-table-grid {
   display:grid;
-  grid-template-columns:minmax(0, 1fr) 151px 212px 80px 48px;
+  grid-template-columns:minmax(0, 1fr) 151px 120px minmax(140px, 1fr) 80px 48px;
   align-items:center;
+}
+.proc-cell-segments {
+  padding:12px;
+  min-width:0;
+}
+.proc-table-segments {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+}
+.proc-table-segment-tag {
+  display:inline-flex; align-items:center;
+  height:20px; padding:0 8px; border-radius:4px;
+  background:#e9ebed; font-size:12px; line-height:16px;
+  color:var(--fg-default); white-space:nowrap; max-width:100%;
+  overflow:hidden; text-overflow:ellipsis;
 }
 .proc-cell-view {
   padding:12px 8px;
@@ -7807,75 +7821,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <div class="proc-th" role="columnheader">Topic</div>
         <div class="proc-th" role="columnheader">Conflicts</div>
         <div class="proc-th" role="columnheader">Total AR %</div>
+        <div class="proc-th" role="columnheader">Segments</div>
         <div class="proc-th" role="columnheader"><span class="visually-hidden">View</span></div>
         <div class="proc-th" role="columnheader"><span class="visually-hidden">Actions</span></div>
       </div>
     </div>
-    <div class="proc-table-body-card" role="rowgroup">
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('about-chewbarka')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">About chewbarka</div><div class="proc-topic-sub">General information on the business</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">15%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('about-chewbarka'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions" onclick="event.stopPropagation()"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('ubers-philosophy')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Uber's philosophy</div><div class="proc-topic-sub">General information on the business</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">43%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('ubers-philosophy'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('refunds')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Refunds</div><div class="proc-topic-sub">Refund requests for orders made less than 28 days since purchase.</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">33%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('refunds'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('knowledge-reply')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Knowledge reply</div><div class="proc-topic-sub">How the AI agent responds when it finds a knowledge based answer</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('knowledge-reply'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('subscription-cancellation')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Subscription cancellation</div><div class="proc-topic-sub">How the AI agent responds when customer messages fall below the language detection threshold.</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">65%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('subscription-cancellation'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('more-information-needed')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">More information needed</div><div class="proc-topic-sub">How the AI agent responds when a generative reply can&#8217;t be provided and no other topic is recognized.</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">23%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('more-information-needed'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('dog-food-selector')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Dog food selector</div><div class="proc-topic-sub">Helping customers pick the right dog food for their pooch.</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('dog-food-selector'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('allergies')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Allergies</div><div class="proc-topic-sub">Helping customers pick the right dog food for their pooch.</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('allergies'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail('collect-feedback')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Collect feedback</div><div class="proc-topic-sub">The AI agent will collect feedback from the customer.</div></div>
-        <div class="proc-cell-plain" role="cell">None</div>
-        <div class="proc-cell-plain" role="cell">32%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail('collect-feedback'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-    </div>
+    <div class="proc-table-body-card" id="proceduresTableBody" role="rowgroup"></div>
   </div>
 </section>
 </div>
@@ -7911,7 +7862,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
       <div class="proc-detail-field">
         <label id="procSegmentMsLabel">Segments</label>
-        <p class="proc-detail-field-hint">Target specific customer groups (like language or plan) to tailor replies.</p>
+        <p class="proc-detail-field-hint">Target specific customer groups (like language, plan, or brand) to tailor replies.</p>
         <div class="proc-segment-ms" id="procSegmentMs">
           <div class="proc-segment-ms__wrap">
             <button type="button" class="proc-segment-ms__trigger" id="procSegmentMsTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="procSegmentMsLabel">
@@ -10539,6 +10490,7 @@ document.addEventListener('DOMContentLoaded', function() {
   initCreateSegmentModal();
   initSegmentDrawer();
   initSegmentDeleteModal();
+  initProceduresInventory();
   document.querySelectorAll('.ao-period-toggle').forEach(toggle => {
     toggle.addEventListener('click', function(e) {
       const btn = e.target.closest('.ao-period-toggle__item');
@@ -11535,68 +11487,107 @@ function escapeSegmentHtml(value) {
 /* ─── Procedure detail — demo data + segment multiselect ─ */
 const PROCEDURE_SEGMENT_EVERYONE = { id: 'everyone', name: 'Everyone' };
 
+const PROCEDURES_TABLE_ORDER = [
+  'about-chewbarka',
+  'ubers-philosophy',
+  'refunds',
+  'knowledge-reply',
+  'subscription-cancellation',
+  'more-information-needed',
+  'dog-food-selector',
+  'allergies',
+  'collect-feedback',
+];
+
 const PROCEDURES_DEMO_BY_ID = {
   'about-chewbarka': {
     id: 'about-chewbarka',
     name: 'About chewbarka',
+    subtitle: 'General information on the business',
     category: 'General',
     whenUsed: 'General information on the business',
+    conflicts: 'None',
+    arPercent: '15%',
     segmentIds: ['everyone'],
   },
   'ubers-philosophy': {
     id: 'ubers-philosophy',
     name: "Uber's philosophy",
+    subtitle: 'General information on the business',
     category: 'General',
     whenUsed: 'General information on the business',
+    conflicts: 'None',
+    arPercent: '43%',
     segmentIds: ['everyone'],
   },
   'refunds': {
     id: 'refunds',
     name: 'Refunds',
+    subtitle: 'Refund requests for orders made less than 28 days since purchase.',
     category: 'Orders',
     whenUsed: 'Refund requests for orders made less than 28 days since purchase.',
+    conflicts: 'None',
+    arPercent: '33%',
     segmentIds: ['signed-in-us-riders', 'california-residents'],
   },
   'knowledge-reply': {
     id: 'knowledge-reply',
     name: 'Knowledge reply',
+    subtitle: 'How the AI agent responds when it finds a knowledge based answer',
     category: 'General',
     whenUsed: 'How the AI agent responds when it finds a knowledge based answer',
+    conflicts: 'None',
+    arPercent: '12%',
     segmentIds: ['everyone'],
   },
   'subscription-cancellation': {
     id: 'subscription-cancellation',
     name: 'Subscription cancellation',
+    subtitle: 'How the AI agent responds when customer messages fall below the language detection threshold.',
     category: 'Account',
     whenUsed: 'How the AI agent responds when customer messages fall below the language detection threshold.',
+    conflicts: 'None',
+    arPercent: '65%',
     segmentIds: ['uber-eats-customers', 'guest-riders'],
   },
   'more-information-needed': {
     id: 'more-information-needed',
     name: 'More information needed',
+    subtitle: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
     category: 'General',
     whenUsed: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
+    conflicts: 'None',
+    arPercent: '23%',
     segmentIds: ['everyone'],
   },
   'dog-food-selector': {
     id: 'dog-food-selector',
     name: 'Dog food selector',
+    subtitle: 'Helping customers pick the right dog food for their pooch.',
     category: 'Product',
     whenUsed: 'Helping customers pick the right dog food for their pooch.',
+    conflicts: 'None',
+    arPercent: '12%',
     segmentIds: ['everyone'],
   },
   'allergies': {
     id: 'allergies',
     name: 'Allergies',
+    subtitle: 'Helping customers pick the right dog food for their pooch.',
     category: 'Product',
     whenUsed: 'Helping customers pick the right dog food for their pooch.',
+    conflicts: 'None',
+    arPercent: '12%',
     segmentIds: ['latam-spanish-speakers'],
   },
   'collect-feedback': {
     id: 'collect-feedback',
     name: 'Collect feedback',
+    subtitle: 'The AI agent will collect feedback from the customer.',
     category: 'General',
     whenUsed: 'The AI agent will collect feedback from the customer.',
+    conflicts: 'None',
+    arPercent: '32%',
     segmentIds: ['everyone'],
   },
 };
@@ -11613,6 +11604,45 @@ function setProcedureSegmentIds(ids) {
   const proc = PROCEDURES_DEMO_BY_ID[currentProcedureId];
   if (!proc) return;
   proc.segmentIds = ids.length ? ids.slice() : ['everyone'];
+  renderProceduresInventory();
+}
+
+function renderProcedureSegmentTagsHtml(segmentIds) {
+  const ids = normalizeProcedureSegmentIds(segmentIds);
+  const tags = ids.map(function(segmentId) {
+    const row = getProcedureSegmentRow(segmentId);
+    const label = row ? row.name : segmentId;
+    return '<span class="proc-table-segment-tag">' + escapeSegmentHtml(label) + '</span>';
+  });
+  return '<div class="proc-table-segments">' + tags.join('') + '</div>';
+}
+
+function renderProceduresInventory() {
+  const body = document.getElementById('proceduresTableBody');
+  if (!body) return;
+  const moreIcon = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>';
+  body.innerHTML = PROCEDURES_TABLE_ORDER.map(function(procedureId) {
+    const proc = PROCEDURES_DEMO_BY_ID[procedureId];
+    if (!proc) return '';
+    const safeId = escapeSegmentHtml(procedureId);
+    const safeName = escapeSegmentHtml(proc.name);
+    const safeSubtitle = escapeSegmentHtml(proc.subtitle || proc.whenUsed || '');
+    const safeConflicts = escapeSegmentHtml(proc.conflicts || 'None');
+    const safeAr = escapeSegmentHtml(proc.arPercent || '—');
+    return ''
+      + '<div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail(\'' + procedureId + '\')">'
+      + '<div class="proc-cell-topic" role="cell"><div class="proc-topic-title">' + safeName + '</div><div class="proc-topic-sub">' + safeSubtitle + '</div></div>'
+      + '<div class="proc-cell-plain" role="cell">' + safeConflicts + '</div>'
+      + '<div class="proc-cell-plain" role="cell">' + safeAr + '</div>'
+      + '<div class="proc-cell-segments" role="cell">' + renderProcedureSegmentTagsHtml(proc.segmentIds) + '</div>'
+      + '<div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail(\'' + procedureId + '\'); return false;">View</button></div>'
+      + '<div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions" onclick="event.stopPropagation()">' + moreIcon + '</button></div>'
+      + '</div>';
+  }).join('');
+}
+
+function initProceduresInventory() {
+  renderProceduresInventory();
 }
 
 function normalizeProcedureSegmentIds(ids) {
