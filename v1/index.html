@@ -2760,6 +2760,22 @@ body:not(.subnav-visible) .nav {
 #segmentModalBackdrop .seg-condition-and {
   margin:8px 0; font-size:12px; line-height:16px; color:var(--fg-subtle); font-weight:600;
 }
+#segmentModalBackdrop .seg-condition-draggable {
+  display:flex; align-items:flex-start; gap:8px; width:100%;
+}
+#segmentModalBackdrop .seg-condition-draggable.is-dragging { opacity:0.45; }
+#segmentModalBackdrop .seg-condition-draggable.is-drag-over {
+  outline:2px solid var(--blue-600); outline-offset:2px; border-radius:8px;
+}
+#segmentModalBackdrop .seg-condition-grip {
+  flex-shrink:0; width:24px; height:32px; margin-top:22px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; border-radius:var(--radius-btn);
+  color:var(--fg-subtle); cursor:grab;
+}
+#segmentModalBackdrop .seg-condition-grip:hover { background:var(--opacity-neutral-200); color:var(--fg-default); }
+#segmentModalBackdrop .seg-condition-grip:active { cursor:grabbing; }
+#segmentModalBackdrop .seg-condition-row-wrap { flex:1; min-width:0; }
 #segmentModalBackdrop .seg-condition-row {
   display:grid; grid-template-columns:minmax(140px,1.2fr) minmax(120px,0.9fr) minmax(160px,1.4fr) 32px;
   gap:8px; align-items:start;
@@ -2778,6 +2794,26 @@ body:not(.subnav-visible) .nav {
   display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;
 }
 #segmentModalBackdrop .seg-condition-value[hidden] { display:none !important; }
+#segmentModalBackdrop .seg-condition-group {
+  flex:1; min-width:0; display:flex; flex-direction:column; gap:12px;
+  padding:16px; border:1px solid var(--border-subtle); border-radius:12px;
+  background:var(--bg-subtle);
+}
+#segmentModalBackdrop .seg-condition-group__header {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
+}
+#segmentModalBackdrop .seg-condition-group__header .seg-logic-field {
+  flex:1; min-width:0; max-width:none; margin-bottom:0;
+}
+#segmentModalBackdrop .seg-condition-group__remove {
+  flex-shrink:0; width:32px; height:32px; margin-top:0;
+  display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; border-radius:var(--radius-btn);
+  color:var(--fg-subtle); cursor:pointer;
+}
+#segmentModalBackdrop .seg-condition-group__remove:hover { background:var(--opacity-neutral-200); }
+#segmentModalBackdrop .seg-condition-group__body { display:flex; flex-direction:column; gap:0; }
+#segmentModalBackdrop .seg-condition-group__actions { margin-top:4px; }
 
 /* Segment detail drawer — WideDrawer ~530px (parameter-management SegmentDrawer) */
 #segmentDrawerBackdrop[hidden] { display:none !important; }
@@ -9656,7 +9692,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
         <div class="seg-condition-actions">
           <button type="button" class="btn btn-outline btn-sm" onclick="addSegmentConditionRow()">Add condition</button>
-          <button type="button" class="btn btn-basic btn-sm" disabled title="Condition groups — coming soon">Add condition group</button>
+          <button type="button" class="btn btn-basic btn-sm" onclick="addSegmentConditionGroup()">Add condition group</button>
         </div>
       </section>
     </div>
@@ -10644,9 +10680,11 @@ const SEGMENT_OPERATOR_OPTIONS = [
   'does not contain', 'does not begin with', 'does not end with', 'in', 'not in', 'is not present',
 ];
 
-let segmentModalConditions = [];
+let segmentModalNodes = [];
 let segmentModalValidated = false;
 let segmentEditingId = null;
+let segmentBuilderDragId = null;
+let segmentBuilderDragParent = null;
 let segmentDrawerSegmentId = null;
 let segmentDrawerRefSearch = '';
 let segmentDrawerFocusReferences = false;
@@ -10954,53 +10992,131 @@ function initSegmentDeleteModal() {
   });
 }
 
-function cloneSegmentModalConditions(conditions) {
-  return conditions.map(function(condition) {
+function createEmptySegmentBuilderCondition() {
+  return {
+    nodeType: 'condition',
+    id: segmentCreateClientId(),
+    variableName: '',
+    operator: 'is',
+    value: '',
+  };
+}
+
+function createEmptySegmentBuilderGroup() {
+  return {
+    nodeType: 'group',
+    id: segmentCreateClientId(),
+    logic: 'match_all',
+    children: [createEmptySegmentBuilderCondition()],
+  };
+}
+
+function cloneSegmentBuilderConditions(children) {
+  return (children || []).map(function(child) {
     return {
+      nodeType: 'condition',
       id: segmentCreateClientId(),
-      variableName: condition.variableName || '',
-      operator: condition.operator || 'is',
-      value: condition.value || '',
+      variableName: child.variableName || '',
+      operator: child.operator || 'is',
+      value: child.value || '',
     };
   });
 }
 
-function detailNodesToModalConditions(nodes) {
-  if (!nodes || !nodes.length) {
-    return [{ id: segmentCreateClientId(), variableName: '', operator: 'is', value: '' }];
-  }
-  const flat = [];
-  nodes.forEach(function(node) {
+function detailNodesToBuilderNodes(nodes) {
+  if (!nodes || !nodes.length) return [createEmptySegmentBuilderCondition()];
+  return nodes.map(function(node) {
     if (node.nodeType === 'group') {
-      (node.children || []).forEach(function(child) {
-        flat.push({
-          id: segmentCreateClientId(),
-          variableName: child.variableName || '',
-          operator: child.operator || 'is',
-          value: child.value || '',
-        });
-      });
-      return;
+      const children = cloneSegmentBuilderConditions(node.children);
+      return {
+        nodeType: 'group',
+        id: segmentCreateClientId(),
+        logic: node.logic || 'match_all',
+        children: children.length ? children : [createEmptySegmentBuilderCondition()],
+      };
     }
-    flat.push({
+    return {
+      nodeType: 'condition',
       id: segmentCreateClientId(),
       variableName: node.variableName || '',
       operator: node.operator || 'is',
       value: node.value || '',
-    });
-  });
-  return flat.length ? flat : [{ id: segmentCreateClientId(), variableName: '', operator: 'is', value: '' }];
-}
-
-function modalConditionsToDetailNodes(conditions) {
-  return conditions.map(function(condition) {
-    return {
-      nodeType: 'condition',
-      variableName: condition.variableName,
-      operator: condition.operator,
-      value: condition.value,
     };
   });
+}
+
+function builderNodesToDetailNodes(nodes) {
+  return nodes.map(function(node) {
+    if (node.nodeType === 'group') {
+      return {
+        nodeType: 'group',
+        logic: node.logic,
+        children: (node.children || []).map(function(child) {
+          return {
+            nodeType: 'condition',
+            variableName: child.variableName,
+            operator: child.operator,
+            value: child.value,
+          };
+        }),
+      };
+    }
+    return {
+      nodeType: 'condition',
+      variableName: node.variableName,
+      operator: node.operator,
+      value: node.value,
+    };
+  });
+}
+
+function findBuilderGroup(groupId) {
+  return segmentModalNodes.find(function(node) {
+    return node.nodeType === 'group' && node.id === groupId;
+  }) || null;
+}
+
+function getBuilderParentList(parentKey) {
+  if (parentKey === 'root') return segmentModalNodes;
+  const group = findBuilderGroup(parentKey);
+  return group ? group.children : null;
+}
+
+function findBuilderCondition(conditionId) {
+  for (let i = 0; i < segmentModalNodes.length; i++) {
+    const node = segmentModalNodes[i];
+    if (node.nodeType === 'condition' && node.id === conditionId) return node;
+    if (node.nodeType === 'group') {
+      const child = (node.children || []).find(function(c) { return c.id === conditionId; });
+      if (child) return child;
+    }
+  }
+  return null;
+}
+
+function collectBuilderConditions(nodes) {
+  const out = [];
+  nodes.forEach(function(node) {
+    if (node.nodeType === 'group') {
+      (node.children || []).forEach(function(child) { out.push(child); });
+      return;
+    }
+    out.push(node);
+  });
+  return out;
+}
+
+function isBuilderConditionComplete(condition) {
+  if (!condition.variableName.trim()) return false;
+  if (segmentOperatorRequiresValue(condition.operator) && !condition.value.trim()) return false;
+  return true;
+}
+
+function renderSegmentLogicOptions(selected) {
+  return Object.keys(SEGMENTS_ROOT_LOGIC_LABELS).map(function(value) {
+    const sel = value === selected ? ' selected' : '';
+    return '<option value="' + value + '"' + sel + '>' + escapeSegmentHtml(SEGMENTS_ROOT_LOGIC_LABELS[value]) + '</option>';
+  }).join('');
 }
 
 function openEditSegmentFromDrawer() {
@@ -11017,9 +11133,9 @@ function openEditSegmentModal(segmentId) {
 
   segmentEditingId = segmentId;
   segmentModalValidated = false;
-  segmentModalConditions = detail
-    ? cloneSegmentModalConditions(detailNodesToModalConditions(detail.nodes))
-    : [{ id: segmentCreateClientId(), variableName: '', operator: 'is', value: '' }];
+  segmentModalNodes = detail
+    ? detailNodesToBuilderNodes(detail.nodes)
+    : [createEmptySegmentBuilderCondition()];
 
   const nameInput = document.getElementById('segmentNameInput');
   const descriptionInput = document.getElementById('segmentDescriptionInput');
@@ -11133,12 +11249,7 @@ function initSegmentsInventory() {
 function resetCreateSegmentModal() {
   segmentEditingId = null;
   segmentModalValidated = false;
-  segmentModalConditions = [{
-    id: segmentCreateClientId(),
-    variableName: '',
-    operator: 'is',
-    value: '',
-  }];
+  segmentModalNodes = [createEmptySegmentBuilderCondition()];
 
   const nameInput = document.getElementById('segmentNameInput');
   const descriptionInput = document.getElementById('segmentDescriptionInput');
@@ -11208,46 +11319,89 @@ function renderSegmentOperatorOptions(selected) {
   }).join('');
 }
 
+function renderSegmentConditionRowHtml(condition, showRemove) {
+  const showValue = segmentOperatorRequiresValue(condition.operator);
+  const variableError = segmentModalValidated && !condition.variableName.trim();
+  const valueError = segmentModalValidated && showValue && !condition.value.trim();
+
+  return ''
+    + '<div class="seg-condition-row">'
+    + '<div><label class="form-label" for="segmentVar-' + condition.id + '">Variable</label>'
+    + '<select class="form-input form-select' + (variableError ? ' is-error' : '') + '" id="segmentVar-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'variableName\', this.value)">'
+    + renderSegmentVariableOptions(condition.variableName)
+    + '</select>'
+    + (variableError ? '<p class="seg-form-error">Select a variable.</p>' : '')
+    + '</div>'
+    + '<div><label class="form-label" for="segmentOp-' + condition.id + '">Operator</label>'
+    + '<select class="form-input form-select" id="segmentOp-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'operator\', this.value)">'
+    + renderSegmentOperatorOptions(condition.operator)
+    + '</select></div>'
+    + '<div class="seg-condition-value"' + (showValue ? '' : ' hidden') + '>'
+    + '<label class="form-label" for="segmentVal-' + condition.id + '">Value</label>'
+    + '<input type="text" class="form-input' + (valueError ? ' is-error' : '') + '" id="segmentVal-' + condition.id + '" value="' + escapeSegmentHtml(condition.value) + '" placeholder="Type a value or {{ to insert a variable" oninput="updateSegmentCondition(\'' + condition.id + '\', \'value\', this.value)" />'
+    + (valueError ? '<p class="seg-form-error">Enter a value.</p>' : '')
+    + '</div>'
+    + (showRemove
+      ? '<button type="button" class="seg-condition-remove" aria-label="Remove condition" onclick="removeSegmentConditionRow(\'' + condition.id + '\')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
+      : '<span aria-hidden="true"></span>')
+    + '</div>';
+}
+
+function renderSegmentBuilderConditionDraggable(condition, showRemove, parentKey) {
+  return ''
+    + '<div class="seg-condition-draggable" data-node-id="' + condition.id + '" data-drag-parent="' + escapeSegmentHtml(parentKey) + '">'
+    + '<button type="button" class="seg-condition-grip" draggable="true" aria-label="Reorder condition" data-drag-id="' + condition.id + '" data-drag-parent="' + escapeSegmentHtml(parentKey) + '">'
+    + '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm6-9a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0z"/></svg>'
+    + '</button>'
+    + '<div class="seg-condition-row-wrap">' + renderSegmentConditionRowHtml(condition, showRemove) + '</div>'
+    + '</div>';
+}
+
+function renderSegmentBuilderGroupHtml(group, showRemoveGroup) {
+  const showRemoveChild = (group.children || []).length > 1;
+  const childrenHtml = (group.children || []).map(function(child, index) {
+    const andConnector = index > 0 ? '<div class="seg-condition-and" aria-hidden="true">And</div>' : '';
+    return andConnector + renderSegmentBuilderConditionDraggable(child, showRemoveChild, group.id);
+  }).join('');
+
+  return ''
+    + '<div class="seg-condition-draggable" data-node-id="' + group.id + '" data-drag-parent="root">'
+    + '<button type="button" class="seg-condition-grip" draggable="true" aria-label="Reorder condition" data-drag-id="' + group.id + '" data-drag-parent="root">'
+    + '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm6-9a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0z"/></svg>'
+    + '</button>'
+    + '<div class="seg-condition-group">'
+    + '<div class="seg-condition-group__header">'
+    + '<div class="form-group seg-logic-field">'
+    + '<label class="form-label" for="segmentGroupLogic-' + group.id + '">Match conditions</label>'
+    + '<select class="form-input form-select" id="segmentGroupLogic-' + group.id + '" onchange="updateSegmentGroupLogic(\'' + group.id + '\', this.value)">'
+    + renderSegmentLogicOptions(group.logic)
+    + '</select></div>'
+    + (showRemoveGroup
+      ? '<button type="button" class="seg-condition-group__remove" aria-label="Remove condition group" onclick="removeSegmentConditionRow(\'' + group.id + '\')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
+      : '')
+    + '</div>'
+    + '<div class="seg-condition-group__body">' + childrenHtml + '</div>'
+    + '<div class="seg-condition-group__actions">'
+    + '<button type="button" class="btn btn-outline btn-sm" onclick="addSegmentGroupCondition(\'' + group.id + '\')">Add condition</button>'
+    + '</div></div></div>';
+}
+
 function renderSegmentConditionRows() {
   const container = document.getElementById('segmentConditionRows');
   if (!container) return;
 
-  container.innerHTML = segmentModalConditions.map(function(condition, index) {
-    const showRemove = segmentModalConditions.length > 1;
-    const showValue = segmentOperatorRequiresValue(condition.operator);
-    const variableError = segmentModalValidated && !condition.variableName.trim();
-    const valueError = segmentModalValidated && showValue && !condition.value.trim();
-    const andConnector = index > 0
-      ? '<div class="seg-condition-and" aria-hidden="true">And</div>'
-      : '';
-
-    return andConnector
-      + '<div class="seg-condition-block" data-condition-id="' + condition.id + '">'
-      + '<div class="seg-condition-row">'
-      + '<div><label class="form-label" for="segmentVar-' + condition.id + '">Variable</label>'
-      + '<select class="form-input form-select' + (variableError ? ' is-error' : '') + '" id="segmentVar-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'variableName\', this.value)">'
-      + renderSegmentVariableOptions(condition.variableName)
-      + '</select>'
-      + (variableError ? '<p class="seg-form-error">Select a variable.</p>' : '')
-      + '</div>'
-      + '<div><label class="form-label" for="segmentOp-' + condition.id + '">Operator</label>'
-      + '<select class="form-input form-select" id="segmentOp-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'operator\', this.value)">'
-      + renderSegmentOperatorOptions(condition.operator)
-      + '</select></div>'
-      + '<div class="seg-condition-value"' + (showValue ? '' : ' hidden') + '>'
-      + '<label class="form-label" for="segmentVal-' + condition.id + '">Value</label>'
-      + '<input type="text" class="form-input' + (valueError ? ' is-error' : '') + '" id="segmentVal-' + condition.id + '" value="' + escapeSegmentHtml(condition.value) + '" placeholder="Type a value or {{ to insert a variable" oninput="updateSegmentCondition(\'' + condition.id + '\', \'value\', this.value)" />'
-      + (valueError ? '<p class="seg-form-error">Enter a value.</p>' : '')
-      + '</div>'
-      + (showRemove
-        ? '<button type="button" class="seg-condition-remove" aria-label="Remove condition" onclick="removeSegmentConditionRow(\'' + condition.id + '\')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
-        : '<span aria-hidden="true"></span>')
-      + '</div></div>';
+  const showRemoveRoot = segmentModalNodes.length > 1;
+  container.innerHTML = segmentModalNodes.map(function(node, index) {
+    const andConnector = index > 0 ? '<div class="seg-condition-and" aria-hidden="true">And</div>' : '';
+    if (node.nodeType === 'group') {
+      return andConnector + renderSegmentBuilderGroupHtml(node, showRemoveRoot);
+    }
+    return andConnector + renderSegmentBuilderConditionDraggable(node, showRemoveRoot, 'root');
   }).join('');
 }
 
 function updateSegmentCondition(conditionId, field, value) {
-  const condition = segmentModalConditions.find(function(row) { return row.id === conditionId; });
+  const condition = findBuilderCondition(conditionId);
   if (!condition) return;
   condition[field] = value;
   if (field === 'operator' && !segmentOperatorRequiresValue(value)) {
@@ -11256,20 +11410,109 @@ function updateSegmentCondition(conditionId, field, value) {
   renderSegmentConditionRows();
 }
 
+function updateSegmentGroupLogic(groupId, logic) {
+  const group = findBuilderGroup(groupId);
+  if (group) group.logic = logic;
+}
+
 function addSegmentConditionRow() {
-  segmentModalConditions.push({
-    id: segmentCreateClientId(),
-    variableName: '',
-    operator: 'is',
-    value: '',
+  segmentModalNodes.push(createEmptySegmentBuilderCondition());
+  renderSegmentConditionRows();
+}
+
+function addSegmentConditionGroup() {
+  segmentModalNodes.push(createEmptySegmentBuilderGroup());
+  renderSegmentConditionRows();
+}
+
+function addSegmentGroupCondition(groupId) {
+  const group = findBuilderGroup(groupId);
+  if (!group) return;
+  group.children.push(createEmptySegmentBuilderCondition());
+  renderSegmentConditionRows();
+}
+
+function removeSegmentConditionRow(nodeId) {
+  const rootIndex = segmentModalNodes.findIndex(function(node) { return node.id === nodeId; });
+  if (rootIndex >= 0) {
+    const node = segmentModalNodes[rootIndex];
+    if (node.nodeType === 'group') {
+      segmentModalNodes.splice(rootIndex, 1);
+      if (segmentModalNodes.length === 0) segmentModalNodes.push(createEmptySegmentBuilderCondition());
+    } else if (segmentModalNodes.length > 1) {
+      segmentModalNodes.splice(rootIndex, 1);
+    }
+    renderSegmentConditionRows();
+    return;
+  }
+
+  segmentModalNodes.forEach(function(groupNode) {
+    if (groupNode.nodeType !== 'group') return;
+    const childIndex = groupNode.children.findIndex(function(child) { return child.id === nodeId; });
+    if (childIndex >= 0 && groupNode.children.length > 1) {
+      groupNode.children.splice(childIndex, 1);
+    }
   });
   renderSegmentConditionRows();
 }
 
-function removeSegmentConditionRow(conditionId) {
-  if (segmentModalConditions.length <= 1) return;
-  segmentModalConditions = segmentModalConditions.filter(function(row) { return row.id !== conditionId; });
+function reorderBuilderNodes(parentKey, dragId, dropId) {
+  const list = getBuilderParentList(parentKey);
+  if (!list) return;
+  const fromIndex = list.findIndex(function(node) { return node.id === dragId; });
+  const toIndex = list.findIndex(function(node) { return node.id === dropId; });
+  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+  const item = list.splice(fromIndex, 1)[0];
+  list.splice(toIndex, 0, item);
   renderSegmentConditionRows();
+}
+
+function initSegmentBuilderDrag() {
+  const container = document.getElementById('segmentConditionRows');
+  if (!container || container.dataset.segmentsDragInit === '1') return;
+  container.dataset.segmentsDragInit = '1';
+
+  container.addEventListener('dragstart', function(e) {
+    const grip = e.target.closest('.seg-condition-grip');
+    if (!grip || !container.contains(grip)) return;
+    segmentBuilderDragId = grip.dataset.dragId;
+    segmentBuilderDragParent = grip.dataset.dragParent;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', segmentBuilderDragId);
+    const draggable = grip.closest('.seg-condition-draggable');
+    if (draggable) draggable.classList.add('is-dragging');
+  });
+
+  container.addEventListener('dragover', function(e) {
+    if (!segmentBuilderDragId) return;
+    const target = e.target.closest('.seg-condition-draggable[data-node-id]');
+    if (!target || target.dataset.dragParent !== segmentBuilderDragParent) return;
+    if (target.dataset.nodeId === segmentBuilderDragId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    container.querySelectorAll('.seg-condition-draggable.is-drag-over').forEach(function(el) {
+      el.classList.remove('is-drag-over');
+    });
+    target.classList.add('is-drag-over');
+  });
+
+  container.addEventListener('drop', function(e) {
+    if (!segmentBuilderDragId) return;
+    const target = e.target.closest('.seg-condition-draggable[data-node-id]');
+    if (!target || target.dataset.dragParent !== segmentBuilderDragParent) return;
+    e.preventDefault();
+    reorderBuilderNodes(segmentBuilderDragParent, segmentBuilderDragId, target.dataset.nodeId);
+    segmentBuilderDragId = null;
+    segmentBuilderDragParent = null;
+  });
+
+  container.addEventListener('dragend', function() {
+    segmentBuilderDragId = null;
+    segmentBuilderDragParent = null;
+    container.querySelectorAll('.seg-condition-draggable.is-dragging, .seg-condition-draggable.is-drag-over').forEach(function(el) {
+      el.classList.remove('is-dragging', 'is-drag-over');
+    });
+  });
 }
 
 function validateCreateSegmentForm() {
@@ -11303,11 +11546,7 @@ function validateCreateSegmentForm() {
     valid = false;
   }
 
-  const completeConditions = segmentModalConditions.filter(function(condition) {
-    if (!condition.variableName.trim()) return false;
-    if (segmentOperatorRequiresValue(condition.operator) && !condition.value.trim()) return false;
-    return true;
-  });
+  const completeConditions = collectBuilderConditions(segmentModalNodes).filter(isBuilderConditionComplete);
 
   if (completeConditions.length === 0) {
     valid = false;
@@ -11349,7 +11588,7 @@ function submitCreateSegmentModal() {
   const name = (nameInput ? nameInput.value : '').trim();
   const description = (descriptionInput ? descriptionInput.value : '').trim();
   const rootLogic = logicSelect ? logicSelect.value : 'match_all';
-  const detailNodes = modalConditionsToDetailNodes(segmentModalConditions);
+  const detailNodes = builderNodesToDetailNodes(segmentModalNodes);
   const updatedAt = formatSegmentUpdatedAt(new Date());
 
   if (segmentEditingId) {
@@ -11380,6 +11619,7 @@ function initCreateSegmentModal() {
   const backdrop = document.getElementById('segmentModalBackdrop');
   if (!backdrop || backdrop.dataset.segmentsModalInit === '1') return;
   backdrop.dataset.segmentsModalInit = '1';
+  initSegmentBuilderDrag();
 
   backdrop.addEventListener('click', function(e) {
     if (e.target === backdrop) closeCreateSegmentModal();
