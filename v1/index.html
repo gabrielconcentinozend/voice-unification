@@ -7862,7 +7862,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
       <div class="proc-detail-field">
         <label id="procSegmentMsLabel">Segments</label>
-        <p class="proc-detail-field-hint">Target specific customer groups (like language, plan, or brand) to tailor replies.</p>
+        <p class="proc-detail-field-hint">Target specific customer groups (like language or plan) to tailor replies.</p>
         <div class="proc-segment-ms" id="procSegmentMs">
           <div class="proc-segment-ms__wrap">
             <button type="button" class="proc-segment-ms__trigger" id="procSegmentMsTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="procSegmentMsLabel">
@@ -9322,7 +9322,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="page-header-row">
       <div>
         <h1 class="page-title">Segments</h1>
-        <p class="page-desc">Target riders, drivers, and partners across Uber&rsquo;s global brands&mdash;Rides, Eats, Freight, and Fleet&mdash;with segments that tailor search rules and channel behavior. <a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
+        <p class="page-desc">Target riders, drivers, and partners by language, region, account status, and other customer attributes&mdash;so search rules, procedures, and channel behavior fit who is contacting you. <a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
       </div>
       <button type="button" class="btn btn-primary" onclick="openCreateSegmentModal()">Create segment</button>
     </div>
@@ -9714,7 +9714,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <label class="form-label" for="segmentNameInput"><span class="req" aria-hidden="true">*</span> Name</label>
           <span class="seg-form-char-count" id="segmentNameCount" aria-live="polite">0/60</span>
         </div>
-        <input type="text" class="form-input" id="segmentNameInput" maxlength="60" placeholder="For example, 'Signed-in US Uber Eats customers'" autocomplete="off" />
+        <input type="text" class="form-input" id="segmentNameInput" maxlength="60" placeholder="For example, 'Signed-in US riders'" autocomplete="off" />
         <p class="seg-form-error" id="segmentNameError" hidden></p>
       </div>
 
@@ -9723,7 +9723,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <label class="form-label" for="segmentDescriptionInput"><span class="req" aria-hidden="true">*</span> Description</label>
           <span class="seg-form-char-count" id="segmentDescriptionCount" aria-live="polite">0/300</span>
         </div>
-        <textarea class="form-input form-textarea" id="segmentDescriptionInput" maxlength="300" rows="3" placeholder="For example, 'Riders in the United States with an active Uber account who contact support about food delivery orders'"></textarea>
+        <textarea class="form-input form-textarea" id="segmentDescriptionInput" maxlength="300" rows="3" placeholder="For example, 'Riders in the United States with an active account who prefer English-language support'"></textarea>
         <p class="seg-form-error" id="segmentDescriptionError" hidden></p>
       </div>
 
@@ -10605,30 +10605,30 @@ const SEGMENTS_DEMO_ROWS = [
     updatedAt: 'Mon, Jul 07, 2025, 12:10',
   },
   {
-    id: 'uber-eats-customers',
-    name: 'Uber Eats customers',
-    description: 'Customers contacting support about food delivery orders across Uber Eats markets',
+    id: 'active-delivery-customers',
+    name: 'Active delivery customers',
+    description: 'Customers with active or recent delivery orders who need order status or refund help',
     referencesCount: 4,
     updatedAt: 'Fri, Jul 04, 2025, 16:45',
   },
   {
     id: 'driver-partners-active',
     name: 'Driver partners (active)',
-    description: 'Active supply-side partners on Uber Rides with a linked driver account',
+    description: 'Active supply-side partners with a linked driver account and recent trip activity',
     referencesCount: 5,
     updatedAt: 'Fri, Jul 04, 2025, 15:30',
   },
   {
-    id: 'restaurant-partners-eats',
-    name: 'Restaurant partners (Uber Eats)',
-    description: 'Merchants on Uber Eats asking about menus, hours, payouts, or order issues',
+    id: 'restaurant-partners',
+    name: 'Restaurant partners',
+    description: 'Merchant partners asking about menus, hours, payouts, or order issues',
     referencesCount: 3,
     updatedAt: 'Thu, Jul 03, 2025, 11:20',
   },
   {
-    id: 'uber-freight-shippers',
-    name: 'Uber Freight shippers',
-    description: 'B2B shippers using Uber Freight for loads, contracts, and logistics support',
+    id: 'b2b-logistics-shippers',
+    name: 'B2B logistics shippers',
+    description: 'Business shippers contacting support about loads, contracts, and logistics',
     referencesCount: 2,
     updatedAt: 'Thu, Jul 03, 2025, 09:55',
   },
@@ -10642,7 +10642,7 @@ const SEGMENTS_DEMO_ROWS = [
   {
     id: 'latam-spanish-speakers',
     name: 'LATAM Spanish speakers',
-    description: 'Riders in Latin America who prefer Spanish-language support across Rides and Eats',
+    description: 'Riders in Latin America who prefer Spanish-language support',
     referencesCount: 3,
     updatedAt: 'Wed, Jul 02, 2025, 13:15',
   },
@@ -10716,7 +10716,6 @@ const SEGMENTS_DETAIL_BY_ID = {
     nodes: [
       { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
       { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'US' },
-      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'rides' },
       { nodeType: 'condition', variableName: 'conversation_language', operator: 'is', value: 'en-US' },
     ],
   },
@@ -10724,35 +10723,33 @@ const SEGMENTS_DETAIL_BY_ID = {
     rootLogic: 'match_all',
     nodes: [
       { nodeType: 'condition', variableName: 'rider_id', operator: 'is not present', value: '' },
-      { nodeType: 'condition', variableName: 'product_line', operator: 'in', value: 'rides,eats' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is present', value: '' },
     ],
   },
-  'uber-eats-customers': {
+  'active-delivery-customers': {
     rootLogic: 'match_all',
     nodes: [
-      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'eats' },
       { nodeType: 'condition', variableName: 'order_status', operator: 'in', value: 'placed,preparing,delivering,delivered' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
     ],
   },
   'driver-partners-active': {
     rootLogic: 'match_all',
     nodes: [
       { nodeType: 'condition', variableName: 'driver_id', operator: 'is present', value: '' },
-      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'rides' },
       { nodeType: 'condition', variableName: 'trip_status', operator: 'in', value: 'active,completed,scheduled' },
     ],
   },
-  'restaurant-partners-eats': {
+  'restaurant-partners': {
     rootLogic: 'match_all',
     nodes: [
       { nodeType: 'condition', variableName: 'restaurant_id', operator: 'is present', value: '' },
-      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'eats' },
     ],
   },
-  'uber-freight-shippers': {
+  'b2b-logistics-shippers': {
     rootLogic: 'match_all',
     nodes: [
-      { nodeType: 'condition', variableName: 'product_line', operator: 'is', value: 'freight' },
+      { nodeType: 'condition', variableName: 'loyalty_tier', operator: 'is', value: 'business' },
       { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
     ],
   },
@@ -10846,7 +10843,7 @@ const SEGMENTS_DETAIL_BY_ID = {
     nodes: [
       { nodeType: 'condition', variableName: 'trip_status', operator: 'is', value: 'completed' },
       { nodeType: 'condition', variableName: 'account_age_days', operator: 'is not', value: '0' },
-      { nodeType: 'condition', variableName: 'product_line', operator: 'in', value: 'rides,eats' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
     ],
   },
   'high-value-riders-vip': {
@@ -10871,9 +10868,9 @@ const SEGMENTS_REFERENCES = {
     { id: 'ref-guest-1', title: 'Guest checkout onboarding', subtitle: 'Search rule' },
     { id: 'ref-guest-2', title: 'Create Uber account prompt', subtitle: 'Reply' },
   ],
-  'uber-eats-customers': [
-    { id: 'ref-eats-1', title: 'Eats — missing or wrong items', subtitle: 'Procedure' },
-    { id: 'ref-eats-2', title: 'Eats refund policy — US', subtitle: 'Search rule' },
+  'active-delivery-customers': [
+    { id: 'ref-eats-1', title: 'Delivery — missing or wrong items', subtitle: 'Procedure' },
+    { id: 'ref-eats-2', title: 'Delivery refund policy — US', subtitle: 'Search rule' },
     { id: 'ref-eats-3', title: 'Order status updates block', subtitle: 'Reply' },
     { id: 'ref-eats-4', title: 'Delivery ETA troubleshooting', subtitle: 'Search rule' },
   ],
@@ -10884,12 +10881,12 @@ const SEGMENTS_REFERENCES = {
     { id: 'ref-driver-4', title: 'Voice — driver supply support', subtitle: 'Channel behavior' },
     { id: 'ref-driver-5', title: 'Trip cancellation by driver', subtitle: 'Search rule' },
   ],
-  'restaurant-partners-eats': [
+  'restaurant-partners': [
     { id: 'ref-rest-1', title: 'Menu & hours update guide', subtitle: 'Procedure' },
     { id: 'ref-rest-2', title: 'Merchant payout schedule', subtitle: 'Search rule' },
     { id: 'ref-rest-3', title: 'Order throttling block', subtitle: 'Reply' },
   ],
-  'uber-freight-shippers': [
+  'b2b-logistics-shippers': [
     { id: 'ref-freight-1', title: 'Load tracking & BOL requests', subtitle: 'Search rule' },
     { id: 'ref-freight-2', title: 'Contract rate disputes', subtitle: 'Procedure' },
   ],
@@ -10924,14 +10921,14 @@ const SEGMENTS_REFERENCES = {
     { id: 'ref-one-1', title: 'Uber One benefits block', subtitle: 'Reply' },
     { id: 'ref-one-2', title: 'Membership cancellation', subtitle: 'Procedure' },
     { id: 'ref-one-3', title: 'Pass & promo stacking rules', subtitle: 'Search rule' },
-    { id: 'ref-one-4', title: 'Eats delivery fee waiver', subtitle: 'Search rule' },
+    { id: 'ref-one-4', title: 'Delivery fee waiver', subtitle: 'Search rule' },
   ],
   'active-trip-in-progress': [
     { id: 'ref-active-1', title: 'Real-time trip support — priority', subtitle: 'Channel behavior' },
     { id: 'ref-active-2', title: 'Cancel active ride', subtitle: 'Procedure' },
     { id: 'ref-active-3', title: 'Driver location & ETA', subtitle: 'Search rule' },
     { id: 'ref-active-4', title: 'Voice — escalate active trip', subtitle: 'Channel behavior' },
-    { id: 'ref-active-5', title: 'Eats — courier not moving', subtitle: 'Procedure' },
+    { id: 'ref-active-5', title: 'Delivery — courier not moving', subtitle: 'Procedure' },
     { id: 'ref-active-6', title: 'Safety check-in block', subtitle: 'Reply' },
     { id: 'ref-active-7', title: 'Live trip map troubleshooting', subtitle: 'Search rule' },
   ],
@@ -10953,7 +10950,6 @@ const SEGMENT_VARIABLE_OPTIONS = [
   { value: 'rider_id', label: 'rider_id' },
   { value: 'driver_id', label: 'driver_id' },
   { value: 'restaurant_id', label: 'restaurant_id' },
-  { value: 'product_line', label: 'product_line' },
   { value: 'service_city', label: 'service_city' },
   { value: 'service_region', label: 'service_region' },
   { value: 'conversation_language', label: 'conversation_language' },
@@ -11548,7 +11544,7 @@ const PROCEDURES_DEMO_BY_ID = {
     whenUsed: 'How the AI agent responds when customer messages fall below the language detection threshold.',
     conflicts: 'None',
     arPercent: '65%',
-    segmentIds: ['uber-eats-customers', 'guest-riders'],
+    segmentIds: ['active-delivery-customers', 'guest-riders'],
   },
   'more-information-needed': {
     id: 'more-information-needed',
