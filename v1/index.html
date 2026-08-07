@@ -2779,6 +2779,160 @@ body:not(.subnav-visible) .nav {
 }
 #segmentModalBackdrop .seg-condition-value[hidden] { display:none !important; }
 
+/* Segment detail drawer — WideDrawer ~530px (parameter-management SegmentDrawer) */
+#segmentDrawerBackdrop[hidden] { display:none !important; }
+#segmentDrawerBackdrop {
+  position:fixed; inset:0; z-index:140;
+  background:rgba(47,57,65,0.45);
+}
+#segmentDrawer {
+  position:fixed; top:var(--header-h); right:0; bottom:0;
+  width:0; overflow:hidden;
+  background:var(--bg-default);
+  border-left:1px solid var(--border-subtle);
+  z-index:150;
+  display:flex; flex-direction:column;
+  transition:width 0.28s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:-4px 0 24px rgba(0,0,0,0.08);
+}
+#segmentDrawer.open { width:530px; }
+#segmentDrawer .segment-drawer__head {
+  flex-shrink:0;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:16px 20px;
+  border-bottom:1px solid var(--table-divider);
+}
+#segmentDrawer .segment-drawer__title {
+  margin:0; font-size:16px; font-weight:600; line-height:24px;
+  letter-spacing:-0.45px; color:#313131;
+}
+#segmentDrawer .segment-drawer__close {
+  width:32px; height:32px; border:none; background:transparent;
+  border-radius:var(--radius-btn); cursor:pointer; color:var(--fg-subtle);
+  display:flex; align-items:center; justify-content:center;
+}
+#segmentDrawer .segment-drawer__close:hover { background:var(--opacity-neutral-200); }
+#segmentDrawer .segment-drawer__scroll {
+  flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+}
+#segmentDrawer .seg-drawer-section {
+  border-bottom:1px solid var(--table-divider);
+}
+#segmentDrawer .seg-drawer-section__trigger {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  gap:8px; min-height:56px; padding:0 20px; margin:0; border:none;
+  background:transparent; font-family:inherit; font-size:14px; font-weight:600;
+  line-height:20px; letter-spacing:-0.154px; color:#313131; text-align:left; cursor:pointer;
+}
+#segmentDrawer .seg-drawer-section__trigger:hover { background:var(--table-row-hover-bg); }
+#segmentDrawer .seg-drawer-section__chev {
+  width:16px; height:16px; flex-shrink:0; transition:transform 0.15s ease;
+}
+#segmentDrawer .seg-drawer-section.is-collapsed .seg-drawer-section__chev {
+  transform:rotate(-90deg);
+}
+#segmentDrawer .seg-drawer-section.is-collapsed .seg-drawer-section__body {
+  display:none;
+}
+#segmentDrawer .seg-drawer-section__body { padding:0 20px 20px; }
+#segmentDrawer .seg-drawer-kv { margin:0 0 16px; }
+#segmentDrawer .seg-drawer-kv:last-child { margin-bottom:0; }
+#segmentDrawer .seg-drawer-kv dt {
+  margin:0 0 4px; font-size:14px; font-weight:600; line-height:20px; color:var(--fg-default);
+}
+#segmentDrawer .seg-drawer-kv dd {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule {
+  margin:0 0 16px; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__logic {
+  margin:0 0 8px; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__line { margin:0 0 4px; }
+#segmentDrawer .seg-drawer-rule__connector {
+  margin:8px 0; font-size:12px; line-height:16px; font-weight:600; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__group {
+  margin:8px 0; padding:12px; border:1px solid var(--border-subtle); border-radius:12px;
+  background:var(--bg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__group-logic {
+  margin:0 0 8px; font-size:12px; line-height:16px; font-weight:600; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-edit-row { padding-top:4px; }
+#segmentDrawer .seg-drawer-ref-search {
+  margin-bottom:12px;
+}
+#segmentDrawer .seg-drawer-ref-search .search-field {
+  width:100%; border:1px solid var(--border-default);
+  border-radius:12px; background:var(--bg-default);
+}
+#segmentDrawer .seg-drawer-ref-empty {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-ref-list {
+  list-style:none; margin:0; padding:0;
+}
+#segmentDrawer .seg-drawer-ref-item {
+  padding:12px 0; border-top:1px solid var(--border-subtle);
+}
+#segmentDrawer .seg-drawer-ref-item:first-child { border-top:none; padding-top:0; }
+#segmentDrawer .seg-drawer-ref-item__title {
+  margin:0 0 2px; font-size:14px; line-height:20px; color:var(--fg-default);
+}
+#segmentDrawer .seg-drawer-ref-item__type {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+
+/* Delete segment modal */
+#segmentDeleteModalBackdrop[hidden] { display:none !important; }
+#segmentDeleteModalBackdrop.l-backdrop {
+  display:flex; position:fixed; inset:0; z-index:160;
+  background-color:rgba(47,57,65,0.85); overflow:auto; -webkit-overflow-scrolling:touch;
+  align-items:center; justify-content:center; padding:24px;
+  box-sizing:border-box;
+}
+#segmentDeleteModalBackdrop.l-backdrop.is-visible {
+  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+}
+#segmentDeleteModalBackdrop .c-dialog {
+  position:relative; display:flex; flex-direction:column;
+  width:100%; max-width:544px; min-height:60px; margin:0;
+  border:1px solid #d8dcde; border-radius:24px; box-sizing:border-box;
+  box-shadow:0 20px 28px rgba(47,57,65,0.35);
+  background:#fff; overflow:hidden;
+}
+#segmentDeleteModalBackdrop .c-dialog.is-open {
+  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+}
+#segmentDeleteModalBackdrop .c-dialog__header {
+  margin:0; padding:20px 56px 20px 40px; border-bottom:1px solid #e9ebed;
+  font-size:14px; font-weight:600; line-height:1.42857; color:#2f3941;
+}
+#segmentDeleteModalBackdrop .c-dialog__header.is-danger { color:var(--red-700); }
+#segmentDeleteModalBackdrop .c-dialog__close {
+  position:absolute; top:10px; right:16px;
+  display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px; padding:0; border:none; border-radius:50%;
+  background:transparent; cursor:pointer; color:#68737d;
+  transition:background-color 0.1s ease-in-out, color 0.1s;
+}
+#segmentDeleteModalBackdrop .c-dialog__close:hover {
+  background:rgba(104,115,125,0.15); color:#2f3941;
+}
+#segmentDeleteModalBackdrop .c-dialog__body {
+  margin:0; padding:20px 40px;
+  font-size:14px; line-height:1.42857; color:#2f3941;
+}
+#segmentDeleteModalBackdrop .c-dialog__body p { margin:0 0 12px; }
+#segmentDeleteModalBackdrop .c-dialog__body p:last-child { margin-bottom:0; }
+#segmentDeleteModalBackdrop .c-dialog__footer {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+  gap:12px; padding:20px 40px 32px;
+}
+#segmentDeleteModalBackdrop .c-dialog__footer .btn { margin:0; }
+
 #page-settings-general .gs-mode-block { margin-top:32px; }
 #page-settings-general .gs-mode-block:first-of-type { margin-top:24px; }
 #page-settings-general .gs-mode-heading {
@@ -9513,6 +9667,28 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
+<div id="segmentDrawerBackdrop" hidden role="presentation" onclick="closeSegmentDrawer()"></div>
+<aside class="segment-drawer" id="segmentDrawer" aria-hidden="true" aria-labelledby="segmentDrawerTitle">
+  <header class="segment-drawer__head">
+    <h2 class="segment-drawer__title" id="segmentDrawerTitle">Segment details</h2>
+    <button type="button" class="segment-drawer__close" aria-label="Close drawer" onclick="closeSegmentDrawer()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </header>
+  <div class="segment-drawer__scroll" id="segmentDrawerScroll"></div>
+</aside>
+
+<div id="segmentDeleteModalBackdrop" class="l-backdrop l-backdrop--center" hidden role="presentation">
+  <div id="segmentDeleteDialog" class="c-dialog" role="alertdialog" aria-modal="true" aria-labelledby="segmentDeleteHeading" tabindex="-1">
+    <button type="button" class="c-dialog__close" aria-label="Close modal" onclick="closeSegmentDeleteModal()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+    </button>
+    <h2 id="segmentDeleteHeading" class="c-dialog__header">Delete segment</h2>
+    <div class="c-dialog__body" id="segmentDeleteBody"></div>
+    <div class="c-dialog__footer" id="segmentDeleteFooter"></div>
+  </div>
+</div>
+
 <template id="tpl-zero-state-illu">
   <div class="zero-state-illu" aria-hidden="true">
     <div class="zero-state-illu__disc"></div>
@@ -10223,6 +10399,8 @@ document.addEventListener('DOMContentLoaded', function() {
   syncOverviewAgentName();
   initSegmentsInventory();
   initCreateSegmentModal();
+  initSegmentDrawer();
+  initSegmentDeleteModal();
   document.querySelectorAll('.ao-period-toggle').forEach(toggle => {
     toggle.addEventListener('click', function(e) {
       const btn = e.target.closest('.ao-period-toggle__item');
@@ -10365,6 +10543,85 @@ const SEGMENTS_DEMO_ROWS = [
   },
 ];
 
+const SEGMENTS_ROOT_LOGIC_LABELS = {
+  match_all: 'Match ALL conditions',
+  match_any: 'Match ANY conditions',
+  match_none: 'Match NONE of these conditions',
+};
+
+const SEGMENTS_DETAIL_BY_ID = {
+  'us-customers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'service_city', operator: 'is', value: 'US' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is', value: 'en-US' },
+      { nodeType: 'condition', variableName: 'rider_phone', operator: 'does not begin with', value: '+44' },
+      { nodeType: 'condition', variableName: 'rider_email', operator: 'does not end with', value: '.eu' },
+    ],
+  },
+  'eu-customers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Berlin,Paris,Amsterdam' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is not', value: 'en-US' },
+      { nodeType: 'condition', variableName: 'subscription_or_pass', operator: 'not in', value: 'none,expired' },
+    ],
+  },
+  'apac-riders': {
+    rootLogic: 'match_any',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      {
+        nodeType: 'group',
+        logic: 'match_all',
+        children: [
+          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Singapore,Sydney,Tokyo' },
+          { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'en,en-AU,ja' },
+        ],
+      },
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'in', value: 'active,completed' },
+    ],
+  },
+  'premium-subscribers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'subscription_or_pass', operator: 'is not', value: 'none' },
+      { nodeType: 'condition', variableName: 'subscription_or_pass', operator: 'not in', value: 'expired,trial' },
+    ],
+  },
+  'signed-in-us-customers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'service_city', operator: 'is', value: 'US' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is', value: 'en-US' },
+    ],
+  },
+  'first-time-riders': {
+    rootLogic: 'match_any',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'is not present', value: '' },
+    ],
+  },
+};
+
+const SEGMENTS_REFERENCES = {
+  'us-customers': [
+    { id: 'ref-us-1', title: 'US policies and pricing', subtitle: 'Search rule' },
+  ],
+  'eu-customers': [
+    { id: 'ref-eu-1', title: 'EU regional content', subtitle: 'Search rule' },
+    { id: 'ref-eu-2', title: 'Block showcase', subtitle: 'Reply' },
+  ],
+  'apac-riders': [
+    { id: 'ref-apac-1', title: 'APAC help center', subtitle: 'Search rule' },
+  ],
+  'signed-in-us-customers': [
+    { id: 'ref-signed-1', title: 'Rider app help', subtitle: 'Search rule' },
+  ],
+};
+
 const SEGMENTS_MORE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>';
 
 const SEGMENTS_NAME_MAX = 60;
@@ -10389,9 +10646,406 @@ const SEGMENT_OPERATOR_OPTIONS = [
 
 let segmentModalConditions = [];
 let segmentModalValidated = false;
+let segmentEditingId = null;
+let segmentDrawerSegmentId = null;
+let segmentDrawerRefSearch = '';
+let segmentDrawerFocusReferences = false;
+let segmentDeleteTargetId = null;
+
+function segmentLogicLabel(logic) {
+  return SEGMENTS_ROOT_LOGIC_LABELS[logic] || logic;
+}
 
 function segmentOperatorRequiresValue(operator) {
   return operator !== 'is present' && operator !== 'is not present';
+}
+
+function formatSegmentConditionLine(variableName, operator, value) {
+  if (!segmentOperatorRequiresValue(operator)) {
+    return variableName + '  ' + operator;
+  }
+  const trimmed = (value || '').trim();
+  return variableName + '  ' + operator + '  ' + (trimmed || '—');
+}
+
+function buildSegmentRuleReadoutLines(nodes, connectorLabel) {
+  const lines = [];
+  nodes.forEach(function(node, index) {
+    if (index > 0) {
+      lines.push({ type: 'connector', label: connectorLabel });
+    }
+    if (node.nodeType === 'group') {
+      lines.push({
+        type: 'group',
+        logicLabel: segmentLogicLabel(node.logic),
+        lines: buildSegmentRuleReadoutLines(node.children || [], 'And'),
+      });
+      return;
+    }
+    lines.push({
+      type: 'condition',
+      text: formatSegmentConditionLine(node.variableName, node.operator, node.value),
+    });
+  });
+  return lines;
+}
+
+function renderSegmentRuleReadoutHtml(rootLogic, nodes) {
+  if (!nodes || !nodes.length) {
+    return '<p class="seg-drawer-rule">—</p>';
+  }
+  const lines = buildSegmentRuleReadoutLines(nodes, 'And');
+
+  function renderLines(readoutLines) {
+    return readoutLines.map(function(line) {
+      if (line.type === 'connector') {
+        return '<p class="seg-drawer-rule__connector">' + escapeSegmentHtml(line.label) + '</p>';
+      }
+      if (line.type === 'group') {
+        return ''
+          + '<div class="seg-drawer-rule__group">'
+          + '<p class="seg-drawer-rule__group-logic">' + escapeSegmentHtml(line.logicLabel) + '</p>'
+          + renderLines(line.lines)
+          + '</div>';
+      }
+      return '<p class="seg-drawer-rule__line">' + escapeSegmentHtml(line.text) + '</p>';
+    }).join('');
+  }
+
+  return ''
+    + '<p class="seg-drawer-rule__logic">' + escapeSegmentHtml(segmentLogicLabel(rootLogic)) + '</p>'
+    + renderLines(lines);
+}
+
+function getSegmentRowById(segmentId) {
+  return SEGMENTS_DEMO_ROWS.find(function(row) { return row.id === segmentId; }) || null;
+}
+
+function renderSegmentDrawer() {
+  const scroll = document.getElementById('segmentDrawerScroll');
+  if (!scroll || !segmentDrawerSegmentId) return;
+
+  const row = getSegmentRowById(segmentDrawerSegmentId);
+  const detail = SEGMENTS_DETAIL_BY_ID[segmentDrawerSegmentId];
+  if (!row) return;
+
+  const references = SEGMENTS_REFERENCES[segmentDrawerSegmentId] || [];
+  const refQuery = segmentDrawerRefSearch.trim().toLowerCase();
+  const filteredRefs = refQuery
+    ? references.filter(function(ref) {
+        return ref.title.toLowerCase().includes(refQuery) || ref.subtitle.toLowerCase().includes(refQuery);
+      })
+    : references.slice();
+
+  let referencesBody = '';
+  if (row.referencesCount === 0) {
+    referencesBody = '<p class="seg-drawer-ref-empty">No search rules or dialogues reference this segment yet.</p>';
+  } else if (filteredRefs.length === 0) {
+    referencesBody = '<p class="seg-drawer-ref-empty">No references match your search</p>';
+  } else {
+    referencesBody = '<ul class="seg-drawer-ref-list">'
+      + filteredRefs.map(function(ref) {
+        return ''
+          + '<li class="seg-drawer-ref-item">'
+          + '<p class="seg-drawer-ref-item__title">' + escapeSegmentHtml(ref.title) + '</p>'
+          + '<p class="seg-drawer-ref-item__type">' + escapeSegmentHtml(ref.subtitle) + '</p>'
+          + '</li>';
+      }).join('')
+      + '</ul>';
+  }
+
+  scroll.innerHTML = ''
+    + '<section class="seg-drawer-section' + (segmentDrawerFocusReferences ? ' is-collapsed' : '') + '">'
+    + '<button type="button" class="seg-drawer-section__trigger" aria-expanded="' + (segmentDrawerFocusReferences ? 'false' : 'true') + '" onclick="toggleSegmentDrawerSection(this)">'
+    + '<span>Information</span>'
+    + '<svg class="seg-drawer-section__chev" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.22 6.22a.75.75 0 011.06 0L8 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.22 7.28a.75.75 0 010-1.06z"/></svg>'
+    + '</button>'
+    + '<div class="seg-drawer-section__body">'
+    + '<dl class="seg-drawer-kv"><dt>Name</dt><dd>' + escapeSegmentHtml(row.name) + '</dd></dl>'
+    + '<dl class="seg-drawer-kv"><dt>Description</dt><dd>' + escapeSegmentHtml(row.description || '—') + '</dd></dl>'
+    + '<dl class="seg-drawer-kv"><dt>Rule</dt><dd class="seg-drawer-rule">'
+    + (detail ? renderSegmentRuleReadoutHtml(detail.rootLogic, detail.nodes) : '—')
+    + '</dd></dl>'
+    + '<dl class="seg-drawer-kv"><dt>Last updated</dt><dd>' + escapeSegmentHtml(row.updatedAt) + '</dd></dl>'
+    + '<div class="seg-drawer-edit-row"><button type="button" class="btn btn-outline btn-sm" onclick="openEditSegmentFromDrawer()">Edit segment</button></div>'
+    + '</div></section>'
+    + '<section class="seg-drawer-section">'
+    + '<button type="button" class="seg-drawer-section__trigger" aria-expanded="true" onclick="toggleSegmentDrawerSection(this)">'
+    + '<span>References (' + row.referencesCount + ')</span>'
+    + '<svg class="seg-drawer-section__chev" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.22 6.22a.75.75 0 011.06 0L8 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.22 7.28a.75.75 0 010-1.06z"/></svg>'
+    + '</button>'
+    + '<div class="seg-drawer-section__body">'
+    + '<div class="seg-drawer-ref-search">'
+    + '<label class="search-field">'
+    + '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg>'
+    + '<input type="search" id="segmentDrawerRefSearch" placeholder="Search references" aria-label="Search references" value="' + escapeSegmentHtml(segmentDrawerRefSearch) + '" oninput="filterSegmentDrawerReferences(this.value)" />'
+    + '</label></div>'
+    + referencesBody
+    + '</div></section>';
+
+  if (segmentDrawerFocusReferences) {
+    segmentDrawerFocusReferences = false;
+    window.requestAnimationFrame(function() {
+      const refSection = scroll.querySelector('.seg-drawer-section:last-child');
+      if (refSection) refSection.scrollIntoView({ block: 'start' });
+      const refInput = document.getElementById('segmentDrawerRefSearch');
+      if (refInput) refInput.focus();
+    });
+  }
+}
+
+function toggleSegmentDrawerSection(trigger) {
+  const section = trigger.closest('.seg-drawer-section');
+  if (!section) return;
+  section.classList.toggle('is-collapsed');
+  trigger.setAttribute('aria-expanded', section.classList.contains('is-collapsed') ? 'false' : 'true');
+}
+
+function filterSegmentDrawerReferences(value) {
+  segmentDrawerRefSearch = value;
+  renderSegmentDrawer();
+  const input = document.getElementById('segmentDrawerRefSearch');
+  if (input) {
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+}
+
+function openSegmentDrawer(segmentId, options) {
+  const opts = options || {};
+  segmentDrawerSegmentId = segmentId;
+  segmentDrawerRefSearch = '';
+  segmentDrawerFocusReferences = Boolean(opts.focusReferences);
+  renderSegmentDrawer();
+
+  const drawer = document.getElementById('segmentDrawer');
+  const backdrop = document.getElementById('segmentDrawerBackdrop');
+  if (drawer) {
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  if (backdrop) backdrop.removeAttribute('hidden');
+}
+
+function closeSegmentDrawer() {
+  segmentDrawerSegmentId = null;
+  segmentDrawerRefSearch = '';
+  const drawer = document.getElementById('segmentDrawer');
+  const backdrop = document.getElementById('segmentDrawerBackdrop');
+  if (drawer) {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  if (backdrop) backdrop.setAttribute('hidden', '');
+}
+
+function initSegmentDrawer() {
+  if (document.body.dataset.segmentsDrawerInit === '1') return;
+  document.body.dataset.segmentsDrawerInit = '1';
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    const deleteBackdrop = document.getElementById('segmentDeleteModalBackdrop');
+    if (deleteBackdrop && !deleteBackdrop.hasAttribute('hidden')) return;
+    const drawer = document.getElementById('segmentDrawer');
+    if (!drawer || !drawer.classList.contains('open')) return;
+    e.preventDefault();
+    closeSegmentDrawer();
+  });
+}
+
+function openSegmentDrawerToReferences(segmentId) {
+  openSegmentDrawer(segmentId, { focusReferences: true });
+}
+
+function removeSegmentById(segmentId) {
+  const index = SEGMENTS_DEMO_ROWS.findIndex(function(row) { return row.id === segmentId; });
+  if (index >= 0) SEGMENTS_DEMO_ROWS.splice(index, 1);
+  delete SEGMENTS_DETAIL_BY_ID[segmentId];
+  delete SEGMENTS_REFERENCES[segmentId];
+  if (segmentDrawerSegmentId === segmentId) closeSegmentDrawer();
+}
+
+function openSegmentDeleteModal(segmentId) {
+  document.querySelectorAll('.overflow-menu.open').forEach(function(menu) {
+    menu.classList.remove('open');
+  });
+
+  const row = getSegmentRowById(segmentId);
+  if (!row) return;
+
+  segmentDeleteTargetId = segmentId;
+  const inUse = row.referencesCount > 0;
+  const heading = document.getElementById('segmentDeleteHeading');
+  const body = document.getElementById('segmentDeleteBody');
+  const footer = document.getElementById('segmentDeleteFooter');
+  const backdrop = document.getElementById('segmentDeleteModalBackdrop');
+  const dialog = document.getElementById('segmentDeleteDialog');
+  if (!heading || !body || !footer || !backdrop || !dialog) return;
+
+  heading.textContent = 'Delete segment';
+  heading.classList.toggle('is-danger', !inUse);
+
+  if (inUse) {
+    const countLabel = row.referencesCount === 1 ? 'instance' : 'instances';
+    body.innerHTML = '<p>This segment &lsquo;' + escapeSegmentHtml(row.name) + '&rsquo; is used in '
+      + row.referencesCount + ' ' + countLabel + '. Remove the use of this segment, and try deleting again.</p>';
+    footer.innerHTML = ''
+      + '<button type="button" class="btn btn-outline" onclick="closeSegmentDeleteModal()">Cancel</button>'
+      + '<button type="button" class="btn btn-primary" onclick="viewSegmentUsageFromDelete()">View usage</button>';
+  } else {
+    body.innerHTML = ''
+      + '<p>This segment &lsquo;' + escapeSegmentHtml(row.name) + '&rsquo; is not in use.</p>'
+      + '<p>Proceed to delete segment?</p>';
+    footer.innerHTML = ''
+      + '<button type="button" class="btn btn-outline" onclick="closeSegmentDeleteModal()">Cancel</button>'
+      + '<button type="button" class="btn btn-danger" onclick="confirmSegmentDelete()">Delete</button>';
+  }
+
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  footer.querySelector('.btn')?.focus();
+}
+
+function closeSegmentDeleteModal() {
+  segmentDeleteTargetId = null;
+  const backdrop = document.getElementById('segmentDeleteModalBackdrop');
+  const dialog = document.getElementById('segmentDeleteDialog');
+  const heading = document.getElementById('segmentDeleteHeading');
+  if (backdrop) {
+    backdrop.classList.remove('is-visible');
+    backdrop.setAttribute('hidden', '');
+  }
+  if (dialog) dialog.classList.remove('is-open');
+  if (heading) heading.classList.remove('is-danger');
+}
+
+function confirmSegmentDelete() {
+  if (!segmentDeleteTargetId) return;
+  const row = getSegmentRowById(segmentDeleteTargetId);
+  if (!row || row.referencesCount > 0) return;
+  const deletedId = segmentDeleteTargetId;
+  closeSegmentDeleteModal();
+  removeSegmentById(deletedId);
+  renderSegmentsInventory();
+}
+
+function viewSegmentUsageFromDelete() {
+  if (!segmentDeleteTargetId) return;
+  const segmentId = segmentDeleteTargetId;
+  closeSegmentDeleteModal();
+  openSegmentDrawerToReferences(segmentId);
+}
+
+function initSegmentDeleteModal() {
+  const backdrop = document.getElementById('segmentDeleteModalBackdrop');
+  if (!backdrop || backdrop.dataset.segmentsDeleteInit === '1') return;
+  backdrop.dataset.segmentsDeleteInit = '1';
+
+  backdrop.addEventListener('click', function(e) {
+    if (e.target === backdrop) closeSegmentDeleteModal();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    if (backdrop.hasAttribute('hidden')) return;
+    e.preventDefault();
+    closeSegmentDeleteModal();
+  });
+}
+
+function cloneSegmentModalConditions(conditions) {
+  return conditions.map(function(condition) {
+    return {
+      id: segmentCreateClientId(),
+      variableName: condition.variableName || '',
+      operator: condition.operator || 'is',
+      value: condition.value || '',
+    };
+  });
+}
+
+function detailNodesToModalConditions(nodes) {
+  if (!nodes || !nodes.length) {
+    return [{ id: segmentCreateClientId(), variableName: '', operator: 'is', value: '' }];
+  }
+  const flat = [];
+  nodes.forEach(function(node) {
+    if (node.nodeType === 'group') {
+      (node.children || []).forEach(function(child) {
+        flat.push({
+          id: segmentCreateClientId(),
+          variableName: child.variableName || '',
+          operator: child.operator || 'is',
+          value: child.value || '',
+        });
+      });
+      return;
+    }
+    flat.push({
+      id: segmentCreateClientId(),
+      variableName: node.variableName || '',
+      operator: node.operator || 'is',
+      value: node.value || '',
+    });
+  });
+  return flat.length ? flat : [{ id: segmentCreateClientId(), variableName: '', operator: 'is', value: '' }];
+}
+
+function modalConditionsToDetailNodes(conditions) {
+  return conditions.map(function(condition) {
+    return {
+      nodeType: 'condition',
+      variableName: condition.variableName,
+      operator: condition.operator,
+      value: condition.value,
+    };
+  });
+}
+
+function openEditSegmentFromDrawer() {
+  if (!segmentDrawerSegmentId) return;
+  const segmentId = segmentDrawerSegmentId;
+  closeSegmentDrawer();
+  openEditSegmentModal(segmentId);
+}
+
+function openEditSegmentModal(segmentId) {
+  const row = getSegmentRowById(segmentId);
+  const detail = SEGMENTS_DETAIL_BY_ID[segmentId];
+  if (!row) return;
+
+  segmentEditingId = segmentId;
+  segmentModalValidated = false;
+  segmentModalConditions = detail
+    ? cloneSegmentModalConditions(detailNodesToModalConditions(detail.nodes))
+    : [{ id: segmentCreateClientId(), variableName: '', operator: 'is', value: '' }];
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
+  const alertEl = document.getElementById('segmentModalAlert');
+  const titleEl = document.getElementById('segmentModalTitle');
+  const submitBtn = document.getElementById('segmentModalSubmitBtn');
+
+  if (nameInput) nameInput.value = row.name;
+  if (descriptionInput) descriptionInput.value = row.description;
+  if (logicSelect) logicSelect.value = detail ? detail.rootLogic : 'match_all';
+  if (alertEl) alertEl.hidden = true;
+  if (titleEl) titleEl.textContent = 'Edit segment';
+  if (submitBtn) submitBtn.textContent = 'Save';
+
+  updateSegmentFormCounters();
+  clearSegmentFieldErrors();
+  renderSegmentConditionRows();
+
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  const dialog = document.getElementById('segmentModalDialog');
+  if (!backdrop || !dialog) return;
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  nameInput?.focus();
 }
 
 function segmentCreateClientId() {
@@ -10476,12 +11130,8 @@ function initSegmentsInventory() {
   renderSegmentsInventory();
 }
 
-function openSegmentDrawer(segmentId) {
-  /* Detail drawer — next slice */
-  void segmentId;
-}
-
 function resetCreateSegmentModal() {
+  segmentEditingId = null;
   segmentModalValidated = false;
   segmentModalConditions = [{
     id: segmentCreateClientId(),
@@ -10638,7 +11288,9 @@ function validateCreateSegmentForm() {
   } else if (name.length > SEGMENTS_NAME_MAX) {
     setSegmentFieldError('segmentNameInput', 'segmentNameError', 'Name must be ' + SEGMENTS_NAME_MAX + ' characters or fewer.');
     valid = false;
-  } else if (SEGMENTS_DEMO_ROWS.some(function(row) { return row.name.toLowerCase() === name.toLowerCase(); })) {
+  } else if (SEGMENTS_DEMO_ROWS.some(function(row) {
+    return row.name.toLowerCase() === name.toLowerCase() && row.id !== segmentEditingId;
+  })) {
     setSegmentFieldError('segmentNameInput', 'segmentNameError', 'A segment with this name already exists.');
     valid = false;
   }
@@ -10693,17 +11345,32 @@ function submitCreateSegmentModal() {
 
   const nameInput = document.getElementById('segmentNameInput');
   const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
   const name = (nameInput ? nameInput.value : '').trim();
   const description = (descriptionInput ? descriptionInput.value : '').trim();
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('segment-' + Date.now());
+  const rootLogic = logicSelect ? logicSelect.value : 'match_all';
+  const detailNodes = modalConditionsToDetailNodes(segmentModalConditions);
+  const updatedAt = formatSegmentUpdatedAt(new Date());
 
-  SEGMENTS_DEMO_ROWS.unshift({
-    id: slug,
-    name: name,
-    description: description,
-    referencesCount: 0,
-    updatedAt: formatSegmentUpdatedAt(new Date()),
-  });
+  if (segmentEditingId) {
+    const row = getSegmentRowById(segmentEditingId);
+    if (row) {
+      row.name = name;
+      row.description = description;
+      row.updatedAt = updatedAt;
+    }
+    SEGMENTS_DETAIL_BY_ID[segmentEditingId] = { rootLogic: rootLogic, nodes: detailNodes };
+  } else {
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('segment-' + Date.now());
+    SEGMENTS_DEMO_ROWS.unshift({
+      id: slug,
+      name: name,
+      description: description,
+      referencesCount: 0,
+      updatedAt: updatedAt,
+    });
+    SEGMENTS_DETAIL_BY_ID[slug] = { rootLogic: rootLogic, nodes: detailNodes };
+  }
 
   closeCreateSegmentModal();
   renderSegmentsInventory();
@@ -10727,14 +11394,6 @@ function initCreateSegmentModal() {
     e.preventDefault();
     closeCreateSegmentModal();
   });
-}
-
-function openSegmentDeleteModal(segmentId) {
-  document.querySelectorAll('.overflow-menu.open').forEach(function(menu) {
-    menu.classList.remove('open');
-  });
-  /* Delete confirmation modal — next slice */
-  void segmentId;
 }
 
 document.addEventListener('click', function(e) {
