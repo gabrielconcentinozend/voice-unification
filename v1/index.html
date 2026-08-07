@@ -2814,6 +2814,33 @@ body:not(.subnav-visible) .nav {
 #segmentModalBackdrop .seg-condition-group__remove:hover { background:var(--opacity-neutral-200); }
 #segmentModalBackdrop .seg-condition-group__body { display:flex; flex-direction:column; gap:0; }
 #segmentModalBackdrop .seg-condition-group__actions { margin-top:4px; }
+#segmentModalBackdrop .seg-example-section {
+  margin-bottom:20px; padding-bottom:20px;
+  border-bottom:1px solid var(--border-subtle);
+}
+#segmentModalBackdrop .seg-example-section[hidden] { display:none !important; }
+#segmentModalBackdrop .seg-example-hint {
+  margin:6px 0 0; font-size:12px; line-height:16px; color:var(--fg-subtle);
+}
+#segmentModalBackdrop .seg-example-meta {
+  margin-top:12px; padding:12px 14px;
+  background:var(--bg-subtle); border-radius:var(--radius-md);
+  border:1px solid var(--border-subtle);
+}
+#segmentModalBackdrop .seg-example-meta[hidden] { display:none !important; }
+#segmentModalBackdrop .seg-example-use-case {
+  margin:0 0 8px; font-size:13px; line-height:18px; color:var(--fg-default);
+}
+#segmentModalBackdrop .seg-example-used-in {
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+}
+#segmentModalBackdrop .seg-example-used-in-label {
+  font-size:12px; color:var(--fg-subtle); margin-right:2px;
+}
+#segmentModalBackdrop .seg-example-used-in-chip {
+  font-size:11px; padding:2px 8px; border-radius:999px;
+  background:var(--bg-default); border:1px solid var(--border-subtle); color:var(--fg-default);
+}
 
 /* Segment detail drawer — WideDrawer ~530px (parameter-management SegmentDrawer) */
 #segmentDrawerBackdrop[hidden] { display:none !important; }
@@ -9709,6 +9736,23 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="c-dialog__body">
       <div id="segmentModalAlert" class="seg-form-alert" hidden role="alert"></div>
 
+      <div id="segmentModalExampleSection" class="seg-example-section">
+        <div class="form-group">
+          <label class="form-label" for="segmentExampleSelect">Start from example</label>
+          <select class="form-input form-select" id="segmentExampleSelect" onchange="onSegmentExampleSelectChange()">
+            <option value="">Start blank</option>
+          </select>
+          <p class="seg-example-hint">Examples show common segment types. Customize name and conditions before creating.</p>
+        </div>
+        <div id="segmentExampleMeta" class="seg-example-meta" hidden>
+          <p class="seg-example-use-case" id="segmentExampleUseCase"></p>
+          <div class="seg-example-used-in">
+            <span class="seg-example-used-in-label">Used in:</span>
+            <span id="segmentExampleUsedIn"></span>
+          </div>
+        </div>
+      </div>
+
       <div class="form-group">
         <div class="seg-form-label-row">
           <label class="form-label" for="segmentNameInput"><span class="req" aria-hidden="true">*</span> Name</label>
@@ -10710,6 +10754,37 @@ const SEGMENTS_ROOT_LOGIC_LABELS = {
   match_none: 'Match NONE of these conditions',
 };
 
+const SEGMENT_EXAMPLE_PRESETS = [
+  {
+    id: 'example-language',
+    label: 'Language — Spanish speakers in LATAM',
+    useCase: 'Tailor search rules and replies for Spanish-speaking customers in Latin America.',
+    usedIn: ['Search rule', 'Reply', 'Procedure'],
+    sourceId: 'latam-spanish-speakers',
+  },
+  {
+    id: 'example-region',
+    label: 'Region — California residents',
+    useCase: 'Apply region-specific privacy and refund copy for customers in California.',
+    usedIn: ['Procedure', 'Reply', 'Search rule'],
+    sourceId: 'california-residents',
+  },
+  {
+    id: 'example-account',
+    label: 'Account state — Guest riders',
+    useCase: 'Route visitors without a signed-in account to onboarding or guest checkout flows.',
+    usedIn: ['Procedure', 'Reply'],
+    sourceId: 'guest-riders',
+  },
+  {
+    id: 'example-lifecycle',
+    label: 'Lifecycle — First-time riders',
+    useCase: 'Offer onboarding guidance to riders who have not completed a trip yet.',
+    usedIn: ['Procedure', 'Search rule'],
+    sourceId: 'first-time-riders',
+  },
+];
+
 const SEGMENTS_DETAIL_BY_ID = {
   'signed-in-us-riders': {
     rootLogic: 'match_all',
@@ -10969,6 +11044,7 @@ const SEGMENT_OPERATOR_OPTIONS = [
 
 let segmentModalNodes = [];
 let segmentModalValidated = false;
+let segmentModalAppliedExampleId = null;
 let segmentEditingId = null;
 let segmentBuilderDragId = null;
 let segmentBuilderDragParent = null;
@@ -11438,6 +11514,7 @@ function openEditSegmentModal(segmentId) {
   if (titleEl) titleEl.textContent = 'Edit segment';
   if (submitBtn) submitBtn.textContent = 'Save';
 
+  setSegmentExampleSectionVisible(false);
   updateSegmentFormCounters();
   clearSegmentFieldErrors();
   renderSegmentConditionRows();
@@ -11848,28 +11925,151 @@ function initSegmentsInventory() {
   renderSegmentsInventory();
 }
 
-function resetCreateSegmentModal() {
-  segmentEditingId = null;
+function setSegmentExampleSectionVisible(visible) {
+  const section = document.getElementById('segmentModalExampleSection');
+  if (section) section.hidden = !visible;
+}
+
+function resetSegmentExamplePickerUI() {
+  const select = document.getElementById('segmentExampleSelect');
+  const meta = document.getElementById('segmentExampleMeta');
+  if (select) select.value = '';
+  if (meta) meta.hidden = true;
+  segmentModalAppliedExampleId = null;
+}
+
+function updateSegmentExampleMeta(preset) {
+  const meta = document.getElementById('segmentExampleMeta');
+  const useCaseEl = document.getElementById('segmentExampleUseCase');
+  const usedInEl = document.getElementById('segmentExampleUsedIn');
+  if (!meta || !useCaseEl || !usedInEl) return;
+
+  if (!preset) {
+    meta.hidden = true;
+    return;
+  }
+
+  useCaseEl.textContent = preset.useCase;
+  usedInEl.innerHTML = (preset.usedIn || []).map(function(label) {
+    return '<span class="seg-example-used-in-chip">' + escapeSegmentHtml(label) + '</span>';
+  }).join('');
+  meta.hidden = false;
+}
+
+function segmentModalHasUserDraft() {
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  if (nameInput && nameInput.value.trim()) return true;
+  if (descriptionInput && descriptionInput.value.trim()) return true;
+  return collectBuilderConditions(segmentModalNodes).some(function(condition) {
+    return condition.variableName.trim() || condition.value.trim();
+  });
+}
+
+function suggestSegmentExampleName(baseName) {
+  const trimmed = (baseName || '').trim();
+  if (!trimmed) return '';
+  const copyName = trimmed + ' (copy)';
+  const nameTaken = function(name) {
+    return SEGMENTS_DEMO_ROWS.some(function(row) {
+      return row.name.toLowerCase() === name.toLowerCase();
+    });
+  };
+  if (!nameTaken(copyName)) return copyName;
+  let index = 2;
+  while (nameTaken(trimmed + ' (copy ' + index + ')')) index += 1;
+  return trimmed + ' (copy ' + index + ')';
+}
+
+function applySegmentExample(presetId) {
+  const preset = SEGMENT_EXAMPLE_PRESETS.find(function(item) { return item.id === presetId; });
+  if (!preset) return;
+  const row = getSegmentRowById(preset.sourceId);
+  const detail = SEGMENTS_DETAIL_BY_ID[preset.sourceId];
+  if (!row || !detail) return;
+
   segmentModalValidated = false;
-  segmentModalNodes = [createEmptySegmentBuilderCondition()];
+  segmentModalNodes = detailNodesToBuilderNodes(detail.nodes);
+  segmentModalAppliedExampleId = presetId;
 
   const nameInput = document.getElementById('segmentNameInput');
   const descriptionInput = document.getElementById('segmentDescriptionInput');
   const logicSelect = document.getElementById('segmentRootLogicSelect');
-  const alertEl = document.getElementById('segmentModalAlert');
-  const titleEl = document.getElementById('segmentModalTitle');
-  const submitBtn = document.getElementById('segmentModalSubmitBtn');
+  if (nameInput) nameInput.value = suggestSegmentExampleName(row.name);
+  if (descriptionInput) descriptionInput.value = row.description;
+  if (logicSelect) logicSelect.value = detail.rootLogic;
 
+  updateSegmentExampleMeta(preset);
+  updateSegmentFormCounters();
+  clearSegmentFieldErrors();
+  renderSegmentConditionRows();
+}
+
+function onSegmentExampleSelectChange() {
+  const select = document.getElementById('segmentExampleSelect');
+  const presetId = select ? select.value : '';
+
+  if (!presetId) {
+    if (segmentModalAppliedExampleId && segmentModalHasUserDraft()) {
+      if (!window.confirm('Replace your current draft with a blank form?')) {
+        select.value = segmentModalAppliedExampleId;
+        return;
+      }
+    }
+    resetCreateSegmentModalFormFields();
+    return;
+  }
+
+  if (segmentModalAppliedExampleId !== presetId && segmentModalHasUserDraft()) {
+    if (!window.confirm('Replace your current draft with this example?')) {
+      select.value = segmentModalAppliedExampleId || '';
+      return;
+    }
+  }
+
+  applySegmentExample(presetId);
+}
+
+function resetCreateSegmentModalFormFields() {
+  segmentModalValidated = false;
+  segmentModalNodes = [createEmptySegmentBuilderCondition()];
+  resetSegmentExamplePickerUI();
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
   if (nameInput) nameInput.value = '';
   if (descriptionInput) descriptionInput.value = '';
   if (logicSelect) logicSelect.value = 'match_all';
-  if (alertEl) alertEl.hidden = true;
-  if (titleEl) titleEl.textContent = 'Create segment';
-  if (submitBtn) submitBtn.textContent = 'Create segment';
 
   updateSegmentFormCounters();
   clearSegmentFieldErrors();
   renderSegmentConditionRows();
+}
+
+function resetCreateSegmentModal() {
+  segmentEditingId = null;
+  resetCreateSegmentModalFormFields();
+
+  const alertEl = document.getElementById('segmentModalAlert');
+  const titleEl = document.getElementById('segmentModalTitle');
+  const submitBtn = document.getElementById('segmentModalSubmitBtn');
+  if (alertEl) alertEl.hidden = true;
+  if (titleEl) titleEl.textContent = 'Create segment';
+  if (submitBtn) submitBtn.textContent = 'Create segment';
+  setSegmentExampleSectionVisible(true);
+}
+
+function populateSegmentExampleSelect() {
+  const select = document.getElementById('segmentExampleSelect');
+  if (!select || select.dataset.examplesInit === '1') return;
+  select.dataset.examplesInit = '1';
+  SEGMENT_EXAMPLE_PRESETS.forEach(function(preset) {
+    const option = document.createElement('option');
+    option.value = preset.id;
+    option.textContent = preset.label;
+    select.appendChild(option);
+  });
 }
 
 function updateSegmentFormCounters() {
@@ -12221,6 +12421,7 @@ function initCreateSegmentModal() {
   const backdrop = document.getElementById('segmentModalBackdrop');
   if (!backdrop || backdrop.dataset.segmentsModalInit === '1') return;
   backdrop.dataset.segmentsModalInit = '1';
+  populateSegmentExampleSelect();
   initSegmentBuilderDrag();
 
   backdrop.addEventListener('click', function(e) {
