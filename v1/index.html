@@ -2815,9 +2815,10 @@ body:not(.subnav-visible) .nav {
 #segmentModalBackdrop .seg-condition-group__body { display:flex; flex-direction:column; gap:0; }
 #segmentModalBackdrop .seg-condition-group__actions { margin-top:4px; }
 #segmentModalBackdrop .seg-example-section {
-  margin-bottom:20px; padding-bottom:20px;
+  margin-bottom:16px; padding-bottom:0;
   border-bottom:1px solid var(--border-subtle);
 }
+#segmentModalBackdrop .seg-example-section .form-group { margin-bottom:12px; }
 #segmentModalBackdrop .seg-example-section[hidden] { display:none !important; }
 #segmentModalBackdrop .seg-example-hint {
   margin:6px 0 0; font-size:12px; line-height:16px; color:var(--fg-subtle);
@@ -9805,7 +9806,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <section class="seg-conditions-wrap" aria-labelledby="segmentConditionsHeading">
         <h3 class="seg-form-section-title" id="segmentConditionsHeading">Conditions</h3>
         <p class="seg-form-section-intro">Choose the conditions a customer must meet to be included in this segment.</p>
-        <p class="seg-form-section-intro"><a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
 
         <div class="form-group seg-logic-field">
           <label class="form-label" for="segmentRootLogicSelect">Match conditions</label>
