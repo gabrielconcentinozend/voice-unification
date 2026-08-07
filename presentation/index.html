@@ -267,39 +267,24 @@
       align-items: start;
     }
 
-    .ia-map__row--global {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .ia-map__row--global .ia-col__head {
+    .ia-map__top {
       background: linear-gradient(135deg, var(--purple-glow), var(--purple-400));
-      box-shadow: 0 4px 16px rgba(184, 158, 245, 0.3);
-    }
-
-    .ia-map__label {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.6rem;
+      color: #fff;
+      font-size: 0.8rem;
       font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      padding-left: 0.2rem;
+      letter-spacing: 0.01em;
+      text-align: center;
+      padding: 0.6rem 0.4rem;
+      border-radius: 7px;
+      box-shadow: 0 4px 16px rgba(184, 158, 245, 0.3);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
     }
 
-    .ia-map__label::before {
-      content: '↳';
-      color: var(--purple-400);
-      font-size: 0.85rem;
-    }
-
-    .ia-map__label--top::before {
-      content: '';
-    }
-
-    .ia-map__label--top {
-      color: var(--purple-glow);
+    .slide.active .ia-map__top {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .ia-col {
@@ -400,14 +385,14 @@
 
     .nest-layout {
       display: grid;
-      grid-template-columns: minmax(260px, 42%) minmax(0, 1fr);
+      grid-template-columns: minmax(300px, 48%) minmax(0, 1fr);
       gap: 0 3rem;
       align-items: center;
     }
 
     .nest-visual {
       width: 100%;
-      max-width: 24rem;
+      max-width: 32rem;
       aspect-ratio: 320 / 340;
       margin: 0 auto;
     }
@@ -435,6 +420,7 @@
     .slide.active .nest-row--2 { transition-delay: 0.3s; }
     .slide.active .nest-row--3 { transition-delay: 0.4s; }
     .slide.active .nest-row--4 { transition-delay: 0.5s; }
+    .slide.active .nest-row--5 { transition-delay: 0.6s; }
 
     .nest-ring-group {
       opacity: 0;
@@ -452,6 +438,7 @@
     .slide.active .nest-ring-group--2 { transition-delay: 0.16s; }
     .slide.active .nest-ring-group--3 { transition-delay: 0.24s; }
     .slide.active .nest-ring-group--4 { transition-delay: 0.32s; }
+    .slide.active .nest-ring-group--5 { transition-delay: 0.40s; }
 
     .nest-ring {
       fill: rgba(124, 92, 224, 0.14);
@@ -460,15 +447,16 @@
     }
 
     .nest-ring--2 { fill: rgba(124, 92, 224, 0.22); }
-    .nest-ring--3 { fill: rgba(124, 92, 224, 0.32); }
-    .nest-ring--4 { fill: rgba(103, 67, 217, 0.55); stroke: rgba(196, 176, 240, 0.35); }
+    .nest-ring--3 { fill: rgba(124, 92, 224, 0.29); }
+    .nest-ring--4 { fill: rgba(124, 92, 224, 0.38); }
+    .nest-ring--5 { fill: rgba(103, 67, 217, 0.55); stroke: rgba(196, 176, 240, 0.35); }
 
     .nest-ring-label {
       fill: var(--purple-soft);
       font-family: var(--font-sans);
-      font-size: 9px;
+      font-size: 7px;
       font-weight: 500;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       text-anchor: middle;
       dominant-baseline: hanging;
@@ -537,7 +525,7 @@
       }
 
       .nest-visual {
-        max-width: 16rem;
+        max-width: 18rem;
       }
 
       .nest-labels {
@@ -986,7 +974,7 @@
           <p class="slide-lead">How the CX Agent will map to the Zendesk ecosystem — the same account and brand model Support admins use today.</p>
         </div>
 
-        <div class="nest-layout" role="img" aria-label="Zendesk hierarchy: Account contains Brand, AI Agent, and Channels">
+        <div class="nest-layout" role="img" aria-label="Zendesk hierarchy: Account contains Brand, Segment, AI Agent, and Channels">
           <div class="nest-visual">
             <svg class="nest-svg" viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg">
               <g class="nest-ring-group nest-ring-group--1">
@@ -994,19 +982,20 @@
                 <text class="nest-ring-label" x="160" y="44">Nestlé</text>
               </g>
               <g class="nest-ring-group nest-ring-group--2">
-                <circle class="nest-ring nest-ring--2" cx="160" cy="205" r="115"/>
-                <text class="nest-ring-label" x="160" y="114">Häagen-Dazs</text>
+                <circle class="nest-ring nest-ring--2" cx="160" cy="198" r="122"/>
+                <text class="nest-ring-label" x="160" y="100">Häagen-Dazs</text>
               </g>
               <g class="nest-ring-group nest-ring-group--3">
-                <circle class="nest-ring nest-ring--3" cx="160" cy="238" r="82"/>
-                <text class="nest-ring-label" x="160" y="180">Creami AI Agent</text>
+                <circle class="nest-ring nest-ring--3" cx="160" cy="224" r="96"/>
+                <text class="nest-ring-label" x="160" y="152">Consumer / Retail</text>
               </g>
               <g class="nest-ring-group nest-ring-group--4">
-                <circle class="nest-ring nest-ring--4" cx="160" cy="268" r="52"/>
-                <text class="nest-ring-label" x="160" y="240">
-                  <tspan x="160" dy="0">Messaging</tspan>
-                  <tspan x="160" dy="16">Voice</tspan>
-                </text>
+                <circle class="nest-ring nest-ring--4" cx="160" cy="248" r="72"/>
+                <text class="nest-ring-label" x="160" y="200">Creami AI Agent</text>
+              </g>
+              <g class="nest-ring-group nest-ring-group--5">
+                <circle class="nest-ring nest-ring--5" cx="160" cy="268" r="52"/>
+                <text class="nest-ring-label" x="160" y="240">Messaging - Voice</text>
               </g>
             </svg>
           </div>
@@ -1023,11 +1012,16 @@
               <p class="nest-row__desc">One of Nestlé's business units — its own help center, routing, and identity.</p>
             </article>
             <article class="nest-row nest-row--3">
+              <span class="nest-row__level">Segment</span>
+              <h3 class="nest-row__title">Consumer, Retail</h3>
+              <p class="nest-row__desc">Business segments within Häagen-Dazs, each with their own routing and identity.</p>
+            </article>
+            <article class="nest-row nest-row--4">
               <span class="nest-row__level">AI Agent</span>
               <h3 class="nest-row__title">Creami AI Agent</h3>
               <p class="nest-row__desc">The CX Agent for Häagen-Dazs — knowledge, procedures, testing, and deploy.</p>
             </article>
-            <article class="nest-row nest-row--4">
+            <article class="nest-row nest-row--5">
               <span class="nest-row__level">Channels</span>
               <h3 class="nest-row__title">Messaging, Voice, Email…</h3>
               <p class="nest-row__desc">Where Häagen-Dazs customers reach the Creami AI Agent.</p>
@@ -1051,22 +1045,7 @@
         <h2 class="slide-title">The IA map</h2>
         <p class="slide-lead">Simplifying the complexity behind the scenes and presenting features in a simple, intuitive, jobs-focused information architecture that we know resonates with our users.</p>
         <div class="ia-map">
-          <span class="ia-map__label ia-map__label--top">Global level</span>
-          <div class="ia-map__row ia-map__row--global">
-            <div class="ia-col">
-              <span class="ia-col__head">Dashboard</span>
-              <span class="ia-col__item">High level insights</span>
-              <span class="ia-col__item">CX Agents</span>
-            </div>
-            <div class="ia-col">
-              <span class="ia-col__head">Global settings</span>
-              <span class="ia-col__item">Brand settings</span>
-              <span class="ia-col__item">Audience / segments</span>
-              <span class="ia-col__item">3rd-party configuration</span>
-              <span class="ia-col__item">Logs</span>
-            </div>
-          </div>
-          <span class="ia-map__label">Agent level</span>
+          <div class="ia-map__top">Dashboard</div>
           <div class="ia-map__row ia-map__row--agent">
             <div class="ia-col">
               <span class="ia-col__head">Optimize</span>

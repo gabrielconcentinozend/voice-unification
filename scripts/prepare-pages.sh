@@ -24,11 +24,6 @@ else
   sed -i 's|\.\./assets/|assets/|g' "$OUT/prototype/index.html"
 fi
 
-# Linux Pages is case-sensitive; CSS references build.svg but file is Build.svg.
-if [[ ! -e "$OUT/prototype/assets/build.svg" ]]; then
-  cp "$OUT/prototype/assets/Build.svg" "$OUT/prototype/assets/build.svg"
-fi
-
 # Presentation at /presentation/.
 cp "$ROOT/presentation/index.html" "$OUT/presentation/index.html"
 if [[ -d "$ROOT/presentation/assets" ]]; then

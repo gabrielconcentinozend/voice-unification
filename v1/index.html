@@ -69,7 +69,7 @@
   --table-divider: #e9ebed;
   --table-header-color: #2f3941;
   --table-group-row-bg: rgba(255, 255, 255, 0.8);
-  --table-row-hover-bg: rgba(224, 217, 240, 0.3);
+  --table-row-hover-bg: rgba(224, 217, 240, 0.24);
   --ease-interactive: 0.18s ease;
   /* Tip / promo banners — Figma 272:26924 (lavender gradient) */
   --banner-promo-surface: linear-gradient(263.79deg, rgba(224, 217, 240, 0.7) 9.55%, #f6f4f8 52.85%);
@@ -118,7 +118,7 @@ a, a:visited { color: #42433E; }
 .header-left { display:flex; align-items:center; gap:8px; }
 .header-logo { width:40px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:6px; transition:background 0.15s ease; }
 .header-logo:hover { background:rgba(0,0,0,0.05); }
-.header-logo img { width:fit-content; height:fit-content; }
+.header-logo img { width:24px; height:24px; }
 .header-product {
   display:flex; align-items:center; gap:8px; padding:6px 12px;
   border-radius: var(--radius-lg); cursor:pointer;
@@ -136,6 +136,7 @@ a, a:visited { color: #42433E; }
 }
 .header-brand-selector {
   display:flex; align-items:center; gap:8px;
+  height:32px; box-sizing:border-box;
   padding:6px 12px; border-radius:var(--radius-lg);
   font-size:14px; font-weight:400; color:var(--fg-subtle-hover);
   border:none; background:transparent;
@@ -181,18 +182,18 @@ a, a:visited { color: #42433E; }
   transition: background 0.1s ease;
 }
 .header-brand-option:hover { background: var(--bg-subtle); }
-.header-brand-wrap.is-static .header-brand-selector {
-  cursor:default; pointer-events:none;
-}
-.header-brand-wrap.is-static .header-brand-selector:hover { background:transparent; }
-.header-brand-wrap.is-static .header-brand-selector svg.header-brand-chevron { display:none; }
-.header-brand-wrap.is-static .header-brand-menu { display:none !important; }
 .header-brand-icon {
   width:24px; height:24px; border-radius:8px; overflow:hidden;
-  flex-shrink:0; display:none; align-items:center; justify-content:center;
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
 }
-.header-brand-wrap.is-agent .header-brand-icon { display:flex; }
 .header-brand-icon img { width:100%; height:100%; object-fit:cover; display:block; }
+.header-agent-wrap {
+  position:relative; display:none;
+}
+.header-agent-wrap.is-visible { display:block; }
+/* Uniform padding keeps the 24px agent icon evenly inset within the shared 32px height. */
+.header-agent-wrap .header-brand-selector { padding:4px; }
+.header-agent-wrap.open .header-brand-selector svg.header-brand-chevron { transform: rotate(180deg); }
 .header-agent-menu {
   display:none;
   position:absolute; top:calc(100% + 4px); left:0;
@@ -203,8 +204,7 @@ a, a:visited { color: #42433E; }
   box-shadow:var(--agent-picker-menu-shadow);
   padding:4px; z-index:500;
 }
-.header-brand-wrap.is-agent.open .header-agent-menu { display:block; }
-.header-brand-wrap.is-agent .header-brand-menu { display:none !important; }
+.header-agent-wrap.open .header-agent-menu { display:block; }
 .header-agent-option {
   display:flex; align-items:center; gap:8px;
   width:100%; box-sizing:border-box;
@@ -1083,19 +1083,12 @@ body.logs-shell-compact .subnav.open {
   width: var(--nav-w);
   background: linear-gradient(180deg, #F6F5F4 75%, #EAE8E7 100%);
   display:flex; flex-direction:column; align-items:center;
-  padding:4px 0 12px; flex-shrink:0; position:relative; z-index:1;
+  padding:4px 0 12px; flex-shrink:0; position:relative; z-index:20;
 }
 body:not(.subnav-visible) .nav {
   background: transparent;
 }
 .nav-items { display:flex; flex-direction:column; align-items:center; gap:0; width:100%; }
-.nav-divider {
-  width:32px; height:8px; flex-shrink:0; position:relative;
-}
-.nav-divider::before {
-  content:''; position:absolute; left:0; right:0; top:50%;
-  height:1px; background:rgba(0,0,0,0.08);
-}
 .nav-item {
   width:56px; height:48px; display:flex; align-items:center; justify-content:center;
   cursor:pointer; position:relative;
@@ -1122,7 +1115,7 @@ body:not(.subnav-visible) .nav {
   mask-image:url('../assets/Optimize.svg'); -webkit-mask-image:url('../assets/Optimize.svg');
 }
 .nav-item[data-nav="agentbuilder"] .nav-icon {
-  mask-image:url('../assets/build.svg'); -webkit-mask-image:url('../assets/build.svg');
+  mask-image:url('../assets/Build.svg'); -webkit-mask-image:url('../assets/Build.svg');
 }
 .nav-item[data-nav="validate"] .nav-icon {
   mask-image:url('../assets/Validate.svg'); -webkit-mask-image:url('../assets/Validate.svg');
@@ -1146,9 +1139,13 @@ body:not(.subnav-visible) .nav {
 
 /* tooltip */
 .nav-item .tooltip {
-  position:absolute; left:56px; top:50%; transform:translateY(-50%);
-  background:var(--fg-default); color:#fff; font-size:12px; font-weight:400;
-  padding:4px 8px; border-radius:var(--radius-md); white-space:nowrap;
+  position:absolute; left:58px; top:50%; transform:translateY(-50%);
+  display:flex; align-items:center;
+  height:24px; box-sizing:border-box;
+  background:#404241; border-radius:12px;
+  color:#fff; font-size:12px; font-weight:400;
+  font-family:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:0.5px; padding:0 12px; white-space:nowrap;
   pointer-events:none; opacity:0; transition:opacity 0.15s;
   z-index:300; line-height:16px;
 }
@@ -1555,6 +1552,7 @@ body:not(.subnav-visible) .nav {
 }
 .sticky-page-header__cta {
   flex-shrink:0;
+  display:flex; align-items:center; gap:8px;
 }
 .sticky-page-header__cta .btn {
   min-height:36px;
@@ -1789,6 +1787,7 @@ body:not(.subnav-visible) .nav {
 .card-grid--metrics > .card {
   flex:unset; min-width:0; height:100%;
   display:flex; flex-direction:column;
+  padding-top:28px; padding-bottom:28px;
 }
 .card-grid--metrics .stat-label { justify-content:flex-start; gap:4px; }
 .stat-value-row {
@@ -1798,6 +1797,8 @@ body:not(.subnav-visible) .nav {
 .stat-sentiment-icon {
   width:24px; height:24px; flex-shrink:0; color:var(--fg-subtle);
 }
+.stat-value-trend { display:inline-flex; align-items:flex-end; gap:8px; }
+.stat-trend-icon { width:14px; height:14px; flex-shrink:0; margin-bottom:2px; }
 
 .card.highlighted { border-color:rgba(47, 49, 48, 1); }
 
@@ -1965,12 +1966,16 @@ body:not(.subnav-visible) .nav {
 
 /* DataTable component — cell/column modifiers.
  * Apply these directly on <th>/<td> instead of page-scoped overrides or inline styles.
- *   .table-cell--end    right-aligns the cell (e.g. numeric, action columns)
- *   .table-cell--shrink collapse column to its minimum content width
- *   .table-cell--nowrap prevent text from wrapping inside the cell
+ *   .table-cell--end     right-aligns the cell (e.g. numeric, action columns)
+ *   .table-cell--shrink  collapse column to its minimum content width
+ *   .table-cell--nowrap  prevent text from wrapping inside the cell
+ *   .table-cell--pad-end adds a wide trailing inset on a last column, keeping
+ *                        controls clear of the table's right edge
  */
 .table-wrap th.table-cell--end,
 .table-wrap td.table-cell--end { text-align:right; }
+.table-wrap th.table-cell--pad-end,
+.table-wrap td.table-cell--pad-end { padding-right:60px; }
 .table-wrap th.table-cell--shrink,
 .table-wrap td.table-cell--shrink { width:1px; white-space:nowrap; }
 #page-skills-api .table-wrap td.table-cell--shrink:last-child { padding-right:32px; }
@@ -2298,7 +2303,7 @@ body:not(.subnav-visible) .nav {
 .toolbar { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
 .search-field {
   display:flex; align-items:center; gap:8px; border:1px solid var(--border-input);
-  border-radius:var(--radius-lg); padding:6px 12px; background:var(--bg-default);
+  border-radius:999px; padding:6px 12px; background:var(--bg-default);
   width:220px;
 }
 .search-field:focus-within { border-color:var(--border-primary); }
@@ -2311,12 +2316,12 @@ body:not(.subnav-visible) .nav {
 .search-field input::placeholder { color:var(--fg-placeholder); }
 .filter-btn {
   display:flex; align-items:center; gap:8px; padding:6px 12px;
-  border:1px solid var(--border-input); border-radius:var(--radius-btn);
+  border:1px solid var(--border-input); border-radius:999px;
   background:var(--bg-default); font-size:14px; line-height:20px;
   color:var(--fg-default); cursor:pointer; font-family:var(--font);
 }
 .filter-btn svg { width:12px; height:12px; color:var(--fg-subtle); }
-.filter-btn:hover { border-color:var(--fg-primary); }
+.filter-btn:hover { background:#F5F5F5; }
 
 /* Filters bar for analytics */
 .filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; align-items:center; }
@@ -2326,7 +2331,7 @@ body:not(.subnav-visible) .nav {
   background:var(--bg-default); cursor:pointer; display:flex;
   align-items:center; gap:6px; font-family:var(--font); color:var(--fg-default);
 }
-.filter-chip:hover { border-color:var(--fg-primary); }
+.filter-chip:hover { background:#F5F5F5; }
 .filter-chip svg { width:12px; height:12px; color:var(--fg-subtle); }
 .export-btn {
   padding:6px 16px; border-radius:60px; border:none;
@@ -2335,22 +2340,13 @@ body:not(.subnav-visible) .nav {
 }
 
 /* Tabs */
-.tabs { display:flex; border-bottom:1px solid var(--border-subtle); margin-bottom:20px; }
-.tab-item {
-  padding:10px 16px; font-size:14px; line-height:20px; letter-spacing:0px;
-  cursor:pointer; color:var(--fg-subtle); border-bottom:2px solid transparent;
-  margin-bottom:-1px; font-weight:400;
-}
-.tab-item:hover { color:var(--fg-default); }
-.tab-item.active { color:var(--fg-primary); border-bottom-color:var(--fg-primary); }
-
 /* Toggle — reusable component with No/Yes labels */
 .toggle {
   position:relative; width:52px; height:24px; border-radius:80px;
   background:#e1e1e1; cursor:pointer; transition:background 0.15s ease;
   display:inline-block; flex-shrink:0;
 }
-.toggle.on { background:#859AD2; }
+.toggle.on { background:#2A9D8F; }
 .toggle::after {
   content:''; position:absolute; width:20px; height:20px;
   border-radius:50%; background:#fff; top:2px; left:2px;
@@ -2377,7 +2373,7 @@ body:not(.subnav-visible) .nav {
 .tag-yellow { background:var(--yellow-100); color:var(--yellow-700); }
 .tag-blue { background:var(--royal-100); color:var(--royal-700); }
 .tag-red { background:var(--red-100); color:var(--red-700); }
-.tag-neutral { background:var(--opacity-neutral-200); color:var(--fg-default); }
+.tag-neutral { background:#EAE9E8; color:var(--fg-default); font-weight:600; padding:2px 10px; }
 .tag-purple { background:#e7e9f8; color:#293239; }
 
 /* Forms */
@@ -3120,19 +3116,21 @@ body:not(.subnav-visible) .nav {
   opacity:0;
 }
 
-/* Pill toggle (reusable compact segmented control).
+/* Pill toggle (reusable segmented control) — comes in two sizes:
+   the compact default (12px text, 24px items) and .pill-toggle--lg
+   (14px text, 32px items) for view tabs and other primary switches.
    Note: container is .pill-toggle to avoid colliding with the on/off switch .toggle. */
 .pill-toggle {
   display:inline-flex;
   align-items:center;
   gap:2px;
-  padding:4px 8px;
+  padding:3px;
   border:1px solid #e5e5e2;
   border-radius:24px;
   background:var(--bg-default);
 }
 .toggle-item {
-  padding:6px 10px;
+  padding:4px 10px;
   font-family:inherit;
   font-size:12px;
   line-height:16px;
@@ -3148,13 +3146,20 @@ body:not(.subnav-visible) .nav {
   background:#ece6f5;
   color:var(--fg-default);
   border-radius:44px;
+  font-weight:600;
+}
+.pill-toggle--lg .toggle-item {
+  padding:6px 15px;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
 }
 
 /* Back-compat aliases (legacy segmented control markup) */
-.segmented { display:inline-flex; align-items:center; gap:2px; padding:4px 8px; border:1px solid #e5e5e2; border-radius:24px; background:var(--bg-default); }
-.seg-item { padding:6px 10px; font-family:inherit; font-size:12px; line-height:16px; letter-spacing:-0.0004px; color:var(--fg-subtle); cursor:pointer; border-radius:4px; white-space:nowrap; transition:background 0.15s ease, color 0.15s ease, border-radius 0.15s ease; }
+.segmented { display:inline-flex; align-items:center; gap:2px; padding:3px; border:1px solid #e5e5e2; border-radius:24px; background:var(--bg-default); }
+.seg-item { padding:4px 10px; font-family:inherit; font-size:12px; line-height:16px; letter-spacing:-0.0004px; color:var(--fg-subtle); cursor:pointer; border-radius:4px; white-space:nowrap; transition:background 0.15s ease, color 0.15s ease, border-radius 0.15s ease; }
 .seg-item:hover:not(.active) { background:var(--bg-subtle); }
-.seg-item.active { background:#ece6f5; color:var(--fg-default); border-radius:44px; }
+.seg-item.active { background:#ece6f5; color:var(--fg-default); border-radius:44px; font-weight:600; }
 
 /* Chart placeholder */
 .chart-area {
@@ -3243,30 +3248,6 @@ body:not(.subnav-visible) .nav {
 .page-desc.procedures-page-desc { color:var(--fg-default); margin-bottom:0; }
 .page-desc.procedures-page-desc .link-text { font-size:inherit; }
 
-.procedures-recs-section { margin-bottom:42px; }
-.procedures-recs-header {
-  display:flex; align-items:baseline; justify-content:space-between;
-  gap:16px; margin-bottom:12px;
-}
-.procedures-recs-title {
-  margin:0; font-size:18px; font-weight:400; line-height:24px;
-  letter-spacing:-0.45px; color:var(--fg-default);
-}
-.procedures-recs-grid {
-  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr));
-  gap:20px;
-}
-@media (max-width:1100px) {
-  .procedures-recs-grid { grid-template-columns:1fr; }
-}
-
-.proc-rec-card {
-  background:var(--bg-default); border-radius:28px;
-  border:1px solid #EAE9E8;
-  padding:20px; display:flex; flex-direction:column;
-  gap:6px; min-height:180px; box-sizing:border-box;
-  color:rgba(41,50,57,0.7);
-}
 .proc-rec-illu {
   width:32px; height:32px; border-radius:8px; background:#f5f5f2;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
@@ -3281,14 +3262,6 @@ body:not(.subnav-visible) .nav {
   letter-spacing:-0.154px; color:var(--fg-default);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-.proc-rec-chevron {
-  width:32px; height:32px; border:none; background:transparent;
-  border-radius:var(--radius-btn); display:flex; align-items:center; justify-content:center;
-  cursor:pointer; color:var(--fg-subtle); flex-shrink:0;
-  padding:0;
-}
-.proc-rec-chevron:hover { background:var(--opacity-neutral-200); }
-.proc-rec-chevron svg { width:16px; height:16px; }
 .proc-rec-desc {
   margin:0; font-size:14px; line-height:20px; letter-spacing:-0.154px;
   color:var(--fg-default); min-height:44px; max-height:44px; overflow:hidden;
@@ -3301,7 +3274,6 @@ body:not(.subnav-visible) .nav {
   margin-top:4px;
 }
 .proc-rec-tag--trending { background:#e7e9f8; }
-.proc-rec-tag--faq { background:#def; }
 
 .procedures-table-section { margin-top:0; }
 .procedures-table-title {
@@ -3316,7 +3288,7 @@ body:not(.subnav-visible) .nav {
 }
 .proc-table-grid {
   display:grid;
-  grid-template-columns:minmax(0, 1fr) 151px 120px minmax(140px, 1fr) 80px 48px;
+  grid-template-columns:minmax(0, 520px) minmax(212px, 1fr) minmax(188px, 1fr) minmax(144px, 1fr) 80px 48px;
   align-items:center;
 }
 .proc-cell-segments {
@@ -3371,9 +3343,15 @@ body:not(.subnav-visible) .nav {
   border-bottom:1px solid var(--table-divider); min-height:60px;
   transition:background 0.12s ease;
 }
-.proc-table-row:hover { background:rgba(224, 217, 240, 0.3); }
+.proc-table-row:hover { background:var(--table-row-hover-bg); }
 .proc-table-row:last-child { border-bottom:none; }
 .proc-cell-topic { padding:12px 12px 12px 20px; min-width:0; }
+/* Text truncates well before the column edge so rows keep breathing room */
+.proc-topic-title,
+.proc-topic-sub {
+  max-width:388px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
 .proc-topic-title {
   font-size:14px; font-weight:400; line-height:20px;
   letter-spacing:-0.154px; color:var(--fg-default);
@@ -3386,6 +3364,37 @@ body:not(.subnav-visible) .nav {
   padding:20px 12px; font-size:14px; line-height:20px;
   letter-spacing:-0.154px; color:var(--fg-default);
 }
+.proc-cell-ar { display:flex; align-items:center; gap:8px; }
+.proc-cell-ar .stat-trend-icon { margin-bottom:0; }
+.topic-leaf { cursor:default; }
+.topic-leaf:hover,
+.topic-leaf:focus-visible {
+  text-decoration:underline; text-decoration-style:dotted;
+  text-underline-offset:3px; outline:none;
+}
+/* Anchored to <body> because the table shell clips overflow */
+.topic-popover {
+  position:fixed; top:0; left:0; z-index:1000;
+  width:280px; padding:12px 14px; box-sizing:border-box;
+  background:var(--bg-default); border:1px solid var(--border-subtle);
+  border-radius:var(--radius-lg); box-shadow:0 6px 16px rgba(0,0,0,0.12);
+  font-size:12px; line-height:18px; letter-spacing:-0.0004px;
+  color:var(--fg-subtle);
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity var(--ease-interactive);
+}
+.topic-popover.is-visible { opacity:1; visibility:visible; pointer-events:auto; }
+.topic-popover__path { margin:0; }
+.topic-popover__sep { margin:0 5px; color:var(--fg-placeholder); }
+.topic-popover__leaf { font-weight:600; color:var(--fg-default); }
+.topic-popover__cta {
+  margin-top:10px; padding-top:10px;
+  border-top:1px solid var(--border-subtle);
+}
+.topic-popover__cta .link-text {
+  font-size:12px; line-height:16px;
+  background:none; border:none; padding:0; font-family:var(--font);
+}
 .proc-cell-actions {
   display:flex; align-items:center; justify-content:center;
   padding:12px 8px;
@@ -3393,7 +3402,7 @@ body:not(.subnav-visible) .nav {
 .proc-cell-actions .more-btn { width:28px; height:28px; border-radius:var(--radius-btn); }
 
 .proc-table-row { cursor:pointer; transition:background var(--ease-interactive); }
-.proc-table-row:hover { background:rgba(224, 217, 240, 0.3); }
+.proc-table-row:hover { background:var(--table-row-hover-bg); }
 
 /* Procedure Detail Page */
 #page-procedure-detail { display:none; }
@@ -4025,7 +4034,13 @@ body:not(.subnav-visible) .nav {
 .ch-card-status { font-size:12px; line-height:16px; color:var(--fg-subtle); }
 
 /* Connected knowledge (Agent builder) */
-.knowledge-stack { display:flex; flex-direction:column; gap:28px; width:100%; max-width:100%; }
+.knowledge-stack { width:100%; max-width:100%; }
+/* View switcher row — pill tabs on the left, search/filter toolbar on the right. */
+.view-toolbar-row {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; margin-bottom:20px;
+}
+.view-toolbar-row .toolbar { margin-bottom:0; }
 .knowledge-section-title {
   font-size:15px; font-weight:400; line-height:20px; letter-spacing:-0.2px;
   color:var(--fg-default); margin:16px 0 12px 0;
@@ -4036,6 +4051,7 @@ body:not(.subnav-visible) .nav {
   background:var(--bg-default); height:80px;
 }
 .knowledge-section-cards { display:flex; flex-direction:column; gap:12px; }
+.knowledge-section + .knowledge-section { margin-top:28px; }
 .knowledge-card-body { flex:1; min-width:0; }
 .knowledge-card-title { font-size:14px; font-weight:400; line-height:20px; color:var(--fg-default); }
 .knowledge-card-meta { font-size:12px; line-height:16px; color:var(--fg-subtle); margin-top:2px; }
@@ -4052,8 +4068,6 @@ body:not(.subnav-visible) .nav {
   width:20px; height:20px;
 }
 .knowledge-icon-letter { font-size:17px; font-weight:600; line-height:1; color:var(--fg-default); }
-.btn-knowledge-edit svg { width:14px; height:14px; flex-shrink:0; }
-.btn-knowledge-refresh svg { width:12px; height:12px; flex-shrink:0; }
 .knowledge-remove {
   display:inline-flex; align-items:center; justify-content:center;
   width:32px; height:32px; padding:0; border:none; border-radius:50%;
@@ -5450,7 +5464,7 @@ body:not(.subnav-visible) .nav {
 }
 .ab-ov-rec-row {
   display:flex; flex-wrap:wrap; align-items:center; gap:12px;
-  padding:20px; border-bottom:1px solid var(--border-subtle);
+  padding:20px 32px 20px 20px; border-bottom:1px solid var(--border-subtle);
   transition:background 0.12s ease;
 }
 .ab-ov-rec-row:hover { background:var(--table-row-hover-bg); }
@@ -5506,6 +5520,7 @@ body:not(.subnav-visible) .nav {
   padding:20px;
   display:flex; flex-direction:column; gap:12px;
   background:rgba(255,255,255,0.7);
+  height:160px; box-sizing:border-box;
 }
 .ab-ov-action-icon-wrap {
   width:32px; height:32px; border-radius:8px;
@@ -5524,23 +5539,7 @@ body:not(.subnav-visible) .nav {
   font-size:12px; font-weight:400; line-height:16px;
   letter-spacing:-0.0004px; color:#2f3941; margin:0;
 }
-.ab-ov-action-link {
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:12px; line-height:16px; letter-spacing:-0.0004px;
-  color:#1f73b7; text-decoration:none; cursor:pointer;
-  background:none; border:none; padding:0; font-family:inherit;
-}
-.ab-ov-action-link:hover { text-decoration:underline; color:#1f73b7; }
-.ab-ov-action-link:focus-visible {
-  outline:2px solid #2f3130; outline-offset:2px; border-radius:6px;
-}
-.ab-ov-action-link img { height:16px; width:auto; display:block; }
 .ab-ov-action-icon-wrap img { width:16px; height:16px; display:block; }
-.ab-ov-action-card--figma {
-  padding:0; border:none; background:transparent; cursor:pointer;
-}
-.ab-ov-action-card--figma img { width:100%; height:auto; display:block; border-radius:24px; }
-
 /* Automation tracker */
 .ov-tracker-section { display:flex; flex-direction:column; gap:8px; padding-top:12px; }
 .ov-tracker-section__heading { margin:0; font-size:14px; font-weight:400; line-height:24px; letter-spacing:-0.45px; color:rgba(100, 104, 100, 1); }
@@ -5790,20 +5789,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .sd-dialogues-heading { font-size:16px; font-weight:500; line-height:22px; margin:8px 0 12px; }
 .sd-topic-main { font-weight:600; font-size:14px; }
 .sd-topic-sub { display:block; font-size:12px; line-height:16px; color:var(--fg-subtle); font-weight:400; margin-top:4px; }
-#page-agentbuilder-scripted .sd-actions-cell {
+.sd-actions-cell {
   text-align:right; vertical-align:middle;
   white-space:nowrap;
 }
-#page-agentbuilder-scripted .sd-actions-inner {
+.sd-actions-inner {
   display:inline-flex; align-items:center; justify-content:flex-end; gap:8px;
   vertical-align:middle;
-}
-#page-agentbuilder-scripted .sd-actions-th-spacer {
-  width:28px; flex-shrink:0; align-self:stretch; pointer-events:none; visibility:hidden;
-}
-#page-agentbuilder-scripted .sd-actions-inner .action-link {
-  font-family:"SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size:14px; line-height:20px; letter-spacing:0px;
 }
 
 /* Search rules — segments promo (shell shared with .cr-promo-banner above) */
@@ -6344,7 +6336,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 #page-monitor-logs .cl-agent-av img {
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:contain;
+  padding:3px;
+  box-sizing:border-box;
 }
 #page-monitor-logs .cl-msg-body {
   flex:1;
@@ -6591,7 +6585,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   width:52px; height:24px; border-radius:80px; background:#e1e1e1;
   position:relative; cursor:pointer; transition:background 0.2s;
 }
-.chb-toggle.on { background:#859AD2; }
+.chb-toggle.on { background:#2A9D8F; }
 .chb-toggle::after {
   content:''; position:absolute; width:20px; height:20px;
   background:white; border-radius:50%; top:2px; left:2px;
@@ -6951,7 +6945,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <header class="header">
     <div class="header-left">
       <a class="header-logo" href="/" aria-label="Back to home">
-        <img src="zendesk-logo.png" alt="Zendesk" />
+        <img src="../assets/Logo zendesk.svg" alt="Zendesk" width="24" height="24" />
       </a>
       <div class="header-product" id="headerProduct">
         AI agents
@@ -6961,17 +6955,23 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <span class="header-separator">|</span>
     <div class="header-brand-wrap" id="headerBrandWrap">
       <button type="button" class="header-brand-selector" id="headerBrandSelector" onclick="toggleHeaderBrandMenu(event)" aria-haspopup="listbox" aria-expanded="false">
-        <span class="header-brand-icon" id="headerBrandIcon" aria-hidden="true"></span>
-        <span id="headerBrandText">Uber (All brands)</span>
+        <span id="headerBrandText">All brands</span>
         <svg class="header-brand-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="header-brand-menu" id="headerBrandMenu" role="listbox" aria-label="Select brand">
-        <button type="button" class="header-brand-option selected" data-brand="all" onclick="selectHeaderBrand('all', event)">Uber (All brands)</button>
+        <button type="button" class="header-brand-option selected" data-brand="all" onclick="selectHeaderBrand('all', event)">All brands</button>
         <button type="button" class="header-brand-option" data-brand="uber" onclick="selectHeaderBrand('uber', event)">Uber</button>
         <button type="button" class="header-brand-option" data-brand="uber-eats" onclick="selectHeaderBrand('uber-eats', event)">Uber eats</button>
         <button type="button" class="header-brand-option" data-brand="uber-freight" onclick="selectHeaderBrand('uber-freight', event)">Uber freight</button>
         <button type="button" class="header-brand-option" data-brand="uber-fleet" onclick="selectHeaderBrand('uber-fleet', event)">Uber Fleet</button>
       </div>
+    </div>
+    <div class="header-agent-wrap" id="headerAgentWrap">
+      <button type="button" class="header-brand-selector" id="headerAgentSelector" onclick="toggleHeaderAgentMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+        <span class="header-brand-icon" id="headerAgentIcon" aria-hidden="true"></span>
+        <span id="headerAgentText">Uber agent</span>
+        <svg class="header-brand-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <div class="header-agent-menu" id="headerAgentMenu" role="listbox" aria-label="Select agent"></div>
     </div>
     <div class="header-right">
@@ -7007,7 +7007,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           </div>
           <span class="tooltip">Dashboard</span>
         </div>
-        <div class="nav-divider" aria-hidden="true"></div>
         <div class="nav-item" data-nav="analyse" onclick="selectNav('analyse')">
           <div class="nav-item-inner">
             <span class="nav-icon" aria-hidden="true"></span>
@@ -7031,13 +7030,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <span class="nav-icon" aria-hidden="true"></span>
           </div>
           <span class="tooltip">Launch</span>
-        </div>
-        <div class="nav-divider" aria-hidden="true"></div>
-        <div class="nav-item" data-nav="settings" onclick="selectNav('settings')">
-          <div class="nav-item-inner">
-            <span class="nav-icon" aria-hidden="true"></span>
-          </div>
-          <span class="tooltip">Settings</span>
         </div>
       </div>
       <div class="nav-bottom">
@@ -7092,7 +7084,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 
   <div class="section-row">
-    <span class="section-title">Insights</span>
+    <span class="section-title">Account insights</span>
     <div class="pill-toggle" data-insight-period-toggle>
       <div class="toggle-item" data-period="24h">24h</div>
       <div class="toggle-item" data-period="7D">7D</div>
@@ -7109,7 +7101,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="card" data-insight-card="escalations">
       <div class="stat-label">Escalations <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-row"><div class="insight-ring yellow" aria-hidden="true"><svg class="insight-ring__svg" viewBox="0 0 32 32"><circle class="insight-ring__track" cx="16" cy="16" r="12.5"/><circle class="insight-ring__arc" cx="16" cy="16" r="12.5" pathLength="100" transform="rotate(-90 16 16)" style="--insight-dashoff:82"/></svg></div><div class="stat-value">18%</div></div>
-      <div class="stat-change"><svg viewBox="0 0 16 16" fill="none" stroke="var(--fg-subtle)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 6,9 9,6 15,13"/><polyline points="10,13 15,13 15,8"/></svg><span class="val">7%</span><span class="lbl">from last month</span></div>
+      <div class="stat-change"><svg viewBox="0 0 16 16" fill="none" stroke="var(--red-700)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 6,9 9,6 15,13"/><polyline points="10,13 15,13 15,8"/></svg><span class="val">7%</span><span class="lbl">from last month</span></div>
     </div>
     <div class="card" data-insight-card="conversations">
       <div class="stat-label">Conversations <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
@@ -7144,7 +7136,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 
   <div class="section-row">
-    <span class="section-title">Agentic teams</span>
+    <span class="section-title">All AI agents</span>
     <div class="toolbar" style="margin-bottom:0">
       <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search"></div>
       <button class="filter-btn">Filter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
@@ -7157,10 +7149,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <tbody>
         <tr class="table-group-row" data-brand="uber"><td colspan="7">Uber</td></tr>
         <tr data-brand="uber" onclick="enterAgent('Uber')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber.png" alt="Agent"></div><div><div class="agent-name">Uber agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>42%</td><td>1,620</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber\')">View<span class="btn-view-count__badge">3</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr data-brand="uber" onclick="enterAgent('Uber driver')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-driver.png" alt="Agent"></div><div><div class="agent-name">Driver agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">ES</span></td><td><span class="status-tag insights">New insights</span></td><td>40%</td><td>17,620</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber driver\')">View<span class="btn-view-count__badge">5</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
+        <tr data-brand="uber" onclick="enterAgent('Uber driver')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-driver.png" alt="Agent"></div><div><div class="agent-name">Uberites agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">ES</span></td><td><span class="status-tag insights">New insights</span></td><td>40%</td><td>17,620</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber driver\')">View<span class="btn-view-count__badge">5</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr class="table-group-row" data-brand="uber-eats"><td colspan="7">Uber eats</td></tr>
         <tr data-brand="uber-eats" onclick="enterAgent('Uber Eats')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats.png" alt="Agent"></div><div><div class="agent-name">Uber Eats agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag insights">New insights</span></td><td>55%</td><td>8,450</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Eats\')">View<span class="btn-view-count__badge">4</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr data-brand="uber-eats" onclick="enterAgent('Uber eats restaurant')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats-restaurant.png" alt="Agent"></div><div><div class="agent-name">Restaurant agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>72%</td><td>5,320</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber eats restaurant\')">View<span class="btn-view-count__badge">1</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr class="table-group-row" data-brand="uber-freight"><td colspan="7">Uber freight</td></tr>
         <tr data-brand="uber-freight" onclick="enterAgent('Uber Freight')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-freight.png" alt="Agent"></div><div><div class="agent-name">Uber Freight agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>61%</td><td>4,180</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Freight\')">View<span class="btn-view-count__badge">3</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr class="table-group-row" data-brand="uber-fleet"><td colspan="7">Uber Fleet</td></tr>
@@ -7188,38 +7179,38 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="card-grid card-grid--metrics" style="margin-bottom:12px">
     <div class="card highlighted">
       <div class="stat-label">Ticket volume <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value">6,853</div>
+      <div class="stat-value-trend"><span class="stat-value">6,853</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Excluded tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value">0</div>
+      <div class="stat-value-trend"><span class="stat-value">0</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Categorized tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value">6,853</div>
+      <div class="stat-value-trend"><span class="stat-value">6,853</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">First contact resolution <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value">75.2%</div>
+      <div class="stat-value-trend"><span class="stat-value">75.2%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Avg. first resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value">25.5 hrs</div>
+      <div class="stat-value-trend"><span class="stat-value">25.5 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Avg. full resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value">31.7 hrs</div>
+      <div class="stat-value-trend"><span class="stat-value">31.7 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Sentiment <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-row stat-value-row--icon">
         <svg class="stat-sentiment-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <div class="stat-value">41.4%</div>
+        <div class="stat-value-trend"><span class="stat-value">41.4%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
       </div>
     </div>
     <div class="card">
       <div class="stat-label">Agent reply time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value">11.3 hrs</div>
+      <div class="stat-value-trend"><span class="stat-value">11.3 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
   </div>
   <div class="chart-area">
@@ -7435,7 +7426,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
                 </div>
                 <div class="cl-bubble cl-bubble--agent">I can help you with that, as far as I understand you want to cancel your order, is that correct?</div>
               </div>
-              <div class="cl-agent-av" aria-hidden="true"><img src="zendesk-logo.png" alt="" width="24" height="24" decoding="async" /></div>
+              <div class="cl-agent-av" aria-hidden="true"><img src="../assets/Logo zendesk.svg" alt="" width="24" height="24" decoding="async" /></div>
             </div>
 
             <div class="cl-msg cl-msg--visitor">
@@ -7459,7 +7450,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
                 </div>
                 <div class="cl-bubble cl-bubble--agent">Please provide your username</div>
               </div>
-              <div class="cl-agent-av" aria-hidden="true"><img src="zendesk-logo.png" alt="" width="24" height="24" decoding="async" /></div>
+              <div class="cl-agent-av" aria-hidden="true"><img src="../assets/Logo zendesk.svg" alt="" width="24" height="24" decoding="async" /></div>
             </div>
 
             <div class="cl-actionacc" id="clLogActions">
@@ -7517,7 +7508,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
                 </div>
                 <div class="cl-bubble cl-bubble--agent-success">Your order has been successfully canceled.</div>
               </div>
-              <div class="cl-agent-av" aria-hidden="true"><img src="zendesk-logo.png" alt="" width="24" height="24" decoding="async" /></div>
+              <div class="cl-agent-av" aria-hidden="true"><img src="../assets/Logo zendesk.svg" alt="" width="24" height="24" decoding="async" /></div>
             </div>
 
           </div>
@@ -7716,14 +7707,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 <div class="page-header">
   <div class="page-header-row">
     <div>
-      <h1 class="page-title">Connected knowledge</h1>
-      <p class="page-desc">Description for &apos;connected knowledge&apos;… <a href="#">Learn about connected knowledge</a></p>
+      <h1 class="page-title">Knowledge sources</h1>
+      <p class="page-desc">Description for &apos;knowledge sources&apos;… <a href="#">Learn about knowledge sources</a></p>
     </div>
     <button type="button" class="btn btn-primary">Add knowledge source</button>
   </div>
 </div>
 
-<h2 class="knowledge-section-title">Knowledge insights</h2>
 <div class="knowledge-metrics">
   <div class="knowledge-metric-card">
     <div class="knowledge-metric-icon" aria-hidden="true">
@@ -7780,49 +7770,118 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 </div>
 
 <div class="knowledge-stack">
-  <section class="knowledge-section" aria-labelledby="knowledge-zd-heading">
-    <h2 class="knowledge-section-title" id="knowledge-zd-heading">Internal</h2>
-    <div class="knowledge-section-cards">
-      <div class="knowledge-card">
-        <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/book-open.svg" width="20" height="20" alt="" decoding="async" /></div>
-        <div class="knowledge-card-body">
-          <div class="knowledge-card-title">Uber agent</div>
-          <div class="knowledge-card-meta">52 articles connected</div>
-        </div>
-        <div class="knowledge-card-aside">
-          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Uber knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
-          <button type="button" class="btn btn-outline btn-sm btn-knowledge-edit">Edit <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 00-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-4a.75.75 0 011.5 0v4A2.25 2.25 0 0112.75 17h-8.5A2.25 2.25 0 012 14.75v-8.5A2.25 2.25 0 014.25 4h5a.75.75 0 010 1.5h-5z" clip-rule="evenodd"/><path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 001.06.053L16.5 4.44v2.81a.75.75 0 001.5 0v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 000 1.5h2.553l-9.056 9.194a.75.75 0 00-.053 1.06z" clip-rule="evenodd"/></svg></button>
-        </div>
-      </div>
+  <div class="view-toolbar-row" data-view-group="knowledge">
+    <div class="pill-toggle pill-toggle--lg" role="tablist" aria-label="Knowledge view">
+      <div class="toggle-item active" id="knowledgeTabArticles" role="tab" tabindex="0" aria-selected="true" aria-controls="knowledgePanelArticles" data-view="articles" data-search-placeholder="Search by article name" onclick="showViewTab('knowledge','articles')">Articles</div>
+      <div class="toggle-item" id="knowledgeTabSources" role="tab" tabindex="0" aria-selected="false" aria-controls="knowledgePanelSources" data-view="sources" data-search-placeholder="Search by source name" onclick="showViewTab('knowledge','sources')">Sources</div>
     </div>
-  </section>
-  <section class="knowledge-section" aria-labelledby="knowledge-ext-heading">
-    <h2 class="knowledge-section-title" id="knowledge-ext-heading">External</h2>
-    <div class="knowledge-section-cards">
-      <div class="knowledge-card">
-        <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/confluence-icon.png" width="22" height="22" alt="" decoding="async" /></div>
-        <div class="knowledge-card-body">
-          <div class="knowledge-card-title">Confluence</div>
-          <div class="knowledge-card-meta">External · Last updated 12 mins ago</div>
-        </div>
-        <div class="knowledge-card-aside">
-          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Confluence knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
-          <button type="button" class="btn btn-outline btn-sm btn-knowledge-refresh" aria-label="Refresh Confluence">Refresh <svg viewBox="0 0 10 10" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M9 2.1777V0.5C9 0.2239 9.2239 0 9.5 0C9.7761 0 10 0.2239 10 0.5V3C10 3.5761 9.5761 4 9 4H6.5C6.2239 4 6 3.7761 6 3.5C6 3.2239 6.2239 3 6.5 3H8.3754C7.3385 1.6583 6.3485 1 4.9 1C2.6989 1 1 2.7529 1 5C1 7.21 2.7625 9 4.9 9C6.0116 9 7.0891 8.4972 7.8263 7.6678C8.0098 7.4614 8.3258 7.4428 8.5322 7.6263C8.7386 7.8098 8.7572 8.1258 8.5737 8.3322C7.6501 9.3712 6.3027 10 4.9 10C2.2067 10 0 7.7588 0 5C0 2.2075 2.1395 0 4.9 0C6.6433 0 7.8427 0.7484 9 2.1777Z"/></svg></button>
-        </div>
-      </div>
-      <div class="knowledge-card">
-        <div class="knowledge-icon-box" aria-hidden="true"><span class="knowledge-icon-letter">G</span></div>
-        <div class="knowledge-card-body">
-          <div class="knowledge-card-title">Guru</div>
-          <div class="knowledge-card-meta">External help center · Last updated 12 mins ago</div>
-        </div>
-        <div class="knowledge-card-aside">
-          <div class="toggle on" onclick="this.classList.toggle('on')" role="switch" aria-checked="true" aria-label="Enable Guru knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
-          <button type="button" class="btn btn-outline btn-sm btn-knowledge-refresh" aria-label="Refresh Guru">Refresh <svg viewBox="0 0 10 10" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M9 2.1777V0.5C9 0.2239 9.2239 0 9.5 0C9.7761 0 10 0.2239 10 0.5V3C10 3.5761 9.5761 4 9 4H6.5C6.2239 4 6 3.7761 6 3.5C6 3.2239 6.2239 3 6.5 3H8.3754C7.3385 1.6583 6.3485 1 4.9 1C2.6989 1 1 2.7529 1 5C1 7.21 2.7625 9 4.9 9C6.0116 9 7.0891 8.4972 7.8263 7.6678C8.0098 7.4614 8.3258 7.4428 8.5322 7.6263C8.7386 7.8098 8.7572 8.1258 8.5737 8.3322C7.6501 9.3712 6.3027 10 4.9 10C2.2067 10 0 7.7588 0 5C0 2.2075 2.1395 0 4.9 0C6.6433 0 7.8427 0.7484 9 2.1777Z"/></svg></button>
-        </div>
-      </div>
+    <div class="toolbar">
+      <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search by article name"></div>
+      <button class="filter-btn">Filter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
     </div>
-  </section>
+  </div>
+
+  <div id="knowledgePanelArticles" role="tabpanel" aria-labelledby="knowledgeTabArticles">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Article name</th>
+            <th>Source</th>
+            <th class="table-cell--shrink table-cell--pad-end">Active</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>How to request a ride</strong></td>
+            <td>Zendesk</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Activate How to request a ride"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+          <tr>
+            <td><strong>Cancelling a trip and cancellation fees</strong></td>
+            <td>Zendesk</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Activate Cancelling a trip and cancellation fees"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+          <tr>
+            <td><strong>Updating your payment method</strong></td>
+            <td>Zendesk</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Activate Updating your payment method"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+          <tr>
+            <td><strong>Report a lost item</strong></td>
+            <td>Zendesk</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Activate Report a lost item"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+          <tr>
+            <td><strong>Uber One membership benefits</strong></td>
+            <td>Confluence</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Activate Uber One membership benefits"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+          <tr>
+            <td><strong>Airport pickup rules by city</strong></td>
+            <td>Confluence</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle" onclick="toggleSwitch(this)" role="switch" aria-checked="false" aria-label="Activate Airport pickup rules by city"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+          <tr>
+            <td><strong>Driver document requirements</strong></td>
+            <td>Guru</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Activate Driver document requirements"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+          <tr>
+            <td><strong>Fare estimates and surge pricing</strong></td>
+            <td>Guru</td>
+            <td class="table-cell--shrink table-cell--pad-end"><div class="toggle" onclick="toggleSwitch(this)" role="switch" aria-checked="false" aria-label="Activate Fare estimates and surge pricing"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="knowledgePanelSources" role="tabpanel" aria-labelledby="knowledgeTabSources" hidden>
+    <section class="knowledge-section" aria-labelledby="knowledge-zd-heading">
+      <h2 class="knowledge-section-title" id="knowledge-zd-heading">Internal</h2>
+      <div class="knowledge-section-cards">
+        <div class="knowledge-card">
+          <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/book-open.svg" width="20" height="20" alt="" decoding="async" /></div>
+          <div class="knowledge-card-body">
+            <div class="knowledge-card-title">Uber agent</div>
+            <div class="knowledge-card-meta">52 articles connected</div>
+          </div>
+          <div class="knowledge-card-aside">
+            <button type="button" class="btn btn-outline btn-sm">Edit</button>
+            <div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Enable Uber knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="knowledge-section" aria-labelledby="knowledge-ext-heading">
+      <h2 class="knowledge-section-title" id="knowledge-ext-heading">External</h2>
+      <div class="knowledge-section-cards">
+        <div class="knowledge-card">
+          <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/confluence-icon.png" width="22" height="22" alt="" decoding="async" /></div>
+          <div class="knowledge-card-body">
+            <div class="knowledge-card-title">Confluence</div>
+            <div class="knowledge-card-meta">External · Last updated 12 mins ago</div>
+          </div>
+          <div class="knowledge-card-aside">
+            <button type="button" class="btn btn-outline btn-sm">Refresh</button>
+            <div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Enable Confluence knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
+          </div>
+        </div>
+        <div class="knowledge-card">
+          <div class="knowledge-icon-box" aria-hidden="true"><span class="knowledge-icon-letter">G</span></div>
+          <div class="knowledge-card-body">
+            <div class="knowledge-card-title">Guru</div>
+            <div class="knowledge-card-meta">External help center · Last updated 12 mins ago</div>
+          </div>
+          <div class="knowledge-card-aside">
+            <button type="button" class="btn btn-outline btn-sm">Refresh</button>
+            <div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Enable Guru knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
 </div>
 </div>
 
@@ -7836,55 +7895,98 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <button type="button" class="btn btn-primary">Create procedure</button>
   </div>
 </div>
-<section class="procedures-recs-section" aria-labelledby="procedures-recs-heading">
-  <div class="procedures-recs-header">
-    <h2 class="procedures-recs-title" id="procedures-recs-heading">Recommended procedures</h2>
-    <a href="#" class="link-text" onclick="event.preventDefault()">View more</a>
+<section class="procedures-table-section">
+  <div class="view-toolbar-row" data-view-group="procedures">
+    <div class="pill-toggle pill-toggle--lg" role="tablist" aria-label="Procedure type">
+      <div class="toggle-item active" id="proceduresTabAuto" role="tab" tabindex="0" aria-selected="true" aria-controls="proceduresPanelAuto" data-view="auto" data-search-placeholder="Search procedures" onclick="showViewTab('procedures','auto')">Automated</div>
+      <div class="toggle-item" id="proceduresTabScripted" role="tab" tabindex="0" aria-selected="false" aria-controls="proceduresPanelScripted" data-view="scripted" data-search-placeholder="Search scripted replies" onclick="showViewTab('procedures','scripted')">Scripted</div>
+    </div>
+    <div class="toolbar">
+      <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search procedures"></div>
+      <button class="filter-btn">Filter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    </div>
   </div>
-  <div class="procedures-recs-grid">
-    <article class="proc-rec-card">
-      <div class="proc-rec-illu" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3.25C2 2.56 2.56 2 3.25 2h9.5c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25H6.5l-2.75 2v-2H3.25A1.25 1.25 0 012 9.75v-6.5z"/></svg></div>
-      <div class="proc-rec-title-row">
-        <h3 class="proc-rec-title">Tracking a shipment</h3>
-        <button type="button" class="proc-rec-chevron" aria-label="Open recommendation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-      <p class="proc-rec-desc">412 people asked to track a shipment this week. A procedure has been drafted based on how human agents answered these requests.</p>
-      <span class="proc-rec-tag proc-rec-tag--trending">Trending topic</span>
-    </article>
-    <article class="proc-rec-card">
-      <div class="proc-rec-illu" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3.25C2 2.56 2.56 2 3.25 2h9.5c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25H6.5l-2.75 2v-2H3.25A1.25 1.25 0 012 9.75v-6.5z"/></svg></div>
-      <div class="proc-rec-title-row">
-        <h3 class="proc-rec-title">Paws subscription</h3>
-        <button type="button" class="proc-rec-chevron" aria-label="Open recommendation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-      <p class="proc-rec-desc">187 customers asked about pausing their subscription for a month</p>
-      <span class="proc-rec-tag proc-rec-tag--trending">Trending topic</span>
-    </article>
-    <article class="proc-rec-card">
-      <div class="proc-rec-illu" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 15A7 7 0 108 1a7 7 0 000 14zm.93-4.5H7.07v-1.25h1.86V10.5zm.57-3.74c-.28.42-.71.68-1.23.81v.18H7.07V7.4c0-.28.22-.5.5-.5s.52-.12.7-.33c.33-.39.27-.97-.14-1.3A.98.98 0 008 5.25a1 1 0 00-.94.66.5.5 0 01-.82-.35 2.5 2.5 0 012.76-.66c.55.23.9.76.93 1.35.03.29-.05.58-.2.81z" clip-rule="evenodd"/></svg></div>
-      <div class="proc-rec-title-row">
-        <h3 class="proc-rec-title">Allergies and fuss pots</h3>
-        <button type="button" class="proc-rec-chevron" aria-label="Open recommendation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-      <p class="proc-rec-desc">1,247 customers asked for food suggestions for dogs with allergies and fussy</p>
-      <span class="proc-rec-tag proc-rec-tag--faq">FAQ</span>
-    </article>
-  </div>
-</section>
-<section class="procedures-table-section" aria-labelledby="procedures-your-heading">
-  <h2 class="procedures-table-title" id="procedures-your-heading">Your procedures</h2>
-  <div class="procedures-table-shell" role="table" aria-labelledby="procedures-your-heading">
+  <div id="proceduresPanelAuto" role="tabpanel" aria-labelledby="proceduresTabAuto">
+  <div class="procedures-table-shell" role="table" aria-label="Automated procedures">
     <div role="rowgroup">
       <div class="proc-table-grid proc-table-head" role="row">
+        <div class="proc-th" role="columnheader">Procedure name</div>
         <div class="proc-th" role="columnheader">Topic</div>
-        <div class="proc-th" role="columnheader">Conflicts</div>
+        <div class="proc-th" role="columnheader">Segment</div>
         <div class="proc-th" role="columnheader">Total AR %</div>
-        <div class="proc-th" role="columnheader">Segments</div>
         <div class="proc-th" role="columnheader"><span class="visually-hidden">View</span></div>
         <div class="proc-th" role="columnheader"><span class="visually-hidden">Actions</span></div>
       </div>
     </div>
     <div class="proc-table-body-card" id="proceduresTableBody" role="rowgroup"></div>
+  </div>
+  </div>
+  <div id="proceduresPanelScripted" role="tabpanel" aria-labelledby="proceduresTabScripted" hidden>
+    <div class="sd-templates-head">
+      <h2 class="sd-templates-title">Templates</h2>
+      <div class="sd-templates-actions">
+        <a href="#" class="sd-link-quiet" onclick="return false;">View all</a>
+      </div>
+    </div>
+    <div class="sd-template-grid">
+      <div class="sd-template-card">
+        <div class="proc-rec-illu" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></div>
+        <div class="proc-rec-title-row">
+          <h3 class="proc-rec-title">Escalate to manager</h3>
+        </div>
+        <p class="proc-rec-desc">For complaining customers &mdash; offer a transfer before frustration builds.</p>
+        <span class="proc-rec-tag proc-rec-tag--trending">Default reply</span>
+      </div>
+      <div class="sd-template-card">
+        <div class="proc-rec-illu" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="6" fill="#F5F5F2"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16 10C14.4087 10 12.8826 10.6321 11.7574 11.7574C10.6321 12.8826 10 14.4087 10 16C10 17.5913 10.6321 19.1174 11.7574 20.2426C12.8826 21.3679 14.4087 22 16 22H19C19.932 22 20.398 22 20.7653 21.848C21.0081 21.7475 21.2286 21.6001 21.4144 21.4144C21.6001 21.2286 21.7475 21.0081 21.848 20.7653C22 20.398 22 19.932 22 19V16C22 14.4087 21.3679 12.8826 20.2426 11.7574C19.1174 10.6321 17.5913 10 16 10ZM13.3333 15.3333C13.3333 15.1565 13.4036 14.987 13.5286 14.8619C13.6536 14.7369 13.8232 14.6667 14 14.6667H18C18.1768 14.6667 18.3464 14.7369 18.4714 14.8619C18.5964 14.987 18.6667 15.1565 18.6667 15.3333C18.6667 15.5101 18.5964 15.6797 18.4714 15.8047C18.3464 15.9298 18.1768 16 18 16H14C13.8232 16 13.6536 15.9298 13.5286 15.8047C13.4036 15.6797 13.3333 15.5101 13.3333 15.3333ZM15.3333 18C15.3333 17.8232 15.4036 17.6536 15.5286 17.5286C15.6536 17.4036 15.8232 17.3333 16 17.3333H18C18.1768 17.3333 18.3464 17.4036 18.4714 17.5286C18.5964 17.6536 18.6667 17.8232 18.6667 18C18.6667 18.1768 18.5964 18.3464 18.4714 18.4714C18.3464 18.5964 18.1768 18.6667 18 18.6667H16C15.8232 18.6667 15.6536 18.5964 15.5286 18.4714C15.4036 18.3464 15.3333 18.1768 15.3333 18Z" fill="#293239"/></svg></div>
+        <div class="proc-rec-title-row">
+          <h3 class="proc-rec-title">Suggestions form</h3>
+        </div>
+        <p class="proc-rec-desc">Let customers submit suggestions or feedback in a simple structured form.</p>
+        <span class="proc-rec-tag proc-rec-tag--trending">Suggestions</span>
+      </div>
+      <div class="sd-template-card">
+        <div class="proc-rec-illu" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="6" fill="#F5F5F2"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16.0013 10.167C19.2229 10.167 21.8346 12.7786 21.8346 16.0003C21.8346 19.222 19.223 21.8337 16.0013 21.8337C12.7797 21.8337 10.168 19.222 10.168 16.0003C10.168 12.7786 12.7797 10.167 16.0013 10.167ZM16.0013 17.8962C15.5985 17.8962 15.2721 18.2226 15.2721 18.6253C15.2721 19.028 15.5986 19.3545 16.0013 19.3545C16.404 19.3545 16.7304 19.028 16.7304 18.6253C16.7304 18.2226 16.404 17.8962 16.0013 17.8962M15.9039 12.7191C15.3361 12.7191 14.8589 12.8738 14.4728 13.1823C14.0153 13.5519 13.7867 14.0977 13.7867 14.8202H15.0271V14.8118C15.0271 14.5362 15.0851 14.3101 15.201 14.1337C15.3608 13.8967 15.6201 13.778 15.9785 13.778C16.1991 13.778 16.3868 13.8359 16.541 13.9515C16.7339 14.1117 16.8306 14.3541 16.8306 14.6795C16.8306 14.8836 16.7808 15.0654 16.6816 15.2254C16.5989 15.3688 16.4666 15.5093 16.2844 15.6472C15.8984 15.9119 15.6475 16.1739 15.5319 16.4332C15.4326 16.6482 15.3827 16.9901 15.3827 17.4587H16.5493C16.5493 17.1498 16.5904 16.9184 16.6735 16.7639C16.7395 16.637 16.8775 16.502 17.0871 16.3586C17.4512 16.0883 17.7101 15.8373 17.8646 15.6057C18.052 15.3301 18.1459 15.0074 18.1459 14.6378C18.1459 13.8719 17.8344 13.3286 17.2109 13.0087C16.8362 12.8157 16.4005 12.7191 15.9039 12.7191" fill="#293239"/></svg></div>
+        <div class="proc-rec-title-row">
+          <h3 class="proc-rec-title">Trouble with account</h3>
+        </div>
+        <p class="proc-rec-desc">Handles sign-in issues, password resets, and basic account troubleshooting.</p>
+        <span class="proc-rec-tag proc-rec-tag--trending">Account</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Topic</th><th>Category</th><th>Total AR %</th><th class="table-cell--end sd-actions-th">Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sd-topic-main">Fallback message</span><span class="sd-topic-sub">Shown when no intent matches the customer message.</span></td>
+            <td><span class="tag tag-purple">Default reply</span></td>
+            <td>15%</td>
+            <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
+          </tr>
+          <tr>
+            <td><span class="sd-topic-main">Welcome message</span><span class="sd-topic-sub">Greets the customer and sets expectations for the session.</span></td>
+            <td><span class="tag tag-purple">Default reply</span></td>
+            <td>43%</td>
+            <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
+          </tr>
+          <tr>
+            <td><span class="sd-topic-main">Uber One cancellation</span><span class="sd-topic-sub">Guides riders through membership changes and retention options.</span></td>
+            <td><span class="tag tag-purple">Memberships</span></td>
+            <td>65%</td>
+            <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
+          </tr>
+          <tr>
+            <td><span class="sd-topic-main">Report a lost item</span><span class="sd-topic-sub">Collects trip details before connecting the rider with their driver.</span></td>
+            <td><span class="tag tag-purple">Trips</span></td>
+            <td>28%</td>
+            <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 </div>
@@ -7952,7 +8054,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             <span>Issue refund</span>
           </div>
           <div class="proc-detail-action-item">
-            <img src="zendesk-logo.png" alt="" />
+            <img src="../assets/Logo zendesk.svg" alt="" />
             <span>Mark ticket as resolved</span>
           </div>
         </div>
@@ -8013,92 +8115,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 <div class="page" style="display:none" id="page-agentbuilder-knowledge-old-unused"><div class="page-header"><div class="page-header-row"><div><h1 class="page-title">Connected Knowledge (unused)</h1><p class="page-desc">.</p></div><button class="btn btn-primary">+ Add source</button></div></div><div class="table-wrap"><table><thead><tr><th>Source</th><th>Type</th><th>Articles</th><th>Last synced</th><th>Status</th><th></th></tr></thead><tbody><tr><td><strong>Help Center</strong></td><td>Knowledge base</td><td>245</td><td>2 hours ago</td><td><span class="status active"><span class="dot"></span> Synced</span></td><td><a class="action-link">Configure</a></td></tr><tr><td><strong>Product documentation</strong></td><td>Website crawl</td><td>128</td><td>1 day ago</td><td><span class="status active"><span class="dot"></span> Synced</span></td><td><a class="action-link">Configure</a></td></tr><tr><td><strong>Shipping FAQ</strong></td><td>Custom upload</td><td>32</td><td>3 days ago</td><td><span class="status active"><span class="dot"></span> Synced</span></td><td><a class="action-link">Configure</a></td></tr><tr><td><strong>Internal policies</strong></td><td>Custom upload</td><td>18</td><td>1 week ago</td><td><span class="status indexing">Indexing ⟳</span></td><td><a class="action-link">Configure</a></td></tr></tbody></table></div></div>
 
-<div class="page" id="page-agentbuilder-scripted">
-  <div class="page-header">
-    <div class="page-header-row">
-      <div>
-        <h1 class="page-title">Scripted replies</h1>
-        <p class="page-desc">Scripted replies are user defined flows that do not use AI, they follow the flow as it&rsquo;s built. <a href="#" class="sd-desc-learn" onclick="return false;">Learn about scripted replies</a>.</p>
-      </div>
-      <button type="button" class="btn btn-primary">Create reply</button>
-    </div>
-  </div>
-  <div class="sd-templates-head">
-    <h2 class="sd-templates-title">Templates</h2>
-    <div class="sd-templates-actions">
-      <a href="#" class="sd-link-quiet" onclick="return false;">View all</a>
-    </div>
-  </div>
-  <div class="sd-template-grid">
-    <div class="sd-template-card">
-      <div class="proc-rec-illu" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></div>
-      <div class="proc-rec-title-row">
-        <h3 class="proc-rec-title">Escalate to manager</h3>
-      </div>
-      <p class="proc-rec-desc">For complaining customers &mdash; offer a transfer before frustration builds.</p>
-      <span class="proc-rec-tag proc-rec-tag--trending">Default reply</span>
-    </div>
-    <div class="sd-template-card">
-      <div class="proc-rec-illu" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="6" fill="#F5F5F2"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16 10C14.4087 10 12.8826 10.6321 11.7574 11.7574C10.6321 12.8826 10 14.4087 10 16C10 17.5913 10.6321 19.1174 11.7574 20.2426C12.8826 21.3679 14.4087 22 16 22H19C19.932 22 20.398 22 20.7653 21.848C21.0081 21.7475 21.2286 21.6001 21.4144 21.4144C21.6001 21.2286 21.7475 21.0081 21.848 20.7653C22 20.398 22 19.932 22 19V16C22 14.4087 21.3679 12.8826 20.2426 11.7574C19.1174 10.6321 17.5913 10 16 10ZM13.3333 15.3333C13.3333 15.1565 13.4036 14.987 13.5286 14.8619C13.6536 14.7369 13.8232 14.6667 14 14.6667H18C18.1768 14.6667 18.3464 14.7369 18.4714 14.8619C18.5964 14.987 18.6667 15.1565 18.6667 15.3333C18.6667 15.5101 18.5964 15.6797 18.4714 15.8047C18.3464 15.9298 18.1768 16 18 16H14C13.8232 16 13.6536 15.9298 13.5286 15.8047C13.4036 15.6797 13.3333 15.5101 13.3333 15.3333ZM15.3333 18C15.3333 17.8232 15.4036 17.6536 15.5286 17.5286C15.6536 17.4036 15.8232 17.3333 16 17.3333H18C18.1768 17.3333 18.3464 17.4036 18.4714 17.5286C18.5964 17.6536 18.6667 17.8232 18.6667 18C18.6667 18.1768 18.5964 18.3464 18.4714 18.4714C18.3464 18.5964 18.1768 18.6667 18 18.6667H16C15.8232 18.6667 15.6536 18.5964 15.5286 18.4714C15.4036 18.3464 15.3333 18.1768 15.3333 18Z" fill="#293239"/></svg></div>
-      <div class="proc-rec-title-row">
-        <h3 class="proc-rec-title">Suggestions form</h3>
-      </div>
-      <p class="proc-rec-desc">Let customers submit suggestions or feedback in a simple structured form.</p>
-      <span class="proc-rec-tag proc-rec-tag--trending">Suggestions</span>
-    </div>
-    <div class="sd-template-card">
-      <div class="proc-rec-illu" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="6" fill="#F5F5F2"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16.0013 10.167C19.2229 10.167 21.8346 12.7786 21.8346 16.0003C21.8346 19.222 19.223 21.8337 16.0013 21.8337C12.7797 21.8337 10.168 19.222 10.168 16.0003C10.168 12.7786 12.7797 10.167 16.0013 10.167ZM16.0013 17.8962C15.5985 17.8962 15.2721 18.2226 15.2721 18.6253C15.2721 19.028 15.5986 19.3545 16.0013 19.3545C16.404 19.3545 16.7304 19.028 16.7304 18.6253C16.7304 18.2226 16.404 17.8962 16.0013 17.8962M15.9039 12.7191C15.3361 12.7191 14.8589 12.8738 14.4728 13.1823C14.0153 13.5519 13.7867 14.0977 13.7867 14.8202H15.0271V14.8118C15.0271 14.5362 15.0851 14.3101 15.201 14.1337C15.3608 13.8967 15.6201 13.778 15.9785 13.778C16.1991 13.778 16.3868 13.8359 16.541 13.9515C16.7339 14.1117 16.8306 14.3541 16.8306 14.6795C16.8306 14.8836 16.7808 15.0654 16.6816 15.2254C16.5989 15.3688 16.4666 15.5093 16.2844 15.6472C15.8984 15.9119 15.6475 16.1739 15.5319 16.4332C15.4326 16.6482 15.3827 16.9901 15.3827 17.4587H16.5493C16.5493 17.1498 16.5904 16.9184 16.6735 16.7639C16.7395 16.637 16.8775 16.502 17.0871 16.3586C17.4512 16.0883 17.7101 15.8373 17.8646 15.6057C18.052 15.3301 18.1459 15.0074 18.1459 14.6378C18.1459 13.8719 17.8344 13.3286 17.2109 13.0087C16.8362 12.8157 16.4005 12.7191 15.9039 12.7191" fill="#293239"/></svg></div>
-      <div class="proc-rec-title-row">
-        <h3 class="proc-rec-title">Trouble with account</h3>
-      </div>
-      <p class="proc-rec-desc">Handles sign-in issues, password resets, and basic account troubleshooting.</p>
-      <span class="proc-rec-tag proc-rec-tag--trending">Account</span>
-    </div>
-  </div>
-  <h2 class="sd-dialogues-heading">Scripted replies</h2>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Topic</th><th>Category</th><th>Total AR %</th><th style="width:140px;text-align:right"><span class="sd-actions-inner"><span>Actions</span><span class="sd-actions-th-spacer" aria-hidden="true"></span></span></th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><span class="sd-topic-main">Fallback message</span><span class="sd-topic-sub">Shown when no intent matches the customer message.</span></td>
-          <td><span class="tag tag-purple">Default reply</span></td>
-          <td>15%</td>
-          <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
-        </tr>
-        <tr>
-          <td><span class="sd-topic-main">Welcome message</span><span class="sd-topic-sub">Greets the customer and sets expectations for the session.</span></td>
-          <td><span class="tag tag-purple">Default reply</span></td>
-          <td>43%</td>
-          <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
-        </tr>
-        <tr>
-          <td><span class="sd-topic-main">Subscription cancellation</span><span class="sd-topic-sub">Guides customers through plan changes and retention options.</span></td>
-          <td><span class="tag tag-purple">Subscriptions</span></td>
-          <td>65%</td>
-          <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
-        </tr>
-        <tr>
-          <td><span class="sd-topic-main">Dog food selector</span><span class="sd-topic-sub">Helps customers pick the right product by breed, age, and diet.</span></td>
-          <td><span class="tag tag-purple">Products</span></td>
-          <td>28%</td>
-          <td class="sd-actions-cell"><span class="sd-actions-inner"><button type="button" class="btn btn-basic btn-sm" onclick="return false;">View</button><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></span></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="page" id="page-agentbuilder-escalation"><div class="page-header"><div class="page-header-row"><div><h1 class="page-title">Escalation Rules</h1><p class="page-desc">Define when to escalate to a human agent and set the conditions that trigger each rule.</p></div><button class="btn btn-primary">+ Add rule</button></div></div><div id="dt-escalation"></div></div>
-
 <!-- ███ TOOLS PAGES ███ -->
 <div class="page" id="page-skills-actions">
   <div class="ca-tools-page">
     <header class="page-header ca-tools-header">
-      <h1 class="ca-tools-title">Configured actions</h1>
-      <p class="page-desc ca-tools-desc">Description for &lsquo;configured actions&rsquo;... <a href="#" onclick="return false;">Learn about configured actions</a></p>
+      <h1 class="ca-tools-title">Actions</h1>
+      <p class="page-desc ca-tools-desc">Description for &lsquo;actions&rsquo;... <a href="#" onclick="return false;">Learn about actions</a></p>
       <div class="ca-tools-toolbar">
         <div class="ca-tools-search-wrap">
           <label class="search-field">
@@ -8126,7 +8148,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <tr>
             <td>Update ticket status</td>
             <td>Internal</td>
-            <td><span class="ca-sys-cell"><img class="ca-sys-icon" src="zendesk-logo.png" width="20" height="20" alt="" decoding="async" />Zendesk</span></td>
+            <td><span class="ca-sys-cell"><img class="ca-sys-icon" src="../assets/Logo zendesk.svg" width="20" height="20" alt="" decoding="async" />Zendesk</span></td>
             <td class="table-cell--end"><span class="ca-usage"><span><strong>65%</strong> (2,225)</span><svg class="ca-trend ca-trend--up" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2.5l4.5 6H9.25v5H6.75v-5H3.5L8 2.5z"/></svg></span></td>
           </tr>
           <tr>
@@ -8162,7 +8184,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <tr>
             <td>Service issues</td>
             <td>Comet Consultant</td>
-            <td><span class="ca-sys-cell"><img class="ca-sys-icon" src="zendesk-logo.png" width="20" height="20" alt="" decoding="async" />Zendesk</span></td>
+            <td><span class="ca-sys-cell"><img class="ca-sys-icon" src="../assets/Logo zendesk.svg" width="20" height="20" alt="" decoding="async" />Zendesk</span></td>
             <td class="table-cell--end"><span class="ca-usage"><span><strong>43%</strong> (2,301)</span><svg class="ca-trend ca-trend--up" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2.5l4.5 6H9.25v5H6.75v-5H3.5L8 2.5z"/></svg></span></td>
           </tr>
           <tr>
@@ -8278,7 +8300,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <tr>
           <td>3 Jan 2026 at 5:15pm</td>
           <td>New AI agent added</td>
-          <td>Driver agent</td>
+          <td>Uberites agent</td>
           <td>
             <div class="changelog-user">
               <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
@@ -8301,17 +8323,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <td>18 Dec 2025 at 5:15pm</td>
           <td>Avatar update</td>
           <td>Uber Eats agent</td>
-          <td>
-            <div class="changelog-user">
-              <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
-              <span>Mick O'Donnell</span>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td>06 Dec 2025 at 5:15pm</td>
-          <td>New knowledge source added</td>
-          <td>Restaurant agent</td>
           <td>
             <div class="changelog-user">
               <img class="changelog-avatar" src="assets/mick-odonnell.png" alt="">
@@ -9298,16 +9309,34 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <p class="ab-ov-action-title">Add new article</p>
           <p class="ab-ov-action-desc">6 knowledge gaps have been identified</p>
         </div>
-        <button type="button" class="ab-ov-action-link" onclick="selectNav('agentbuilder', 'agentbuilder-knowledge')">
-          <img src="assets/overview/link-button.svg" alt="Go to knowledge builder" height="16" />
-        </button>
+        <a href="#" class="link-text" onclick="event.preventDefault(); selectNav('agentbuilder', 'agentbuilder-knowledge')">Go to knowledge builder</a>
       </div>
-      <button type="button" class="ab-ov-action-card ab-ov-action-card--figma" onclick="selectNav('agentbuilder', 'agentbuilder-procedures')" aria-label="Add procedures — New procedure gaps found">
-        <img src="assets/overview/quick-action-procedures.svg" alt="" />
-      </button>
-      <button type="button" class="ab-ov-action-card ab-ov-action-card--figma" onclick="selectNav('agentbuilder', 'skills-actions')" aria-label="Add actions — Go to action flows">
-        <img src="assets/overview/quick-action-actions.svg" alt="" />
-      </button>
+      <div class="ab-ov-action-card">
+        <div class="ab-ov-action-icon-wrap" aria-hidden="true">
+          <svg width="16" height="16" viewBox="8 7 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.0374 9.52174C19.0374 8.12902 20.1483 7 21.5187 7C22.8891 7 24 8.12902 24 9.52174C24 10.9145 22.8891 12.0435 21.5187 12.0435C20.1483 12.0435 19.0374 10.9145 19.0374 9.52174Z" fill="#293239"/>
+            <path d="M13.3899 13.1672C12.7206 12.5488 12.2466 12.3964 11.8529 12.5298C11.7132 12.5771 11.5459 12.7158 11.383 13.06C11.2212 13.4016 11.1059 13.8613 11.0303 14.3841C10.8984 15.2952 10.9044 16.2553 10.9081 16.8496C10.9087 16.9371 10.9092 17.0169 10.9092 17.0872C10.9092 17.4714 10.6027 17.7829 10.2247 17.7829C9.84667 17.7829 9.54021 17.4714 9.54021 17.0872C9.54021 17.0259 9.53969 16.9533 9.5391 16.8708C9.53492 16.2864 9.52722 15.2087 9.67584 14.1817C9.76062 13.5957 9.90196 12.9793 10.1493 12.4568C10.3955 11.9369 10.7897 11.4234 11.42 11.2099C12.5664 10.8215 13.5684 11.4518 14.3108 12.1377C14.8964 12.6787 15.4674 13.3941 15.9774 14.033C16.1228 14.2151 16.2632 14.391 16.3976 14.5549C16.5603 14.7533 16.7195 14.9526 16.8768 15.1494C17.3747 15.7725 17.8527 16.3705 18.3536 16.8333C19.0229 17.4518 19.4969 17.6041 19.8906 17.4707C20.0616 17.4128 20.2253 17.2736 20.3757 16.9919C20.5295 16.7039 20.6413 16.3155 20.7153 15.8642C20.8444 15.0768 20.839 14.2414 20.8354 13.6737C20.8348 13.588 20.8343 13.5074 20.8343 13.435C20.8343 13.0508 21.1408 12.7394 21.5188 12.7394C21.8969 12.7394 22.2033 13.0508 22.2033 13.435C22.2033 13.497 22.2039 13.5689 22.2045 13.6493C22.2087 14.2069 22.2161 15.1754 22.0657 16.0929C21.9792 16.6198 21.8344 17.1771 21.579 17.6554C21.3204 18.1399 20.9226 18.5877 20.3235 18.7906C19.1771 19.179 18.1751 18.5488 17.4327 17.8628C16.8471 17.3218 16.2761 16.6064 15.7661 15.9676C15.6207 15.7854 15.4803 15.6095 15.3459 15.4456C15.1832 15.2472 15.0239 15.0478 14.8666 14.851C14.3687 14.2279 13.8909 13.63 13.3899 13.1672Z" fill="#293239"/>
+            <path d="M12.4492 18.4783H8V23H12.4492V18.4783Z" fill="#293239"/>
+          </svg>
+        </div>
+        <div class="ab-ov-action-body">
+          <p class="ab-ov-action-title">Add procedures</p>
+          <p class="ab-ov-action-desc">New procedure gaps found</p>
+        </div>
+        <a href="#" class="link-text" onclick="event.preventDefault(); selectNav('agentbuilder', 'agentbuilder-procedures')">Add procedures</a>
+      </div>
+      <div class="ab-ov-action-card">
+        <div class="ab-ov-action-icon-wrap" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.52.359A.5.5 0 0 1 6 0h4a.5.5 0 0 1 .474.658L8.694 6H12.5a.5.5 0 0 1 .395.807l-7 9a.5.5 0 0 1-.873-.454L6.823 9.5H3.5a.5.5 0 0 1-.48-.641l2.5-8.5z" fill="#293239"/>
+          </svg>
+        </div>
+        <div class="ab-ov-action-body">
+          <p class="ab-ov-action-title">Add actions</p>
+          <p class="ab-ov-action-desc">New action flows available in library</p>
+        </div>
+        <a href="#" class="link-text" onclick="event.preventDefault(); selectNav('agentbuilder', 'skills-actions')">Go to action flows</a>
+      </div>
     </div>
   </section>
 </div>
@@ -9317,8 +9346,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="page-header">
     <div class="page-header-row">
       <div>
-        <h1 class="page-title">Instructions</h1>
-        <p class="page-desc">Use instructions to customise AI responses beyond tone and formality. For example, specify reply formatting, phrases to use or avoid, and product-specific guidance.</p>
+        <h1 class="page-title">Guidance</h1>
+        <p class="page-desc">Use guidance to customise AI responses beyond tone and formality. For example, specify reply formatting, phrases to use or avoid, and product-specific guidance.</p>
       </div>
       <button type="button" class="btn btn-primary">Create instruction</button>
     </div>
@@ -9627,8 +9656,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
                 <span class="copilot-subpanel__item-label">Uber agent</span>
                 <svg class="copilot-subpanel__item-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 4 10 8 6 12"/></svg>
               </button>
-              <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Driver agent')">
-                <span class="copilot-subpanel__item-label">Driver agent</span>
+              <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Uberites agent')">
+                <span class="copilot-subpanel__item-label">Uberites agent</span>
                 <svg class="copilot-subpanel__item-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 4 10 8 6 12"/></svg>
               </button>
               <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Uber Eats agent')">
@@ -9995,10 +10024,10 @@ const NAV = {
   analyse: { label: 'Optimize', groups: [
     { label: null, pages: [
       { id: 'agentbuilder-overview',      label: 'Agent overview' },
+      { id: 'monitor-automation',         label: 'Automation opportunities' },
     ]},
     { label: 'Analyze', pages: [
       { id: 'monitor-overview',      label: 'Performance' },
-      { id: 'monitor-automation',    label: 'Automation opportunities' },
       { id: 'monitor-topics',        label: 'Topics' },
     ]},
     { label: 'Monitor', pages: [
@@ -10007,19 +10036,21 @@ const NAV = {
   ]},
   agentbuilder: { label: 'Build', groups: [
     { label: 'Train', pages: [
-      { id: 'agentbuilder-knowledge',     label: 'Connected knowledge' },
       { id: 'agentbuilder-procedures',    label: 'Procedures' },
-      { id: 'agentbuilder-scripted',      label: 'Scripted replies' },
-      { id: 'skills-actions',             label: 'Connected actions' },
-      { id: 'skills-segments',            label: 'Segments' },
-      { id: 'skills-entities',            label: 'Entities' },
+      { id: 'agentbuilder-knowledge',     label: 'Knowledge sources' },
+      { id: 'agentbuilder-instructions',  label: 'Guidance' },
     ]},
-    { label: 'Guide', pages: [
-      { id: 'agentbuilder-instructions',  label: 'Instructions' },
+    { label: 'Tools', pages: [
+      { id: 'skills-actions',             label: 'Actions' },
     ]},
-    { label: 'Personalize', pages: [
+    { label: 'Personalise', pages: [
       { id: 'agentbuilder-identity',      label: 'Persona' },
       { id: 'agentbuilder-languages',     label: 'Languages' },
+    ]},
+    { label: 'Filtering', pages: [
+      { id: 'skills-segments',            label: 'Segments' },
+      { id: 'skills-entities',            label: 'Entities' },
+      { id: 'skills-search',              label: 'Search rules' },
     ]},
   ]},
   validate: { label: 'Validate', groups: [
@@ -10034,7 +10065,6 @@ const NAV = {
       { id: 'deploy-connect-channels',    label: 'Messaging channels' },
       { id: 'deploy-email',               label: 'Email' },
       { id: 'deploy-voice',               label: 'Voice channels' },
-      { id: 'agentbuilder-escalation',    label: 'Escalation rules' },
     ]},
   ]},
   settings: { label: 'Settings', groups: [
@@ -10149,12 +10179,11 @@ function monitorLogsResetContextPanel() {
 
 /** Prototype agent list for Agent builder sidebar switcher — Figma 19961:45823/45848, 24px avatars + asset icons */
 const AGENT_PICKER_OPTIONS = [
-  { id: 'uber', label: 'Uber agent', iconSrc: 'assets/uber.png' },
-  { id: 'driver', label: 'Driver agent', iconSrc: 'assets/uber-driver.png' },
-  { id: 'uber-eats', label: 'Uber Eats agent', iconSrc: 'assets/uber-eats.png' },
-  { id: 'restaurant', label: 'Restaurant agent', iconSrc: 'assets/uber-eats-restaurant.png' },
-  { id: 'uber-freight', label: 'Uber Freight agent', iconSrc: 'assets/uber-freight.png' },
-  { id: 'uber-fleet', label: 'Uber Fleet agent', iconSrc: 'assets/uber-fleet.png' },
+  { id: 'uber', label: 'Uber agent', brand: 'uber', iconSrc: 'assets/uber.png' },
+  { id: 'driver', label: 'Uberites agent', brand: 'uber', iconSrc: 'assets/uber-driver.png' },
+  { id: 'uber-eats', label: 'Uber Eats agent', brand: 'uber-eats', iconSrc: 'assets/uber-eats.png' },
+  { id: 'uber-freight', label: 'Uber Freight agent', brand: 'uber-freight', iconSrc: 'assets/uber-freight.png' },
+  { id: 'uber-fleet', label: 'Uber Fleet agent', brand: 'uber-fleet', iconSrc: 'assets/uber-fleet.png' },
 ];
 let selectedAgentId = 'uber';
 
@@ -10253,8 +10282,8 @@ function selectHeaderAgent(agentId, event) {
     btn.classList.toggle('selected', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  const wrap = document.getElementById('headerBrandWrap');
-  const trigger = document.getElementById('headerBrandSelector');
+  const wrap = document.getElementById('headerAgentWrap');
+  const trigger = document.getElementById('headerAgentSelector');
   if (wrap) wrap.classList.remove('open');
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
   syncOverviewAgentName();
@@ -10262,23 +10291,54 @@ function selectHeaderAgent(agentId, event) {
 
 function updateHeaderAgentDisplay() {
   const agent = AGENT_PICKER_OPTIONS.find(a => a.id === selectedAgentId) || AGENT_PICKER_OPTIONS[0];
-  const brandText = document.getElementById('headerBrandText');
-  const brandIcon = document.getElementById('headerBrandIcon');
-  if (brandText) brandText.textContent = agent.label;
-  if (brandIcon && agent.iconSrc) {
-    brandIcon.innerHTML = `<img src="${agent.iconSrc}" alt="" />`;
+  const agentText = document.getElementById('headerAgentText');
+  const agentIcon = document.getElementById('headerAgentIcon');
+  if (agentText) agentText.textContent = agent.label;
+  if (agentIcon && agent.iconSrc) {
+    agentIcon.innerHTML = `<img src="${agent.iconSrc}" alt="" />`;
   }
 }
 
+function toggleHeaderAgentMenu(event) {
+  event.stopPropagation();
+  const wrap = document.getElementById('headerAgentWrap');
+  const trigger = document.getElementById('headerAgentSelector');
+  if (!wrap || !trigger) return;
+  const open = wrap.classList.toggle('open');
+  trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) closeHeaderBrandMenu();
+}
+
+/* Agents visible in the header picker are scoped to the selected brand;
+   'all' shows every agent across brands. */
+function agentsForSelectedBrand() {
+  if (selectedBrandId === 'all') return AGENT_PICKER_OPTIONS;
+  const scoped = AGENT_PICKER_OPTIONS.filter(a => a.brand === selectedBrandId);
+  return scoped.length ? scoped : AGENT_PICKER_OPTIONS;
+}
+
 function buildHeaderAgentMenuHtml() {
-  return AGENT_PICKER_OPTIONS.map(a => {
+  return agentsForSelectedBrand().map(a => {
     const sel = a.id === selectedAgentId ? ' selected' : '';
     return `<button type="button" class="header-agent-option${sel}" role="option" aria-selected="${a.id === selectedAgentId ? 'true' : 'false'}" data-agent="${a.id}" onclick="selectHeaderAgent('${a.id}', event)">${agentPickerAvatarHtml(a)}<span>${a.label}</span></button>`;
   }).join('');
 }
 
+/* Keeps the agent selection valid after a brand change — if the current agent
+   doesn't belong to the new brand, fall back to that brand's first agent. */
+function syncAgentToSelectedBrand() {
+  const available = agentsForSelectedBrand();
+  if (!available.some(a => a.id === selectedAgentId)) {
+    selectedAgentId = available[0].id;
+    updateHeaderAgentDisplay();
+    syncOverviewAgentName();
+  }
+  const agentMenu = document.getElementById('headerAgentMenu');
+  if (agentMenu) agentMenu.innerHTML = buildHeaderAgentMenuHtml();
+}
+
 const BRAND_OPTIONS = [
-  { id: 'all', label: 'Uber (All brands)' },
+  { id: 'all', label: 'All brands' },
   { id: 'uber', label: 'Uber' },
   { id: 'uber-eats', label: 'Uber eats' },
   { id: 'uber-freight', label: 'Uber freight' },
@@ -10290,9 +10350,24 @@ function toggleHeaderBrandMenu(event) {
   event.stopPropagation();
   const wrap = document.getElementById('headerBrandWrap');
   const trigger = document.getElementById('headerBrandSelector');
-  if (!wrap || !trigger || wrap.classList.contains('is-static')) return;
+  if (!wrap || !trigger) return;
   const open = wrap.classList.toggle('open');
   trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) closeHeaderAgentMenu();
+}
+
+function closeHeaderAgentMenu() {
+  const wrap = document.getElementById('headerAgentWrap');
+  const trigger = document.getElementById('headerAgentSelector');
+  if (wrap) wrap.classList.remove('open');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function closeHeaderBrandMenu() {
+  const wrap = document.getElementById('headerBrandWrap');
+  const trigger = document.getElementById('headerBrandSelector');
+  if (wrap) wrap.classList.remove('open');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
 }
 
 function selectHeaderBrand(brandId, event) {
@@ -10309,6 +10384,7 @@ function selectHeaderBrand(brandId, event) {
   if (wrap) wrap.classList.remove('open');
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
   applyHomeBrandFilter(brandId);
+  syncAgentToSelectedBrand();
 }
 
 function applyHomeBrandFilter(brandId) {
@@ -10330,7 +10406,148 @@ document.addEventListener('click', function (e) {
     brandWrap.classList.remove('open');
     if (brandTrigger) brandTrigger.setAttribute('aria-expanded', 'false');
   }
+  const agentWrap = document.getElementById('headerAgentWrap');
+  const agentTrigger = document.getElementById('headerAgentSelector');
+  if (agentWrap && agentWrap.classList.contains('open') && !agentWrap.contains(e.target)) {
+    agentWrap.classList.remove('open');
+    if (agentTrigger) agentTrigger.setAttribute('aria-expanded', 'false');
+  }
 });
+
+function toggleSwitch(el) {
+  const on = el.classList.toggle('on');
+  el.setAttribute('aria-checked', on ? 'true' : 'false');
+}
+
+// Drives any .view-toolbar-row: activates the tab matching `name` and shows the
+// panel it points at via aria-controls.
+function showViewTab(group, name) {
+  const row = document.querySelector('[data-view-group="' + group + '"]');
+  if (!row) return;
+  const search = row.querySelector('.search-field input');
+  row.querySelectorAll('.toggle-item[data-view]').forEach(tab => {
+    const on = tab.dataset.view === name;
+    tab.classList.toggle('active', on);
+    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    if (panel) panel.hidden = !on;
+    if (on && search && tab.dataset.searchPlaceholder) search.placeholder = tab.dataset.searchPlaceholder;
+  });
+}
+
+/* Topic grouping popover — shows the full hierarchy for a topic on hover/focus */
+(function () {
+  var popover = null;
+  var pathEl = null;
+  var activeTrigger = null;
+  var hideTimer = null;
+
+  function build() {
+    if (popover) return popover;
+    popover = document.createElement('div');
+    popover.className = 'topic-popover';
+    popover.id = 'topicPathPopover';
+
+    pathEl = document.createElement('p');
+    pathEl.className = 'topic-popover__path';
+    popover.appendChild(pathEl);
+
+    var cta = document.createElement('div');
+    cta.className = 'topic-popover__cta';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'link-text';
+    btn.textContent = 'View topic';
+    btn.addEventListener('click', function () {
+      hide();
+      showPage('monitor-topics');
+    });
+    cta.appendChild(btn);
+    popover.appendChild(cta);
+
+    popover.addEventListener('mouseenter', cancelHide);
+    popover.addEventListener('mouseleave', scheduleHide);
+    document.body.appendChild(popover);
+    return popover;
+  }
+
+  function render(path) {
+    build();
+    pathEl.textContent = '';
+    var parts = path.split('/').map(function (p) { return p.trim(); }).filter(Boolean);
+    parts.forEach(function (part, i) {
+      if (i > 0) {
+        var sep = document.createElement('span');
+        sep.className = 'topic-popover__sep';
+        sep.textContent = '/';
+        pathEl.appendChild(sep);
+      }
+      var seg = document.createElement('span');
+      if (i === parts.length - 1) seg.className = 'topic-popover__leaf';
+      seg.textContent = part;
+      pathEl.appendChild(seg);
+    });
+    return popover;
+  }
+
+  function show(target) {
+    var path = target.getAttribute('data-topic-path');
+    if (!path) return;
+    cancelHide();
+    var el = render(path);
+    el.classList.add('is-visible');
+    if (activeTrigger && activeTrigger !== target) activeTrigger.removeAttribute('aria-describedby');
+    activeTrigger = target;
+    target.setAttribute('aria-describedby', el.id);
+
+    var anchor = target.getBoundingClientRect();
+    var box = el.getBoundingClientRect();
+    var gap = 8;
+    var left = Math.min(
+      Math.max(8, anchor.left + anchor.width / 2 - box.width / 2),
+      window.innerWidth - box.width - 8
+    );
+    var top = anchor.top - box.height - gap;
+    if (top < 8) top = anchor.bottom + gap;
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+  }
+
+  function hide() {
+    cancelHide();
+    if (popover) popover.classList.remove('is-visible');
+    if (activeTrigger) {
+      activeTrigger.removeAttribute('aria-describedby');
+      activeTrigger = null;
+    }
+  }
+
+  function scheduleHide() {
+    cancelHide();
+    hideTimer = setTimeout(hide, 160);
+  }
+
+  function cancelHide() {
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+  }
+
+  ['mouseover', 'focusin'].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      var t = e.target.closest ? e.target.closest('[data-topic-path]') : null;
+      if (t) show(t);
+    });
+  });
+  ['mouseout', 'focusout'].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      var t = e.target.closest ? e.target.closest('[data-topic-path]') : null;
+      if (t && !(e.relatedTarget && popover && popover.contains(e.relatedTarget))) scheduleHide();
+    });
+  });
+  window.addEventListener('scroll', hide, true);
+})();
 
 function selectTovCard(card) {
   const cards = card.closest('.tov-cards');
@@ -10420,16 +10637,14 @@ const PAGE_HEADER_CONFIG = {
   'monitor-reasons': { title: 'Topics', showBrand: true },
   'monitor-resolutions': { title: 'Custom Resolutions', showBrand: true },
   'agentbuilder-overview': { title: 'Uber agent overview', showBrand: false },
-  'agentbuilder-knowledge': { title: 'Connected knowledge', showBrand: true, cta: { label: '+ Add source', primary: true } },
-  'agentbuilder-procedures': { title: 'Procedures', showBrand: true, cta: { label: '+ Add procedure', primary: true } },
-  'agentbuilder-scripted': { title: 'Scripted replies', showBrand: true, cta: { label: '+ Add reply', primary: true } },
-  'agentbuilder-escalation': { title: 'Escalation Rules', showBrand: true, cta: { label: '+ Add rule', primary: true } },
+  'agentbuilder-knowledge': { title: 'Knowledge sources', showBrand: true, cta: { label: '+ Add source', primary: true } },
+  'agentbuilder-procedures': { title: 'Procedures', showBrand: true, secondaryCta: { label: 'View templates', onclick: "showViewTab('procedures','scripted')" }, cta: { label: '+ Add procedure', primary: true } },
   'agentbuilder-identity': { title: 'Persona', showBrand: true, cta: { label: 'Edit', primary: false } },
   'agentbuilder-tone': { title: 'Tone of Voice', showBrand: true },
   'agentbuilder-languages': { title: 'Languages', showBrand: true },
   'agentbuilder-hours': { title: 'Operating Hours', showBrand: true },
-  'agentbuilder-instructions': { title: 'Instructions', showBrand: true },
-  'skills-actions': { title: 'Configured actions', showBrand: true, cta: { label: 'Action flows <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.25 10.5V7.875C11.25 7.66789 11.0821 7.5 10.875 7.5C10.6679 7.5 10.5 7.66789 10.5 7.875V10.5H1.5V1.5H4.125C4.33211 1.5 4.5 1.33211 4.5 1.125C4.5 0.917893 4.33211 0.75 4.125 0.75H1.5C1.06789 0.75 0.75 1.06789 0.75 1.5V10.5C0.75 10.9321 1.06789 11.25 1.5 11.25H10.5C10.9321 11.25 11.25 10.9321 11.25 10.5Z" fill="currentColor"/><path d="M5.73484 5.73484C5.58839 5.88128 5.58839 6.11872 5.73484 6.26516C5.88128 6.41161 6.11872 6.41161 6.26516 6.26516L10.5 2.03033V5.625C10.5 5.83211 10.6679 6 10.875 6C11.0821 6 11.25 5.83211 11.25 5.625V1.12537C11.25 1.12462 11.25 1.1235 11.25 1.12275C11.2497 1.07272 11.2396 1.02502 11.2215 0.981457C11.2032 0.937227 11.1761 0.895789 11.1402 0.859835C11.1042 0.823881 11.0628 0.796754 11.0185 0.778454C10.9743 0.760119 10.9258 0.75 10.875 0.75H6.375C6.16789 0.75 6 0.917893 6 1.125C6 1.33211 6.16789 1.5 6.375 1.5H9.96967L5.73484 5.73484Z" fill="currentColor"/></svg>', primary: true } },
+  'agentbuilder-instructions': { title: 'Guidance', showBrand: true },
+  'skills-actions': { title: 'Actions', showBrand: true, cta: { label: 'Action flows <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.25 10.5V7.875C11.25 7.66789 11.0821 7.5 10.875 7.5C10.6679 7.5 10.5 7.66789 10.5 7.875V10.5H1.5V1.5H4.125C4.33211 1.5 4.5 1.33211 4.5 1.125C4.5 0.917893 4.33211 0.75 4.125 0.75H1.5C1.06789 0.75 0.75 1.06789 0.75 1.5V10.5C0.75 10.9321 1.06789 11.25 1.5 11.25H10.5C10.9321 11.25 11.25 10.9321 11.25 10.5Z" fill="currentColor"/><path d="M5.73484 5.73484C5.58839 5.88128 5.58839 6.11872 5.73484 6.26516C5.88128 6.41161 6.11872 6.41161 6.26516 6.26516L10.5 2.03033V5.625C10.5 5.83211 10.6679 6 10.875 6C11.0821 6 11.25 5.83211 11.25 5.625V1.12537C11.25 1.12462 11.25 1.1235 11.25 1.12275C11.2497 1.07272 11.2396 1.02502 11.2215 0.981457C11.2032 0.937227 11.1761 0.895789 11.1402 0.859835C11.1042 0.823881 11.0628 0.796754 11.0185 0.778454C10.9743 0.760119 10.9258 0.75 10.875 0.75H6.375C6.16789 0.75 6 0.917893 6 1.125C6 1.33211 6.16789 1.5 6.375 1.5H9.96967L5.73484 5.73484Z" fill="currentColor"/></svg>', primary: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
   'skills-search': { title: 'Search rules', showBrand: true },
   'skills-segments': { title: 'Segments', showBrand: true, cta: { label: 'Create segment', primary: true, onclick: 'openCreateSegmentModal()' } },
@@ -10482,12 +10697,11 @@ function updateStickyHeader(pageId) {
   }
 
   if (ctaEl) {
-    if (config.cta) {
-      const onclick = config.cta.onclick ? ` onclick="${config.cta.onclick}"` : '';
-      ctaEl.innerHTML = `<button class="btn ${config.cta.primary ? 'btn-primary' : 'btn-outline'}"${onclick}>${config.cta.label}</button>`;
-    } else {
-      ctaEl.innerHTML = '';
-    }
+    const buttons = [].concat(config.secondaryCta || [], config.cta || []);
+    ctaEl.innerHTML = buttons.map(cta => {
+      const onclick = cta.onclick ? ` onclick="${cta.onclick}"` : '';
+      return `<button class="btn ${cta.primary ? 'btn-primary' : 'btn-outline'}"${onclick}>${cta.label}</button>`;
+    }).join('');
   }
 
   // Hide sticky header for Conversation logs page (also handled by CSS)
@@ -10498,24 +10712,21 @@ function updateHeaderBrandSelector(pageId) {
   const wrap = document.getElementById('headerBrandWrap');
   const trigger = document.getElementById('headerBrandSelector');
   const brandText = document.getElementById('headerBrandText');
-  const brandIcon = document.getElementById('headerBrandIcon');
+  const agentWrap = document.getElementById('headerAgentWrap');
+  const agentTrigger = document.getElementById('headerAgentSelector');
   const agentMenu = document.getElementById('headerAgentMenu');
   if (!wrap || !trigger || !brandText) return;
 
   const isHome = pageId === 'home';
-  wrap.classList.toggle('is-static', isHome);
-  wrap.classList.toggle('is-agent', !isHome);
   wrap.classList.remove('open');
   trigger.setAttribute('aria-expanded', 'false');
+  const opt = BRAND_OPTIONS.find(b => b.id === selectedBrandId) || BRAND_OPTIONS[0];
+  brandText.textContent = opt.label;
 
-  if (isHome) {
-    trigger.removeAttribute('aria-haspopup');
-    const opt = BRAND_OPTIONS.find(b => b.id === selectedBrandId) || BRAND_OPTIONS[0];
-    brandText.textContent = opt.label;
-    if (brandIcon) brandIcon.innerHTML = '';
-    if (agentMenu) agentMenu.innerHTML = '';
-  } else {
-    trigger.setAttribute('aria-haspopup', 'listbox');
+  if (agentWrap) agentWrap.classList.toggle('is-visible', !isHome);
+  if (agentWrap) agentWrap.classList.remove('open');
+  if (agentTrigger) agentTrigger.setAttribute('aria-expanded', 'false');
+  if (!isHome) {
     updateHeaderAgentDisplay();
     if (agentMenu) agentMenu.innerHTML = buildHeaderAgentMenuHtml();
   }
@@ -10635,7 +10846,6 @@ function enterAgent(name) {
     'Uber': 'uber',
     'Uber driver': 'driver',
     'Uber Eats': 'uber-eats',
-    'Uber eats restaurant': 'restaurant',
     'Uber Freight': 'uber-freight',
     'Uber Fleet': 'uber-fleet',
   };
@@ -11605,6 +11815,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'About chewbarka',
     subtitle: 'General information on the business',
     category: 'General',
+    topicPath: 'Brand & company / Business guidelines / Company overview',
+    topicLabel: 'Company overview',
     whenUsed: 'General information on the business',
     conflicts: 'None',
     arPercent: '15%',
@@ -11615,6 +11827,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: "Uber's philosophy",
     subtitle: 'General information on the business',
     category: 'General',
+    topicPath: 'Brand & company / Business guidelines / Mission',
+    topicLabel: 'Mission',
     whenUsed: 'General information on the business',
     conflicts: 'None',
     arPercent: '43%',
@@ -11625,6 +11839,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'Refunds',
     subtitle: 'Refund requests for orders made less than 28 days since purchase.',
     category: 'Orders',
+    topicPath: 'Payments / Refunds & credits / Trip refunds',
+    topicLabel: 'Trip refunds',
     whenUsed: 'Refund requests for orders made less than 28 days since purchase.',
     conflicts: 'None',
     arPercent: '33%',
@@ -11635,6 +11851,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'Knowledge reply',
     subtitle: 'How the AI agent responds when it finds a knowledge based answer',
     category: 'General',
+    topicPath: 'General enquiries / Automated replies / Knowledge answers',
+    topicLabel: 'Knowledge answers',
     whenUsed: 'How the AI agent responds when it finds a knowledge based answer',
     conflicts: 'None',
     arPercent: '12%',
@@ -11645,6 +11863,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'Subscription cancellation',
     subtitle: 'How the AI agent responds when customer messages fall below the language detection threshold.',
     category: 'Account',
+    topicPath: 'Memberships / Uber One / Cancel membership',
+    topicLabel: 'Cancel membership',
     whenUsed: 'How the AI agent responds when customer messages fall below the language detection threshold.',
     conflicts: 'None',
     arPercent: '65%',
@@ -11655,6 +11875,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'More information needed',
     subtitle: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
     category: 'General',
+    topicPath: 'General enquiries / Automated replies / Clarifying questions',
+    topicLabel: 'Clarifying questions',
     whenUsed: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
     conflicts: 'None',
     arPercent: '23%',
@@ -11665,6 +11887,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'Dog food selector',
     subtitle: 'Helping customers pick the right dog food for their pooch.',
     category: 'Product',
+    topicPath: 'Products / Pet food / Food selector',
+    topicLabel: 'Food selector',
     whenUsed: 'Helping customers pick the right dog food for their pooch.',
     conflicts: 'None',
     arPercent: '12%',
@@ -11675,6 +11899,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'Allergies',
     subtitle: 'Helping customers pick the right dog food for their pooch.',
     category: 'Product',
+    topicPath: 'Products / Pet food / Allergies & dietary needs',
+    topicLabel: 'Allergies & dietary needs',
     whenUsed: 'Helping customers pick the right dog food for their pooch.',
     conflicts: 'None',
     arPercent: '12%',
@@ -11685,6 +11911,8 @@ const PROCEDURES_DEMO_BY_ID = {
     name: 'Collect feedback',
     subtitle: 'The AI agent will collect feedback from the customer.',
     category: 'General',
+    topicPath: 'Feedback / Surveys / CSAT survey',
+    topicLabel: 'CSAT survey',
     whenUsed: 'The AI agent will collect feedback from the customer.',
     conflicts: 'None',
     arPercent: '32%',
@@ -11727,14 +11955,15 @@ function renderProceduresInventory() {
     const safeId = escapeSegmentHtml(procedureId);
     const safeName = escapeSegmentHtml(proc.name);
     const safeSubtitle = escapeSegmentHtml(proc.subtitle || proc.whenUsed || '');
-    const safeConflicts = escapeSegmentHtml(proc.conflicts || 'None');
+    const safeTopicPath = escapeSegmentHtml(proc.topicPath || proc.category || '');
+    const safeTopicLabel = escapeSegmentHtml(proc.topicLabel || proc.category || '—');
     const safeAr = escapeSegmentHtml(proc.arPercent || '—');
     return ''
       + '<div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail(\'' + procedureId + '\')">'
       + '<div class="proc-cell-topic" role="cell"><div class="proc-topic-title">' + safeName + '</div><div class="proc-topic-sub">' + safeSubtitle + '</div></div>'
-      + '<div class="proc-cell-plain" role="cell">' + safeConflicts + '</div>'
-      + '<div class="proc-cell-plain" role="cell">' + safeAr + '</div>'
+      + '<div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="' + safeTopicPath + '">' + safeTopicLabel + '</span></div>'
       + '<div class="proc-cell-segments" role="cell">' + renderProcedureSegmentTagsHtml(proc.segmentIds) + '</div>'
+      + '<div class="proc-cell-plain proc-cell-ar" role="cell">' + safeAr + '</div>'
       + '<div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail(\'' + procedureId + '\'); return false;">View</button></div>'
       + '<div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions" onclick="event.stopPropagation()">' + moreIcon + '</button></div>'
       + '</div>';
@@ -12557,13 +12786,6 @@ function selectRecAgent(item, label) {
   dropdown.classList.remove('open');
 }
 
-document.querySelectorAll('.tab-item').forEach(tab => {
-  tab.addEventListener('click', function() {
-    this.parentElement.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-    this.classList.add('active');
-  });
-});
-
 document.querySelectorAll('.toggle-item, .seg-item').forEach(seg => {
   seg.addEventListener('click', function() {
     this.parentElement.querySelectorAll('.toggle-item, .seg-item').forEach(s => s.classList.remove('active'));
@@ -12643,46 +12865,6 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
  * data — see the SECURITY NOTE in js/data-table.js before passing any
  * user-supplied content into cell values.
  * ─────────────────────────────────────────────────────────────────────────── */
-
-DataTable.mount('dt-escalation', {
-  columns: [
-    { id: 'rule',       label: 'Rule' },
-    { id: 'trigger',    label: 'Trigger' },
-    { id: 'escalateTo', label: 'Escalate to' },
-    { id: 'priority',   label: 'Priority',  nowrap: true },
-    { id: 'status',     label: 'Status',    nowrap: true },
-  ],
-  rows: [
-    {
-      rule:       '<strong>Customer request</strong>',
-      trigger:    'Customer explicitly asks for human',
-      escalateTo: 'Available agent',
-      priority:   '<span class="tag tag-yellow">High</span>',
-      status:     '<span class="status active"><span class="dot"></span> Active</span>',
-    },
-    {
-      rule:       '<strong>Negative sentiment</strong>',
-      trigger:    'Sentiment score &lt; -0.5',
-      escalateTo: 'Senior agent',
-      priority:   '<span class="tag tag-yellow">High</span>',
-      status:     '<span class="status active"><span class="dot"></span> Active</span>',
-    },
-    {
-      rule:       '<strong>Repeated failure</strong>',
-      trigger:    '3+ unresolved attempts',
-      escalateTo: 'Available agent',
-      priority:   '<span class="tag tag-blue">Medium</span>',
-      status:     '<span class="status active"><span class="dot"></span> Active</span>',
-    },
-    {
-      rule:       '<strong>Complex billing</strong>',
-      trigger:    'Billing amount &gt; $500',
-      escalateTo: 'Billing team',
-      priority:   '<span class="tag tag-blue">Medium</span>',
-      status:     '<span class="status active"><span class="dot"></span> Active</span>',
-    },
-  ],
-});
 
 DataTable.mount('dt-api-integrations', {
   columns: [
@@ -12826,9 +13008,8 @@ DataTable.mount('dt-api-integrations', {
         <div class="rec-dropdown__menu">
           <div class="rec-dropdown__item active" data-value="all" onclick="selectRecAgent(this, 'All Agents')">All</div>
           <div class="rec-dropdown__item" data-value="uber" onclick="selectRecAgent(this, 'Uber agent')">Uber agent</div>
-          <div class="rec-dropdown__item" data-value="driver" onclick="selectRecAgent(this, 'Driver agent')">Driver agent</div>
+          <div class="rec-dropdown__item" data-value="driver" onclick="selectRecAgent(this, 'Uberites agent')">Uberites agent</div>
           <div class="rec-dropdown__item" data-value="uber-eats" onclick="selectRecAgent(this, 'Uber Eats agent')">Uber Eats agent</div>
-          <div class="rec-dropdown__item" data-value="restaurant" onclick="selectRecAgent(this, 'Restaurant agent')">Restaurant agent</div>
           <div class="rec-dropdown__item" data-value="uber-freight" onclick="selectRecAgent(this, 'Uber Freight agent')">Uber Freight agent</div>
           <div class="rec-dropdown__item" data-value="uber-fleet" onclick="selectRecAgent(this, 'Uber Fleet agent')">Uber Fleet agent</div>
         </div>
@@ -12890,7 +13071,7 @@ DataTable.mount('dt-api-integrations', {
         </svg>
       </div>
     </div>
-    <div class="rec-card" onclick="goToRecommendation('build','agentbuilder-scripted')">
+    <div class="rec-card" onclick="goToRecommendation('build','agentbuilder-procedures')">
       <div class="rec-card__content">
         <h3 class="rec-card__title">Automate multi-step processes</h3>
         <p class="rec-card__desc">Create repeatable procedures or scripted replies for complex cases.</p>
@@ -13008,7 +13189,6 @@ function openRecommendationsPanel() {
       'uber': 'uber',
       'driver': 'driver',
       'uber-eats': 'uber-eats',
-      'restaurant': 'restaurant',
       'uber-freight': 'uber-freight',
       'uber-fleet': 'uber-fleet'
     };
