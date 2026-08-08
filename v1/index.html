@@ -2651,6 +2651,378 @@ body:not(.subnav-visible) .nav {
   background:rgba(130,91,180,0.08);
   color:var(--fg-default); font-weight:600;
 }
+/* Segments inventory — ported from parameter-management segments-domain-spec */
+#page-skills-segments .seg-inventory-toolbar {
+  margin-top:8px; padding-bottom:8px;
+}
+#page-skills-segments .seg-inventory-search-wrap {
+  max-width:400px; min-width:200px;
+}
+#page-skills-segments .seg-inventory-search-wrap .search-field {
+  width:100%; border:1px solid var(--border-default);
+  border-radius:12px; background:var(--bg-default);
+}
+#page-skills-segments .seg-inventory-count {
+  margin:0 0 8px; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#page-skills-segments .seg-inventory-empty-search {
+  padding:24px 0 8px;
+}
+#page-skills-segments .seg-inventory-empty-search__title {
+  margin:0 0 4px; font-size:14px; line-height:20px; color:var(--fg-default);
+}
+#page-skills-segments .seg-inventory-empty-search__desc {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#page-skills-segments .page-desc a {
+  color:#42433E; text-decoration:none;
+}
+#page-skills-segments .page-desc a:hover { text-decoration:underline; }
+
+/* Create segment modal — large Garden dialog (parameter-management CreateSegmentModal) */
+#segmentModalBackdrop[hidden] { display:none !important; }
+#segmentModalBackdrop.l-backdrop {
+  display:flex; position:fixed; inset:0; z-index:500;
+  background-color:rgba(47,57,65,0.85); overflow:auto; -webkit-overflow-scrolling:touch;
+  align-items:flex-start; justify-content:center; padding:24px;
+  box-sizing:border-box;
+}
+#segmentModalBackdrop.l-backdrop.is-visible {
+  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+}
+#segmentModalBackdrop .c-dialog {
+  position:relative; display:flex; flex-direction:column;
+  width:100%; max-width:900px; min-height:60px; margin:24px 0;
+  border:1px solid #d8dcde; border-radius:24px; box-sizing:border-box;
+  box-shadow:0 20px 28px rgba(47,57,65,0.35);
+  background:#fff; overflow:hidden;
+}
+#segmentModalBackdrop .c-dialog.is-open {
+  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+}
+#segmentModalBackdrop .c-dialog__header {
+  margin:0; padding:20px 56px 20px 40px; border-bottom:1px solid #e9ebed;
+  font-size:14px; font-weight:600; line-height:1.42857; color:#2f3941;
+}
+#segmentModalBackdrop .c-dialog__close {
+  position:absolute; top:10px; right:16px;
+  display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px; padding:0; border:none; border-radius:50%;
+  background:transparent; cursor:pointer; color:#68737d;
+  transition:background-color 0.1s ease-in-out, color 0.1s;
+}
+#segmentModalBackdrop .c-dialog__close:hover {
+  background:rgba(104,115,125,0.15); color:#2f3941;
+}
+#segmentModalBackdrop .c-dialog__body {
+  margin:0; padding:20px 40px;
+  font-size:14px; line-height:1.42857; color:#2f3941;
+  max-height:calc(100vh - 220px); overflow-y:auto;
+}
+#segmentModalBackdrop .c-dialog__footer {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+  gap:12px; padding:20px 40px 32px; border-top:1px solid #e9ebed;
+}
+#segmentModalBackdrop .c-dialog__footer .btn { margin:0; }
+#segmentModalBackdrop .seg-form-label-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px;
+}
+#segmentModalBackdrop .seg-form-label-row .form-label { margin-bottom:0; }
+#segmentModalBackdrop .seg-form-label-row .form-label .req { color:var(--red-700); margin-right:2px; }
+#segmentModalBackdrop .seg-form-char-count {
+  font-size:12px; line-height:16px; color:var(--fg-subtle); flex-shrink:0;
+}
+#segmentModalBackdrop .form-input.is-error,
+#segmentModalBackdrop .form-textarea.is-error { border-color:var(--red-700); }
+#segmentModalBackdrop .seg-form-error {
+  margin:0 0 4px; font-size:12px; line-height:16px; color:var(--red-700);
+}
+#segmentModalBackdrop .seg-form-alert {
+  margin:0 0 16px; padding:12px 16px; border-radius:12px;
+  background:var(--red-100); color:var(--red-700); font-size:14px; line-height:20px;
+}
+#segmentModalBackdrop .seg-form-section-title {
+  margin:0 0 8px; font-size:14px; font-weight:600; line-height:20px; color:var(--fg-default);
+}
+#segmentModalBackdrop .seg-form-section-intro {
+  margin:0 0 4px; font-size:14px; line-height:20px; color:var(--fg-default);
+}
+#segmentModalBackdrop .seg-form-section-intro a {
+  color:#42433E; text-decoration:none;
+}
+#segmentModalBackdrop .seg-form-section-intro a:hover { text-decoration:underline; }
+#segmentModalBackdrop .seg-conditions-wrap { margin-top:16px; }
+#segmentModalBackdrop .seg-logic-field { max-width:320px; margin-bottom:12px; }
+#segmentModalBackdrop .seg-condition-and {
+  margin:8px 0; font-size:12px; line-height:16px; color:var(--fg-subtle); font-weight:600;
+}
+#segmentModalBackdrop .seg-condition-draggable {
+  display:flex; align-items:flex-start; gap:8px; width:100%;
+}
+#segmentModalBackdrop .seg-condition-draggable.is-dragging { opacity:0.45; }
+#segmentModalBackdrop .seg-condition-draggable.is-drag-over {
+  outline:2px solid var(--blue-600); outline-offset:2px; border-radius:8px;
+}
+#segmentModalBackdrop .seg-condition-grip {
+  flex-shrink:0; width:24px; height:32px; margin-top:22px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; border-radius:var(--radius-btn);
+  color:var(--fg-subtle); cursor:grab;
+}
+#segmentModalBackdrop .seg-condition-grip:hover { background:var(--opacity-neutral-200); color:var(--fg-default); }
+#segmentModalBackdrop .seg-condition-grip:active { cursor:grabbing; }
+#segmentModalBackdrop .seg-condition-row-wrap { flex:1; min-width:0; }
+#segmentModalBackdrop .seg-condition-row {
+  display:grid; grid-template-columns:minmax(140px,1.2fr) minmax(120px,0.9fr) minmax(160px,1.4fr) 32px;
+  gap:8px; align-items:start;
+}
+#segmentModalBackdrop .seg-condition-row .form-label {
+  font-size:12px; line-height:16px; color:var(--fg-subtle); margin-bottom:4px;
+}
+#segmentModalBackdrop .seg-condition-remove {
+  width:32px; height:32px; margin-top:22px;
+  display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; border-radius:var(--radius-btn);
+  color:var(--fg-subtle); cursor:pointer;
+}
+#segmentModalBackdrop .seg-condition-remove:hover { background:var(--opacity-neutral-200); }
+#segmentModalBackdrop .seg-condition-actions {
+  display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;
+}
+#segmentModalBackdrop .seg-condition-value[hidden] { display:none !important; }
+#segmentModalBackdrop .seg-condition-group {
+  flex:1; min-width:0; display:flex; flex-direction:column; gap:12px;
+  padding:16px; border:1px solid var(--border-subtle); border-radius:12px;
+  background:var(--bg-subtle);
+}
+#segmentModalBackdrop .seg-condition-group__header {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
+}
+#segmentModalBackdrop .seg-condition-group__header .seg-logic-field {
+  flex:1; min-width:0; max-width:none; margin-bottom:0;
+}
+#segmentModalBackdrop .seg-condition-group__remove {
+  flex-shrink:0; width:32px; height:32px; margin-top:0;
+  display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; border-radius:var(--radius-btn);
+  color:var(--fg-subtle); cursor:pointer;
+}
+#segmentModalBackdrop .seg-condition-group__remove:hover { background:var(--opacity-neutral-200); }
+#segmentModalBackdrop .seg-condition-group__body { display:flex; flex-direction:column; gap:0; }
+#segmentModalBackdrop .seg-condition-group__actions { margin-top:4px; }
+#segmentModalBackdrop .seg-example-section {
+  margin-bottom:16px; padding-bottom:0;
+  border-bottom:1px solid var(--border-subtle);
+}
+#segmentModalBackdrop .seg-example-section .form-group { margin-bottom:12px; }
+#segmentModalBackdrop .seg-example-section[hidden] { display:none !important; }
+#segmentModalBackdrop .seg-example-hint {
+  margin:6px 0 0; font-size:12px; line-height:16px; color:var(--fg-subtle);
+}
+#segmentModalBackdrop .seg-example-dd { position:relative; }
+#segmentModalBackdrop .seg-example-dd__wrap { position:relative; }
+#segmentModalBackdrop .seg-example-dd__trigger {
+  display:flex; align-items:center; gap:8px; width:100%;
+  min-height:40px; padding:8px 12px;
+  border:1px solid var(--border-default); border-radius:12px;
+  background:var(--bg-default); cursor:pointer; text-align:left; font-family:inherit;
+}
+#segmentModalBackdrop .seg-example-dd__trigger:hover { border-color:var(--border-subtle); }
+#segmentModalBackdrop .seg-example-dd.open .seg-example-dd__trigger {
+  border-color:#1f73b7;
+  box-shadow:0 0 0 3px rgba(31,115,183,0.2);
+}
+#segmentModalBackdrop .seg-example-dd__value {
+  flex:1; min-width:0; font-size:14px; line-height:20px; color:var(--fg-default);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#segmentModalBackdrop .seg-example-dd__chevron {
+  width:16px; height:16px; flex-shrink:0; color:var(--fg-subtle);
+  transition:transform 0.2s;
+}
+#segmentModalBackdrop .seg-example-dd.open .seg-example-dd__chevron { transform:rotate(180deg); }
+#segmentModalBackdrop .seg-example-dd__menu {
+  position:absolute; top:calc(100% + 4px); left:0; right:0;
+  background:var(--bg-default); border:1px solid var(--border-subtle);
+  border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.12);
+  z-index:10; overflow:hidden;
+}
+#segmentModalBackdrop .seg-example-dd__menu[hidden] { display:none !important; }
+#segmentModalBackdrop .seg-example-dd__list {
+  max-height:280px; overflow-y:auto; padding:4px;
+}
+#segmentModalBackdrop .seg-example-dd__option {
+  display:flex; align-items:flex-start; width:100%;
+  padding:8px 12px; border:none; border-radius:8px;
+  background:none; cursor:pointer; text-align:left; font-family:inherit;
+}
+#segmentModalBackdrop .seg-example-dd__option:hover { background:var(--bg-subtle); }
+#segmentModalBackdrop .seg-example-dd__option.is-selected { background:var(--bg-subtle); }
+#segmentModalBackdrop .seg-example-dd__option-text {
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+}
+#segmentModalBackdrop .seg-example-dd__option-name {
+  font-size:14px; line-height:20px; font-weight:600; color:var(--fg-default);
+}
+#segmentModalBackdrop .seg-example-dd__option--blank .seg-example-dd__option-name { font-weight:400; }
+#segmentModalBackdrop .seg-example-dd__option-desc {
+  font-size:12px; line-height:16px; color:var(--fg-subtle);
+}
+
+/* Segment detail drawer — WideDrawer ~530px (parameter-management SegmentDrawer) */
+#segmentDrawerBackdrop[hidden] { display:none !important; }
+#segmentDrawerBackdrop {
+  position:fixed; inset:0; z-index:140;
+  background:rgba(47,57,65,0.45);
+}
+#segmentDrawer {
+  position:fixed; top:var(--header-h); right:0; bottom:0;
+  width:0; overflow:hidden;
+  background:var(--bg-default);
+  border-left:1px solid var(--border-subtle);
+  z-index:150;
+  display:flex; flex-direction:column;
+  transition:width 0.28s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:-4px 0 24px rgba(0,0,0,0.08);
+}
+#segmentDrawer.open { width:530px; }
+#segmentDrawer .segment-drawer__head {
+  flex-shrink:0;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:16px 20px;
+  border-bottom:1px solid var(--table-divider);
+}
+#segmentDrawer .segment-drawer__title {
+  margin:0; font-size:16px; font-weight:600; line-height:24px;
+  letter-spacing:-0.45px; color:#313131;
+}
+#segmentDrawer .segment-drawer__close {
+  width:32px; height:32px; border:none; background:transparent;
+  border-radius:var(--radius-btn); cursor:pointer; color:var(--fg-subtle);
+  display:flex; align-items:center; justify-content:center;
+}
+#segmentDrawer .segment-drawer__close:hover { background:var(--opacity-neutral-200); }
+#segmentDrawer .segment-drawer__scroll {
+  flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+}
+#segmentDrawer .seg-drawer-section {
+  border-bottom:1px solid var(--table-divider);
+}
+#segmentDrawer .seg-drawer-section__trigger {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  gap:8px; min-height:56px; padding:0 20px; margin:0; border:none;
+  background:transparent; font-family:inherit; font-size:14px; font-weight:600;
+  line-height:20px; letter-spacing:-0.154px; color:#313131; text-align:left; cursor:pointer;
+}
+#segmentDrawer .seg-drawer-section__trigger:hover { background:var(--table-row-hover-bg); }
+#segmentDrawer .seg-drawer-section__chev {
+  width:16px; height:16px; flex-shrink:0; transition:transform 0.15s ease;
+}
+#segmentDrawer .seg-drawer-section.is-collapsed .seg-drawer-section__chev {
+  transform:rotate(-90deg);
+}
+#segmentDrawer .seg-drawer-section.is-collapsed .seg-drawer-section__body {
+  display:none;
+}
+#segmentDrawer .seg-drawer-section__body { padding:0 20px 20px; }
+#segmentDrawer .seg-drawer-kv { margin:0 0 16px; }
+#segmentDrawer .seg-drawer-kv:last-child { margin-bottom:0; }
+#segmentDrawer .seg-drawer-kv dt {
+  margin:0 0 4px; font-size:14px; font-weight:600; line-height:20px; color:var(--fg-default);
+}
+#segmentDrawer .seg-drawer-kv dd {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule {
+  margin:0 0 16px; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__logic {
+  margin:0 0 8px; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__line { margin:0 0 4px; }
+#segmentDrawer .seg-drawer-rule__connector {
+  margin:8px 0; font-size:12px; line-height:16px; font-weight:600; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__group {
+  margin:8px 0; padding:12px; border:1px solid var(--border-subtle); border-radius:12px;
+  background:var(--bg-subtle);
+}
+#segmentDrawer .seg-drawer-rule__group-logic {
+  margin:0 0 8px; font-size:12px; line-height:16px; font-weight:600; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-edit-row { padding-top:4px; }
+#segmentDrawer .seg-drawer-ref-search {
+  margin-bottom:12px;
+}
+#segmentDrawer .seg-drawer-ref-search .search-field {
+  width:100%; border:1px solid var(--border-default);
+  border-radius:12px; background:var(--bg-default);
+}
+#segmentDrawer .seg-drawer-ref-empty {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+#segmentDrawer .seg-drawer-ref-list {
+  list-style:none; margin:0; padding:0;
+}
+#segmentDrawer .seg-drawer-ref-item {
+  padding:12px 0; border-top:1px solid var(--border-subtle);
+}
+#segmentDrawer .seg-drawer-ref-item:first-child { border-top:none; padding-top:0; }
+#segmentDrawer .seg-drawer-ref-item__title {
+  margin:0 0 2px; font-size:14px; line-height:20px; color:var(--fg-default);
+}
+#segmentDrawer .seg-drawer-ref-item__type {
+  margin:0; font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+
+/* Delete segment modal */
+#segmentDeleteModalBackdrop[hidden] { display:none !important; }
+#segmentDeleteModalBackdrop.l-backdrop {
+  display:flex; position:fixed; inset:0; z-index:160;
+  background-color:rgba(47,57,65,0.85); overflow:auto; -webkit-overflow-scrolling:touch;
+  align-items:center; justify-content:center; padding:24px;
+  box-sizing:border-box;
+}
+#segmentDeleteModalBackdrop.l-backdrop.is-visible {
+  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+}
+#segmentDeleteModalBackdrop .c-dialog {
+  position:relative; display:flex; flex-direction:column;
+  width:100%; max-width:544px; min-height:60px; margin:0;
+  border:1px solid #d8dcde; border-radius:24px; box-sizing:border-box;
+  box-shadow:0 20px 28px rgba(47,57,65,0.35);
+  background:#fff; overflow:hidden;
+}
+#segmentDeleteModalBackdrop .c-dialog.is-open {
+  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+}
+#segmentDeleteModalBackdrop .c-dialog__header {
+  margin:0; padding:20px 56px 20px 40px; border-bottom:1px solid #e9ebed;
+  font-size:14px; font-weight:600; line-height:1.42857; color:#2f3941;
+}
+#segmentDeleteModalBackdrop .c-dialog__header.is-danger { color:var(--red-700); }
+#segmentDeleteModalBackdrop .c-dialog__close {
+  position:absolute; top:10px; right:16px;
+  display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px; padding:0; border:none; border-radius:50%;
+  background:transparent; cursor:pointer; color:#68737d;
+  transition:background-color 0.1s ease-in-out, color 0.1s;
+}
+#segmentDeleteModalBackdrop .c-dialog__close:hover {
+  background:rgba(104,115,125,0.15); color:#2f3941;
+}
+#segmentDeleteModalBackdrop .c-dialog__body {
+  margin:0; padding:20px 40px;
+  font-size:14px; line-height:1.42857; color:#2f3941;
+}
+#segmentDeleteModalBackdrop .c-dialog__body p { margin:0 0 12px; }
+#segmentDeleteModalBackdrop .c-dialog__body p:last-child { margin-bottom:0; }
+#segmentDeleteModalBackdrop .c-dialog__footer {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+  gap:12px; padding:20px 40px 32px;
+}
+#segmentDeleteModalBackdrop .c-dialog__footer .btn { margin:0; }
+
 #page-settings-general .gs-mode-block { margin-top:32px; }
 #page-settings-general .gs-mode-block:first-of-type { margin-top:24px; }
 #page-settings-general .gs-mode-heading {
@@ -2891,6 +3263,20 @@ body:not(.subnav-visible) .nav {
   display:grid;
   grid-template-columns:minmax(0, 520px) minmax(212px, 1fr) minmax(188px, 1fr) minmax(144px, 1fr) 80px 48px;
   align-items:center;
+}
+.proc-cell-segments {
+  padding:12px;
+  min-width:0;
+}
+.proc-table-segments {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+}
+.proc-table-segment-tag {
+  display:inline-flex; align-items:center;
+  height:20px; padding:0 8px; border-radius:4px;
+  background:#e9ebed; font-size:12px; line-height:16px;
+  color:var(--fg-default); white-space:nowrap; max-width:100%;
+  overflow:hidden; text-overflow:ellipsis;
 }
 .proc-cell-view {
   padding:12px 8px;
@@ -3147,6 +3533,94 @@ body:not(.subnav-visible) .nav {
   margin:0; font-size:14px; font-weight:400; line-height:24px;
   letter-spacing:-0.154px; color:var(--fg-default);
 }
+
+/* Segments multiselect — reused by the procedure Details panel */
+.proc-detail-field-hint {
+  font-size:12px; line-height:16px; color:var(--fg-subtle);
+  margin:-4px 0 0;
+}
+.proc-segment-ms { position:relative; }
+.proc-segment-ms__wrap { position:relative; }
+.proc-segment-ms__trigger {
+  display:flex; align-items:center; gap:8px; width:100%;
+  min-height:40px; padding:6px 12px 6px 8px;
+  border:1px solid var(--border-default); border-radius:12px;
+  background:var(--bg-default); cursor:pointer; text-align:left;
+  font-family:inherit;
+}
+.proc-segment-ms__trigger:hover { border-color:var(--border-subtle); }
+.proc-segment-ms.open .proc-segment-ms__trigger {
+  border-color:#1f73b7;
+  box-shadow:0 0 0 3px rgba(31,115,183,0.2);
+}
+.proc-segment-ms__chips {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px; flex:1; min-width:0;
+}
+.proc-segment-ms__chip {
+  display:inline-flex; align-items:center; gap:4px;
+  height:20px; padding:0 8px; border-radius:4px;
+  background:#e9ebed; font-size:12px; line-height:16px;
+  color:var(--fg-default); max-width:100%;
+}
+.proc-segment-ms__chip-label {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.proc-segment-ms__chip-remove {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:16px; padding:0; border:none; background:none;
+  border-radius:4px; cursor:pointer; color:var(--fg-subtle); flex-shrink:0;
+}
+.proc-segment-ms__chip-remove:hover { background:rgba(0,0,0,0.06); color:var(--fg-default); }
+.proc-segment-ms__chip-remove svg { width:10px; height:10px; }
+.proc-segment-ms__chevron {
+  width:16px; height:16px; flex-shrink:0; color:var(--fg-subtle);
+  transition:transform 0.2s;
+}
+.proc-segment-ms.open .proc-segment-ms__chevron { transform:rotate(180deg); }
+.proc-segment-ms__menu {
+  position:absolute; top:calc(100% + 4px); left:0; right:0;
+  background:var(--bg-default); border:1px solid var(--border-subtle);
+  border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.12);
+  z-index:50; overflow:hidden;
+}
+.proc-segment-ms__list {
+  max-height:240px; overflow-y:auto; padding:4px;
+}
+.proc-segment-ms__option {
+  display:flex; align-items:flex-start; gap:8px; width:100%;
+  padding:8px 12px; border:none; border-radius:8px;
+  background:none; cursor:pointer; text-align:left; font-family:inherit;
+}
+.proc-segment-ms__option:hover { background:var(--bg-subtle); }
+.proc-segment-ms__option-check {
+  width:16px; height:20px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--fg-primary); visibility:hidden;
+}
+.proc-segment-ms__option.is-selected .proc-segment-ms__option-check { visibility:visible; }
+.proc-segment-ms__option-text {
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+}
+.proc-segment-ms__option-name {
+  font-size:14px; line-height:20px; font-weight:600; color:var(--fg-default);
+}
+.proc-segment-ms__option-desc {
+  font-size:12px; line-height:16px; color:var(--fg-subtle);
+}
+.proc-segment-ms__footer {
+  border-top:1px solid var(--border-subtle); padding:8px 12px;
+}
+.proc-segment-ms__create {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:0; border:none; background:none; cursor:pointer;
+  font-size:14px; line-height:20px; color:var(--fg-primary);
+  font-family:inherit;
+}
+.proc-segment-ms__create:hover { text-decoration:underline; }
+.proc-detail-actions-title {
+  font-size:14px; line-height:20px; color:var(--fg-default);
+  margin:0 0 8px;
+}
 .pd-substeps {
   margin:0; padding:0; list-style:none;
   display:flex; flex-direction:column; gap:0;
@@ -3320,6 +3794,10 @@ body:not(.subnav-visible) .nav {
   color:var(--fg-default);
 }
 .pd-drag__grip { width:12px; height:12px; flex-shrink:0; color:#8b8e89; }
+
+/* Match the segments picker to the rail's field inputs rather than the old sidebar's */
+.pd-rail .proc-segment-ms__trigger { min-height:34px; border-color:#b7b7b3; border-radius:8px; }
+.pd-rail .proc-segment-ms__menu { border-radius:8px; }
 
 /* Context panel nav — Figma 142:23401 */
 .pd-nav {
@@ -7766,80 +8244,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <div class="proc-th" role="columnheader"><span class="visually-hidden">Actions</span></div>
       </div>
     </div>
-    <div class="proc-table-body-card" role="rowgroup">
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Uber&#8217;s philosophy</div><div class="proc-topic-sub">General information on the business</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="Brand &amp; company / Business guidelines / Mission">Mission</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">All</span></div>
-        <div class="proc-cell-plain proc-cell-ar" role="cell">15%<svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions" onclick="event.stopPropagation()"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">About Uber</div><div class="proc-topic-sub">General information on the business</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="Brand &amp; company / Business guidelines / Company overview">Company overview</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">All</span></div>
-        <div class="proc-cell-plain proc-cell-ar" role="cell">43%<svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Refunds</div><div class="proc-topic-sub">Refund requests for trips taken less than 28 days ago.</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="Payments / Refunds &amp; credits / Trip refunds">Trip refunds</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">All</span></div>
-        <div class="proc-cell-plain proc-cell-ar" role="cell">33%<svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Knowledge reply</div><div class="proc-topic-sub">How the AI agent responds when it finds a knowledge based answer</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="General enquiries / Automated replies / Knowledge answers">Knowledge answers</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">All</span></div>
-        <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Uber One cancellation</div><div class="proc-topic-sub">How the AI agent responds when a rider wants to cancel their Uber One membership.</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="Memberships / Uber One / Cancel membership">Cancel membership</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">Uber passenger</span></div>
-        <div class="proc-cell-plain" role="cell">65%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">More information needed</div><div class="proc-topic-sub">How the AI agent responds when a generative reply can&#8217;t be provided and no other topic is recognized.</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="General enquiries / Automated replies / Clarifying questions">Clarifying questions</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">All</span></div>
-        <div class="proc-cell-plain proc-cell-ar" role="cell">21%<svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Driver payout enquiry</div><div class="proc-topic-sub">Helping drivers understand their weekly earnings and payment timings.</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="Earnings &amp; payments / Driver earnings / Weekly payouts">Weekly payouts</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">Uber driver</span></div>
-        <div class="proc-cell-plain" role="cell">12%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Lost item recovery</div><div class="proc-topic-sub">Helping riders reconnect with their driver to retrieve a lost item.</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="Trips / Post-trip support / Lost &amp; found">Lost &amp; found</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">All</span></div>
-        <div class="proc-cell-plain proc-cell-ar" role="cell">18%<svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-      <div class="proc-table-grid proc-table-row" role="row" onclick="showPage('procedure-detail')">
-        <div class="proc-cell-topic" role="cell"><div class="proc-topic-title">Collect feedback</div><div class="proc-topic-sub">The AI agent will collect feedback from the customer.</div></div>
-        <div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="Feedback / Surveys / CSAT survey">CSAT survey</span></div>
-        <div class="proc-cell-plain" role="cell"><span class="tag tag-neutral">All</span></div>
-        <div class="proc-cell-plain" role="cell">32%</div>
-        <div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); showPage('procedure-detail'); return false;">View</button></div>
-        <div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button></div>
-      </div>
-    </div>
+    <div class="proc-table-body-card" id="proceduresTableBody" role="rowgroup"></div>
   </div>
   </div>
   <div id="proceduresPanelScripted" role="tabpanel" aria-labelledby="proceduresTabScripted" hidden>
@@ -8198,6 +8603,51 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
 
+    <aside class="pd-rail" id="pdDetailsRail" aria-label="Procedure details" hidden>
+      <button type="button" class="pd-iconbtn pd-rail__close" aria-label="Close panel" onclick="setPdPanel(null)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+      </button>
+      <div class="pd-rail__head">
+        <div>
+          <p class="pd-rail__eyebrow">Procedure</p>
+          <p class="pd-rail__title">Details</p>
+        </div>
+        <p class="pd-rail__help">How this procedure is identified and who it applies to.</p>
+      </div>
+      <div class="pd-rail__content">
+        <div class="pd-field">
+          <label class="pd-field__label" for="procDetailName">Name</label>
+          <input type="text" id="procDetailName" value="Refund a trip">
+        </div>
+        <div class="pd-field">
+          <label class="pd-field__label" for="procDetailCategory">Category</label>
+          <input type="text" id="procDetailCategory" value="Orders">
+        </div>
+        <div class="pd-field">
+          <label class="pd-field__label" for="procDetailWhenUsed">When it's used</label>
+          <textarea id="procDetailWhenUsed">Refund requests for completed trips within the eligibility window.</textarea>
+        </div>
+        <div class="pd-field">
+          <span class="pd-field__label" id="procSegmentMsLabel">Segments</span>
+          <p class="pd-field__hint">Target specific customer groups (like language or plan) to tailor replies.</p>
+          <div class="proc-segment-ms" id="procSegmentMs">
+            <div class="proc-segment-ms__wrap">
+              <button type="button" class="proc-segment-ms__trigger" id="procSegmentMsTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="procSegmentMsLabel">
+                <div class="proc-segment-ms__chips" id="procSegmentMsChips"></div>
+                <svg class="proc-segment-ms__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6"/></svg>
+              </button>
+              <div class="proc-segment-ms__menu" id="procSegmentMsMenu" role="listbox" aria-labelledby="procSegmentMsLabel" hidden>
+                <div class="proc-segment-ms__list" id="procSegmentMsList"></div>
+                <div class="proc-segment-ms__footer">
+                  <button type="button" class="proc-segment-ms__create" onclick="event.stopPropagation(); closeProcedureSegmentMenu(); openCreateSegmentModal();">+ Create segment</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
     <aside class="pd-rail" id="pdRail" aria-label="Step configuration">
       <button type="button" class="pd-iconbtn pd-rail__close" aria-label="Close panel" onclick="closePdRail()">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
@@ -8247,7 +8697,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     </aside>
 
     <nav class="pd-nav" aria-label="Context panels">
-      <button type="button" class="pd-iconbtn" aria-label="Details">
+      <button type="button" class="pd-iconbtn" aria-label="Details" aria-pressed="false" onclick="togglePdPanel('details')">
         <img src="../assets/Procedure side panel icons/🌸 Toggle icon button.svg" alt="" aria-hidden="true">
       </button>
       <button type="button" class="pd-iconbtn" aria-label="History">
@@ -8528,8 +8978,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <label class="ctc-label">Visibility</label>
         <select class="ctc-select">
           <option>All segments</option>
-          <option>Premium customers</option>
-          <option>New customers</option>
+          <option>Signed-in US riders</option>
+          <option>Uber One members</option>
+          <option>Active trip in progress</option>
+          <option>Guest riders</option>
         </select>
       </div>
     </div>
@@ -9713,7 +10165,43 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 
 <div class="page" id="page-skills-search"><div class="page-header"><h1 class="page-title">Search rules</h1><p class="page-desc">Configure rules for how your agent searches and retrieves information.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No search rules yet</p><p class="zero-state__desc">Create a search rule to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create search rule <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
-<div class="page" id="page-skills-segments"><div class="page-header"><h1 class="page-title">Segments</h1><p class="page-desc">Select the knowledge sources AI agents will search and set filter criteria to narrow down the results.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No segments in sight</p><p class="zero-state__desc">Create a segment to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create segment <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
+<div class="page" id="page-skills-segments">
+  <header class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h1 class="page-title">Segments</h1>
+        <p class="page-desc">Target riders, drivers, and partners by language, region, account status, and other customer attributes&mdash;so search rules, procedures, and channel behavior fit who is contacting you. <a href="https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations" target="_blank" rel="noopener noreferrer">Learn about segments</a></p>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="openCreateSegmentModal()">Create segment</button>
+    </div>
+    <div class="seg-inventory-toolbar">
+      <div class="seg-inventory-search-wrap">
+        <label class="search-field">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg>
+          <input type="search" id="segmentsSearchInput" placeholder="Search by name or description" aria-label="Search by name or description" autocomplete="off" />
+        </label>
+      </div>
+    </div>
+  </header>
+  <p class="seg-inventory-count" id="segmentsResultCount">16 results</p>
+  <div class="seg-inventory-empty-search" id="segmentsEmptySearch" hidden>
+    <p class="seg-inventory-empty-search__title">No segments match your search</p>
+    <p class="seg-inventory-empty-search__desc">Try a different search term.</p>
+  </div>
+  <div class="table-wrap table-wrap--clickable-rows" id="segmentsTableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Segment</th>
+          <th class="table-cell--nowrap">Usage</th>
+          <th class="table-cell--nowrap">Last updated</th>
+          <th class="table-cell--end table-cell--shrink" aria-hidden="true"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="segmentsTableBody"></tbody>
+    </table>
+  </div>
+</div>
 
 <div class="page" id="page-skills-entities"><div class="page-header"><h1 class="page-title">Entities</h1><p class="page-desc">Define and manage custom entities that your agent can extract from conversations.</p></div><div class="zero-state zero-state--tight" data-use-illu><p class="zero-state__title">No entities yet</p><p class="zero-state__desc">Create an entity to get started</p><div class="zero-state__cta"><button type="button" class="btn btn-primary">Create entity <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div></div></div>
 
@@ -10180,6 +10668,101 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
+<div id="segmentModalBackdrop" class="l-backdrop l-backdrop--center" hidden role="presentation">
+  <div id="segmentModalDialog" class="c-dialog" role="dialog" aria-modal="true" aria-labelledby="segmentModalTitle" tabindex="-1">
+    <button type="button" class="c-dialog__close" aria-label="Close modal" onclick="closeCreateSegmentModal()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+    </button>
+    <h2 id="segmentModalTitle" class="c-dialog__header">Create segment</h2>
+    <div class="c-dialog__body">
+      <div id="segmentModalAlert" class="seg-form-alert" hidden role="alert"></div>
+
+      <div id="segmentModalExampleSection" class="seg-example-section">
+        <div class="form-group">
+          <label class="form-label" id="segmentExampleDdLabel">Start from example</label>
+          <div class="seg-example-dd" id="segmentExampleDd">
+            <div class="seg-example-dd__wrap">
+              <button type="button" class="seg-example-dd__trigger" id="segmentExampleDdTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="segmentExampleDdLabel">
+                <span class="seg-example-dd__value" id="segmentExampleDdValue">Start blank</span>
+                <svg class="seg-example-dd__chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6"/></svg>
+              </button>
+              <div class="seg-example-dd__menu" id="segmentExampleDdMenu" role="listbox" aria-labelledby="segmentExampleDdLabel" hidden>
+                <div class="seg-example-dd__list" id="segmentExampleDdList"></div>
+              </div>
+            </div>
+          </div>
+          <p class="seg-example-hint">Examples show common segment types. Customize name and conditions before creating.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="seg-form-label-row">
+          <label class="form-label" for="segmentNameInput"><span class="req" aria-hidden="true">*</span> Name</label>
+          <span class="seg-form-char-count" id="segmentNameCount" aria-live="polite">0/60</span>
+        </div>
+        <input type="text" class="form-input" id="segmentNameInput" maxlength="60" placeholder="For example, 'Signed-in US riders'" autocomplete="off" />
+        <p class="seg-form-error" id="segmentNameError" hidden></p>
+      </div>
+
+      <div class="form-group">
+        <div class="seg-form-label-row">
+          <label class="form-label" for="segmentDescriptionInput"><span class="req" aria-hidden="true">*</span> Description</label>
+          <span class="seg-form-char-count" id="segmentDescriptionCount" aria-live="polite">0/300</span>
+        </div>
+        <textarea class="form-input form-textarea" id="segmentDescriptionInput" maxlength="300" rows="3" placeholder="For example, 'Riders in the United States with an active account who prefer English-language support'"></textarea>
+        <p class="seg-form-error" id="segmentDescriptionError" hidden></p>
+      </div>
+
+      <section class="seg-conditions-wrap" aria-labelledby="segmentConditionsHeading">
+        <h3 class="seg-form-section-title" id="segmentConditionsHeading">Conditions</h3>
+        <p class="seg-form-section-intro">Choose the conditions a customer must meet to be included in this segment.</p>
+
+        <div class="form-group seg-logic-field">
+          <label class="form-label" for="segmentRootLogicSelect">Match conditions</label>
+          <select class="form-input form-select" id="segmentRootLogicSelect">
+            <option value="match_all">Match ALL conditions</option>
+            <option value="match_any">Match ANY conditions</option>
+            <option value="match_none">Match NONE of these conditions</option>
+          </select>
+        </div>
+
+        <div id="segmentConditionRows"></div>
+
+        <div class="seg-condition-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addSegmentConditionRow()">Add condition</button>
+          <button type="button" class="btn btn-basic btn-sm" onclick="addSegmentConditionGroup()">Add condition group</button>
+        </div>
+      </section>
+    </div>
+    <div class="c-dialog__footer">
+      <button type="button" class="btn btn-outline" onclick="closeCreateSegmentModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="segmentModalSubmitBtn" onclick="submitCreateSegmentModal()">Create segment</button>
+    </div>
+  </div>
+</div>
+
+<div id="segmentDrawerBackdrop" hidden role="presentation" onclick="closeSegmentDrawer()"></div>
+<aside class="segment-drawer" id="segmentDrawer" aria-hidden="true" aria-labelledby="segmentDrawerTitle">
+  <header class="segment-drawer__head">
+    <h2 class="segment-drawer__title" id="segmentDrawerTitle">Segment details</h2>
+    <button type="button" class="segment-drawer__close" aria-label="Close drawer" onclick="closeSegmentDrawer()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </header>
+  <div class="segment-drawer__scroll" id="segmentDrawerScroll"></div>
+</aside>
+
+<div id="segmentDeleteModalBackdrop" class="l-backdrop l-backdrop--center" hidden role="presentation">
+  <div id="segmentDeleteDialog" class="c-dialog" role="alertdialog" aria-modal="true" aria-labelledby="segmentDeleteHeading" tabindex="-1">
+    <button type="button" class="c-dialog__close" aria-label="Close modal" onclick="closeSegmentDeleteModal()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+    </button>
+    <h2 id="segmentDeleteHeading" class="c-dialog__header">Delete segment</h2>
+    <div class="c-dialog__body" id="segmentDeleteBody"></div>
+    <div class="c-dialog__footer" id="segmentDeleteFooter"></div>
+  </div>
+</div>
+
 <template id="tpl-zero-state-illu">
   <div class="zero-state-illu" aria-hidden="true">
     <div class="zero-state-illu__disc"></div>
@@ -10359,22 +10942,38 @@ function collapseAllPdSections() {
   if (toggle) toggle.textContent = expandAll ? 'Collapse steps' : 'Expand steps';
 }
 
-function setPdRailOpen(open) {
-  const rail = document.getElementById('pdRail');
-  if (rail) rail.toggleAttribute('hidden', !open);
-  const btn = document.querySelector('.pd-nav [aria-label="Logic and knowledge"]');
-  if (btn) {
-    btn.classList.toggle('is-active', open);
-    btn.setAttribute('aria-pressed', String(open));
-  }
+/* Only one context panel is visible at a time; the nav strip button stays lit for whichever is open. */
+const PD_PANELS = {
+  logic: { railId: 'pdRail', navLabel: 'Logic and knowledge' },
+  details: { railId: 'pdDetailsRail', navLabel: 'Details' },
+};
+
+function setPdPanel(name) {
+  Object.keys(PD_PANELS).forEach(function(key) {
+    const cfg = PD_PANELS[key];
+    const open = key === name;
+    const rail = document.getElementById(cfg.railId);
+    if (rail) rail.toggleAttribute('hidden', !open);
+    const btn = document.querySelector('.pd-nav [aria-label="' + cfg.navLabel + '"]');
+    if (btn) {
+      btn.classList.toggle('is-active', open);
+      btn.setAttribute('aria-pressed', String(open));
+    }
+  });
+  if (name === 'details') initProcedureSegmentPicker();
 }
 
-function openPdRail() {
-  const rail = document.getElementById('pdRail');
-  setPdRailOpen(rail ? rail.hasAttribute('hidden') : true);
+function togglePdPanel(name) {
+  const cfg = PD_PANELS[name];
+  const rail = cfg && document.getElementById(cfg.railId);
+  setPdPanel(rail && !rail.hasAttribute('hidden') ? null : name);
 }
 
-function closePdRail() { setPdRailOpen(false); }
+function setPdRailOpen(open) { setPdPanel(open ? 'logic' : null); }
+
+function openPdRail() { togglePdPanel('logic'); }
+
+function closePdRail() { setPdPanel(null); }
 
 let templatesReturnFocusEl = null;
 
@@ -11052,7 +11651,7 @@ const PAGE_HEADER_CONFIG = {
   'skills-actions': { title: 'Actions', showBrand: true, cta: { label: 'Action flows <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.25 10.5V7.875C11.25 7.66789 11.0821 7.5 10.875 7.5C10.6679 7.5 10.5 7.66789 10.5 7.875V10.5H1.5V1.5H4.125C4.33211 1.5 4.5 1.33211 4.5 1.125C4.5 0.917893 4.33211 0.75 4.125 0.75H1.5C1.06789 0.75 0.75 1.06789 0.75 1.5V10.5C0.75 10.9321 1.06789 11.25 1.5 11.25H10.5C10.9321 11.25 11.25 10.9321 11.25 10.5Z" fill="currentColor"/><path d="M5.73484 5.73484C5.58839 5.88128 5.58839 6.11872 5.73484 6.26516C5.88128 6.41161 6.11872 6.41161 6.26516 6.26516L10.5 2.03033V5.625C10.5 5.83211 10.6679 6 10.875 6C11.0821 6 11.25 5.83211 11.25 5.625V1.12537C11.25 1.12462 11.25 1.1235 11.25 1.12275C11.2497 1.07272 11.2396 1.02502 11.2215 0.981457C11.2032 0.937227 11.1761 0.895789 11.1402 0.859835C11.1042 0.823881 11.0628 0.796754 11.0185 0.778454C10.9743 0.760119 10.9258 0.75 10.875 0.75H6.375C6.16789 0.75 6 0.917893 6 1.125C6 1.33211 6.16789 1.5 6.375 1.5H9.96967L5.73484 5.73484Z" fill="currentColor"/></svg>', primary: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
   'skills-search': { title: 'Search rules', showBrand: true },
-  'skills-segments': { title: 'Segments', showBrand: true },
+  'skills-segments': { title: 'Segments', showBrand: true, cta: { label: 'Create segment', primary: true, onclick: 'openCreateSegmentModal()' } },
   'skills-entities': { title: 'Entities', showBrand: true },
   'deploy-channels': { title: 'Channels', showBrand: true },
   'deploy-settings': { title: 'Channel behavior', showBrand: true, cta: { label: 'Preview', primary: true, onclick: 'toggleWidgetPreviewPanel()' } },
@@ -11177,6 +11776,11 @@ document.addEventListener('DOMContentLoaded', function() {
   initStickyPromptGlow();
   initCopilotSuggestionGlow();
   syncOverviewAgentName();
+  initSegmentsInventory();
+  initCreateSegmentModal();
+  initSegmentDrawer();
+  initSegmentDeleteModal();
+  initProceduresInventory();
   document.querySelectorAll('.ao-period-toggle').forEach(toggle => {
     toggle.addEventListener('click', function(e) {
       const btn = e.target.closest('.ao-period-toggle__item');
@@ -11225,6 +11829,7 @@ function showPage(id) {
   }
   if (id === 'procedure-detail') {
     closeSubnav();
+    initProcedureSegmentPicker();
   } else {
     const navKey = PAGE_NAV[id];
     if (navKey && navKey !== 'home') {
@@ -11270,6 +11875,1900 @@ function toggleOverflowMenu(btn) {
   const isOpen = menu.classList.contains('open');
   document.querySelectorAll('.overflow-menu.open').forEach(m => m.classList.remove('open'));
   if (!isOpen) menu.classList.add('open');
+}
+
+/* ─── Segments inventory — Uber global demo seed ─ */
+const SEGMENTS_DEMO_ROWS = [
+  {
+    id: 'signed-in-us-riders',
+    name: 'Signed-in US riders',
+    description: 'Riders in the United States with an active Uber account signed in to the rider app',
+    referencesCount: 6,
+    updatedAt: 'Mon, Jul 07, 2025, 13:24',
+  },
+  {
+    id: 'guest-riders',
+    name: 'Guest riders',
+    description: 'Visitors without a rider_id who may need account creation or guest checkout help',
+    referencesCount: 2,
+    updatedAt: 'Mon, Jul 07, 2025, 12:10',
+  },
+  {
+    id: 'active-delivery-customers',
+    name: 'Active delivery customers',
+    description: 'Customers with active or recent delivery orders who need order status or refund help',
+    referencesCount: 4,
+    updatedAt: 'Fri, Jul 04, 2025, 16:45',
+  },
+  {
+    id: 'driver-partners-active',
+    name: 'Driver partners (active)',
+    description: 'Active supply-side partners with a linked driver account and recent trip activity',
+    referencesCount: 5,
+    updatedAt: 'Fri, Jul 04, 2025, 15:30',
+  },
+  {
+    id: 'restaurant-partners',
+    name: 'Restaurant partners',
+    description: 'Merchant partners asking about menus, hours, payouts, or order issues',
+    referencesCount: 3,
+    updatedAt: 'Thu, Jul 03, 2025, 11:20',
+  },
+  {
+    id: 'b2b-logistics-shippers',
+    name: 'B2B logistics shippers',
+    description: 'Business shippers contacting support about loads, contracts, and logistics',
+    referencesCount: 2,
+    updatedAt: 'Thu, Jul 03, 2025, 09:55',
+  },
+  {
+    id: 'emea-riders-gdpr',
+    name: 'EMEA riders (GDPR markets)',
+    description: 'Signed-in riders in European service cities subject to GDPR privacy and consent rules',
+    referencesCount: 5,
+    updatedAt: 'Wed, Jul 02, 2025, 14:50',
+  },
+  {
+    id: 'latam-spanish-speakers',
+    name: 'LATAM Spanish speakers',
+    description: 'Riders in Latin America who prefer Spanish-language support',
+    referencesCount: 3,
+    updatedAt: 'Wed, Jul 02, 2025, 13:15',
+  },
+  {
+    id: 'apac-english-preferring',
+    name: 'APAC English-preferring riders',
+    description: 'Asia-Pacific riders in English-first or bilingual operating cities',
+    referencesCount: 3,
+    updatedAt: 'Tue, Jul 01, 2025, 17:40',
+  },
+  {
+    id: 'california-residents',
+    name: 'California residents',
+    description: 'Riders whose service city is in California for CPRA-specific privacy and refund copy',
+    referencesCount: 4,
+    updatedAt: 'Tue, Jul 01, 2025, 10:05',
+  },
+  {
+    id: 'cross-border-travelers',
+    name: 'Cross-border travelers',
+    description: 'Riders whose phone country code does not match their current service city market',
+    referencesCount: 0,
+    updatedAt: 'Mon, Jun 30, 2025, 18:22',
+  },
+  {
+    id: 'first-time-riders',
+    name: 'First-time riders',
+    description: 'Riders who have not completed a trip yet and may need onboarding guidance',
+    referencesCount: 2,
+    updatedAt: 'Mon, Jun 30, 2025, 11:20',
+  },
+  {
+    id: 'uber-one-members',
+    name: 'Uber One members',
+    description: 'Riders with an active Uber One membership or ride pass subscription',
+    referencesCount: 4,
+    updatedAt: 'Fri, Jun 27, 2025, 12:30',
+  },
+  {
+    id: 'active-trip-in-progress',
+    name: 'Active trip in progress',
+    description: 'Riders or eaters with an in-progress ride or delivery requiring real-time support',
+    referencesCount: 7,
+    updatedAt: 'Fri, Jun 27, 2025, 16:05',
+  },
+  {
+    id: 'post-trip-dispute-window',
+    name: 'Post-trip dispute window',
+    description: 'Riders with a recently completed trip eligible for fare review or refund requests',
+    referencesCount: 3,
+    updatedAt: 'Fri, Jun 27, 2025, 09:40',
+  },
+  {
+    id: 'high-value-riders-vip',
+    name: 'High-value riders (VIP tier)',
+    description: 'Loyalty-tier riders flagged for priority escalation and white-glove handling',
+    referencesCount: 0,
+    updatedAt: 'Thu, Jun 26, 2025, 15:18',
+  },
+];
+
+const SEGMENTS_ROOT_LOGIC_LABELS = {
+  match_all: 'Match ALL conditions',
+  match_any: 'Match ANY conditions',
+  match_none: 'Match NONE of these conditions',
+};
+
+const SEGMENT_EXAMPLE_PRESETS = [
+  {
+    id: 'example-language',
+    label: 'Language — Spanish speakers in LATAM',
+    useCase: 'Tailor search rules and replies for Spanish-speaking customers in Latin America.',
+    sourceId: 'latam-spanish-speakers',
+  },
+  {
+    id: 'example-region',
+    label: 'Region — California residents',
+    useCase: 'Apply region-specific privacy and refund copy for customers in California.',
+    sourceId: 'california-residents',
+  },
+  {
+    id: 'example-account',
+    label: 'Account state — Guest riders',
+    useCase: 'Route visitors without a signed-in account to onboarding or guest checkout flows.',
+    sourceId: 'guest-riders',
+  },
+  {
+    id: 'example-lifecycle',
+    label: 'Lifecycle — First-time riders',
+    useCase: 'Offer onboarding guidance to riders who have not completed a trip yet.',
+    sourceId: 'first-time-riders',
+  },
+];
+
+const SEGMENTS_DETAIL_BY_ID = {
+  'signed-in-us-riders': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'US' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is', value: 'en-US' },
+    ],
+  },
+  'guest-riders': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is not present', value: '' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'is present', value: '' },
+    ],
+  },
+  'active-delivery-customers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'order_status', operator: 'in', value: 'placed,preparing,delivering,delivered' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'driver-partners-active': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'driver_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'in', value: 'active,completed,scheduled' },
+    ],
+  },
+  'restaurant-partners': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'restaurant_id', operator: 'is present', value: '' },
+    ],
+  },
+  'b2b-logistics-shippers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'loyalty_tier', operator: 'is', value: 'business' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'emea-riders-gdpr': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'EMEA' },
+      {
+        nodeType: 'group',
+        logic: 'match_any',
+        children: [
+          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Berlin,Paris,Amsterdam,Dublin,London' },
+          { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'de,fr,nl,es,it,pt' },
+        ],
+      },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'uber_one_status', operator: 'not in', value: 'none,expired' },
+    ],
+  },
+  'latam-spanish-speakers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'LATAM' },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'es,es-MX,es-419' },
+      {
+        nodeType: 'group',
+        logic: 'match_any',
+        children: [
+          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Mexico City,São Paulo,Bogotá,Lima' },
+          { nodeType: 'condition', variableName: 'rider_phone', operator: 'begins with', value: '+52,+55,+57' },
+        ],
+      },
+    ],
+  },
+  'apac-english-preferring': {
+    rootLogic: 'match_any',
+    nodes: [
+      {
+        nodeType: 'group',
+        logic: 'match_all',
+        children: [
+          { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'APAC' },
+          { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'Singapore,Sydney,Tokyo,Mumbai' },
+        ],
+      },
+      { nodeType: 'condition', variableName: 'conversation_language', operator: 'in', value: 'en,en-AU,en-IN' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'california-residents': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'service_city', operator: 'in', value: 'San Francisco,Los Angeles,San Diego,Sacramento' },
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'US' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'cross-border-travelers': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'rider_phone', operator: 'does not begin with', value: '+1' },
+      { nodeType: 'condition', variableName: 'service_region', operator: 'is', value: 'US' },
+    ],
+  },
+  'first-time-riders': {
+    rootLogic: 'match_any',
+    nodes: [
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'is not present', value: '' },
+      { nodeType: 'condition', variableName: 'account_age_days', operator: 'is', value: '0' },
+    ],
+  },
+  'uber-one-members': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'uber_one_status', operator: 'is', value: 'active' },
+      { nodeType: 'condition', variableName: 'uber_one_status', operator: 'not in', value: 'expired,trial' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'active-trip-in-progress': {
+    rootLogic: 'match_any',
+    nodes: [
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'is', value: 'active' },
+      { nodeType: 'condition', variableName: 'order_status', operator: 'in', value: 'preparing,picked_up,delivering' },
+    ],
+  },
+  'post-trip-dispute-window': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'trip_status', operator: 'is', value: 'completed' },
+      { nodeType: 'condition', variableName: 'account_age_days', operator: 'is not', value: '0' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+  'high-value-riders-vip': {
+    rootLogic: 'match_all',
+    nodes: [
+      { nodeType: 'condition', variableName: 'loyalty_tier', operator: 'is', value: 'vip' },
+      { nodeType: 'condition', variableName: 'rider_id', operator: 'is present', value: '' },
+    ],
+  },
+};
+
+const SEGMENTS_REFERENCES = {
+  'signed-in-us-riders': [
+    { id: 'ref-us-1', title: 'US ride pricing & surcharges', subtitle: 'Search rule' },
+    { id: 'ref-us-2', title: 'Cancel active ride', subtitle: 'Procedure' },
+    { id: 'ref-us-3', title: 'Rider app — trip tracking', subtitle: 'Search rule' },
+    { id: 'ref-us-4', title: 'Messaging — signed-in riders', subtitle: 'Channel behavior' },
+    { id: 'ref-us-5', title: 'Lost item after trip', subtitle: 'Procedure' },
+    { id: 'ref-us-6', title: 'Payment method update block', subtitle: 'Reply' },
+  ],
+  'guest-riders': [
+    { id: 'ref-guest-1', title: 'Guest checkout onboarding', subtitle: 'Search rule' },
+    { id: 'ref-guest-2', title: 'Create Uber account prompt', subtitle: 'Reply' },
+  ],
+  'active-delivery-customers': [
+    { id: 'ref-eats-1', title: 'Delivery — missing or wrong items', subtitle: 'Procedure' },
+    { id: 'ref-eats-2', title: 'Delivery refund policy — US', subtitle: 'Search rule' },
+    { id: 'ref-eats-3', title: 'Order status updates block', subtitle: 'Reply' },
+    { id: 'ref-eats-4', title: 'Delivery ETA troubleshooting', subtitle: 'Search rule' },
+  ],
+  'driver-partners-active': [
+    { id: 'ref-driver-1', title: 'Driver deactivation appeal', subtitle: 'Procedure' },
+    { id: 'ref-driver-2', title: 'Earnings & payout FAQ', subtitle: 'Search rule' },
+    { id: 'ref-driver-3', title: 'Document upload — driver onboarding', subtitle: 'Procedure' },
+    { id: 'ref-driver-4', title: 'Voice — driver supply support', subtitle: 'Channel behavior' },
+    { id: 'ref-driver-5', title: 'Trip cancellation by driver', subtitle: 'Search rule' },
+  ],
+  'restaurant-partners': [
+    { id: 'ref-rest-1', title: 'Menu & hours update guide', subtitle: 'Procedure' },
+    { id: 'ref-rest-2', title: 'Merchant payout schedule', subtitle: 'Search rule' },
+    { id: 'ref-rest-3', title: 'Order throttling block', subtitle: 'Reply' },
+  ],
+  'b2b-logistics-shippers': [
+    { id: 'ref-freight-1', title: 'Load tracking & BOL requests', subtitle: 'Search rule' },
+    { id: 'ref-freight-2', title: 'Contract rate disputes', subtitle: 'Procedure' },
+  ],
+  'emea-riders-gdpr': [
+    { id: 'ref-emea-1', title: 'EU regional content', subtitle: 'Search rule' },
+    { id: 'ref-emea-2', title: 'GDPR data request reply', subtitle: 'Reply' },
+    { id: 'ref-emea-3', title: 'Refund policy — EMEA', subtitle: 'Procedure' },
+    { id: 'ref-emea-4', title: 'Consent & marketing preferences', subtitle: 'Search rule' },
+    { id: 'ref-emea-5', title: 'Block showcase — EU pricing', subtitle: 'Reply' },
+  ],
+  'latam-spanish-speakers': [
+    { id: 'ref-latam-1', title: 'LATAM Spanish help center', subtitle: 'Search rule' },
+    { id: 'ref-latam-2', title: 'Precios y tarifas — LATAM', subtitle: 'Search rule' },
+    { id: 'ref-latam-3', title: 'Spanish greeting block', subtitle: 'Reply' },
+  ],
+  'apac-english-preferring': [
+    { id: 'ref-apac-1', title: 'APAC help center — English', subtitle: 'Search rule' },
+    { id: 'ref-apac-2', title: 'Cross-border payment issues', subtitle: 'Procedure' },
+    { id: 'ref-apac-3', title: 'Airport pickup instructions', subtitle: 'Search rule' },
+  ],
+  'california-residents': [
+    { id: 'ref-ca-1', title: 'CPRA privacy disclosure', subtitle: 'Reply' },
+    { id: 'ref-ca-2', title: 'California refund policy', subtitle: 'Search rule' },
+    { id: 'ref-ca-3', title: 'Prop 22 driver information', subtitle: 'Search rule' },
+    { id: 'ref-ca-4', title: 'Clean air fee explanation', subtitle: 'Reply' },
+  ],
+  'first-time-riders': [
+    { id: 'ref-first-1', title: 'First trip onboarding', subtitle: 'Procedure' },
+    { id: 'ref-first-2', title: 'How to request a ride', subtitle: 'Search rule' },
+  ],
+  'uber-one-members': [
+    { id: 'ref-one-1', title: 'Uber One benefits block', subtitle: 'Reply' },
+    { id: 'ref-one-2', title: 'Membership cancellation', subtitle: 'Procedure' },
+    { id: 'ref-one-3', title: 'Pass & promo stacking rules', subtitle: 'Search rule' },
+    { id: 'ref-one-4', title: 'Delivery fee waiver', subtitle: 'Search rule' },
+  ],
+  'active-trip-in-progress': [
+    { id: 'ref-active-1', title: 'Real-time trip support — priority', subtitle: 'Channel behavior' },
+    { id: 'ref-active-2', title: 'Cancel active ride', subtitle: 'Procedure' },
+    { id: 'ref-active-3', title: 'Driver location & ETA', subtitle: 'Search rule' },
+    { id: 'ref-active-4', title: 'Voice — escalate active trip', subtitle: 'Channel behavior' },
+    { id: 'ref-active-5', title: 'Delivery — courier not moving', subtitle: 'Procedure' },
+    { id: 'ref-active-6', title: 'Safety check-in block', subtitle: 'Reply' },
+    { id: 'ref-active-7', title: 'Live trip map troubleshooting', subtitle: 'Search rule' },
+  ],
+  'post-trip-dispute-window': [
+    { id: 'ref-dispute-1', title: 'Fare review request', subtitle: 'Procedure' },
+    { id: 'ref-dispute-2', title: '7-day refund eligibility', subtitle: 'Search rule' },
+    { id: 'ref-dispute-3', title: 'Duplicate charge dispute', subtitle: 'Procedure' },
+  ],
+};
+
+const SEGMENTS_MORE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>';
+
+const SEGMENTS_NAME_MAX = 60;
+const SEGMENTS_DESCRIPTION_MAX = 300;
+const SEGMENTS_HELP_HREF = 'https://support.zendesk.com/hc/en-us/articles/9413046533530-Creating-segments-to-target-specific-customers-in-AI-agent-conversations';
+
+const SEGMENT_VARIABLE_OPTIONS = [
+  { value: '', label: 'Select variable' },
+  { value: 'rider_id', label: 'rider_id' },
+  { value: 'driver_id', label: 'driver_id' },
+  { value: 'restaurant_id', label: 'restaurant_id' },
+  { value: 'service_city', label: 'service_city' },
+  { value: 'service_region', label: 'service_region' },
+  { value: 'conversation_language', label: 'conversation_language' },
+  { value: 'trip_status', label: 'trip_status' },
+  { value: 'order_status', label: 'order_status' },
+  { value: 'uber_one_status', label: 'uber_one_status' },
+  { value: 'rider_phone', label: 'rider_phone' },
+  { value: 'rider_email', label: 'rider_email' },
+  { value: 'account_age_days', label: 'account_age_days' },
+  { value: 'loyalty_tier', label: 'loyalty_tier' },
+];
+
+const SEGMENT_OPERATOR_OPTIONS = [
+  'is', 'is not', 'contains', 'begins with', 'ends with', 'is present',
+  'does not contain', 'does not begin with', 'does not end with', 'in', 'not in', 'is not present',
+];
+
+let segmentModalNodes = [];
+let segmentModalValidated = false;
+let segmentModalAppliedExampleId = null;
+let segmentEditingId = null;
+let segmentBuilderDragId = null;
+let segmentBuilderDragParent = null;
+let segmentDrawerSegmentId = null;
+let segmentDrawerRefSearch = '';
+let segmentDrawerFocusReferences = false;
+let segmentDeleteTargetId = null;
+
+function segmentLogicLabel(logic) {
+  return SEGMENTS_ROOT_LOGIC_LABELS[logic] || logic;
+}
+
+function segmentOperatorRequiresValue(operator) {
+  return operator !== 'is present' && operator !== 'is not present';
+}
+
+function formatSegmentConditionLine(variableName, operator, value) {
+  if (!segmentOperatorRequiresValue(operator)) {
+    return variableName + '  ' + operator;
+  }
+  const trimmed = (value || '').trim();
+  return variableName + '  ' + operator + '  ' + (trimmed || '—');
+}
+
+function buildSegmentRuleReadoutLines(nodes, connectorLabel) {
+  const lines = [];
+  nodes.forEach(function(node, index) {
+    if (index > 0) {
+      lines.push({ type: 'connector', label: connectorLabel });
+    }
+    if (node.nodeType === 'group') {
+      lines.push({
+        type: 'group',
+        logicLabel: segmentLogicLabel(node.logic),
+        lines: buildSegmentRuleReadoutLines(node.children || [], 'And'),
+      });
+      return;
+    }
+    lines.push({
+      type: 'condition',
+      text: formatSegmentConditionLine(node.variableName, node.operator, node.value),
+    });
+  });
+  return lines;
+}
+
+function renderSegmentRuleReadoutHtml(rootLogic, nodes) {
+  if (!nodes || !nodes.length) {
+    return '<p class="seg-drawer-rule">—</p>';
+  }
+  const lines = buildSegmentRuleReadoutLines(nodes, 'And');
+
+  function renderLines(readoutLines) {
+    return readoutLines.map(function(line) {
+      if (line.type === 'connector') {
+        return '<p class="seg-drawer-rule__connector">' + escapeSegmentHtml(line.label) + '</p>';
+      }
+      if (line.type === 'group') {
+        return ''
+          + '<div class="seg-drawer-rule__group">'
+          + '<p class="seg-drawer-rule__group-logic">' + escapeSegmentHtml(line.logicLabel) + '</p>'
+          + renderLines(line.lines)
+          + '</div>';
+      }
+      return '<p class="seg-drawer-rule__line">' + escapeSegmentHtml(line.text) + '</p>';
+    }).join('');
+  }
+
+  return ''
+    + '<p class="seg-drawer-rule__logic">' + escapeSegmentHtml(segmentLogicLabel(rootLogic)) + '</p>'
+    + renderLines(lines);
+}
+
+function getSegmentRowById(segmentId) {
+  return SEGMENTS_DEMO_ROWS.find(function(row) { return row.id === segmentId; }) || null;
+}
+
+function renderSegmentDrawer() {
+  const scroll = document.getElementById('segmentDrawerScroll');
+  if (!scroll || !segmentDrawerSegmentId) return;
+
+  const row = getSegmentRowById(segmentDrawerSegmentId);
+  const detail = SEGMENTS_DETAIL_BY_ID[segmentDrawerSegmentId];
+  if (!row) return;
+
+  const references = SEGMENTS_REFERENCES[segmentDrawerSegmentId] || [];
+  const refQuery = segmentDrawerRefSearch.trim().toLowerCase();
+  const filteredRefs = refQuery
+    ? references.filter(function(ref) {
+        return ref.title.toLowerCase().includes(refQuery) || ref.subtitle.toLowerCase().includes(refQuery);
+      })
+    : references.slice();
+
+  let referencesBody = '';
+  if (row.referencesCount === 0) {
+    referencesBody = '<p class="seg-drawer-ref-empty">No search rules or dialogues reference this segment yet.</p>';
+  } else if (filteredRefs.length === 0) {
+    referencesBody = '<p class="seg-drawer-ref-empty">No references match your search</p>';
+  } else {
+    referencesBody = '<ul class="seg-drawer-ref-list">'
+      + filteredRefs.map(function(ref) {
+        return ''
+          + '<li class="seg-drawer-ref-item">'
+          + '<p class="seg-drawer-ref-item__title">' + escapeSegmentHtml(ref.title) + '</p>'
+          + '<p class="seg-drawer-ref-item__type">' + escapeSegmentHtml(ref.subtitle) + '</p>'
+          + '</li>';
+      }).join('')
+      + '</ul>';
+  }
+
+  scroll.innerHTML = ''
+    + '<section class="seg-drawer-section' + (segmentDrawerFocusReferences ? ' is-collapsed' : '') + '">'
+    + '<button type="button" class="seg-drawer-section__trigger" aria-expanded="' + (segmentDrawerFocusReferences ? 'false' : 'true') + '" onclick="toggleSegmentDrawerSection(this)">'
+    + '<span>Information</span>'
+    + '<svg class="seg-drawer-section__chev" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.22 6.22a.75.75 0 011.06 0L8 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.22 7.28a.75.75 0 010-1.06z"/></svg>'
+    + '</button>'
+    + '<div class="seg-drawer-section__body">'
+    + '<dl class="seg-drawer-kv"><dt>Name</dt><dd>' + escapeSegmentHtml(row.name) + '</dd></dl>'
+    + '<dl class="seg-drawer-kv"><dt>Description</dt><dd>' + escapeSegmentHtml(row.description || '—') + '</dd></dl>'
+    + '<dl class="seg-drawer-kv"><dt>Rule</dt><dd class="seg-drawer-rule">'
+    + (detail ? renderSegmentRuleReadoutHtml(detail.rootLogic, detail.nodes) : '—')
+    + '</dd></dl>'
+    + '<dl class="seg-drawer-kv"><dt>Last updated</dt><dd>' + escapeSegmentHtml(row.updatedAt) + '</dd></dl>'
+    + '<div class="seg-drawer-edit-row"><button type="button" class="btn btn-outline btn-sm" onclick="openEditSegmentFromDrawer()">Edit segment</button></div>'
+    + '</div></section>'
+    + '<section class="seg-drawer-section">'
+    + '<button type="button" class="seg-drawer-section__trigger" aria-expanded="true" onclick="toggleSegmentDrawerSection(this)">'
+    + '<span>References (' + row.referencesCount + ')</span>'
+    + '<svg class="seg-drawer-section__chev" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.22 6.22a.75.75 0 011.06 0L8 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.22 7.28a.75.75 0 010-1.06z"/></svg>'
+    + '</button>'
+    + '<div class="seg-drawer-section__body">'
+    + '<div class="seg-drawer-ref-search">'
+    + '<label class="search-field">'
+    + '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg>'
+    + '<input type="search" id="segmentDrawerRefSearch" placeholder="Search references" aria-label="Search references" value="' + escapeSegmentHtml(segmentDrawerRefSearch) + '" oninput="filterSegmentDrawerReferences(this.value)" />'
+    + '</label></div>'
+    + referencesBody
+    + '</div></section>';
+
+  if (segmentDrawerFocusReferences) {
+    segmentDrawerFocusReferences = false;
+    window.requestAnimationFrame(function() {
+      const refSection = scroll.querySelector('.seg-drawer-section:last-child');
+      if (refSection) refSection.scrollIntoView({ block: 'start' });
+      const refInput = document.getElementById('segmentDrawerRefSearch');
+      if (refInput) refInput.focus();
+    });
+  }
+}
+
+function toggleSegmentDrawerSection(trigger) {
+  const section = trigger.closest('.seg-drawer-section');
+  if (!section) return;
+  section.classList.toggle('is-collapsed');
+  trigger.setAttribute('aria-expanded', section.classList.contains('is-collapsed') ? 'false' : 'true');
+}
+
+function filterSegmentDrawerReferences(value) {
+  segmentDrawerRefSearch = value;
+  renderSegmentDrawer();
+  const input = document.getElementById('segmentDrawerRefSearch');
+  if (input) {
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+}
+
+function openSegmentDrawer(segmentId, options) {
+  const opts = options || {};
+  segmentDrawerSegmentId = segmentId;
+  segmentDrawerRefSearch = '';
+  segmentDrawerFocusReferences = Boolean(opts.focusReferences);
+  renderSegmentDrawer();
+
+  const drawer = document.getElementById('segmentDrawer');
+  const backdrop = document.getElementById('segmentDrawerBackdrop');
+  if (drawer) {
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  if (backdrop) backdrop.removeAttribute('hidden');
+}
+
+function closeSegmentDrawer() {
+  segmentDrawerSegmentId = null;
+  segmentDrawerRefSearch = '';
+  const drawer = document.getElementById('segmentDrawer');
+  const backdrop = document.getElementById('segmentDrawerBackdrop');
+  if (drawer) {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  if (backdrop) backdrop.setAttribute('hidden', '');
+}
+
+function initSegmentDrawer() {
+  if (document.body.dataset.segmentsDrawerInit === '1') return;
+  document.body.dataset.segmentsDrawerInit = '1';
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    const deleteBackdrop = document.getElementById('segmentDeleteModalBackdrop');
+    if (deleteBackdrop && !deleteBackdrop.hasAttribute('hidden')) return;
+    const drawer = document.getElementById('segmentDrawer');
+    if (!drawer || !drawer.classList.contains('open')) return;
+    e.preventDefault();
+    closeSegmentDrawer();
+  });
+}
+
+function openSegmentDrawerToReferences(segmentId) {
+  openSegmentDrawer(segmentId, { focusReferences: true });
+}
+
+function removeSegmentById(segmentId) {
+  const index = SEGMENTS_DEMO_ROWS.findIndex(function(row) { return row.id === segmentId; });
+  if (index >= 0) SEGMENTS_DEMO_ROWS.splice(index, 1);
+  delete SEGMENTS_DETAIL_BY_ID[segmentId];
+  delete SEGMENTS_REFERENCES[segmentId];
+  if (segmentDrawerSegmentId === segmentId) closeSegmentDrawer();
+}
+
+function openSegmentDeleteModal(segmentId) {
+  document.querySelectorAll('.overflow-menu.open').forEach(function(menu) {
+    menu.classList.remove('open');
+  });
+
+  const row = getSegmentRowById(segmentId);
+  if (!row) return;
+
+  segmentDeleteTargetId = segmentId;
+  const inUse = row.referencesCount > 0;
+  const heading = document.getElementById('segmentDeleteHeading');
+  const body = document.getElementById('segmentDeleteBody');
+  const footer = document.getElementById('segmentDeleteFooter');
+  const backdrop = document.getElementById('segmentDeleteModalBackdrop');
+  const dialog = document.getElementById('segmentDeleteDialog');
+  if (!heading || !body || !footer || !backdrop || !dialog) return;
+
+  heading.textContent = 'Delete segment';
+  heading.classList.toggle('is-danger', !inUse);
+
+  if (inUse) {
+    const countLabel = row.referencesCount === 1 ? 'instance' : 'instances';
+    body.innerHTML = '<p>This segment &lsquo;' + escapeSegmentHtml(row.name) + '&rsquo; is used in '
+      + row.referencesCount + ' ' + countLabel + '. Remove the use of this segment, and try deleting again.</p>';
+    footer.innerHTML = ''
+      + '<button type="button" class="btn btn-outline" onclick="closeSegmentDeleteModal()">Cancel</button>'
+      + '<button type="button" class="btn btn-primary" onclick="viewSegmentUsageFromDelete()">View usage</button>';
+  } else {
+    body.innerHTML = ''
+      + '<p>This segment &lsquo;' + escapeSegmentHtml(row.name) + '&rsquo; is not in use.</p>'
+      + '<p>Proceed to delete segment?</p>';
+    footer.innerHTML = ''
+      + '<button type="button" class="btn btn-outline" onclick="closeSegmentDeleteModal()">Cancel</button>'
+      + '<button type="button" class="btn btn-danger" onclick="confirmSegmentDelete()">Delete</button>';
+  }
+
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  footer.querySelector('.btn')?.focus();
+}
+
+function closeSegmentDeleteModal() {
+  segmentDeleteTargetId = null;
+  const backdrop = document.getElementById('segmentDeleteModalBackdrop');
+  const dialog = document.getElementById('segmentDeleteDialog');
+  const heading = document.getElementById('segmentDeleteHeading');
+  if (backdrop) {
+    backdrop.classList.remove('is-visible');
+    backdrop.setAttribute('hidden', '');
+  }
+  if (dialog) dialog.classList.remove('is-open');
+  if (heading) heading.classList.remove('is-danger');
+}
+
+function confirmSegmentDelete() {
+  if (!segmentDeleteTargetId) return;
+  const row = getSegmentRowById(segmentDeleteTargetId);
+  if (!row || row.referencesCount > 0) return;
+  const deletedId = segmentDeleteTargetId;
+  closeSegmentDeleteModal();
+  removeSegmentById(deletedId);
+  renderSegmentsInventory();
+}
+
+function viewSegmentUsageFromDelete() {
+  if (!segmentDeleteTargetId) return;
+  const segmentId = segmentDeleteTargetId;
+  closeSegmentDeleteModal();
+  openSegmentDrawerToReferences(segmentId);
+}
+
+function initSegmentDeleteModal() {
+  const backdrop = document.getElementById('segmentDeleteModalBackdrop');
+  if (!backdrop || backdrop.dataset.segmentsDeleteInit === '1') return;
+  backdrop.dataset.segmentsDeleteInit = '1';
+
+  backdrop.addEventListener('click', function(e) {
+    if (e.target === backdrop) closeSegmentDeleteModal();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    if (backdrop.hasAttribute('hidden')) return;
+    e.preventDefault();
+    closeSegmentDeleteModal();
+  });
+}
+
+function createEmptySegmentBuilderCondition() {
+  return {
+    nodeType: 'condition',
+    id: segmentCreateClientId(),
+    variableName: '',
+    operator: 'is',
+    value: '',
+  };
+}
+
+function createEmptySegmentBuilderGroup() {
+  return {
+    nodeType: 'group',
+    id: segmentCreateClientId(),
+    logic: 'match_all',
+    children: [createEmptySegmentBuilderCondition()],
+  };
+}
+
+function cloneSegmentBuilderConditions(children) {
+  return (children || []).map(function(child) {
+    return {
+      nodeType: 'condition',
+      id: segmentCreateClientId(),
+      variableName: child.variableName || '',
+      operator: child.operator || 'is',
+      value: child.value || '',
+    };
+  });
+}
+
+function detailNodesToBuilderNodes(nodes) {
+  if (!nodes || !nodes.length) return [createEmptySegmentBuilderCondition()];
+  return nodes.map(function(node) {
+    if (node.nodeType === 'group') {
+      const children = cloneSegmentBuilderConditions(node.children);
+      return {
+        nodeType: 'group',
+        id: segmentCreateClientId(),
+        logic: node.logic || 'match_all',
+        children: children.length ? children : [createEmptySegmentBuilderCondition()],
+      };
+    }
+    return {
+      nodeType: 'condition',
+      id: segmentCreateClientId(),
+      variableName: node.variableName || '',
+      operator: node.operator || 'is',
+      value: node.value || '',
+    };
+  });
+}
+
+function builderNodesToDetailNodes(nodes) {
+  return nodes.map(function(node) {
+    if (node.nodeType === 'group') {
+      return {
+        nodeType: 'group',
+        logic: node.logic,
+        children: (node.children || []).map(function(child) {
+          return {
+            nodeType: 'condition',
+            variableName: child.variableName,
+            operator: child.operator,
+            value: child.value,
+          };
+        }),
+      };
+    }
+    return {
+      nodeType: 'condition',
+      variableName: node.variableName,
+      operator: node.operator,
+      value: node.value,
+    };
+  });
+}
+
+function findBuilderGroup(groupId) {
+  return segmentModalNodes.find(function(node) {
+    return node.nodeType === 'group' && node.id === groupId;
+  }) || null;
+}
+
+function getBuilderParentList(parentKey) {
+  if (parentKey === 'root') return segmentModalNodes;
+  const group = findBuilderGroup(parentKey);
+  return group ? group.children : null;
+}
+
+function findBuilderCondition(conditionId) {
+  for (let i = 0; i < segmentModalNodes.length; i++) {
+    const node = segmentModalNodes[i];
+    if (node.nodeType === 'condition' && node.id === conditionId) return node;
+    if (node.nodeType === 'group') {
+      const child = (node.children || []).find(function(c) { return c.id === conditionId; });
+      if (child) return child;
+    }
+  }
+  return null;
+}
+
+function collectBuilderConditions(nodes) {
+  const out = [];
+  nodes.forEach(function(node) {
+    if (node.nodeType === 'group') {
+      (node.children || []).forEach(function(child) { out.push(child); });
+      return;
+    }
+    out.push(node);
+  });
+  return out;
+}
+
+function isBuilderConditionComplete(condition) {
+  if (!condition.variableName.trim()) return false;
+  if (segmentOperatorRequiresValue(condition.operator) && !condition.value.trim()) return false;
+  return true;
+}
+
+function renderSegmentLogicOptions(selected) {
+  return Object.keys(SEGMENTS_ROOT_LOGIC_LABELS).map(function(value) {
+    const sel = value === selected ? ' selected' : '';
+    return '<option value="' + value + '"' + sel + '>' + escapeSegmentHtml(SEGMENTS_ROOT_LOGIC_LABELS[value]) + '</option>';
+  }).join('');
+}
+
+function openEditSegmentFromDrawer() {
+  if (!segmentDrawerSegmentId) return;
+  const segmentId = segmentDrawerSegmentId;
+  closeSegmentDrawer();
+  openEditSegmentModal(segmentId);
+}
+
+function openEditSegmentModal(segmentId) {
+  const row = getSegmentRowById(segmentId);
+  const detail = SEGMENTS_DETAIL_BY_ID[segmentId];
+  if (!row) return;
+
+  segmentEditingId = segmentId;
+  segmentModalValidated = false;
+  segmentModalNodes = detail
+    ? detailNodesToBuilderNodes(detail.nodes)
+    : [createEmptySegmentBuilderCondition()];
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
+  const alertEl = document.getElementById('segmentModalAlert');
+  const titleEl = document.getElementById('segmentModalTitle');
+  const submitBtn = document.getElementById('segmentModalSubmitBtn');
+
+  if (nameInput) nameInput.value = row.name;
+  if (descriptionInput) descriptionInput.value = row.description;
+  if (logicSelect) logicSelect.value = detail ? detail.rootLogic : 'match_all';
+  if (alertEl) alertEl.hidden = true;
+  if (titleEl) titleEl.textContent = 'Edit segment';
+  if (submitBtn) submitBtn.textContent = 'Save';
+
+  setSegmentExampleSectionVisible(false);
+  updateSegmentFormCounters();
+  clearSegmentFieldErrors();
+  renderSegmentConditionRows();
+
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  const dialog = document.getElementById('segmentModalDialog');
+  if (!backdrop || !dialog) return;
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  nameInput?.focus();
+}
+
+function segmentCreateClientId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'segment-condition-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+}
+
+function formatSegmentUpdatedAt(date) {
+  return date.toLocaleString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).replace(',', ',');
+}
+
+function segmentUsageLabel(referencesCount) {
+  return referencesCount === 0 ? 'Not used' : 'References: ' + referencesCount;
+}
+
+function escapeSegmentHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ─── Procedure detail — demo data + segment multiselect ─ */
+const PROCEDURE_SEGMENT_EVERYONE = { id: 'everyone', name: 'Everyone' };
+
+const PROCEDURES_TABLE_ORDER = [
+  'about-chewbarka',
+  'ubers-philosophy',
+  'refunds',
+  'knowledge-reply',
+  'subscription-cancellation',
+  'more-information-needed',
+  'dog-food-selector',
+  'allergies',
+  'collect-feedback',
+];
+
+const PROCEDURES_DEMO_BY_ID = {
+  'about-chewbarka': {
+    id: 'about-chewbarka',
+    name: 'About chewbarka',
+    subtitle: 'General information on the business',
+    category: 'General',
+    topicPath: 'Brand & company / Business guidelines / Company overview',
+    topicLabel: 'Company overview',
+    whenUsed: 'General information on the business',
+    conflicts: 'None',
+    arPercent: '15%',
+    segmentIds: ['everyone'],
+  },
+  'ubers-philosophy': {
+    id: 'ubers-philosophy',
+    name: "Uber's philosophy",
+    subtitle: 'General information on the business',
+    category: 'General',
+    topicPath: 'Brand & company / Business guidelines / Mission',
+    topicLabel: 'Mission',
+    whenUsed: 'General information on the business',
+    conflicts: 'None',
+    arPercent: '43%',
+    segmentIds: ['everyone'],
+  },
+  'refunds': {
+    id: 'refunds',
+    name: 'Refunds',
+    subtitle: 'Refund requests for orders made less than 28 days since purchase.',
+    category: 'Orders',
+    topicPath: 'Payments / Refunds & credits / Trip refunds',
+    topicLabel: 'Trip refunds',
+    whenUsed: 'Refund requests for orders made less than 28 days since purchase.',
+    conflicts: 'None',
+    arPercent: '33%',
+    segmentIds: ['signed-in-us-riders', 'california-residents'],
+  },
+  'knowledge-reply': {
+    id: 'knowledge-reply',
+    name: 'Knowledge reply',
+    subtitle: 'How the AI agent responds when it finds a knowledge based answer',
+    category: 'General',
+    topicPath: 'General enquiries / Automated replies / Knowledge answers',
+    topicLabel: 'Knowledge answers',
+    whenUsed: 'How the AI agent responds when it finds a knowledge based answer',
+    conflicts: 'None',
+    arPercent: '12%',
+    segmentIds: ['everyone'],
+  },
+  'subscription-cancellation': {
+    id: 'subscription-cancellation',
+    name: 'Subscription cancellation',
+    subtitle: 'How the AI agent responds when customer messages fall below the language detection threshold.',
+    category: 'Account',
+    topicPath: 'Memberships / Uber One / Cancel membership',
+    topicLabel: 'Cancel membership',
+    whenUsed: 'How the AI agent responds when customer messages fall below the language detection threshold.',
+    conflicts: 'None',
+    arPercent: '65%',
+    segmentIds: ['active-delivery-customers', 'guest-riders'],
+  },
+  'more-information-needed': {
+    id: 'more-information-needed',
+    name: 'More information needed',
+    subtitle: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
+    category: 'General',
+    topicPath: 'General enquiries / Automated replies / Clarifying questions',
+    topicLabel: 'Clarifying questions',
+    whenUsed: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
+    conflicts: 'None',
+    arPercent: '23%',
+    segmentIds: ['everyone'],
+  },
+  'dog-food-selector': {
+    id: 'dog-food-selector',
+    name: 'Dog food selector',
+    subtitle: 'Helping customers pick the right dog food for their pooch.',
+    category: 'Product',
+    topicPath: 'Products / Pet food / Food selector',
+    topicLabel: 'Food selector',
+    whenUsed: 'Helping customers pick the right dog food for their pooch.',
+    conflicts: 'None',
+    arPercent: '12%',
+    segmentIds: ['everyone'],
+  },
+  'allergies': {
+    id: 'allergies',
+    name: 'Allergies',
+    subtitle: 'Helping customers pick the right dog food for their pooch.',
+    category: 'Product',
+    topicPath: 'Products / Pet food / Allergies & dietary needs',
+    topicLabel: 'Allergies & dietary needs',
+    whenUsed: 'Helping customers pick the right dog food for their pooch.',
+    conflicts: 'None',
+    arPercent: '12%',
+    segmentIds: ['latam-spanish-speakers'],
+  },
+  'collect-feedback': {
+    id: 'collect-feedback',
+    name: 'Collect feedback',
+    subtitle: 'The AI agent will collect feedback from the customer.',
+    category: 'General',
+    topicPath: 'Feedback / Surveys / CSAT survey',
+    topicLabel: 'CSAT survey',
+    whenUsed: 'The AI agent will collect feedback from the customer.',
+    conflicts: 'None',
+    arPercent: '32%',
+    segmentIds: ['everyone'],
+  },
+};
+
+let currentProcedureId = 'about-chewbarka';
+let procedureSegmentPickerInitialized = false;
+
+function getProcedureSegmentIds() {
+  const proc = PROCEDURES_DEMO_BY_ID[currentProcedureId];
+  return proc ? proc.segmentIds.slice() : ['everyone'];
+}
+
+function setProcedureSegmentIds(ids) {
+  const proc = PROCEDURES_DEMO_BY_ID[currentProcedureId];
+  if (!proc) return;
+  proc.segmentIds = ids.length ? ids.slice() : ['everyone'];
+  renderProceduresInventory();
+}
+
+function renderProcedureSegmentTagsHtml(segmentIds) {
+  const ids = normalizeProcedureSegmentIds(segmentIds);
+  const tags = ids.map(function(segmentId) {
+    const row = getProcedureSegmentRow(segmentId);
+    const label = row ? row.name : segmentId;
+    return '<span class="proc-table-segment-tag">' + escapeSegmentHtml(label) + '</span>';
+  });
+  return '<div class="proc-table-segments">' + tags.join('') + '</div>';
+}
+
+function renderProceduresInventory() {
+  const body = document.getElementById('proceduresTableBody');
+  if (!body) return;
+  const moreIcon = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>';
+  body.innerHTML = PROCEDURES_TABLE_ORDER.map(function(procedureId) {
+    const proc = PROCEDURES_DEMO_BY_ID[procedureId];
+    if (!proc) return '';
+    const safeId = escapeSegmentHtml(procedureId);
+    const safeName = escapeSegmentHtml(proc.name);
+    const safeSubtitle = escapeSegmentHtml(proc.subtitle || proc.whenUsed || '');
+    const safeTopicPath = escapeSegmentHtml(proc.topicPath || proc.category || '');
+    const safeTopicLabel = escapeSegmentHtml(proc.topicLabel || proc.category || '—');
+    const safeAr = escapeSegmentHtml(proc.arPercent || '—');
+    return ''
+      + '<div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail(\'' + procedureId + '\')">'
+      + '<div class="proc-cell-topic" role="cell"><div class="proc-topic-title">' + safeName + '</div><div class="proc-topic-sub">' + safeSubtitle + '</div></div>'
+      + '<div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="' + safeTopicPath + '">' + safeTopicLabel + '</span></div>'
+      + '<div class="proc-cell-segments" role="cell">' + renderProcedureSegmentTagsHtml(proc.segmentIds) + '</div>'
+      + '<div class="proc-cell-plain proc-cell-ar" role="cell">' + safeAr + '</div>'
+      + '<div class="proc-cell-view" role="cell"><button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation(); openProcedureDetail(\'' + procedureId + '\'); return false;">View</button></div>'
+      + '<div class="proc-cell-actions" role="cell"><button type="button" class="more-btn" aria-label="Row actions" onclick="event.stopPropagation()">' + moreIcon + '</button></div>'
+      + '</div>';
+  }).join('');
+}
+
+function initProceduresInventory() {
+  renderProceduresInventory();
+}
+
+function normalizeProcedureSegmentIds(ids) {
+  const specific = ids.filter(function(id) { return id !== 'everyone'; });
+  return specific.length ? specific : ['everyone'];
+}
+
+function getProcedureSegmentRow(segmentId) {
+  if (segmentId === 'everyone') return PROCEDURE_SEGMENT_EVERYONE;
+  return SEGMENTS_DEMO_ROWS.find(function(row) { return row.id === segmentId; }) || null;
+}
+
+function initProcedureSegmentPicker() {
+  if (procedureSegmentPickerInitialized) return;
+  const root = document.getElementById('procSegmentMs');
+  const trigger = document.getElementById('procSegmentMsTrigger');
+  if (!root || !trigger) return;
+
+  trigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    toggleProcedureSegmentMenu();
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#procSegmentMs')) {
+      closeProcedureSegmentMenu();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    closeProcedureSegmentMenu();
+  });
+
+  procedureSegmentPickerInitialized = true;
+  renderProcedureSegmentMenu();
+  renderProcedureSegmentChips();
+}
+
+function openProcedureDetail(procedureId) {
+  const proc = PROCEDURES_DEMO_BY_ID[procedureId];
+  if (!proc) return;
+  currentProcedureId = procedureId;
+  loadProcedureDetailFields(proc);
+  initProcedureSegmentPicker();
+  renderProcedureSegmentMenu();
+  renderProcedureSegmentChips();
+  closeProcedureSegmentMenu();
+  showPage('procedure-detail');
+}
+
+function loadProcedureDetailFields(proc) {
+  const headerTitleEl = document.querySelector('#page-procedure-detail .pd-header__title');
+  const docTitleEl = document.querySelector('#page-procedure-detail .pd-doc__title');
+  const nameEl = document.getElementById('procDetailName');
+  const categoryEl = document.getElementById('procDetailCategory');
+  const whenUsedEl = document.getElementById('procDetailWhenUsed');
+  if (headerTitleEl) headerTitleEl.textContent = proc.name;
+  if (docTitleEl) docTitleEl.textContent = proc.name;
+  if (nameEl) nameEl.value = proc.name;
+  if (categoryEl) categoryEl.value = proc.category;
+  if (whenUsedEl) whenUsedEl.value = proc.whenUsed;
+}
+
+function toggleProcedureSegmentMenu() {
+  const root = document.getElementById('procSegmentMs');
+  if (!root) return;
+  if (root.classList.contains('open')) {
+    closeProcedureSegmentMenu();
+  } else {
+    openProcedureSegmentMenu();
+  }
+}
+
+function openProcedureSegmentMenu() {
+  const root = document.getElementById('procSegmentMs');
+  const menu = document.getElementById('procSegmentMsMenu');
+  const trigger = document.getElementById('procSegmentMsTrigger');
+  if (!root || !menu || !trigger) return;
+  root.classList.add('open');
+  menu.hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
+}
+
+function closeProcedureSegmentMenu() {
+  const root = document.getElementById('procSegmentMs');
+  const menu = document.getElementById('procSegmentMsMenu');
+  const trigger = document.getElementById('procSegmentMsTrigger');
+  if (!root || !menu || !trigger) return;
+  root.classList.remove('open');
+  menu.hidden = true;
+  trigger.setAttribute('aria-expanded', 'false');
+}
+
+function renderProcedureSegmentChips() {
+  const container = document.getElementById('procSegmentMsChips');
+  if (!container) return;
+  const ids = normalizeProcedureSegmentIds(getProcedureSegmentIds());
+  container.innerHTML = ids.map(function(segmentId) {
+    const row = getProcedureSegmentRow(segmentId);
+    const label = row ? row.name : segmentId;
+    const safeLabel = escapeSegmentHtml(label);
+    if (segmentId === 'everyone') {
+      return '<span class="proc-segment-ms__chip"><span class="proc-segment-ms__chip-label">' + safeLabel + '</span></span>';
+    }
+    return ''
+      + '<span class="proc-segment-ms__chip">'
+      + '<span class="proc-segment-ms__chip-label">' + safeLabel + '</span>'
+      + '<button type="button" class="proc-segment-ms__chip-remove" aria-label="Remove ' + safeLabel + '" onclick="event.stopPropagation(); removeProcedureSegmentChip(\'' + segmentId + '\')">'
+      + '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>'
+      + '</button>'
+      + '</span>';
+  }).join('');
+}
+
+function renderProcedureSegmentMenu() {
+  const list = document.getElementById('procSegmentMsList');
+  if (!list) return;
+  const selected = normalizeProcedureSegmentIds(getProcedureSegmentIds());
+  const checkIcon = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6 11 13 4"/></svg>';
+  list.innerHTML = SEGMENTS_DEMO_ROWS.map(function(row) {
+    const isSelected = selected.indexOf(row.id) >= 0;
+    const safeName = escapeSegmentHtml(row.name);
+    const safeDesc = escapeSegmentHtml(row.description);
+    return ''
+      + '<button type="button" class="proc-segment-ms__option' + (isSelected ? ' is-selected' : '') + '" role="option" aria-selected="' + isSelected + '" onclick="event.stopPropagation(); toggleProcedureSegment(\'' + row.id + '\')">'
+      + '<span class="proc-segment-ms__option-check" aria-hidden="true">' + checkIcon + '</span>'
+      + '<span class="proc-segment-ms__option-text">'
+      + '<span class="proc-segment-ms__option-name">' + safeName + '</span>'
+      + '<span class="proc-segment-ms__option-desc">' + safeDesc + '</span>'
+      + '</span>'
+      + '</button>';
+  }).join('');
+}
+
+function toggleProcedureSegment(segmentId) {
+  let ids = getProcedureSegmentIds().filter(function(id) { return id !== 'everyone'; });
+  const index = ids.indexOf(segmentId);
+  if (index >= 0) {
+    ids.splice(index, 1);
+  } else {
+    ids.push(segmentId);
+  }
+  ids = normalizeProcedureSegmentIds(ids);
+  setProcedureSegmentIds(ids);
+  renderProcedureSegmentChips();
+  renderProcedureSegmentMenu();
+}
+
+function removeProcedureSegmentChip(segmentId) {
+  if (segmentId === 'everyone') return;
+  let ids = getProcedureSegmentIds().filter(function(id) { return id !== segmentId && id !== 'everyone'; });
+  ids = normalizeProcedureSegmentIds(ids);
+  setProcedureSegmentIds(ids);
+  renderProcedureSegmentChips();
+  renderProcedureSegmentMenu();
+}
+
+function renderSegmentsInventory() {
+  const input = document.getElementById('segmentsSearchInput');
+  const tbody = document.getElementById('segmentsTableBody');
+  const countEl = document.getElementById('segmentsResultCount');
+  const emptyEl = document.getElementById('segmentsEmptySearch');
+  const tableWrap = document.getElementById('segmentsTableWrap');
+  if (!tbody) return;
+
+  const query = (input ? input.value : '').trim().toLowerCase();
+  const rows = query
+    ? SEGMENTS_DEMO_ROWS.filter(function(row) {
+        return row.name.toLowerCase().includes(query) || row.description.toLowerCase().includes(query);
+      })
+    : SEGMENTS_DEMO_ROWS.slice();
+
+  if (countEl) {
+    countEl.textContent = rows.length === 1 ? '1 result' : rows.length + ' results';
+  }
+
+  const showEmptySearch = Boolean(query) && rows.length === 0;
+  if (emptyEl) emptyEl.hidden = !showEmptySearch;
+  if (tableWrap) tableWrap.hidden = showEmptySearch;
+
+  tbody.innerHTML = rows.map(function(row) {
+    const safeName = escapeSegmentHtml(row.name);
+    const safeDescription = escapeSegmentHtml(row.description);
+    return ''
+      + '<tr data-segment-id="' + row.id + '" onclick="openSegmentDrawer(\'' + row.id + '\')">'
+      + '<td><span class="sd-topic-main">' + safeName + '</span><span class="sd-topic-sub">' + safeDescription + '</span></td>'
+      + '<td class="table-cell--nowrap">' + segmentUsageLabel(row.referencesCount) + '</td>'
+      + '<td class="table-cell--nowrap">' + row.updatedAt + '</td>'
+      + '<td class="table-cell--end table-cell--shrink overflow-cell">'
+      + '<button type="button" class="more-btn" aria-label="Actions for ' + safeName + '" onclick="event.stopPropagation(); toggleOverflowMenu(this)">' + SEGMENTS_MORE_ICON + '</button>'
+      + '<div class="overflow-menu">'
+      + '<button type="button" class="danger" onclick="event.stopPropagation(); openSegmentDeleteModal(\'' + row.id + '\')">Delete</button>'
+      + '</div>'
+      + '</td>'
+      + '</tr>';
+  }).join('');
+}
+
+function initSegmentsInventory() {
+  const input = document.getElementById('segmentsSearchInput');
+  if (!input || input.dataset.segmentsInit === '1') return;
+  input.dataset.segmentsInit = '1';
+  let debounceTimer;
+  input.addEventListener('input', function() {
+    window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(renderSegmentsInventory, 300);
+  });
+  renderSegmentsInventory();
+}
+
+function setSegmentExampleSectionVisible(visible) {
+  const section = document.getElementById('segmentModalExampleSection');
+  if (section) section.hidden = !visible;
+  if (!visible) closeSegmentExampleMenu();
+}
+
+function updateSegmentExampleTriggerLabel() {
+  const valueEl = document.getElementById('segmentExampleDdValue');
+  if (!valueEl) return;
+  if (!segmentModalAppliedExampleId) {
+    valueEl.textContent = 'Start blank';
+    return;
+  }
+  const preset = SEGMENT_EXAMPLE_PRESETS.find(function(item) {
+    return item.id === segmentModalAppliedExampleId;
+  });
+  valueEl.textContent = preset ? preset.label : 'Start blank';
+}
+
+function renderSegmentExampleMenu() {
+  const list = document.getElementById('segmentExampleDdList');
+  if (!list) return;
+  const selected = segmentModalAppliedExampleId || '';
+  const blankSelected = !selected;
+
+  let html = ''
+    + '<button type="button" class="seg-example-dd__option seg-example-dd__option--blank' + (blankSelected ? ' is-selected' : '') + '" role="option" aria-selected="' + blankSelected + '" onclick="event.stopPropagation(); selectSegmentExample(\'\')">'
+    + '<span class="seg-example-dd__option-text">'
+    + '<span class="seg-example-dd__option-name">Start blank</span>'
+    + '<span class="seg-example-dd__option-desc">Build your own conditions from scratch</span>'
+    + '</span>'
+    + '</button>';
+
+  html += SEGMENT_EXAMPLE_PRESETS.map(function(preset) {
+    const isSelected = selected === preset.id;
+    return ''
+      + '<button type="button" class="seg-example-dd__option' + (isSelected ? ' is-selected' : '') + '" role="option" aria-selected="' + isSelected + '" onclick="event.stopPropagation(); selectSegmentExample(\'' + preset.id + '\')">'
+      + '<span class="seg-example-dd__option-text">'
+      + '<span class="seg-example-dd__option-name">' + escapeSegmentHtml(preset.label) + '</span>'
+      + '<span class="seg-example-dd__option-desc">' + escapeSegmentHtml(preset.useCase) + '</span>'
+      + '</span>'
+      + '</button>';
+  }).join('');
+
+  list.innerHTML = html;
+}
+
+function openSegmentExampleMenu() {
+  const root = document.getElementById('segmentExampleDd');
+  const menu = document.getElementById('segmentExampleDdMenu');
+  const trigger = document.getElementById('segmentExampleDdTrigger');
+  if (!root || !menu || !trigger) return;
+  renderSegmentExampleMenu();
+  root.classList.add('open');
+  menu.hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
+}
+
+function closeSegmentExampleMenu() {
+  const root = document.getElementById('segmentExampleDd');
+  const menu = document.getElementById('segmentExampleDdMenu');
+  const trigger = document.getElementById('segmentExampleDdTrigger');
+  if (!root || !menu || !trigger) return;
+  root.classList.remove('open');
+  menu.hidden = true;
+  trigger.setAttribute('aria-expanded', 'false');
+}
+
+function toggleSegmentExampleMenu() {
+  const root = document.getElementById('segmentExampleDd');
+  if (!root) return;
+  if (root.classList.contains('open')) {
+    closeSegmentExampleMenu();
+  } else {
+    openSegmentExampleMenu();
+  }
+}
+
+function resetSegmentExamplePickerUI() {
+  segmentModalAppliedExampleId = null;
+  updateSegmentExampleTriggerLabel();
+  renderSegmentExampleMenu();
+  closeSegmentExampleMenu();
+}
+
+function segmentModalHasUserDraft() {
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  if (nameInput && nameInput.value.trim()) return true;
+  if (descriptionInput && descriptionInput.value.trim()) return true;
+  return collectBuilderConditions(segmentModalNodes).some(function(condition) {
+    return condition.variableName.trim() || condition.value.trim();
+  });
+}
+
+function suggestSegmentExampleName(baseName) {
+  const trimmed = (baseName || '').trim();
+  if (!trimmed) return '';
+  const copyName = trimmed + ' (copy)';
+  const nameTaken = function(name) {
+    return SEGMENTS_DEMO_ROWS.some(function(row) {
+      return row.name.toLowerCase() === name.toLowerCase();
+    });
+  };
+  if (!nameTaken(copyName)) return copyName;
+  let index = 2;
+  while (nameTaken(trimmed + ' (copy ' + index + ')')) index += 1;
+  return trimmed + ' (copy ' + index + ')';
+}
+
+function applySegmentExample(presetId) {
+  const preset = SEGMENT_EXAMPLE_PRESETS.find(function(item) { return item.id === presetId; });
+  if (!preset) return;
+  const row = getSegmentRowById(preset.sourceId);
+  const detail = SEGMENTS_DETAIL_BY_ID[preset.sourceId];
+  if (!row || !detail) return;
+
+  segmentModalValidated = false;
+  segmentModalNodes = detailNodesToBuilderNodes(detail.nodes);
+  segmentModalAppliedExampleId = presetId;
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
+  if (nameInput) nameInput.value = suggestSegmentExampleName(row.name);
+  if (descriptionInput) descriptionInput.value = row.description;
+  if (logicSelect) logicSelect.value = detail.rootLogic;
+
+  updateSegmentExampleTriggerLabel();
+  renderSegmentExampleMenu();
+  updateSegmentFormCounters();
+  clearSegmentFieldErrors();
+  renderSegmentConditionRows();
+}
+
+function selectSegmentExample(presetId) {
+  if (!presetId) {
+    if (segmentModalAppliedExampleId && segmentModalHasUserDraft()) {
+      if (!window.confirm('Replace your current draft with a blank form?')) {
+        renderSegmentExampleMenu();
+        return;
+      }
+    }
+    resetCreateSegmentModalFormFields();
+    closeSegmentExampleMenu();
+    return;
+  }
+
+  if (segmentModalAppliedExampleId !== presetId && segmentModalHasUserDraft()) {
+    if (!window.confirm('Replace your current draft with this example?')) {
+      renderSegmentExampleMenu();
+      return;
+    }
+  }
+
+  applySegmentExample(presetId);
+  closeSegmentExampleMenu();
+}
+
+function resetCreateSegmentModalFormFields() {
+  segmentModalValidated = false;
+  segmentModalNodes = [createEmptySegmentBuilderCondition()];
+  resetSegmentExamplePickerUI();
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
+  if (nameInput) nameInput.value = '';
+  if (descriptionInput) descriptionInput.value = '';
+  if (logicSelect) logicSelect.value = 'match_all';
+
+  updateSegmentFormCounters();
+  clearSegmentFieldErrors();
+  renderSegmentConditionRows();
+}
+
+function resetCreateSegmentModal() {
+  segmentEditingId = null;
+  resetCreateSegmentModalFormFields();
+
+  const alertEl = document.getElementById('segmentModalAlert');
+  const titleEl = document.getElementById('segmentModalTitle');
+  const submitBtn = document.getElementById('segmentModalSubmitBtn');
+  if (alertEl) alertEl.hidden = true;
+  if (titleEl) titleEl.textContent = 'Create segment';
+  if (submitBtn) submitBtn.textContent = 'Create segment';
+  setSegmentExampleSectionVisible(true);
+}
+
+function initSegmentExampleDropdown() {
+  const root = document.getElementById('segmentExampleDd');
+  const trigger = document.getElementById('segmentExampleDdTrigger');
+  if (!root || !trigger || root.dataset.examplesInit === '1') return;
+  root.dataset.examplesInit = '1';
+
+  trigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    toggleSegmentExampleMenu();
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#segmentExampleDd')) {
+      closeSegmentExampleMenu();
+    }
+  });
+
+  renderSegmentExampleMenu();
+  updateSegmentExampleTriggerLabel();
+}
+
+function updateSegmentFormCounters() {
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const nameCount = document.getElementById('segmentNameCount');
+  const descriptionCount = document.getElementById('segmentDescriptionCount');
+  if (nameCount && nameInput) nameCount.textContent = nameInput.value.length + '/' + SEGMENTS_NAME_MAX;
+  if (descriptionCount && descriptionInput) {
+    descriptionCount.textContent = descriptionInput.value.length + '/' + SEGMENTS_DESCRIPTION_MAX;
+  }
+}
+
+function clearSegmentFieldErrors() {
+  ['segmentNameInput', 'segmentDescriptionInput'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('is-error');
+  });
+  ['segmentNameError', 'segmentDescriptionError'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.hidden = true;
+      el.textContent = '';
+    }
+  });
+}
+
+function setSegmentFieldError(inputId, errorId, message) {
+  const input = document.getElementById(inputId);
+  const error = document.getElementById(errorId);
+  if (input) input.classList.add('is-error');
+  if (error) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+}
+
+function renderSegmentVariableOptions(selected) {
+  return SEGMENT_VARIABLE_OPTIONS.map(function(opt) {
+    const sel = opt.value === selected ? ' selected' : '';
+    return '<option value="' + escapeSegmentHtml(opt.value) + '"' + sel + '>' + escapeSegmentHtml(opt.label) + '</option>';
+  }).join('');
+}
+
+function renderSegmentOperatorOptions(selected) {
+  return SEGMENT_OPERATOR_OPTIONS.map(function(op) {
+    const sel = op === selected ? ' selected' : '';
+    return '<option value="' + escapeSegmentHtml(op) + '"' + sel + '>' + escapeSegmentHtml(op) + '</option>';
+  }).join('');
+}
+
+function renderSegmentConditionRowHtml(condition, showRemove) {
+  const showValue = segmentOperatorRequiresValue(condition.operator);
+  const variableError = segmentModalValidated && !condition.variableName.trim();
+  const valueError = segmentModalValidated && showValue && !condition.value.trim();
+
+  return ''
+    + '<div class="seg-condition-row">'
+    + '<div><label class="form-label" for="segmentVar-' + condition.id + '">Variable</label>'
+    + '<select class="form-input form-select' + (variableError ? ' is-error' : '') + '" id="segmentVar-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'variableName\', this.value)">'
+    + renderSegmentVariableOptions(condition.variableName)
+    + '</select>'
+    + (variableError ? '<p class="seg-form-error">Select a variable.</p>' : '')
+    + '</div>'
+    + '<div><label class="form-label" for="segmentOp-' + condition.id + '">Operator</label>'
+    + '<select class="form-input form-select" id="segmentOp-' + condition.id + '" onchange="updateSegmentCondition(\'' + condition.id + '\', \'operator\', this.value)">'
+    + renderSegmentOperatorOptions(condition.operator)
+    + '</select></div>'
+    + '<div class="seg-condition-value"' + (showValue ? '' : ' hidden') + '>'
+    + '<label class="form-label" for="segmentVal-' + condition.id + '">Value</label>'
+    + '<input type="text" class="form-input' + (valueError ? ' is-error' : '') + '" id="segmentVal-' + condition.id + '" value="' + escapeSegmentHtml(condition.value) + '" placeholder="Type a value or {{ to insert a variable" oninput="updateSegmentCondition(\'' + condition.id + '\', \'value\', this.value)" />'
+    + (valueError ? '<p class="seg-form-error">Enter a value.</p>' : '')
+    + '</div>'
+    + (showRemove
+      ? '<button type="button" class="seg-condition-remove" aria-label="Remove condition" onclick="removeSegmentConditionRow(\'' + condition.id + '\')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
+      : '<span aria-hidden="true"></span>')
+    + '</div>';
+}
+
+function renderSegmentBuilderConditionDraggable(condition, showRemove, parentKey) {
+  return ''
+    + '<div class="seg-condition-draggable" data-node-id="' + condition.id + '" data-drag-parent="' + escapeSegmentHtml(parentKey) + '">'
+    + '<button type="button" class="seg-condition-grip" draggable="true" aria-label="Reorder condition" data-drag-id="' + condition.id + '" data-drag-parent="' + escapeSegmentHtml(parentKey) + '">'
+    + '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm6-9a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0z"/></svg>'
+    + '</button>'
+    + '<div class="seg-condition-row-wrap">' + renderSegmentConditionRowHtml(condition, showRemove) + '</div>'
+    + '</div>';
+}
+
+function renderSegmentBuilderGroupHtml(group, showRemoveGroup) {
+  const showRemoveChild = (group.children || []).length > 1;
+  const childrenHtml = (group.children || []).map(function(child, index) {
+    const andConnector = index > 0 ? '<div class="seg-condition-and" aria-hidden="true">And</div>' : '';
+    return andConnector + renderSegmentBuilderConditionDraggable(child, showRemoveChild, group.id);
+  }).join('');
+
+  return ''
+    + '<div class="seg-condition-draggable" data-node-id="' + group.id + '" data-drag-parent="root">'
+    + '<button type="button" class="seg-condition-grip" draggable="true" aria-label="Reorder condition" data-drag-id="' + group.id + '" data-drag-parent="root">'
+    + '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm6-9a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0z"/></svg>'
+    + '</button>'
+    + '<div class="seg-condition-group">'
+    + '<div class="seg-condition-group__header">'
+    + '<div class="form-group seg-logic-field">'
+    + '<label class="form-label" for="segmentGroupLogic-' + group.id + '">Match conditions</label>'
+    + '<select class="form-input form-select" id="segmentGroupLogic-' + group.id + '" onchange="updateSegmentGroupLogic(\'' + group.id + '\', this.value)">'
+    + renderSegmentLogicOptions(group.logic)
+    + '</select></div>'
+    + (showRemoveGroup
+      ? '<button type="button" class="seg-condition-group__remove" aria-label="Remove condition group" onclick="removeSegmentConditionRow(\'' + group.id + '\')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>'
+      : '')
+    + '</div>'
+    + '<div class="seg-condition-group__body">' + childrenHtml + '</div>'
+    + '<div class="seg-condition-group__actions">'
+    + '<button type="button" class="btn btn-outline btn-sm" onclick="addSegmentGroupCondition(\'' + group.id + '\')">Add condition</button>'
+    + '</div></div></div>';
+}
+
+function renderSegmentConditionRows() {
+  const container = document.getElementById('segmentConditionRows');
+  if (!container) return;
+
+  const showRemoveRoot = segmentModalNodes.length > 1;
+  container.innerHTML = segmentModalNodes.map(function(node, index) {
+    const andConnector = index > 0 ? '<div class="seg-condition-and" aria-hidden="true">And</div>' : '';
+    if (node.nodeType === 'group') {
+      return andConnector + renderSegmentBuilderGroupHtml(node, showRemoveRoot);
+    }
+    return andConnector + renderSegmentBuilderConditionDraggable(node, showRemoveRoot, 'root');
+  }).join('');
+}
+
+function updateSegmentCondition(conditionId, field, value) {
+  const condition = findBuilderCondition(conditionId);
+  if (!condition) return;
+  condition[field] = value;
+  if (field === 'operator' && !segmentOperatorRequiresValue(value)) {
+    condition.value = '';
+  }
+  renderSegmentConditionRows();
+}
+
+function updateSegmentGroupLogic(groupId, logic) {
+  const group = findBuilderGroup(groupId);
+  if (group) group.logic = logic;
+}
+
+function addSegmentConditionRow() {
+  segmentModalNodes.push(createEmptySegmentBuilderCondition());
+  renderSegmentConditionRows();
+}
+
+function addSegmentConditionGroup() {
+  segmentModalNodes.push(createEmptySegmentBuilderGroup());
+  renderSegmentConditionRows();
+}
+
+function addSegmentGroupCondition(groupId) {
+  const group = findBuilderGroup(groupId);
+  if (!group) return;
+  group.children.push(createEmptySegmentBuilderCondition());
+  renderSegmentConditionRows();
+}
+
+function removeSegmentConditionRow(nodeId) {
+  const rootIndex = segmentModalNodes.findIndex(function(node) { return node.id === nodeId; });
+  if (rootIndex >= 0) {
+    const node = segmentModalNodes[rootIndex];
+    if (node.nodeType === 'group') {
+      segmentModalNodes.splice(rootIndex, 1);
+      if (segmentModalNodes.length === 0) segmentModalNodes.push(createEmptySegmentBuilderCondition());
+    } else if (segmentModalNodes.length > 1) {
+      segmentModalNodes.splice(rootIndex, 1);
+    }
+    renderSegmentConditionRows();
+    return;
+  }
+
+  segmentModalNodes.forEach(function(groupNode) {
+    if (groupNode.nodeType !== 'group') return;
+    const childIndex = groupNode.children.findIndex(function(child) { return child.id === nodeId; });
+    if (childIndex >= 0 && groupNode.children.length > 1) {
+      groupNode.children.splice(childIndex, 1);
+    }
+  });
+  renderSegmentConditionRows();
+}
+
+function reorderBuilderNodes(parentKey, dragId, dropId) {
+  const list = getBuilderParentList(parentKey);
+  if (!list) return;
+  const fromIndex = list.findIndex(function(node) { return node.id === dragId; });
+  const toIndex = list.findIndex(function(node) { return node.id === dropId; });
+  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+  const item = list.splice(fromIndex, 1)[0];
+  list.splice(toIndex, 0, item);
+  renderSegmentConditionRows();
+}
+
+function initSegmentBuilderDrag() {
+  const container = document.getElementById('segmentConditionRows');
+  if (!container || container.dataset.segmentsDragInit === '1') return;
+  container.dataset.segmentsDragInit = '1';
+
+  container.addEventListener('dragstart', function(e) {
+    const grip = e.target.closest('.seg-condition-grip');
+    if (!grip || !container.contains(grip)) return;
+    segmentBuilderDragId = grip.dataset.dragId;
+    segmentBuilderDragParent = grip.dataset.dragParent;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', segmentBuilderDragId);
+    const draggable = grip.closest('.seg-condition-draggable');
+    if (draggable) draggable.classList.add('is-dragging');
+  });
+
+  container.addEventListener('dragover', function(e) {
+    if (!segmentBuilderDragId) return;
+    const target = e.target.closest('.seg-condition-draggable[data-node-id]');
+    if (!target || target.dataset.dragParent !== segmentBuilderDragParent) return;
+    if (target.dataset.nodeId === segmentBuilderDragId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    container.querySelectorAll('.seg-condition-draggable.is-drag-over').forEach(function(el) {
+      el.classList.remove('is-drag-over');
+    });
+    target.classList.add('is-drag-over');
+  });
+
+  container.addEventListener('drop', function(e) {
+    if (!segmentBuilderDragId) return;
+    const target = e.target.closest('.seg-condition-draggable[data-node-id]');
+    if (!target || target.dataset.dragParent !== segmentBuilderDragParent) return;
+    e.preventDefault();
+    reorderBuilderNodes(segmentBuilderDragParent, segmentBuilderDragId, target.dataset.nodeId);
+    segmentBuilderDragId = null;
+    segmentBuilderDragParent = null;
+  });
+
+  container.addEventListener('dragend', function() {
+    segmentBuilderDragId = null;
+    segmentBuilderDragParent = null;
+    container.querySelectorAll('.seg-condition-draggable.is-dragging, .seg-condition-draggable.is-drag-over').forEach(function(el) {
+      el.classList.remove('is-dragging', 'is-drag-over');
+    });
+  });
+}
+
+function validateCreateSegmentForm() {
+  clearSegmentFieldErrors();
+  segmentModalValidated = true;
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const name = (nameInput ? nameInput.value : '').trim();
+  const description = (descriptionInput ? descriptionInput.value : '').trim();
+  let valid = true;
+
+  if (!name) {
+    setSegmentFieldError('segmentNameInput', 'segmentNameError', 'Name is required.');
+    valid = false;
+  } else if (name.length > SEGMENTS_NAME_MAX) {
+    setSegmentFieldError('segmentNameInput', 'segmentNameError', 'Name must be ' + SEGMENTS_NAME_MAX + ' characters or fewer.');
+    valid = false;
+  } else if (SEGMENTS_DEMO_ROWS.some(function(row) {
+    return row.name.toLowerCase() === name.toLowerCase() && row.id !== segmentEditingId;
+  })) {
+    setSegmentFieldError('segmentNameInput', 'segmentNameError', 'A segment with this name already exists.');
+    valid = false;
+  }
+
+  if (!description) {
+    setSegmentFieldError('segmentDescriptionInput', 'segmentDescriptionError', 'Description is required.');
+    valid = false;
+  } else if (description.length > SEGMENTS_DESCRIPTION_MAX) {
+    setSegmentFieldError('segmentDescriptionInput', 'segmentDescriptionError', 'Description must be ' + SEGMENTS_DESCRIPTION_MAX + ' characters or fewer.');
+    valid = false;
+  }
+
+  const completeConditions = collectBuilderConditions(segmentModalNodes).filter(isBuilderConditionComplete);
+
+  if (completeConditions.length === 0) {
+    valid = false;
+  }
+
+  renderSegmentConditionRows();
+  return valid && completeConditions.length > 0;
+}
+
+function openCreateSegmentModal() {
+  resetCreateSegmentModal();
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  const dialog = document.getElementById('segmentModalDialog');
+  if (!backdrop || !dialog) return;
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  document.getElementById('segmentNameInput')?.focus();
+}
+
+function closeCreateSegmentModal() {
+  closeSegmentExampleMenu();
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  const dialog = document.getElementById('segmentModalDialog');
+  if (backdrop) {
+    backdrop.classList.remove('is-visible');
+    backdrop.setAttribute('hidden', '');
+  }
+  if (dialog) dialog.classList.remove('is-open');
+}
+
+function submitCreateSegmentModal() {
+  const alertEl = document.getElementById('segmentModalAlert');
+  if (alertEl) alertEl.hidden = true;
+  if (!validateCreateSegmentForm()) return;
+
+  const nameInput = document.getElementById('segmentNameInput');
+  const descriptionInput = document.getElementById('segmentDescriptionInput');
+  const logicSelect = document.getElementById('segmentRootLogicSelect');
+  const name = (nameInput ? nameInput.value : '').trim();
+  const description = (descriptionInput ? descriptionInput.value : '').trim();
+  const rootLogic = logicSelect ? logicSelect.value : 'match_all';
+  const detailNodes = builderNodesToDetailNodes(segmentModalNodes);
+  const updatedAt = formatSegmentUpdatedAt(new Date());
+
+  if (segmentEditingId) {
+    const row = getSegmentRowById(segmentEditingId);
+    if (row) {
+      row.name = name;
+      row.description = description;
+      row.updatedAt = updatedAt;
+    }
+    SEGMENTS_DETAIL_BY_ID[segmentEditingId] = { rootLogic: rootLogic, nodes: detailNodes };
+  } else {
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('segment-' + Date.now());
+    SEGMENTS_DEMO_ROWS.unshift({
+      id: slug,
+      name: name,
+      description: description,
+      referencesCount: 0,
+      updatedAt: updatedAt,
+    });
+    SEGMENTS_DETAIL_BY_ID[slug] = { rootLogic: rootLogic, nodes: detailNodes };
+  }
+
+  closeCreateSegmentModal();
+  renderSegmentsInventory();
+}
+
+function initCreateSegmentModal() {
+  const backdrop = document.getElementById('segmentModalBackdrop');
+  if (!backdrop || backdrop.dataset.segmentsModalInit === '1') return;
+  backdrop.dataset.segmentsModalInit = '1';
+  initSegmentExampleDropdown();
+  initSegmentBuilderDrag();
+
+  backdrop.addEventListener('click', function(e) {
+    if (e.target === backdrop) closeCreateSegmentModal();
+  });
+
+  document.getElementById('segmentNameInput')?.addEventListener('input', updateSegmentFormCounters);
+  document.getElementById('segmentDescriptionInput')?.addEventListener('input', updateSegmentFormCounters);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    if (backdrop.hasAttribute('hidden')) return;
+    const exampleRoot = document.getElementById('segmentExampleDd');
+    if (exampleRoot && exampleRoot.classList.contains('open')) {
+      e.preventDefault();
+      closeSegmentExampleMenu();
+      return;
+    }
+    e.preventDefault();
+    closeCreateSegmentModal();
+  });
 }
 
 document.addEventListener('click', function(e) {
