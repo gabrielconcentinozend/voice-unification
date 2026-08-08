@@ -2876,33 +2876,6 @@ body:not(.subnav-visible) .nav {
 .page-desc.procedures-page-desc { color:var(--fg-default); margin-bottom:0; }
 .page-desc.procedures-page-desc .link-text { font-size:inherit; }
 
-.proc-rec-illu {
-  width:32px; height:32px; border-radius:8px; background:#f5f5f2;
-  display:flex; align-items:center; justify-content:center; flex-shrink:0;
-}
-.proc-rec-illu svg { flex-shrink:0; color:var(--fg-default); }
-.proc-rec-title-row {
-  display:flex; align-items:center; justify-content:space-between;
-  gap:8px; width:100%; min-width:0;
-}
-.proc-rec-title {
-  margin:0; font-size:14px; font-weight:600; line-height:20px;
-  letter-spacing:-0.154px; color:var(--fg-default);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
-.proc-rec-desc {
-  margin:0; font-size:14px; line-height:20px; letter-spacing:-0.154px;
-  color:var(--fg-default); min-height:44px; max-height:44px; overflow:hidden;
-  display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical;
-}
-.proc-rec-tag {
-  display:inline-flex; align-items:center; padding:2px 8px;
-  border-radius:8px; font-size:12px; font-weight:600; line-height:16px;
-  letter-spacing:-0.0004px; color:#293239; align-self:flex-start;
-  margin-top:4px;
-}
-.proc-rec-tag--trending { background:#e7e9f8; }
-
 .procedures-table-section { margin-top:0; }
 .procedures-table-title {
   margin:0 0 12px 0; font-size:18px; font-weight:400; line-height:24px;
@@ -3044,162 +3017,321 @@ body:not(.subnav-visible) .nav {
   display:none;
 }
 
-.proc-detail-header {
+/* Header — Figma 142:23394 */
+.pd-header {
   display:flex; align-items:center; justify-content:space-between;
-  padding:16px 28px 16px 24px;
+  gap:12px; padding:12px; flex-shrink:0;
+  background:var(--bg-default);
+  border-bottom:1px solid #dcdcda;
+}
+.pd-header__left { display:flex; align-items:center; gap:8px; min-width:0; }
+.pd-header__title {
+  margin:0; font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default); white-space:nowrap;
+}
+.pd-header__actions { display:flex; align-items:center; gap:8px; }
+.pd-iconbtn {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; padding:0; flex-shrink:0;
+  border:none; border-radius:50%; background:transparent;
+  color:var(--fg-default); cursor:pointer;
+  transition:background-color 0.1s ease-in-out;
+}
+.pd-iconbtn:hover { background:rgba(0,0,0,0.05); }
+.pd-iconbtn:focus-visible { outline:2px solid var(--border-primary); outline-offset:2px; }
+.pd-iconbtn svg { width:20px; height:20px; }
+.pd-tag {
+  display:inline-flex; align-items:center; height:20px; padding:0 8px;
+  border-radius:10px; background:#eae9e8; color:#42433e;
+  font-size:12px; font-weight:600; line-height:16px;
+  letter-spacing:-0.0004px; flex-shrink:0;
+}
+
+/* Channels menu */
+.pd-channels { position:relative; flex-shrink:0; }
+.pd-channels__trigger {
+  display:inline-flex; align-items:center; gap:8px;
+  height:22px; padding:0 10px; border:none; border-radius:999px;
+  background:#2F3130; color:#fff; cursor:pointer;
+  font-family:var(--font); font-size:14px; line-height:20px;
+  letter-spacing:-0.154px;
+}
+.pd-channels__trigger:hover { background:#42433E; }
+.pd-channels__trigger svg { width:16px; height:16px; }
+.pd-channels__menu {
+  position:absolute; top:calc(100% + 6px); left:0; z-index:40;
+  width:184px; padding:4px; box-sizing:border-box;
+  background:var(--bg-default); border:1px solid #dcdcda;
+  border-radius:12px; box-shadow:0 4px 12px rgba(10,13,14,0.12);
+}
+.pd-channels__menu[hidden] { display:none; }
+.pd-channels__item {
+  display:flex; align-items:center; gap:8px;
+  height:36px; padding:0 12px; border-radius:8px;
+  font-size:14px; line-height:20px; color:var(--fg-default);
+  cursor:pointer;
+}
+.pd-channels__item:hover { background:#f5f5f5; }
+/* Exported icons carry their own fills — the linked chain is blue, everything else grey */
+.pd-channels__item img { width:16px; height:16px; flex-shrink:0; display:block; }
+
+/* Toolbar — Figma 142:23397 */
+.pd-toolbar {
+  display:flex; align-items:center; gap:8px;
+  height:40px; padding:0 12px; flex-shrink:0;
   background:var(--bg-default);
   border-bottom:1px solid var(--border-subtle);
-  flex-shrink:0;
 }
-.proc-detail-header-left {
-  display:flex; align-items:center; gap:24px;
+.pd-toolbar__group { display:flex; align-items:center; gap:2px; }
+.pd-toolbar__sep { width:1px; height:32px; background:#eae9e8; flex-shrink:0; }
+.pd-toolbar .pd-iconbtn { width:28px; height:28px; }
+.pd-toolbar .pd-iconbtn svg { width:16px; height:16px; }
+.pd-para {
+  display:inline-flex; align-items:center; gap:4px;
+  height:28px; padding:0 8px; border:none; border-radius:4px;
+  background:transparent; color:var(--fg-default); cursor:pointer;
+  font-family:var(--font); font-size:15px; line-height:20px;
 }
-.proc-detail-back {
-  display:flex; align-items:center; gap:6px;
-  padding:10px 24px 10px 0;
-  border-right:1px solid var(--border-default);
-  color:#42433E;
-  font-size:14px; line-height:20px;
-  cursor:pointer; background:none; border-left:0; border-top:0; border-bottom:0;
+.pd-para:hover { background:rgba(0,0,0,0.05); }
+.pd-para svg { width:14px; height:14px; }
+.pd-toolbar__collapse {
+  margin-left:4px; border:none; background:transparent;
+  font-family:var(--font); font-size:12px; font-weight:600;
+  line-height:16px; letter-spacing:-0.0004px;
+  color:var(--fg-default); cursor:pointer;
+  padding:6px 10px; border-radius:999px;
 }
-.proc-detail-back:hover { text-decoration:underline; }
-.proc-detail-back svg { width:5px; height:10px; }
-.proc-detail-titles { display:flex; flex-direction:column; gap:0; }
-.proc-detail-title {
-  font-size:14px; font-weight:600; line-height:20px;
-  color:var(--fg-default); margin:0;
-}
-.proc-detail-subtitle {
-  font-size:12px; line-height:16px;
-  color:var(--fg-subtle); margin:0;
-}
+.pd-toolbar__collapse:hover { background:rgba(0,0,0,0.05); }
+.pd-fmt-glyph { font-size:15px; line-height:1; }
+.pd-fmt-glyph--b { font-weight:700; }
+.pd-fmt-glyph--i { font-style:italic; font-family:Georgia, "Times New Roman", serif; }
 
-.proc-detail-body {
-  display:flex; flex:1; min-height:0; overflow:hidden;
+/* Body: editor + config rail + context nav */
+.pd-body { display:flex; flex:1; min-height:0; }
+.pd-editor { flex:1; min-width:0; overflow-y:auto; background:var(--bg-default); }
+.pd-doc {
+  max-width:640px; margin:0 auto;
+  padding:40px 20px 120px; box-sizing:content-box;
 }
-.proc-detail-sidebar {
-  width:387px; flex-shrink:0;
-  background:var(--bg-default);
-  padding:32px 20px 20px;
-  display:flex; flex-direction:column; gap:20px;
-  overflow-y:auto;
-}
-.proc-detail-sidebar-title {
-  font-size:18px; font-weight:400; line-height:24px;
+.pd-doc__title {
+  margin:0 0 20px; font-size:24px; font-weight:600; line-height:32px;
   letter-spacing:-0.45px; color:var(--fg-default);
-  margin:0;
 }
-.proc-detail-field { display:flex; flex-direction:column; gap:7px; }
-.proc-detail-field label {
-  font-size:14px; line-height:20px; color:var(--fg-default);
+.pd-doc__intro { margin:0 0 12px; }
+.pd-p {
+  margin:0; font-size:14px; font-weight:400; line-height:24px;
+  letter-spacing:-0.154px; color:var(--fg-default);
 }
-.proc-detail-field input,
-.proc-detail-field textarea {
-  padding:10px 16px;
-  border:1px solid var(--border-default);
-  border-radius:12px; background:var(--bg-default);
-  font-size:14px; line-height:20px; color:var(--fg-default);
-  font-family:inherit;
+.pd-section { margin-top:32px; }
+.pd-section__head { display:flex; align-items:center; gap:8px; }
+.pd-section__title {
+  flex:1; min-width:0; margin:0;
+  font-size:18px; font-weight:600; line-height:24px;
+  letter-spacing:-0.45px; color:var(--fg-default);
 }
-.proc-detail-field textarea { resize:vertical; min-height:85px; }
-.proc-detail-field input:focus,
-.proc-detail-field textarea:focus {
-  outline:none; border-color:var(--fg-primary);
+.pd-section__chev { transition:transform 0.15s ease; }
+.pd-section.is-collapsed .pd-section__chev { transform:rotate(180deg); }
+.pd-section.is-collapsed .pd-steps { display:none; }
+.pd-steps { margin-top:12px; display:flex; flex-direction:column; gap:4px; }
+.pd-steps .pd-p + .pd-step { margin-top:8px; }
+
+/* Step rows — numbering column is 22px and right-aligned so periods line up */
+.pd-step { display:flex; gap:8px; align-items:flex-start; }
+.pd-step__num {
+  width:22px; flex-shrink:0; text-align:right;
+  font-size:14px; font-weight:400; line-height:24px;
+  letter-spacing:-0.154px; color:var(--fg-default);
 }
-.proc-detail-actions-title {
-  font-size:14px; line-height:20px; color:var(--fg-default);
-  margin:0 0 8px;
+.pd-step__body { flex:1; min-width:0; }
+.pd-step__text {
+  margin:0; font-size:14px; font-weight:400; line-height:24px;
+  letter-spacing:-0.154px; color:var(--fg-default);
 }
-.proc-detail-actions-list {
-  display:flex; flex-direction:column; gap:8px;
+.pd-substeps {
+  margin:0; padding:0; list-style:none;
+  display:flex; flex-direction:column; gap:0;
 }
-.proc-detail-action-item {
-  display:flex; align-items:center; gap:8px;
-  padding:10px 12px;
-  border:1px solid var(--border-default);
-  border-radius:12px; background:var(--bg-default);
+.pd-substeps .pd-step { padding-left:36px; }
+
+/* Inline tokens: variables are monospace, references are pill chips */
+.pd-var {
+  display:inline-block; padding:1px 6px; border-radius:4px;
+  background:#f2f2f1; color:#42433e;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:12px; line-height:16px; vertical-align:1px;
 }
-.proc-detail-action-item img { width:22px; height:22px; border-radius:6px; }
-.proc-detail-action-item span {
+.pd-chip {
+  display:inline-flex; align-items:center; gap:4px;
+  height:20px; padding:2px 8px 2px 4px; border-radius:16px;
   font-size:12px; font-weight:600; line-height:16px;
+  letter-spacing:-0.0004px; vertical-align:-2px;
+  white-space:nowrap;
+}
+.pd-chip svg { width:14px; height:14px; flex-shrink:0; }
+.pd-chip--ref { background:#f3f6fb; color:#284173; }
+.pd-chip--action { background:#fdf0e8; color:#8f4620; }
+.pd-chip--knowledge { background:var(--bg-default); color:var(--fg-default); }
+.pd-chip__badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:14px; height:14px; border-radius:50%;
+  background:#f6c9a8; color:#7a3c1a;
+  font-size:9px; font-weight:600; line-height:1;
+}
+.pd-chip__ext { width:11px; height:11px; }
+
+/* Logic components (Check condition / Search knowledge) — Figma 149:27773.
+   Every level is a marker column (32px) + content, with the dashed connector
+   running down the centre of that column. Nesting indents by one 40px step. */
+.pd-logic {
+  position:relative; padding:4px 0 8px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.pd-logic--nested { padding-left:40px; padding-top:8px; }
+.pd-logic__rail {
+  position:absolute; left:16px; top:40px; bottom:24px;
+  width:0; border-left:1px dashed #b7b7b3;
+}
+.pd-logic--nested .pd-logic__rail { left:56px; bottom:12px; }
+.pd-logic--nested .pd-logic__rail::after {
+  content:""; position:absolute; left:-2.5px; bottom:-6px;
+  width:5px; height:5px; border-radius:50%; background:#b7b7b3;
+}
+.pd-logic__row { display:flex; align-items:center; gap:8px; }
+.pd-logic__row--head { align-items:flex-start; padding-bottom:4px; }
+.pd-logic__marker {
+  display:flex; align-items:center; justify-content:center;
+  width:32px; height:32px; flex-shrink:0; color:#8b8e89;
+}
+.pd-logic__marker svg { width:16px; height:20px; }
+.pd-logic__substeps {
+  margin:0; padding:2px 0 2px 36px; list-style:none;
+  display:flex; flex-direction:column; gap:4px;
+}
+.pd-logic__icon {
+  display:flex; align-items:center; justify-content:center;
+  width:32px; height:32px; flex-shrink:0; box-sizing:border-box;
+  background:var(--bg-subtle); border:1px solid #8b8e89; border-radius:8px;
   color:var(--fg-default);
 }
-
-.proc-detail-preview {
-  flex:1; min-width:0;
-  background:rgba(240,240,240,0.5);
-  border-left:1px solid var(--border-subtle);
-  border-top-left-radius:24px;
-  padding:32px 40px 20px;
-  overflow:auto;
+.pd-logic__icon svg { width:16px; height:16px; }
+.pd-logic__card {
+  box-sizing:border-box; padding:6px 12px 8px;
+  background:var(--bg-subtle); border:1px solid #8b8e89; border-radius:8px;
 }
-.proc-detail-preview-title {
-  font-size:18px; font-weight:400; line-height:24px;
+.pd-logic__titlerow { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.pd-logic__title {
+  margin:0; font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.pd-logic__title span { font-weight:400; }
+.pd-logic__sub {
+  margin:0; font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:var(--fg-subtle);
+}
+.pd-branch__dot {
+  width:12px; height:12px; box-sizing:border-box;
+  border:1px solid #8b8e89; border-radius:50%;
+  background:var(--bg-default);
+}
+.pd-branch__pill {
+  display:inline-flex; align-items:center; gap:8px;
+  height:32px; padding:0 12px; box-sizing:border-box;
+  background:var(--bg-subtle); border:1px solid #8b8e89; border-radius:8px;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.pd-branch__pill--cond { font-weight:400; gap:6px; }
+.pd-branch__pill--cond b { font-weight:600; }
+
+/* "Use as needed" divider */
+.pd-aside-divider { margin-top:40px; border-top:1px solid var(--border-subtle); padding-top:9px; }
+.pd-aside-divider h2 {
+  margin:0 0 8px; font-size:20px; font-weight:600; line-height:28px;
   letter-spacing:-0.45px; color:var(--fg-default);
-  margin:0 0 28px;
 }
 
-.proc-flow {
-  display:flex; align-items:flex-start; gap:4px;
+/* Config rail — Figma 142:23400 */
+.pd-rail {
+  position:relative; width:360px; flex-shrink:0;
+  display:flex; flex-direction:column;
+  background:var(--bg-default); border-left:1px solid #dcdcda;
 }
-.proc-flow-step {
-  display:flex; align-items:center; gap:12px;
-  min-height:60px; padding:12px 20px 12px 60px;
-  border:1px solid var(--border-default);
-  border-radius:20px; background:var(--bg-subtle);
-  position:relative; flex-shrink:0;
+.pd-rail[hidden] { display:none; }
+.pd-rail__head {
+  display:flex; flex-direction:column; gap:12px;
+  padding:20px; border-bottom:1px solid #dcdcda;
 }
-.proc-flow-step--start { border-radius:20px; }
-.proc-flow-step--node {
-  background:var(--bg-default); border-radius:16px;
-  padding:12px 16px 12px 60px; min-width:300px;
-  flex-direction:column; align-items:flex-start; gap:0;
+.pd-rail__eyebrow {
+  margin:0; font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:var(--fg-subtle);
 }
-.proc-flow-step-icon {
-  position:absolute; left:15px; top:50%; transform:translateY(-50%);
-  width:32px; height:32px; border-radius:12px;
-  display:flex; align-items:center; justify-content:center;
+.pd-rail__title {
+  margin:0; font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
 }
-.proc-flow-step-icon--grey { background:#e8eaec; }
-.proc-flow-step-icon--purple { background:#f2e7f6; }
-.proc-flow-step-icon--green { background:#daeee6; }
-.proc-flow-step-icon--yellow { background:#ffe6cb; }
-.proc-flow-step-icon--dark { background:#39434b; }
-.proc-flow-step-icon svg { width:16px; height:16px; }
-.proc-flow-step-label {
+.pd-rail__help {
+  margin:0; font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-subtle); padding-right:24px;
+}
+.pd-rail__actions { display:flex; justify-content:flex-end; }
+.pd-btn-danger-outline {
+  background:transparent; color:#cc3340; border-color:#cc3340;
+}
+.pd-btn-danger-outline:hover { background:rgba(204,51,64,0.08); color:#b32d38; border-color:#b32d38; }
+.pd-rail__close { position:absolute; top:10px; right:10px; }
+.pd-rail__content {
+  flex:1; min-height:0; overflow-y:auto;
+  display:flex; flex-direction:column; gap:20px;
+  padding:12px 20px 24px;
+}
+.pd-field { display:flex; flex-direction:column; gap:8px; }
+.pd-field__label {
   font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.pd-field__label span { font-weight:400; }
+.pd-field__hint {
+  margin:-8px 0 0; font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-subtle);
+}
+.pd-field input,
+.pd-field textarea,
+.pd-select {
+  box-sizing:border-box; width:100%; padding:6px 12px;
+  border:1px solid #b7b7b3; border-radius:8px;
+  background:var(--bg-default); color:var(--fg-default);
+  font-family:var(--font); font-size:14px; line-height:20px;
+  letter-spacing:-0.154px;
+}
+.pd-field textarea { min-height:70px; resize:vertical; }
+.pd-field input:focus,
+.pd-field textarea:focus { outline:none; border-color:var(--border-primary); }
+.pd-select { position:relative; display:flex; align-items:center; padding-right:36px; cursor:pointer; }
+.pd-select svg {
+  position:absolute; right:11px; top:50%; margin-top:-8px;
+  width:16px; height:16px; color:var(--fg-default); pointer-events:none;
+}
+.pd-drag-list { display:flex; flex-direction:column; gap:8px; }
+.pd-drag {
+  display:flex; align-items:center; gap:8px;
+  height:32px; padding:0 8px; box-sizing:border-box;
+  border-radius:8px; background:#f1f1f0;
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
   color:var(--fg-default);
 }
-.proc-flow-step-desc {
-  font-size:14px; line-height:20px; color:var(--fg-subtle);
-  margin-top:2px;
+.pd-drag__grip { width:12px; height:12px; flex-shrink:0; color:#8b8e89; }
+
+/* Context panel nav — Figma 142:23401 */
+.pd-nav {
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  width:48px; flex-shrink:0; padding:8px; box-sizing:border-box;
+  background:var(--bg-default); border-left:1px solid #dcdcda;
 }
-.proc-flow-step-vars {
-  font-family:'Menlo', monospace; font-size:11px; line-height:16px;
-  color:var(--fg-subtle); margin-top:12px;
-  text-decoration:underline dotted;
-}
-.proc-flow-connector {
-  display:flex; align-items:center; justify-content:center;
-  width:64px; height:60px; flex-shrink:0;
-}
-.proc-flow-connector svg { width:40px; height:7px; color:var(--border-default); }
-.proc-flow-group {
-  display:flex; flex-direction:column; gap:20px;
-  padding:20px; border:1px solid var(--border-default);
-  border-radius:20px; background:var(--bg-subtle);
-  flex-shrink:0;
-}
-.proc-flow-group-title {
-  font-size:14px; font-weight:600; line-height:20px;
-  color:#39434b; margin:0;
-}
-.proc-flow-subflow {
-  display:flex; flex-direction:column; align-items:center; gap:4px;
-}
-.proc-flow-node-connector {
-  width:1px; height:40px; border-left:1px solid var(--border-default);
-}
+.pd-nav .pd-iconbtn { border-radius:8px; }
+.pd-nav .pd-iconbtn.is-active { background:#eae9e8; }
+/* Exported at button size with the glyph already inset, so fill the 32px button */
+.pd-nav .pd-iconbtn img { width:32px; height:32px; display:block; }
+.pd-nav__sep { width:24px; height:1px; background:#eae9e8; flex-shrink:0; }
 
 .visually-hidden {
   position:absolute; width:1px; height:1px; padding:0; margin:-1px;
@@ -3364,53 +3496,13 @@ body:not(.subnav-visible) .nav {
 }
 #page-monitor-automation .ap-anchor:hover { text-decoration:underline; }
 #page-monitor-automation .ap-anchor svg { flex-shrink:0; opacity:0.85; }
-#page-monitor-automation .ap-channel-shell {
-  display:flex; align-items:stretch; gap:32px;
-  background:var(--bg-default); border:1px solid var(--border-subtle);
-  border-radius:20px; padding:24px 32px; box-sizing:border-box;
-}
-@media (max-width:900px) {
-  #page-monitor-automation .ap-channel-shell { flex-direction:column; }
-}
-#page-monitor-automation .ap-channel-col {
-  flex:1; min-width:0; display:flex; flex-direction:column; gap:12px;
-}
-#page-monitor-automation .ap-channel-col + .ap-channel-divider {
-  width:1px; background:var(--border-subtle); flex-shrink:0; align-self:stretch;
-}
-#page-monitor-automation .ap-channel-label-row {
-  display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
-}
-#page-monitor-automation .ap-channel-label {
-  font-size:12px; font-weight:600; line-height:16px;
-  letter-spacing:-0.0004px; color:var(--fg-subtle);
-  margin:0; flex:1;
-}
-#page-monitor-automation .ap-channel-label-row .ap-channel-label { flex:0 1 auto; }
-#page-monitor-automation .ap-channel-pct {
-  font-family:"SF Pro Display", var(--font-display);
-  font-size:26px; font-weight:600; line-height:32px;
-  letter-spacing:0.3536px; color:var(--fg-default);
-  margin:0;
-}
-#page-monitor-automation .ap-channel-bars {
-  display:flex; gap:4px; align-items:flex-start; width:100%;
-}
-#page-monitor-automation .ap-bar-group {
-  flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px;
-  position:relative;
-}
-#page-monitor-automation .ap-bar {
-  width:100%; height:6px; border-radius:100px;
-  background:var(--ap-sesame-200);
-}
-#page-monitor-automation .ap-bar--green {
-  background:linear-gradient(90deg, var(--ap-green) 0%, var(--ap-green-bright) 100%);
-}
-#page-monitor-automation .ap-bar--red { background:var(--ap-red); }
-#page-monitor-automation .ap-bar--amber { background:var(--ap-amber); }
-#page-monitor-automation .ap-bar-cap { font-size:12px; line-height:16px; color:var(--fg-subtle); }
 #page-monitor-automation .ap-gaps-section { display:flex; flex-direction:column; gap:16px; }
+#page-monitor-automation .ap-opp-tabs { display:flex; }
+/* Panels re-create the section's own column rhythm for the list + "view more" row */
+#page-monitor-automation .ap-gaps-section [role="tabpanel"] {
+  display:flex; flex-direction:column; gap:16px;
+}
+#page-monitor-automation .ap-gaps-section [role="tabpanel"][hidden] { display:none; }
 #page-monitor-automation .ap-gaps-title {
   margin:0; font-size:18px; font-weight:400; line-height:24px;
   letter-spacing:-0.45px; color:var(--ap-fg-800);
@@ -3542,6 +3634,89 @@ body:not(.subnav-visible) .nav {
   padding:0 10px; min-height:40px;
 }
 
+/* Topics — overview header, filter row and table cell treatments */
+.tp-overview-head {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; margin:20px 0 12px;
+}
+.tp-overview-title {
+  display:flex; align-items:baseline; gap:8px;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.tp-overview-title span { font-weight:400; color:var(--fg-subtle); }
+.tp-collapse {
+  display:inline-flex; align-items:center; gap:6px;
+  border:none; background:none; padding:0; cursor:pointer;
+  font-family:var(--font); font-size:12px; line-height:16px;
+  color:var(--fg-subtle);
+}
+.tp-collapse:hover { color:var(--fg-default); }
+.tp-collapse svg { width:12px; height:12px; transition:transform 0.15s ease; }
+.tp-collapse.is-collapsed svg { transform:rotate(180deg); }
+
+.tp-toolbar {
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+  margin-bottom:16px;
+}
+.tp-toolbar .toolbar { margin-bottom:0; }
+.tp-toolbar .search-field { width:190px; }
+.tp-chip-dismiss {
+  display:inline-flex; align-items:center; gap:8px;
+  height:32px; padding:0 10px; box-sizing:border-box;
+  border:1px solid var(--border-default); border-radius:8px;
+  background:var(--bg-default); cursor:pointer;
+  font-family:var(--font); font-size:12px; font-weight:600;
+  line-height:16px; color:var(--fg-default); white-space:nowrap;
+}
+.tp-chip-dismiss:hover { background:#f5f5f5; }
+.tp-chip-dismiss svg { width:10px; height:10px; opacity:0.6; }
+.tp-icon-btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; padding:0; flex-shrink:0;
+  border:none; border-radius:8px; background:transparent;
+  color:var(--fg-subtle); cursor:pointer;
+}
+.tp-icon-btn:hover { background:#f5f5f5; color:var(--fg-default); }
+.tp-icon-btn.is-active { background:#eae9e8; color:var(--fg-default); }
+.tp-icon-btn svg { width:16px; height:16px; }
+.tp-check {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12px; line-height:16px; color:var(--fg-default);
+  cursor:pointer; white-space:nowrap;
+}
+.tp-check input { width:14px; height:14px; margin:0; accent-color:#2A9D8F; cursor:pointer; }
+.tp-toolbar-right { margin-left:auto; display:flex; align-items:center; gap:4px; }
+
+/* Fixed layout (rather than the component's max-content floor) keeps all six columns
+   in view without horizontal scroll: headers wrap and each topic's parent path
+   truncates into whatever space its name leaves behind. */
+#page-monitor-topics .table-wrap table { table-layout:fixed; min-width:0; }
+#page-monitor-topics .table-wrap th { white-space:normal; vertical-align:bottom; }
+#page-monitor-topics .table-wrap td { vertical-align:middle; overflow:hidden; }
+.tp-topic { display:flex; align-items:center; gap:8px; min-width:0; }
+.tp-topic-name { font-weight:600; white-space:nowrap; flex-shrink:0; }
+.tp-topic-path {
+  flex:1 1 auto; min-width:0;
+  color:var(--fg-subtle); overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap;
+}
+.tp-flags { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.tp-flags svg { width:14px; height:14px; display:block; }
+.tp-sub { color:var(--fg-subtle); }
+.tp-delta { font-weight:600; }
+.tp-delta--good { color:var(--green-700); }
+.tp-delta--bad { color:var(--red-700); }
+.tp-actions { display:flex; align-items:center; justify-content:flex-end; gap:4px; }
+.tp-kebab {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:24px; height:24px; padding:0; flex-shrink:0;
+  border:none; border-radius:50%; background:transparent;
+  color:var(--fg-subtle); cursor:pointer;
+}
+.tp-kebab:hover { background:rgba(0,0,0,0.05); color:var(--fg-default); }
+.tp-kebab svg { width:14px; height:14px; }
+
 /* Suggestion card */
 .sug-card {
   border:1px solid var(--border-subtle); border-radius:var(--radius-sm);
@@ -3570,7 +3745,7 @@ body:not(.subnav-visible) .nav {
 /* View switcher row — pill tabs on the left, search/filter toolbar on the right. */
 .view-toolbar-row {
   display:flex; align-items:center; justify-content:space-between;
-  gap:16px; margin-bottom:20px;
+  gap:16px; padding-top:12px; margin-bottom:20px;
 }
 .view-toolbar-row .toolbar { margin-bottom:0; }
 .knowledge-section-title {
@@ -3718,6 +3893,102 @@ body:not(.subnav-visible) .nav {
   gap:12px; padding:20px 40px 32px;
 }
 #knowledgeRemoveBackdrop .c-dialog__footer .btn { margin:0; }
+
+/* Templates modal — Figma 2114:9898 (close control sits on the scrim, outside the card) */
+#templatesBackdrop[hidden] { display:none !important; }
+#templatesBackdrop.l-backdrop {
+  display:flex; position:fixed; inset:0; z-index:600;
+  background:rgba(0,0,0,0.56); overflow:auto;
+  align-items:center; justify-content:center; padding:56px;
+  box-sizing:border-box;
+}
+#templatesBackdrop.l-backdrop.is-visible {
+  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+}
+.tpl-dialog-wrap { position:relative; display:flex; max-width:100%; max-height:100%; }
+.tpl-dialog {
+  position:relative; display:flex; flex-direction:column;
+  width:1076px; max-width:100%; height:731px; max-height:100%;
+  box-sizing:border-box; background:#fff;
+  border:1px solid #e9ebed; border-radius:40px;
+  box-shadow:0 4px 8px rgba(10,13,14,0.16);
+  overflow:hidden;
+}
+.tpl-dialog.is-open { animation:zd-knowledge-dialog-in 0.3s ease-in forwards; }
+.tpl-dialog__title {
+  margin:0; padding:42px 42px 0; flex-shrink:0;
+  font-size:26px; font-weight:600; line-height:32px;
+  letter-spacing:0.354px; color:#1c1600;
+}
+.tpl-dialog__body {
+  flex:1; min-height:0; overflow-y:auto;
+  padding:34px 42px 42px;
+  scrollbar-width:thin; scrollbar-color:#dedddb transparent;
+}
+.tpl-dialog__body::-webkit-scrollbar { width:6px; }
+.tpl-dialog__body::-webkit-scrollbar-track { background:transparent; }
+.tpl-dialog__body::-webkit-scrollbar-thumb { background:#dedddb; border-radius:20px; }
+.tpl-close {
+  position:absolute; top:-37px; right:-49px;
+  display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px; padding:0;
+  border:none; border-radius:99px;
+  background:rgba(255,255,255,0.64); color:#2f3130;
+  cursor:pointer; transition:background-color 0.1s ease-in-out;
+}
+.tpl-close:hover { background:rgba(255,255,255,0.85); }
+.tpl-close:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+@media (max-width:1240px) {
+  .tpl-close { top:12px; right:12px; background:rgba(0,0,0,0.06); }
+  .tpl-close:hover { background:rgba(0,0,0,0.12); }
+}
+
+.tpl-section + .tpl-section { margin-top:28px; }
+.tpl-section__head {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; min-height:36px; margin-bottom:18px;
+}
+.tpl-section__title {
+  margin:0; font-size:18px; font-weight:400; line-height:24px;
+  letter-spacing:-0.45px; color:#434242;
+}
+.tpl-section__tools { display:flex; align-items:center; gap:10px; }
+.tpl-section__tools .toolbar { margin-bottom:0; }
+.tpl-section__tools .search-field { width:264px; }
+
+.tpl-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; }
+.tpl-card {
+  display:flex; flex-direction:column; align-items:flex-start; gap:16px;
+  box-sizing:border-box; min-height:232px;
+  padding:24px 24px 20px;
+  border:1px solid #dedddb; border-radius:24px;
+  background:var(--bg-default); text-align:left;
+}
+.tpl-card--build {
+  background:rgba(246,245,244,0.5);
+  border-style:dashed; border-color:#b8b7b5;
+}
+.tpl-card__icon { width:32px; height:32px; flex-shrink:0; display:block; }
+.tpl-card__content { display:flex; flex-direction:column; gap:16px; width:100%; }
+.tpl-card__title {
+  margin:0; font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:#2f3941;
+}
+.tpl-card__desc {
+  margin:4px 0 0; font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:#2f3941;
+}
+.tpl-card__sources { display:flex; align-items:center; }
+.tpl-card__sources img { width:20px; height:20px; border-radius:50%; display:block; }
+.tpl-card__sources > * + * { margin-left:-2px; }
+.tpl-source-add {
+  display:inline-flex; align-items:center; justify-content:center;
+  box-sizing:border-box; width:20px; height:20px;
+  border:1px dashed #b8b7b5; border-radius:50%;
+  background:var(--bg-default); color:#706f6e;
+  font-size:13px; line-height:1;
+}
+.tpl-card__get { margin-top:auto; }
 
 /* Test AI agent — Figma Main 19965:100598 (white surface, Details divider only; no grey gutter) */
 .content:has(#page-testdeploy-test.active) {
@@ -5297,28 +5568,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 /* Agent builder — Scripted replies */
 .sd-desc-learn { color:#42433E; text-decoration:none; }
 .sd-desc-learn:hover { text-decoration:underline; }
-.sd-templates-head {
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
-  gap:12px; margin:28px 0 16px;
-}
-.sd-templates-title { font-size:16px; font-weight:500; line-height:22px; margin:0; }
-.sd-templates-actions { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
-.sd-link-quiet { font-size:14px; color:#42433E; text-decoration:none; }
-.sd-link-quiet:hover { text-decoration:underline; }
-.sd-template-grid {
-  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; margin-bottom:28px;
-}
-@media (max-width:960px) { .sd-template-grid { grid-template-columns:1fr; } }
-.sd-template-card {
-  background:var(--bg-default); border-radius:28px;
-  border:1px solid #EAE9E8;
-  padding:20px 12px 20px 20px; display:flex; flex-direction:column;
-  gap:10px; min-height:180px; box-sizing:border-box; text-align:left;
-}
-.sd-template-card .tag {
-  align-self:flex-start; margin-top:4px;
-}
-.sd-dialogues-heading { font-size:16px; font-weight:500; line-height:22px; margin:8px 0 12px; }
 .sd-topic-main { font-weight:600; font-size:14px; }
 .sd-topic-sub { display:block; font-size:12px; line-height:16px; color:var(--fg-subtle); font-weight:400; margin-top:4px; }
 .sd-actions-cell {
@@ -7217,18 +7466,85 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div style="font-size:14px;font-weight:400;margin-top:4px">Last 30 days <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <div class="filter-bar"><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="btn-export-csv">Export CSV</button></div>
-  <div class="card-grid" style="margin-bottom:20px">
-    <div class="card"><div class="stat-label">Active topics</div><div class="stat-value">48</div></div>
-    <div class="card"><div class="stat-label">New this period</div><div class="stat-value">6</div></div>
-    <div class="card"><div class="stat-label">Avg. conversations / topic</div><div class="stat-value">412</div></div>
+
+  <div class="tp-overview-head">
+    <div class="tp-overview-title">Topics overview <span>Last 30 days</span></div>
+    <button type="button" class="tp-collapse" id="topicsCollapseBtn" aria-expanded="true" aria-controls="topicsCards" onclick="toggleTopicsCards()">
+      <span id="topicsCollapseLabel">Collapse cards</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>
+    </button>
   </div>
-  <div class="table-wrap"><table><thead><tr><th>Topic</th><th>Volume</th><th>% of conversations</th><th>Trend</th></tr></thead><tbody>
-    <tr><td><strong>Shipping &amp; delivery</strong></td><td>4,820</td><td>18.2%</td><td><span class="trend-up">↑</span> Rising</td></tr>
-    <tr><td><strong>Account access</strong></td><td>3,100</td><td>11.7%</td><td><span style="color:var(--fg-subtle)">—</span> Stable</td></tr>
-    <tr><td><strong>Product defects</strong></td><td>2,640</td><td>10.0%</td><td><span class="trend-up">↑</span> Rising</td></tr>
-    <tr><td><strong>Promotions</strong></td><td>1,905</td><td>7.2%</td><td><span class="trend-down">↓</span> Falling</td></tr>
-  </tbody></table></div>
+
+  <div class="card-grid card-grid--metrics" id="topicsCards" style="margin-bottom:20px">
+    <div class="card">
+      <div class="stat-label">Categorized tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">7,067</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">First contact resolution <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">74.9%</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Avg. first resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">25.7 hrs</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Avg. full resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">32 hrs</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Sentiment <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value-row stat-value-row--icon">
+        <svg class="stat-sentiment-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div class="stat-value">41.4%</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Agent reply time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">11.4 hrs</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Agent replies <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+      <div class="stat-value">1.17</div>
+    </div>
+  </div>
+
+  <div class="tp-toolbar">
+    <div class="toolbar">
+      <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search for a topic"></div>
+    </div>
+    <button type="button" class="tp-chip-dismiss">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;opacity:1"><rect x="2" y="3.5" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 2v3M10.5 2v3"/></svg>
+      Last 30 days
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+    </button>
+    <button type="button" class="tp-chip-dismiss">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" style="width:12px;height:12px;opacity:1"><path d="M2 4h12M4.5 8h7M6.5 12h3"/></svg>
+      All filters
+    </button>
+    <button type="button" class="tp-icon-btn" aria-label="Column settings">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6.5 3v10M10 3v10"/></svg>
+    </button>
+    <button type="button" class="tp-icon-btn" aria-label="Row density">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6.5h12M2 9.5h12"/></svg>
+    </button>
+    <label class="tp-check"><input type="checkbox" checked> Show % change</label>
+    <label class="tp-check"><input type="checkbox"> Group topics</label>
+    <a class="link-text" style="font-size:12px" onclick="return false;">Reset filters</a>
+    <div class="tp-toolbar-right">
+      <button type="button" class="tp-icon-btn" aria-label="Download">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8"/><path d="M4.8 7.2L8 10.4l3.2-3.2"/><path d="M2.5 13h11"/></svg>
+      </button>
+      <button type="button" class="tp-icon-btn is-active" aria-label="Table view">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="4" width="12" height="8" rx="1"/></svg>
+      </button>
+      <button type="button" class="tp-icon-btn" aria-label="List view">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="dt-topics"></div>
 </div>
 
 <!-- ███ MONITOR CUSTOM RESOLUTIONS ███ -->
@@ -7527,38 +7843,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
   </div>
   <div id="proceduresPanelScripted" role="tabpanel" aria-labelledby="proceduresTabScripted" hidden>
-    <div class="sd-templates-head">
-      <h2 class="sd-templates-title">Templates</h2>
-      <div class="sd-templates-actions">
-        <a href="#" class="sd-link-quiet" onclick="return false;">View all</a>
-      </div>
-    </div>
-    <div class="sd-template-grid">
-      <div class="sd-template-card">
-        <div class="proc-rec-illu" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></div>
-        <div class="proc-rec-title-row">
-          <h3 class="proc-rec-title">Escalate to manager</h3>
-        </div>
-        <p class="proc-rec-desc">For complaining customers &mdash; offer a transfer before frustration builds.</p>
-        <span class="proc-rec-tag proc-rec-tag--trending">Default reply</span>
-      </div>
-      <div class="sd-template-card">
-        <div class="proc-rec-illu" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="6" fill="#F5F5F2"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16 10C14.4087 10 12.8826 10.6321 11.7574 11.7574C10.6321 12.8826 10 14.4087 10 16C10 17.5913 10.6321 19.1174 11.7574 20.2426C12.8826 21.3679 14.4087 22 16 22H19C19.932 22 20.398 22 20.7653 21.848C21.0081 21.7475 21.2286 21.6001 21.4144 21.4144C21.6001 21.2286 21.7475 21.0081 21.848 20.7653C22 20.398 22 19.932 22 19V16C22 14.4087 21.3679 12.8826 20.2426 11.7574C19.1174 10.6321 17.5913 10 16 10ZM13.3333 15.3333C13.3333 15.1565 13.4036 14.987 13.5286 14.8619C13.6536 14.7369 13.8232 14.6667 14 14.6667H18C18.1768 14.6667 18.3464 14.7369 18.4714 14.8619C18.5964 14.987 18.6667 15.1565 18.6667 15.3333C18.6667 15.5101 18.5964 15.6797 18.4714 15.8047C18.3464 15.9298 18.1768 16 18 16H14C13.8232 16 13.6536 15.9298 13.5286 15.8047C13.4036 15.6797 13.3333 15.5101 13.3333 15.3333ZM15.3333 18C15.3333 17.8232 15.4036 17.6536 15.5286 17.5286C15.6536 17.4036 15.8232 17.3333 16 17.3333H18C18.1768 17.3333 18.3464 17.4036 18.4714 17.5286C18.5964 17.6536 18.6667 17.8232 18.6667 18C18.6667 18.1768 18.5964 18.3464 18.4714 18.4714C18.3464 18.5964 18.1768 18.6667 18 18.6667H16C15.8232 18.6667 15.6536 18.5964 15.5286 18.4714C15.4036 18.3464 15.3333 18.1768 15.3333 18Z" fill="#293239"/></svg></div>
-        <div class="proc-rec-title-row">
-          <h3 class="proc-rec-title">Suggestions form</h3>
-        </div>
-        <p class="proc-rec-desc">Let customers submit suggestions or feedback in a simple structured form.</p>
-        <span class="proc-rec-tag proc-rec-tag--trending">Suggestions</span>
-      </div>
-      <div class="sd-template-card">
-        <div class="proc-rec-illu" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="6" fill="#F5F5F2"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16.0013 10.167C19.2229 10.167 21.8346 12.7786 21.8346 16.0003C21.8346 19.222 19.223 21.8337 16.0013 21.8337C12.7797 21.8337 10.168 19.222 10.168 16.0003C10.168 12.7786 12.7797 10.167 16.0013 10.167ZM16.0013 17.8962C15.5985 17.8962 15.2721 18.2226 15.2721 18.6253C15.2721 19.028 15.5986 19.3545 16.0013 19.3545C16.404 19.3545 16.7304 19.028 16.7304 18.6253C16.7304 18.2226 16.404 17.8962 16.0013 17.8962M15.9039 12.7191C15.3361 12.7191 14.8589 12.8738 14.4728 13.1823C14.0153 13.5519 13.7867 14.0977 13.7867 14.8202H15.0271V14.8118C15.0271 14.5362 15.0851 14.3101 15.201 14.1337C15.3608 13.8967 15.6201 13.778 15.9785 13.778C16.1991 13.778 16.3868 13.8359 16.541 13.9515C16.7339 14.1117 16.8306 14.3541 16.8306 14.6795C16.8306 14.8836 16.7808 15.0654 16.6816 15.2254C16.5989 15.3688 16.4666 15.5093 16.2844 15.6472C15.8984 15.9119 15.6475 16.1739 15.5319 16.4332C15.4326 16.6482 15.3827 16.9901 15.3827 17.4587H16.5493C16.5493 17.1498 16.5904 16.9184 16.6735 16.7639C16.7395 16.637 16.8775 16.502 17.0871 16.3586C17.4512 16.0883 17.7101 15.8373 17.8646 15.6057C18.052 15.3301 18.1459 15.0074 18.1459 14.6378C18.1459 13.8719 17.8344 13.3286 17.2109 13.0087C16.8362 12.8157 16.4005 12.7191 15.9039 12.7191" fill="#293239"/></svg></div>
-        <div class="proc-rec-title-row">
-          <h3 class="proc-rec-title">Trouble with account</h3>
-        </div>
-        <p class="proc-rec-desc">Handles sign-in issues, password resets, and basic account troubleshooting.</p>
-        <span class="proc-rec-tag proc-rec-tag--trending">Account</span>
-      </div>
-    </div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -7597,106 +7881,393 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 </div>
 
 <div class="page" id="page-procedure-detail">
-  <div class="proc-detail-header">
-    <div class="proc-detail-header-left">
-      <button type="button" class="proc-detail-back" onclick="showPage('agentbuilder-procedures')">
-        <svg viewBox="0 0 5 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1L1 5l3 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Back
+  <div class="pd-header">
+    <div class="pd-header__left">
+      <button type="button" class="pd-iconbtn" aria-label="Back to procedures" onclick="showPage('agentbuilder-procedures')">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>
       </button>
-      <div class="proc-detail-titles">
-        <h1 class="proc-detail-title">About Uber procedure</h1>
-        <p class="proc-detail-subtitle">Uber agent</p>
+      <h1 class="pd-header__title">Refund a trip</h1>
+      <span class="pd-tag">Draft</span>
+      <div class="pd-channels">
+        <button type="button" class="pd-channels__trigger" id="pdChannelsTrigger" aria-haspopup="true" aria-expanded="false" onclick="togglePdChannels(event)">
+          3 channels
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+        </button>
+        <div class="pd-channels__menu" id="pdChannelsMenu" role="menu" hidden>
+          <div class="pd-channels__item" role="menuitem">
+            <img src="../assets/Chain.svg" alt="" aria-hidden="true">
+            <img src="../assets/Bubble.svg" alt="" aria-hidden="true">
+            <span>Messaging</span>
+          </div>
+          <div class="pd-channels__item" role="menuitem">
+            <img src="../assets/Chain.svg" alt="" aria-hidden="true">
+            <img src="../assets/Product%20voice.svg" alt="" aria-hidden="true">
+            <span>Voice</span>
+          </div>
+          <div class="pd-channels__item" role="menuitem">
+            <img src="../assets/Chain%20broken.svg" alt="" aria-hidden="true">
+            <img src="../assets/Email.svg" alt="" aria-hidden="true">
+            <span>Email</span>
+          </div>
+        </div>
       </div>
     </div>
-    <button type="button" class="btn btn-primary">Edit procedure</button>
+    <div class="pd-header__actions">
+      <button type="button" class="btn btn-outline btn-sm">Save</button>
+      <button type="button" class="btn btn-primary btn-sm">Publish</button>
+      <button type="button" class="pd-iconbtn" aria-label="More options">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4.5" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="15.5" r="1.5"/></svg>
+      </button>
+    </div>
   </div>
-  <div class="proc-detail-body">
-    <aside class="proc-detail-sidebar">
-      <h2 class="proc-detail-sidebar-title">Procedure details</h2>
-      <div class="proc-detail-field">
-        <label>Name</label>
-        <input type="text" value="About Uber" readonly />
-      </div>
-      <div class="proc-detail-field">
-        <label>Category</label>
-        <input type="text" value="General" readonly />
-      </div>
-      <div class="proc-detail-field">
-        <label>When it's used</label>
-        <textarea readonly>When a customer makes a general inquiry or they want to know regulatory information</textarea>
-      </div>
-      <div>
-        <p class="proc-detail-actions-title">Actions used</p>
-        <div class="proc-detail-actions-list">
-          <div class="proc-detail-action-item">
-            <img src="assets/2504814-ed39933b-77ca-4d91-b32e-f380575611b3.png" alt="" />
-            <span>Check order date</span>
+
+  <div class="pd-toolbar">
+    <button type="button" class="pd-para" aria-label="Paragraph style">
+      P
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+    </button>
+    <div class="pd-toolbar__group">
+      <button type="button" class="pd-iconbtn" aria-label="Bold"><span class="pd-fmt-glyph pd-fmt-glyph--b">B</span></button>
+      <button type="button" class="pd-iconbtn" aria-label="Italic"><span class="pd-fmt-glyph pd-fmt-glyph--i">I</span></button>
+    </div>
+    <span class="pd-toolbar__sep"></span>
+    <div class="pd-toolbar__group">
+      <button type="button" class="pd-iconbtn" aria-label="Bulleted list">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.75" cy="4" r="1" fill="currentColor" stroke="none"/><circle cx="2.75" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="2.75" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button type="button" class="pd-iconbtn" aria-label="Numbered list">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 4h8M6 8h8M6 12h8"/><path d="M2 2.6h1V5.4M1.6 8h1.8L1.6 10.2h1.8M1.6 11.6h1.6v1.1H2.2v1.1h1"/></svg>
+      </button>
+    </div>
+    <span class="pd-toolbar__sep"></span>
+    <div class="pd-toolbar__group">
+      <button type="button" class="pd-iconbtn" aria-label="Insert step">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="7" height="4" rx="1"/><path d="M5.5 6.5v5.5a1.5 1.5 0 001.5 1.5h3"/><path d="M8.5 11.6l1.8 1.9-1.8 1.9" transform="translate(0,-2)"/></svg>
+      </button>
+      <button type="button" class="pd-iconbtn" aria-label="Insert section">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12" stroke-dasharray="2 2"/><path d="M2 8h12"/><path d="M2 12.5h12" stroke-dasharray="2 2"/></svg>
+      </button>
+    </div>
+    <span class="pd-toolbar__sep"></span>
+    <button type="button" class="pd-toolbar__collapse" onclick="collapseAllPdSections()">Collapse steps</button>
+  </div>
+
+  <div class="pd-body">
+    <div class="pd-editor">
+      <div class="pd-doc">
+        <h2 class="pd-doc__title">Refund a trip</h2>
+        <p class="pd-p pd-doc__intro">This procedure covers standard fare refunds for completed trips. It does not apply to Uber Eats orders, cancelled trips, or trips flagged for fraud review.</p>
+        <p class="pd-p">For Uber Eats orders, direct the customer to <span class="pd-chip pd-chip--ref"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h6a1.5 1.5 0 011.5 1.5v10A1.5 1.5 0 0111 14.5H5A1.5 1.5 0 013.5 13V3A1.5 1.5 0 015 1.5zm.5 3.5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>Eats order support<svg class="pd-chip__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></span> instead.</p>
+
+        <section class="pd-section" data-pd-section>
+          <div class="pd-section__head">
+            <h3 class="pd-section__title">1. Check eligibility</h3>
+            <span class="pd-tag">5 steps</span>
+            <button type="button" class="pd-iconbtn" aria-label="Collapse section" onclick="togglePdSection(this)">
+              <svg class="pd-section__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>
+            </button>
           </div>
-          <div class="proc-detail-action-item">
-            <img src="assets/2504814-ed39933b-77ca-4d91-b32e-f380575611b3.png" alt="" />
-            <span>Returns label</span>
+          <div class="pd-steps">
+            <p class="pd-p">Refund eligibility window is 30 days for standard riders, 60 days for Uber One members. Airport trips have a 14-day window regardless of status.</p>
+            <div class="pd-step">
+              <span class="pd-step__num">1.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Request the customer's <span class="pd-var">trip_id</span></p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">2.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Use <span class="pd-chip pd-chip--ref"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M6 7V5.2a2 2 0 014 0V7"/></svg>Rider authentication</span> to verify the user before accessing trip information.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">3.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Use <span class="pd-chip pd-chip--action"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.8l6 2.7-6 2.7-6-2.7 6-2.7z"/><path d="M2 8.1l6 2.7 6-2.7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 11.4l6 2.7 6-2.7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trip lookup<span class="pd-chip__badge">P</span></span> to retrieve trip details such as <span class="pd-var">refundable</span> and <span class="pd-var">trip_status</span>.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">4.</span>
+              <div class="pd-step__body">
+                <div class="pd-logic">
+                  <span class="pd-logic__rail" aria-hidden="true"></span>
+                  <div class="pd-logic__row">
+                    <span class="pd-logic__icon">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l5.8 5.8L8 13.8 2.2 8 8 2.2z"/></svg>
+                    </span>
+                    <span class="pd-branch__pill">Check condition</span>
+                  </div>
+                  <div class="pd-logic__row">
+                    <span class="pd-logic__marker">
+                      <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M8 0v5.5a4 4 0 004 4h4"/></svg>
+                    </span>
+                    <span class="pd-branch__pill pd-branch__pill--cond"><b>IF</b> <span class="pd-var">refundable</span> <b>is</b> <span class="pd-var">false</span></span>
+                  </div>
+                  <div class="pd-logic pd-logic--nested">
+                    <span class="pd-logic__rail" aria-hidden="true"></span>
+                    <div class="pd-logic__row pd-logic__row--head">
+                      <span class="pd-logic__icon">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.3L4.4 3.4A1.6 1.6 0 002.4 5v6a1.6 1.6 0 001.2 1.5L8 13.4M8 4.3l3.6-.9A1.6 1.6 0 0113.6 5v6a1.6 1.6 0 01-1.2 1.5L8 13.4M8 4.3v9.1"/></svg>
+                      </span>
+                      <div class="pd-logic__card">
+                        <div class="pd-logic__titlerow">
+                          <p class="pd-logic__title">Search knowledge <span>- Something unique</span></p>
+                          <span class="pd-chip pd-chip--knowledge"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.3L4.4 3.4A1.6 1.6 0 002.4 5v6a1.6 1.6 0 001.2 1.5L8 13.4M8 4.3l3.6-.9A1.6 1.6 0 0113.6 5v6a1.6 1.6 0 01-1.2 1.5L8 13.4M8 4.3v9.1"/></svg>Refund policies</span>
+                        </div>
+                        <p class="pd-logic__sub">Limit results to articles reviewed and updated within the past 2 years.</p>
+                      </div>
+                    </div>
+                    <div class="pd-logic__row">
+                      <span class="pd-logic__marker"><span class="pd-branch__dot"></span></span>
+                      <span class="pd-branch__pill">Knowledge found</span>
+                    </div>
+                    <div class="pd-logic__substeps">
+                      <div class="pd-step">
+                        <span class="pd-step__num">a.</span>
+                        <div class="pd-step__body"><p class="pd-step__text">Share the reason the refund is ineligible with the customer.</p></div>
+                      </div>
+                      <div class="pd-step">
+                        <span class="pd-step__num">b.</span>
+                        <div class="pd-step__body"><p class="pd-step__text">If they want to be forwarded, use <span class="pd-chip pd-chip--ref"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h6a1.5 1.5 0 011.5 1.5v10A1.5 1.5 0 0111 14.5H5A1.5 1.5 0 013.5 13V3A1.5 1.5 0 015 1.5zm.5 3.5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>Escalation reply<svg class="pd-chip__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></span> to escalate the conversation.</p></div>
+                      </div>
+                      <div class="pd-step">
+                        <span class="pd-step__num">c.</span>
+                        <div class="pd-step__body"><p class="pd-step__text">Otherwise, continue from section <strong>&ldquo;4. Wrap up&rdquo;</strong> of the main procedure.</p></div>
+                      </div>
+                    </div>
+                    <div class="pd-logic__row">
+                      <span class="pd-logic__marker"><span class="pd-branch__dot"></span></span>
+                      <span class="pd-branch__pill">ELSE</span>
+                    </div>
+                    <div class="pd-logic__substeps">
+                      <div class="pd-step">
+                        <span class="pd-step__num">a.</span>
+                        <div class="pd-step__body"><p class="pd-step__text">Acknowledge that no matching article was found.</p></div>
+                      </div>
+                      <div class="pd-step">
+                        <span class="pd-step__num">b.</span>
+                        <div class="pd-step__body"><p class="pd-step__text">Use <span class="pd-chip pd-chip--ref"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h6a1.5 1.5 0 011.5 1.5v10A1.5 1.5 0 0111 14.5H5A1.5 1.5 0 013.5 13V3A1.5 1.5 0 015 1.5zm.5 3.5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>Fallback reply<svg class="pd-chip__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></span> to respond with a fallback message.</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pd-logic__row">
+                    <span class="pd-logic__marker"><span class="pd-branch__dot"></span></span>
+                    <span class="pd-branch__pill">ELSE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">5.</span>
+              <div class="pd-step__body">
+                <p class="pd-step__text">Determine the <span class="pd-var">refund_items</span> the customer wants refunded and the <span class="pd-var">refund_reasons</span></p>
+                <div class="pd-substeps">
+                  <div class="pd-step">
+                    <span class="pd-step__num">a.</span>
+                    <div class="pd-step__body"><p class="pd-step__text">Use <span class="pd-chip pd-chip--ref"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h6a1.5 1.5 0 011.5 1.5v10A1.5 1.5 0 0111 14.5H5A1.5 1.5 0 013.5 13V3A1.5 1.5 0 015 1.5zm.5 3.5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>Escalation reply<svg class="pd-chip__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></span> if the refund exceeds $500 or involves multiple trips.</p></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="proc-detail-action-item">
-            <img src="assets/2504814-ed39933b-77ca-4d91-b32e-f380575611b3.png" alt="" />
-            <span>Issue refund</span>
+        </section>
+
+        <section class="pd-section" data-pd-section>
+          <div class="pd-section__head">
+            <h3 class="pd-section__title">2. Set up the refund</h3>
+            <span class="pd-tag">3 steps</span>
+            <button type="button" class="pd-iconbtn" aria-label="Collapse section" onclick="togglePdSection(this)">
+              <svg class="pd-section__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>
+            </button>
           </div>
-          <div class="proc-detail-action-item">
-            <img src="../assets/Logo zendesk.svg" alt="" />
-            <span>Mark ticket as resolved</span>
+          <div class="pd-steps">
+            <div class="pd-step">
+              <span class="pd-step__num">1.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Confirm the refund method with the rider &mdash; the original payment method or Uber credits.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">2.</span>
+              <div class="pd-step__body">
+                <div class="pd-logic">
+                  <span class="pd-logic__rail" aria-hidden="true"></span>
+                  <div class="pd-logic__row">
+                    <span class="pd-logic__icon">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"/><path d="M2.2 13.2c0-2.1 1.7-3.4 3.8-3.4s3.8 1.3 3.8 3.4"/><path d="M11 4.5h3M11 7h3M11 9.5h3"/></svg>
+                    </span>
+                    <span class="pd-branch__pill">Check segment</span>
+                  </div>
+                  <div class="pd-logic__row">
+                    <span class="pd-logic__marker"><span class="pd-branch__dot"></span></span>
+                    <span class="pd-branch__pill">Uber One member</span>
+                  </div>
+                  <div class="pd-logic__substeps">
+                    <div class="pd-step">
+                      <span class="pd-step__num">a.</span>
+                      <div class="pd-step__body"><p class="pd-step__text">Apply the member service credit before submitting the refund.</p></div>
+                    </div>
+                  </div>
+                  <div class="pd-logic__row">
+                    <span class="pd-logic__marker"><span class="pd-branch__dot"></span></span>
+                    <span class="pd-branch__pill">ELSE</span>
+                  </div>
+                  <div class="pd-logic__substeps">
+                    <div class="pd-step">
+                      <span class="pd-step__num">a.</span>
+                      <div class="pd-step__body"><p class="pd-step__text">Continue with the standard refund amount.</p></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">3.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Use <span class="pd-chip pd-chip--action"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.8l6 2.7-6 2.7-6-2.7 6-2.7z"/><path d="M2 8.1l6 2.7 6-2.7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 11.4l6 2.7 6-2.7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Issue refund<span class="pd-chip__badge">P</span></span> to submit the refund for the selected <span class="pd-var">refund_items</span>.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pd-section" data-pd-section>
+          <div class="pd-section__head">
+            <h3 class="pd-section__title">3. Confirm with the rider</h3>
+            <span class="pd-tag">3 steps</span>
+            <button type="button" class="pd-iconbtn" aria-label="Collapse section" onclick="togglePdSection(this)">
+              <svg class="pd-section__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>
+            </button>
+          </div>
+          <div class="pd-steps">
+            <p class="pd-p">Always confirm the amount and the timing before closing the conversation.</p>
+            <div class="pd-step">
+              <span class="pd-step__num">1.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Tell the rider the refund amount and that it takes 3&ndash;5 business days to appear.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">2.</span>
+              <div class="pd-step__body"><p class="pd-step__text">If they ask about a different trip, restart from section <strong>&ldquo;1. Check eligibility&rdquo;</strong>.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">3.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Use <span class="pd-chip pd-chip--ref"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h6a1.5 1.5 0 011.5 1.5v10A1.5 1.5 0 0111 14.5H5A1.5 1.5 0 013.5 13V3A1.5 1.5 0 015 1.5zm.5 3.5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>Refund confirmation<svg class="pd-chip__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></span> to send a summary of the refund.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pd-section" data-pd-section>
+          <div class="pd-section__head">
+            <h3 class="pd-section__title">4. Wrap up</h3>
+            <span class="pd-tag">1 step</span>
+            <button type="button" class="pd-iconbtn" aria-label="Collapse section" onclick="togglePdSection(this)">
+              <svg class="pd-section__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>
+            </button>
+          </div>
+          <div class="pd-steps">
+            <div class="pd-step">
+              <span class="pd-step__num">1.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Thank the rider, confirm there is nothing else outstanding and close the conversation.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="pd-aside-divider">
+          <h2>Use as needed</h2>
+          <p class="pd-p">These sections aren't part of the main flow. Use them at any point in the conversation when the situation calls for it.</p>
+        </div>
+
+        <section class="pd-section" data-pd-section>
+          <div class="pd-section__head">
+            <h3 class="pd-section__title">Rider safety concerns</h3>
+            <span class="pd-tag">4 steps</span>
+            <button type="button" class="pd-iconbtn" aria-label="Collapse section" onclick="togglePdSection(this)">
+              <svg class="pd-section__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>
+            </button>
+          </div>
+          <div class="pd-steps">
+            <p class="pd-p">Use this section whenever a rider raises a safety issue, wherever you are in the refund flow.</p>
+            <div class="pd-step">
+              <span class="pd-step__num">1.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Acknowledge the concern and confirm the rider is safe right now.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">2.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Use <span class="pd-chip pd-chip--ref"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h6a1.5 1.5 0 011.5 1.5v10A1.5 1.5 0 0111 14.5H5A1.5 1.5 0 013.5 13V3A1.5 1.5 0 015 1.5zm.5 3.5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>Safety incident report<svg class="pd-chip__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></span> to log the details.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">3.</span>
+              <div class="pd-step__body"><p class="pd-step__text">If the rider mentions injury or police involvement, escalate immediately.</p></div>
+            </div>
+            <div class="pd-step">
+              <span class="pd-step__num">4.</span>
+              <div class="pd-step__body"><p class="pd-step__text">Record the <span class="pd-var">incident_type</span> and <span class="pd-var">trip_id</span> before closing.</p></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="pd-rail" id="pdRail" aria-label="Step configuration">
+      <button type="button" class="pd-iconbtn pd-rail__close" aria-label="Close panel" onclick="closePdRail()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+      </button>
+      <div class="pd-rail__head">
+        <div>
+          <p class="pd-rail__eyebrow">Logic &amp; knowledge</p>
+          <p class="pd-rail__title">Search knowledge</p>
+        </div>
+        <p class="pd-rail__help">Search knowledge looks for an answer in your connected sources. The fields are optional and the branches are fixed.</p>
+        <div class="pd-rail__actions">
+          <button type="button" class="btn btn-sm pd-btn-danger-outline">Delete</button>
+        </div>
+      </div>
+      <div class="pd-rail__content">
+        <div class="pd-field">
+          <label class="pd-field__label" for="pdStepName">Step name <span>(optional)</span></label>
+          <p class="pd-field__hint">Use to help distinguish nested conditions</p>
+          <input id="pdStepName" type="text" value="Something unique">
+        </div>
+        <div class="pd-field">
+          <span class="pd-field__label">Search rule</span>
+          <div class="pd-select">Refund policies
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+          </div>
+        </div>
+        <div class="pd-field">
+          <label class="pd-field__label" for="pdContext">Context <span>(optional)</span></label>
+          <p class="pd-field__hint">Provide context to narrow the search results.</p>
+          <textarea id="pdContext">Limit results to articles reviewed and updated within the past 2 years.</textarea>
+        </div>
+        <div class="pd-field">
+          <span class="pd-field__label">Branches</span>
+          <p class="pd-field__hint">Search knowledge includes 2 fixed branches.</p>
+          <div class="pd-drag-list">
+            <div class="pd-drag">
+              <svg class="pd-drag__grip" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="2" r="1"/><circle cx="8.5" cy="2" r="1"/><circle cx="3.5" cy="6" r="1"/><circle cx="8.5" cy="6" r="1"/><circle cx="3.5" cy="10" r="1"/><circle cx="8.5" cy="10" r="1"/></svg>
+              Knowledge found
+            </div>
+            <div class="pd-drag">
+              <svg class="pd-drag__grip" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="2" r="1"/><circle cx="8.5" cy="2" r="1"/><circle cx="3.5" cy="6" r="1"/><circle cx="8.5" cy="6" r="1"/><circle cx="3.5" cy="10" r="1"/><circle cx="8.5" cy="10" r="1"/></svg>
+              ELSE
+            </div>
           </div>
         </div>
       </div>
     </aside>
-    <section class="proc-detail-preview">
-      <h2 class="proc-detail-preview-title">Preview</h2>
-      <div class="proc-flow">
-        <div class="proc-flow-step proc-flow-step--start">
-          <span class="proc-flow-step-icon proc-flow-step-icon--grey">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2.5a1 1 0 011-1h8a1 1 0 011 1v11.293L10 10.5 6.5 14V2.5z"/></svg>
-          </span>
-          <span class="proc-flow-step-label">Start</span>
-        </div>
-        <div class="proc-flow-connector">
-          <svg viewBox="0 0 40 7" fill="none"><line x1="0" y1="3.5" x2="35" y2="3.5" stroke="currentColor" stroke-dasharray="1 0"/><path d="M35 0l5 3.5-5 3.5V0z" fill="currentColor"/></svg>
-        </div>
-        <div class="proc-flow-group">
-          <h3 class="proc-flow-group-title">Collect Customer Details</h3>
-          <div class="proc-flow-subflow">
-            <div class="proc-flow-step proc-flow-step--node">
-              <span class="proc-flow-step-icon proc-flow-step-icon--purple">
-                <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6"/><text x="8" y="11" text-anchor="middle" fill="white" font-size="9" font-weight="bold">?</text></svg>
-              </span>
-              <span class="proc-flow-step-label">Ask question</span>
-              <span class="proc-flow-step-desc">Ask the user to provide their order number or tracking ID for the shipment.</span>
-              <span class="proc-flow-step-vars">{+} orderNumber, trackingID</span>
-            </div>
-            <div class="proc-flow-node-connector"></div>
-            <div class="proc-flow-step proc-flow-step--node" style="background:var(--bg-subtle);">
-              <span class="proc-flow-step-icon proc-flow-step-icon--grey">
-                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4a2 2 0 012-2h8a2 2 0 012 2v5a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V4z"/></svg>
-              </span>
-              <span class="proc-flow-step-label">Continue to</span>
-              <span class="proc-flow-step-desc" style="text-decoration:underline;">Locate the Order</span>
-            </div>
-          </div>
-        </div>
-        <div class="proc-flow-connector">
-          <svg viewBox="0 0 40 7" fill="none"><line x1="0" y1="3.5" x2="35" y2="3.5" stroke="currentColor" stroke-dasharray="1 0"/><path d="M35 0l5 3.5-5 3.5V0z" fill="currentColor"/></svg>
-        </div>
-        <div class="proc-flow-group">
-          <h3 class="proc-flow-group-title">Locate the Order</h3>
-          <div class="proc-flow-subflow">
-            <div class="proc-flow-step proc-flow-step--node">
-              <span class="proc-flow-step-icon proc-flow-step-icon--green">
-                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l6 4v8H2V6l6-4zm0 2.5L4 7v5h8V7l-4-2.5z"/></svg>
-              </span>
-              <span class="proc-flow-step-label">Order number provided</span>
-              <span class="proc-flow-step-vars">orderNumber</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+
+    <nav class="pd-nav" aria-label="Context panels">
+      <button type="button" class="pd-iconbtn" aria-label="Details">
+        <img src="../assets/Procedure side panel icons/🌸 Toggle icon button.svg" alt="" aria-hidden="true">
+      </button>
+      <button type="button" class="pd-iconbtn" aria-label="History">
+        <img src="../assets/Procedure side panel icons/🌸 Toggle icon button-1.svg" alt="" aria-hidden="true">
+      </button>
+      <span class="pd-nav__sep"></span>
+      <button type="button" class="pd-iconbtn is-active" aria-label="Logic and knowledge" aria-pressed="true" onclick="openPdRail()">
+        <img src="../assets/Procedure side panel icons/🌸 Toggle icon button - Logic.svg" alt="" aria-hidden="true">
+      </button>
+      <span class="pd-nav__sep"></span>
+      <button type="button" class="pd-iconbtn" aria-label="Actions">
+        <img src="../assets/Procedure side panel icons/🌸 Toggle icon button - Actions.svg" alt="" aria-hidden="true">
+      </button>
+      <button type="button" class="pd-iconbtn" aria-label="Use cases and templates">
+        <img src="../assets/Procedure side panel icons/🌸 Toggle icon button - Use cases &amp; templates.svg" alt="" aria-hidden="true">
+      </button>
+      <button type="button" class="pd-iconbtn" aria-label="Variables">
+        <img src="../assets/Procedure side panel icons/🌸 Icon button.svg" alt="" aria-hidden="true">
+      </button>
+    </nav>
   </div>
 </div>
 
@@ -8399,54 +8970,18 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
 
-    <div class="ap-channel-shell">
-      <div class="ap-channel-col">
-        <div>
-          <p class="ap-channel-label">Messaging</p>
-          <p class="ap-channel-pct">54%</p>
-        </div>
-        <div class="ap-channel-bars">
-          <div class="ap-bar-group"><div class="ap-bar"></div><span class="ap-bar-cap">Low</span></div>
-          <div class="ap-bar-group"><div class="ap-bar"></div><span class="ap-bar-cap">Moderate</span></div>
-          <div class="ap-bar-group"><div class="ap-bar ap-bar--green"></div><span class="ap-bar-cap">High</span></div>
-        </div>
-      </div>
-      <div class="ap-channel-divider" aria-hidden="true"></div>
-      <div class="ap-channel-col">
-        <div>
-          <p class="ap-channel-label">Email</p>
-          <p class="ap-channel-pct">12%</p>
-        </div>
-        <div class="ap-channel-bars">
-          <div class="ap-bar-group"><div class="ap-bar ap-bar--red"></div><span class="ap-bar-cap">Low</span></div>
-          <div class="ap-bar-group"><div class="ap-bar"></div><span class="ap-bar-cap">Moderate</span></div>
-          <div class="ap-bar-group"><div class="ap-bar"></div><span class="ap-bar-cap">High</span></div>
-        </div>
-      </div>
-      <div class="ap-channel-divider" aria-hidden="true"></div>
-      <div class="ap-channel-col">
-        <div>
-          <div class="ap-channel-label-row">
-            <p class="ap-channel-label">Webform</p>
-            <button type="button" class="ap-info-btn" aria-label="About webform">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            </button>
-          </div>
-          <p class="ap-channel-pct">36%</p>
-        </div>
-        <div class="ap-channel-bars">
-          <div class="ap-bar-group"><div class="ap-bar"></div><span class="ap-bar-cap">Low</span></div>
-          <div class="ap-bar-group"><div class="ap-bar ap-bar--amber"></div><span class="ap-bar-cap">Moderate</span></div>
-          <div class="ap-bar-group"><div class="ap-bar"></div><span class="ap-bar-cap">High</span></div>
-        </div>
-      </div>
-    </div>
-
     <section class="ap-gaps-section" aria-labelledby="ap-gaps-heading">
       <div>
-        <h2 class="ap-gaps-title" id="ap-gaps-heading">Knowledge gaps</h2>
+        <h2 class="ap-gaps-title" id="ap-gaps-heading">Opportunities</h2>
         <p class="ap-gaps-desc">Find common topics customers talk about and see if they can be handled automatically. You can explore each topic for deeper insights.</p>
       </div>
+      <div class="ap-opp-tabs" data-view-group="apOpportunities">
+        <div class="pill-toggle pill-toggle--lg" role="tablist" aria-label="Opportunity type">
+          <div class="toggle-item active" id="apOppTabKnowledge" role="tab" tabindex="0" aria-selected="true" aria-controls="apOppPanelKnowledge" data-view="knowledge" onclick="showViewTab('apOpportunities','knowledge')">Knowledge</div>
+          <div class="toggle-item" id="apOppTabProcedures" role="tab" tabindex="0" aria-selected="false" aria-controls="apOppPanelProcedures" data-view="procedures" onclick="showViewTab('apOpportunities','procedures')">Procedures</div>
+        </div>
+      </div>
+      <div id="apOppPanelKnowledge" role="tabpanel" aria-labelledby="apOppTabKnowledge">
       <div class="ap-gap-list">
         <details class="ap-gap-card" open>
           <summary class="ap-gap-row">
@@ -8655,6 +9190,195 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
       <div class="ap-gap-more-row">
         <button type="button" class="btn btn-basic">View 3 more</button>
+      </div>
+      </div>
+
+      <div id="apOppPanelProcedures" role="tabpanel" aria-labelledby="apOppTabProcedures" hidden>
+        <div class="ap-gap-list">
+          <details class="ap-gap-card" open>
+            <summary class="ap-gap-row">
+              <div class="ap-gap-cell ap-gap-cell--topic">
+                <span class="ap-gap-chev" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 4 10 8 6 12"/></svg></span>
+                <span class="ap-gap-name">Fare disputes</span>
+                <span class="ap-gap-tag ap-gap-tag--xs">3</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--tickets"><span class="ap-gap-tag">8,412</span></div>
+              <div class="ap-gap-cell ap-gap-cell--type">
+                <span class="ap-gap-tag"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M4.4 1h3.2c.28 0 .5.22.5.5V2h.9c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H3c-.5 0-.9-.4-.9-.9V2.9c0-.5.4-.9.9-.9h.9v-.5c0-.28.22-.5.5-.5z"/><rect x="3.7" y="4.7" width="4.6" height="0.9" rx="0.45" fill="#fff"/><rect x="3.7" y="6.7" width="4.6" height="0.9" rx="0.45" fill="#fff"/></svg>Procedure gap</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--impact">
+                <span class="ap-gap-ring ap-gap-ring--high" aria-hidden="true"></span>
+                <span class="ap-gap-impact-lbl">High</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--pct"><span class="ap-gap-tag">31%</span></div>
+              <div class="ap-gap-cell ap-gap-cell--status">
+                <span class="ap-gap-tag ap-gap-tag--status"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="5.5"/><circle cx="6" cy="3.6" r="0.75" fill="#fff"/><rect x="5.25" y="5" width="1.5" height="4" rx="0.4" fill="#fff"/></svg>Draft</span>
+              </div>
+            </summary>
+            <div class="ap-gap-body">
+              <div class="ap-gap-sublist">
+                <div class="ap-gap-subrow">
+                  <div class="ap-gap-sub-main">
+                    <span class="ap-gap-sub-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 L4 10 L13 10"/><polyline points="10 7 13 10 10 13"/></svg></span>
+                    <span class="ap-gap-sub-title">Trip charged twice</span>
+                    <span class="ap-gap-sub-dot" aria-hidden="true"></span>
+                    <span class="ap-gap-sub-meta">3,980 conversations</span>
+                  </div>
+                  <span class="ap-gap-sub-action">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/><path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>
+                    <span>Generated <strong>procedure draft</strong></span>
+                  </span>
+                </div>
+                <div class="ap-gap-subrow">
+                  <div class="ap-gap-sub-main">
+                    <span class="ap-gap-sub-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 L4 10 L13 10"/><polyline points="10 7 13 10 10 13"/></svg></span>
+                    <span class="ap-gap-sub-title">Route longer than quoted</span>
+                    <span class="ap-gap-sub-dot" aria-hidden="true"></span>
+                    <span class="ap-gap-sub-meta">2,614 conversations</span>
+                  </div>
+                  <span class="ap-gap-sub-action">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/><path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>
+                    <span>Suggested <strong>procedure edits</strong></span>
+                  </span>
+                </div>
+                <div class="ap-gap-subrow">
+                  <div class="ap-gap-sub-main">
+                    <span class="ap-gap-sub-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 L4 10 L13 10"/><polyline points="10 7 13 10 10 13"/></svg></span>
+                    <span class="ap-gap-sub-title">Toll added after the trip</span>
+                    <span class="ap-gap-sub-dot" aria-hidden="true"></span>
+                    <span class="ap-gap-sub-meta">1,818 conversations</span>
+                  </div>
+                  <span class="ap-gap-sub-action">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/><path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>
+                    <span>Generated <strong>procedure draft</strong></span>
+                  </span>
+                </div>
+              </div>
+              <div class="ap-gap-actions">
+                <button type="button" class="ap-gap-btn">Reject</button>
+                <div class="ap-gap-actions-right">
+                  <button type="button" class="ap-gap-btn">Review</button>
+                  <button type="button" class="ap-gap-btn ap-gap-btn--primary">Approve</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="ap-gap-card">
+            <summary class="ap-gap-row">
+              <div class="ap-gap-cell ap-gap-cell--topic">
+                <span class="ap-gap-chev" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 4 10 8 6 12"/></svg></span>
+                <span class="ap-gap-name">Cancellation fees</span>
+                <span class="ap-gap-tag ap-gap-tag--xs">2</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--tickets"><span class="ap-gap-tag">4,905</span></div>
+              <div class="ap-gap-cell ap-gap-cell--type">
+                <span class="ap-gap-tag"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M4.4 1h3.2c.28 0 .5.22.5.5V2h.9c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H3c-.5 0-.9-.4-.9-.9V2.9c0-.5.4-.9.9-.9h.9v-.5c0-.28.22-.5.5-.5z"/><rect x="3.7" y="4.7" width="4.6" height="0.9" rx="0.45" fill="#fff"/><rect x="3.7" y="6.7" width="4.6" height="0.9" rx="0.45" fill="#fff"/></svg>Procedure gap</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--impact">
+                <span class="ap-gap-ring ap-gap-ring--med" aria-hidden="true"></span>
+                <span class="ap-gap-impact-lbl">Medium</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--pct"><span class="ap-gap-tag">22%</span></div>
+              <div class="ap-gap-cell ap-gap-cell--status">
+                <span class="ap-gap-tag ap-gap-tag--status"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="5.5"/><circle cx="6" cy="3.6" r="0.75" fill="#fff"/><rect x="5.25" y="5" width="1.5" height="4" rx="0.4" fill="#fff"/></svg>Draft</span>
+              </div>
+            </summary>
+            <div class="ap-gap-body">
+              <div class="ap-gap-sublist">
+                <div class="ap-gap-subrow">
+                  <div class="ap-gap-sub-main">
+                    <span class="ap-gap-sub-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 L4 10 L13 10"/><polyline points="10 7 13 10 10 13"/></svg></span>
+                    <span class="ap-gap-sub-title">Driver never arrived</span>
+                    <span class="ap-gap-sub-dot" aria-hidden="true"></span>
+                    <span class="ap-gap-sub-meta">2,760 conversations</span>
+                  </div>
+                  <span class="ap-gap-sub-action">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/><path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>
+                    <span>Generated <strong>procedure draft</strong></span>
+                  </span>
+                </div>
+                <div class="ap-gap-subrow">
+                  <div class="ap-gap-sub-main">
+                    <span class="ap-gap-sub-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 L4 10 L13 10"/><polyline points="10 7 13 10 10 13"/></svg></span>
+                    <span class="ap-gap-sub-title">Cancelled within 2 minutes</span>
+                    <span class="ap-gap-sub-dot" aria-hidden="true"></span>
+                    <span class="ap-gap-sub-meta">2,145 conversations</span>
+                  </div>
+                  <span class="ap-gap-sub-action">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/><path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>
+                    <span>Generated <strong>procedure draft</strong></span>
+                  </span>
+                </div>
+              </div>
+              <div class="ap-gap-actions">
+                <button type="button" class="ap-gap-btn">Reject</button>
+                <div class="ap-gap-actions-right">
+                  <button type="button" class="ap-gap-btn">Review</button>
+                  <button type="button" class="ap-gap-btn ap-gap-btn--primary">Approve</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="ap-gap-card">
+            <summary class="ap-gap-row">
+              <div class="ap-gap-cell ap-gap-cell--topic">
+                <span class="ap-gap-chev" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 4 10 8 6 12"/></svg></span>
+                <span class="ap-gap-name">Lost items</span>
+                <span class="ap-gap-tag ap-gap-tag--xs">2</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--tickets"><span class="ap-gap-tag">3,120</span></div>
+              <div class="ap-gap-cell ap-gap-cell--type">
+                <span class="ap-gap-tag"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M4.4 1h3.2c.28 0 .5.22.5.5V2h.9c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H3c-.5 0-.9-.4-.9-.9V2.9c0-.5.4-.9.9-.9h.9v-.5c0-.28.22-.5.5-.5z"/><rect x="3.7" y="4.7" width="4.6" height="0.9" rx="0.45" fill="#fff"/><rect x="3.7" y="6.7" width="4.6" height="0.9" rx="0.45" fill="#fff"/></svg>Procedure gap</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--impact">
+                <span class="ap-gap-ring ap-gap-ring--med" aria-hidden="true"></span>
+                <span class="ap-gap-impact-lbl">Medium</span>
+              </div>
+              <div class="ap-gap-cell ap-gap-cell--pct"><span class="ap-gap-tag">14%</span></div>
+              <div class="ap-gap-cell ap-gap-cell--status">
+                <span class="ap-gap-tag ap-gap-tag--status"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="5.5"/><circle cx="6" cy="3.6" r="0.75" fill="#fff"/><rect x="5.25" y="5" width="1.5" height="4" rx="0.4" fill="#fff"/></svg>Draft</span>
+              </div>
+            </summary>
+            <div class="ap-gap-body">
+              <div class="ap-gap-sublist">
+                <div class="ap-gap-subrow">
+                  <div class="ap-gap-sub-main">
+                    <span class="ap-gap-sub-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 L4 10 L13 10"/><polyline points="10 7 13 10 10 13"/></svg></span>
+                    <span class="ap-gap-sub-title">Item left in the vehicle</span>
+                    <span class="ap-gap-sub-dot" aria-hidden="true"></span>
+                    <span class="ap-gap-sub-meta">1,940 conversations</span>
+                  </div>
+                  <span class="ap-gap-sub-action">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/><path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>
+                    <span>Generated <strong>procedure draft</strong></span>
+                  </span>
+                </div>
+                <div class="ap-gap-subrow">
+                  <div class="ap-gap-sub-main">
+                    <span class="ap-gap-sub-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 L4 10 L13 10"/><polyline points="10 7 13 10 10 13"/></svg></span>
+                    <span class="ap-gap-sub-title">Contact the driver about a return</span>
+                    <span class="ap-gap-sub-dot" aria-hidden="true"></span>
+                    <span class="ap-gap-sub-meta">1,180 conversations</span>
+                  </div>
+                  <span class="ap-gap-sub-action">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/><path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>
+                    <span>Suggested <strong>procedure edits</strong></span>
+                  </span>
+                </div>
+              </div>
+              <div class="ap-gap-actions">
+                <button type="button" class="ap-gap-btn">Reject</button>
+                <div class="ap-gap-actions-right">
+                  <button type="button" class="ap-gap-btn">Review</button>
+                  <button type="button" class="ap-gap-btn ap-gap-btn--primary">Approve</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="ap-gap-more-row">
+          <button type="button" class="btn btn-basic">View 2 more</button>
+        </div>
       </div>
     </section>
 
@@ -9336,6 +10060,126 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
+<div id="templatesBackdrop" class="l-backdrop l-backdrop--center" hidden role="presentation">
+  <div class="tpl-dialog-wrap">
+    <div id="templatesDialog" class="tpl-dialog" role="dialog" aria-modal="true" aria-labelledby="templatesHeading" tabindex="-1">
+      <h2 id="templatesHeading" class="tpl-dialog__title">Templates</h2>
+      <div class="tpl-dialog__body">
+        <section class="tpl-section">
+          <div class="tpl-section__head">
+            <h3 class="tpl-section__title">Suggested for your business</h3>
+            <div class="tpl-section__tools">
+              <div class="toolbar">
+                <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search procedure templates"></div>
+                <button class="filter-btn">Recommended <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="tpl-grid">
+            <div class="tpl-card tpl-card--build">
+              <img class="tpl-card__icon" src="assets/templates/icon-bot-sparkle.svg" alt="" width="32" height="32">
+              <div class="tpl-card__content">
+                <div>
+                  <h4 class="tpl-card__title">Build a template</h4>
+                  <p class="tpl-card__desc">Build your own procedure from scratch using knowledge and actions.</p>
+                </div>
+                <div class="tpl-card__sources">
+                  <img src="assets/templates/source-zendesk.png" alt="Zendesk" width="20" height="20">
+                  <span class="tpl-source-add" aria-hidden="true">+</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm tpl-card__get" onclick="startTemplate()">Get started</button>
+            </div>
+            <div class="tpl-card">
+              <img class="tpl-card__icon" src="assets/templates/icon-line-chart.svg" alt="" width="32" height="32">
+              <div class="tpl-card__content">
+                <div>
+                  <h4 class="tpl-card__title">Fare adjustment review</h4>
+                  <p class="tpl-card__desc">Check trip fares, apply adjustments and explain charges back to the rider.</p>
+                </div>
+                <div class="tpl-card__sources">
+                  <img src="assets/templates/source-zendesk.png" alt="Zendesk" width="20" height="20">
+                  <img src="assets/templates/source-shopify.png" alt="Shopify" width="20" height="20">
+                  <img src="assets/templates/source-salesforce.png" alt="Salesforce" width="20" height="20">
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm tpl-card__get" onclick="startTemplate()">Get started</button>
+            </div>
+            <div class="tpl-card">
+              <img class="tpl-card__icon" src="assets/templates/icon-group.svg" alt="" width="32" height="32">
+              <div class="tpl-card__content">
+                <div>
+                  <h4 class="tpl-card__title">Rider and driver disputes</h4>
+                  <p class="tpl-card__desc">Mediate trip disputes with a consistent, fair resolution path for both sides.</p>
+                </div>
+                <div class="tpl-card__sources">
+                  <img src="assets/templates/source-zendesk.png" alt="Zendesk" width="20" height="20">
+                  <img src="assets/templates/source-jira.png" alt="Jira" width="20" height="20">
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm tpl-card__get" onclick="startTemplate()">Get started</button>
+            </div>
+          </div>
+        </section>
+        <section class="tpl-section">
+          <div class="tpl-section__head">
+            <h3 class="tpl-section__title">Your templates</h3>
+          </div>
+          <div class="tpl-grid">
+            <div class="tpl-card">
+              <img class="tpl-card__icon" src="assets/templates/icon-laptop-phone.svg" alt="" width="32" height="32">
+              <div class="tpl-card__content">
+                <div>
+                  <h4 class="tpl-card__title">App troubleshooting</h4>
+                  <p class="tpl-card__desc">Walk riders through sign-in, payment and app issues step by step.</p>
+                </div>
+                <div class="tpl-card__sources">
+                  <img src="assets/templates/source-zendesk.png" alt="Zendesk" width="20" height="20">
+                  <img src="assets/templates/source-jira.png" alt="Jira" width="20" height="20">
+                  <img src="assets/templates/source-salesforce.png" alt="Salesforce" width="20" height="20">
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm tpl-card__get" onclick="startTemplate()">Get started</button>
+            </div>
+            <div class="tpl-card">
+              <img class="tpl-card__icon" src="assets/templates/icon-refresh.svg" alt="" width="32" height="32">
+              <div class="tpl-card__content">
+                <div>
+                  <h4 class="tpl-card__title">Uber One renewals</h4>
+                  <p class="tpl-card__desc">Handle membership renewals, pauses and cancellations end to end.</p>
+                </div>
+                <div class="tpl-card__sources">
+                  <img src="assets/templates/source-zendesk.png" alt="Zendesk" width="20" height="20">
+                  <img src="assets/templates/source-shopify.png" alt="Shopify" width="20" height="20">
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm tpl-card__get" onclick="startTemplate()">Get started</button>
+            </div>
+            <div class="tpl-card">
+              <img class="tpl-card__icon" src="assets/templates/icon-vip.svg" alt="" width="32" height="32">
+              <div class="tpl-card__content">
+                <div>
+                  <h4 class="tpl-card__title">Priority member support</h4>
+                  <p class="tpl-card__desc">Give Uber One members concierge-style handling with faster answers.</p>
+                </div>
+                <div class="tpl-card__sources">
+                  <img src="assets/templates/source-zendesk.png" alt="Zendesk" width="20" height="20">
+                  <img src="assets/templates/source-salesforce.png" alt="Salesforce" width="20" height="20">
+                  <img src="assets/templates/source-jira.png" alt="Jira" width="20" height="20">
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm tpl-card__get" onclick="startTemplate()">Get started</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <button type="button" class="tpl-close" aria-label="Close" onclick="closeTemplatesModal()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+    </button>
+  </div>
+</div>
+
 <template id="tpl-zero-state-illu">
   <div class="zero-state-illu" aria-hidden="true">
     <div class="zero-state-illu__disc"></div>
@@ -9470,6 +10314,113 @@ function confirmKnowledgeRemove() {
     if (backdrop.hasAttribute('hidden')) return;
     e.preventDefault();
     closeKnowledgeRemoveModal();
+  });
+})();
+
+/* Procedure detail editor — channels menu, section collapse, config rail */
+function togglePdChannels(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('pdChannelsMenu');
+  const trigger = document.getElementById('pdChannelsTrigger');
+  if (!menu || !trigger) return;
+  const willOpen = menu.hasAttribute('hidden');
+  menu.toggleAttribute('hidden', !willOpen);
+  trigger.setAttribute('aria-expanded', String(willOpen));
+}
+
+function closePdChannels() {
+  const menu = document.getElementById('pdChannelsMenu');
+  const trigger = document.getElementById('pdChannelsTrigger');
+  if (menu) menu.setAttribute('hidden', '');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('.pd-channels')) closePdChannels();
+});
+
+function togglePdSection(btn) {
+  const section = btn.closest('[data-pd-section]');
+  if (!section) return;
+  const collapsed = section.classList.toggle('is-collapsed');
+  btn.setAttribute('aria-label', collapsed ? 'Expand section' : 'Collapse section');
+}
+
+function collapseAllPdSections() {
+  const sections = [...document.querySelectorAll('#page-procedure-detail [data-pd-section]')];
+  // One button toggles the whole document: expand all only once every section is collapsed.
+  const expandAll = sections.every(s => s.classList.contains('is-collapsed'));
+  sections.forEach(s => {
+    s.classList.toggle('is-collapsed', !expandAll);
+    const btn = s.querySelector('.pd-section__head .pd-iconbtn');
+    if (btn) btn.setAttribute('aria-label', expandAll ? 'Collapse section' : 'Expand section');
+  });
+  const toggle = document.querySelector('.pd-toolbar__collapse');
+  if (toggle) toggle.textContent = expandAll ? 'Collapse steps' : 'Expand steps';
+}
+
+function setPdRailOpen(open) {
+  const rail = document.getElementById('pdRail');
+  if (rail) rail.toggleAttribute('hidden', !open);
+  const btn = document.querySelector('.pd-nav [aria-label="Logic and knowledge"]');
+  if (btn) {
+    btn.classList.toggle('is-active', open);
+    btn.setAttribute('aria-pressed', String(open));
+  }
+}
+
+function openPdRail() {
+  const rail = document.getElementById('pdRail');
+  setPdRailOpen(rail ? rail.hasAttribute('hidden') : true);
+}
+
+function closePdRail() { setPdRailOpen(false); }
+
+let templatesReturnFocusEl = null;
+
+function openTemplatesModal() {
+  const backdrop = document.getElementById('templatesBackdrop');
+  const dialog = document.getElementById('templatesDialog');
+  if (!backdrop || !dialog) return;
+  templatesReturnFocusEl = document.activeElement;
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  const body = dialog.querySelector('.tpl-dialog__body');
+  if (body) body.scrollTop = 0;
+  backdrop.querySelector('.tpl-close')?.focus();
+}
+
+function closeTemplatesModal() {
+  const backdrop = document.getElementById('templatesBackdrop');
+  const dialog = document.getElementById('templatesDialog');
+  if (backdrop) {
+    backdrop.classList.remove('is-visible');
+    backdrop.setAttribute('hidden', '');
+  }
+  if (dialog) dialog.classList.remove('is-open');
+  if (templatesReturnFocusEl && document.contains(templatesReturnFocusEl)) {
+    templatesReturnFocusEl.focus();
+  }
+  templatesReturnFocusEl = null;
+}
+
+function startTemplate() {
+  closeTemplatesModal();
+  showPage('procedure-detail');
+}
+
+(function initTemplatesModal() {
+  const backdrop = document.getElementById('templatesBackdrop');
+  if (!backdrop) return;
+  backdrop.addEventListener('click', function (e) {
+    if (e.target === backdrop) closeTemplatesModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (backdrop.hasAttribute('hidden')) return;
+    e.preventDefault();
+    closeTemplatesModal();
   });
 })();
 
@@ -10092,7 +11043,7 @@ const PAGE_HEADER_CONFIG = {
   'monitor-resolutions': { title: 'Custom Resolutions', showBrand: true },
   'agentbuilder-overview': { title: 'Uber agent overview', showBrand: false },
   'agentbuilder-knowledge': { title: 'Knowledge sources', showBrand: true, cta: { label: '+ Add source', primary: true } },
-  'agentbuilder-procedures': { title: 'Procedures', showBrand: true, secondaryCta: { label: 'View templates', onclick: "showViewTab('procedures','scripted')" }, cta: { label: '+ Add procedure', primary: true } },
+  'agentbuilder-procedures': { title: 'Procedures', showBrand: true, secondaryCta: { label: 'View templates', onclick: 'openTemplatesModal()' }, cta: { label: '+ Add procedure', primary: true } },
   'agentbuilder-identity': { title: 'Persona', showBrand: true, cta: { label: 'Edit', primary: false } },
   'agentbuilder-tone': { title: 'Tone of Voice', showBrand: true },
   'agentbuilder-languages': { title: 'Languages', showBrand: true },
@@ -10421,6 +11372,76 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
  * data — see the SECURITY NOTE in js/data-table.js before passing any
  * user-supplied content into cell values.
  * ─────────────────────────────────────────────────────────────────────────── */
+
+/* Topics table — baselines in brackets are the previous period, so every row's
+ * percentage change reconciles against them. */
+(function mountTopicsTable() {
+  const FLAG_READY = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true" role="img"><title>Ready to automate</title><rect x="1" y="1" width="14" height="14" rx="4" fill="#17494D"/><path d="M8 4.4v5.2M5.6 7.4L8 9.8l2.4-2.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const FLAG_BLOCKED = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true" role="img"><title>Not ready to automate</title><circle cx="8" cy="8" r="6.4" stroke="#7B4EAF" stroke-width="1.4"/><path d="M4.9 11.1l6.2-6.2" stroke="#7B4EAF" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  const FLAG_ARTICLE = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true" role="img"><title>Suggested article</title><rect x="3" y="2.2" width="9.4" height="11.6" rx="1.4" stroke="#5C6970" stroke-width="1.3"/><path d="M5.3 5.6h4.8M5.3 8h4.8M5.3 10.4h3" stroke="#5C6970" stroke-width="1.2" stroke-linecap="round"/><path d="M12.6 1.4l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5.5-1.2z" fill="#E9A23B"/></svg>';
+
+  const topic = (name, path, flags) =>
+    `<span class="tp-topic"><span class="tp-topic-name">${name}</span>` +
+    `<span class="tp-topic-path" title="${path}">(${path})</span>` +
+    `<span class="tp-flags">${flags}</span></span>`;
+  const count = (value, share) => `${value} <span class="tp-sub">(${share})</span>`;
+  const delta = (change, baseline, favourable) =>
+    `<span class="tp-delta ${favourable ? 'tp-delta--good' : 'tp-delta--bad'}">${change}</span>` +
+    ` <span class="tp-sub">(${baseline})</span>`;
+  const kebab = '<button type="button" class="tp-kebab" aria-label="More actions"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg></button>';
+  const action = link => `<span class="tp-actions">${link}${kebab}</span>`;
+  const viewProcedure = action('<a class="action-link" onclick="showPage(\'procedure-detail\'); return false;">View procedure</a>');
+  const automate = action('<a class="action-link" onclick="return false;">Automate</a>');
+
+  const rows = [
+    ['New Fraudulent Charge Claims', 'Disputes - Unauthorized Activity', FLAG_READY + FLAG_ARTICLE, '366', '5.18%', '-42.7%', '639', true, '68', '-67.4%', '208.6', true, viewProcedure],
+    ['Incoming Call Details Inquiry Or Confirmation', 'Communications - Inbound Calls', FLAG_READY + FLAG_ARTICLE, '357', '5.05%', '-47.8%', '684', true, '9', '-33.1%', '13.5', true, viewProcedure],
+    ['Suspended User Uploaded Verification Documents', 'Identity Verification - Document Review', FLAG_READY + FLAG_ARTICLE, '350', '4.95%', '-59.1%', '856', true, '17', '-32.5%', '25.2', true, viewProcedure],
+    ['Provide Documentation To Unlock Checking Account', 'Identity Verification - Account Unlock', FLAG_READY + FLAG_ARTICLE, '281', '3.98%', '-44.8%', '509', true, '3', '+41.2%', '2.1', false, viewProcedure],
+    ['Assistance Needed For Account Verification', 'Identity Verification - General', FLAG_READY + FLAG_ARTICLE, '239', '3.38%', '-51.6%', '494', true, '27', '-27.7%', '37.4', true, viewProcedure],
+    ['Amazon Connect Call Details Or Attributes', 'Communications - Call Metadata', FLAG_READY + FLAG_ARTICLE, '201', '2.84%', '-42.7%', '351', true, '13', '-37.9%', '20.9', true, viewProcedure],
+    ['General Unlock Request', 'Account Access - Lockout Recovery', FLAG_READY + FLAG_ARTICLE, '183', '2.59%', '-50.7%', '371', true, '17', '-55.5%', '38.2', true, viewProcedure],
+    ['Freeze Lost Or Stolen Card', 'Account Management - Card Management', FLAG_BLOCKED + FLAG_ARTICLE, '147', '2.08%', '+1030.8%', '13', false, '15', '+1049.9%', '1.3', false, automate],
+    ['Cannot Log In', 'Account Access - Login Issues', FLAG_READY + FLAG_ARTICLE, '146', '2.07%', '-46.9%', '275', true, '21', '-39%', '34.4', true, viewProcedure],
+    ['Callback Or Return Call Request', 'Communications - Callbacks', FLAG_READY + FLAG_ARTICLE, '137', '1.94%', '-44.7%', '248', true, '1', '-22.7%', '1.3', true, viewProcedure],
+  ];
+
+  const info = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;opacity:0.55"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+  const sort = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;opacity:0.4"><path d="M8 3v10"/><path d="M5 6l3-3 3 3"/><path d="M5 10l3 3 3-3"/></svg>';
+  const sortActive = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px"><path d="M8 3v10"/><path d="M5 10l3 3 3-3"/></svg>';
+
+  DataTable.mount('dt-topics', {
+    columns: [
+      { id: 'topic',      label: `Topic <span class="tp-sub">(462)</span> ${info} ${sort}`, width: '42.5%' },
+      { id: 'tickets',    label: `Tickets ${info} ${sortActive}`, width: '9.5%', nowrap: true },
+      { id: 'ticketsChg', label: `% of tickets change ${info} ${sort}`, width: '11.5%', nowrap: true },
+      { id: 'frt',        label: `First resolution time (hrs) ${info} ${sort}`, width: '10%', nowrap: true },
+      { id: 'frtChg',     label: `% of first resolution time (hrs) change ${info} ${sort}`, width: '11.5%', nowrap: true },
+      { id: 'actions',    label: 'Actions', width: '15%', nowrap: true },
+    ],
+    rows: rows.map(r => ({
+      topic:      topic(r[0], r[1], r[2]),
+      tickets:    count(r[3], r[4]),
+      ticketsChg: delta(r[5], r[6], r[7]),
+      frt:        r[8],
+      frtChg:     delta(r[9], r[10], r[11]),
+      actions:    r[12],
+    })),
+    options: { caption: 'Topics by ticket volume' },
+  });
+}());
+
+function toggleTopicsCards() {
+  const cards = document.getElementById('topicsCards');
+  const btn = document.getElementById('topicsCollapseBtn');
+  if (!cards || !btn) return;
+  const collapsed = cards.hasAttribute('hidden');
+  cards.toggleAttribute('hidden', !collapsed);
+  btn.classList.toggle('is-collapsed', !collapsed);
+  btn.setAttribute('aria-expanded', String(collapsed));
+  const label = document.getElementById('topicsCollapseLabel');
+  if (label) label.textContent = collapsed ? 'Collapse cards' : 'Expand cards';
+}
 
 DataTable.mount('dt-api-integrations', {
   columns: [

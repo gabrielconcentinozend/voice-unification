@@ -1,0 +1,37 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="32" height="32" fill="#F5F5F5"/>
+<g id="Feature A">
+<path d="M-4210 -2431C-4210 -2432.1 -4209.1 -2433 -4208 -2433H16661C16662.1 -2433 16663 -2432.1 16663 -2431V9125C16663 9126.1 16662.1 9127 16661 9127H-4208C-4209.1 9127 -4210 9126.1 -4210 9125V-2431Z" fill="white"/>
+<path d="M-4208 -2433V-2432H16661V-2433V-2434H-4208V-2433ZM16663 -2431H16662V9125H16663H16664V-2431H16663ZM16661 9127V9126H-4208V9127V9128H16661V9127ZM-4210 9125H-4209V-2431H-4210H-4211V9125H-4210ZM-4208 9127V9126C-4208.55 9126 -4209 9125.55 -4209 9125H-4210H-4211C-4211 9126.66 -4209.66 9128 -4208 9128V9127ZM16663 9125H16662C16662 9125.55 16661.6 9126 16661 9126V9127V9128C16662.7 9128 16664 9126.66 16664 9125H16663ZM16661 -2433V-2432C16661.6 -2432 16662 -2431.55 16662 -2431H16663H16664C16664 -2432.66 16662.7 -2434 16661 -2434V-2433ZM-4208 -2433V-2434C-4209.66 -2434 -4211 -2432.66 -4211 -2431H-4210H-4209C-4209 -2431.55 -4208.55 -2432 -4208 -2432V-2433Z" fill="black" fill-opacity="0.1"/>
+<g id="Overlay">
+<rect width="1445" height="1062" transform="translate(-251 -647)" fill="black" fill-opacity="0.56"/>
+<g id="Frame 1000005840" filter="url(#filter0_d_1_3443)">
+<g id="Frame 2147230592">
+<g id="All ">
+<g id="Cards">
+<rect x="-23.5" y="-23.5" width="319" height="231" rx="23.5" stroke="#DEDDDB"/>
+<g id="Component 2">
+<rect width="32" height="32" rx="8" fill="#EAE8E7"/>
+<g id="Arrow rotate right">
+<path id="Icon" d="M16.0001 9.6665C18.0323 9.66658 19.8401 10.6244 20.9985 12.111V11.3337C20.9985 10.9656 21.2969 10.6667 21.6649 10.6665C22.0331 10.6665 22.3321 10.9655 22.3321 11.3337V14.0001C22.3321 14.3683 22.0331 14.6665 21.6649 14.6665H18.9985C18.6304 14.6665 18.3321 14.3683 18.3321 14.0001C18.3321 13.6319 18.6304 13.3337 18.9985 13.3337H20.2274C19.341 11.9313 17.7796 11.0002 16.0001 11.0001C13.2387 11.0002 11.0001 13.2387 11.0001 16.0001C11.0001 18.7614 13.2387 21 16.0001 21.0001C18.3552 21 20.3319 19.371 20.861 17.1774C20.9473 16.8196 21.3071 16.5992 21.6649 16.6853C22.0229 16.7716 22.2434 17.132 22.1571 17.4899C21.4869 20.2685 18.9853 22.3336 16.0001 22.3337C12.5023 22.3336 9.6665 19.4978 9.6665 16.0001C9.6665 12.5024 12.5023 9.66663 16.0001 9.6665Z" fill="#0C0C0D" fill-opacity="0.8"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_1_3443" x="-80" y="-493" width="1104" height="759" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="7"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_3443"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_3443" result="shape"/>
+</filter>
+</defs>
+</svg>
