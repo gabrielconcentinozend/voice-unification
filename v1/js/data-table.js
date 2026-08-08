@@ -28,11 +28,13 @@
  * ────
  * String arrays (column-order):   ['cell 0 html', 'cell 1 html', ...]
  * Keyed objects (uses col.id):    { colId: 'cell html', ... }
+ * Group subheadings:              { group: 'label html' }
  *
  * Options
  * ───────
  * {
  *   clickable?: boolean   adds .table-wrap--clickable-rows
+ *   wrapClass?: string    extra class(es) on the .table-wrap container
  *   caption?:   string    adds a visually-hidden <caption> for accessibility
  * }
  */
@@ -69,8 +71,11 @@ window.DataTable = (function () {
    * Returns the full table HTML as a string.
    */
   function render({ columns, rows, options = {} }) {
-    const wrapClasses = ['table-wrap', options.clickable ? 'table-wrap--clickable-rows' : '']
-      .filter(Boolean).join(' ');
+    const wrapClasses = [
+      'table-wrap',
+      options.clickable ? 'table-wrap--clickable-rows' : '',
+      options.wrapClass || '',
+    ].filter(Boolean).join(' ');
 
     const caption = options.caption
       ? `<caption class="visually-hidden">${options.caption}</caption>`
@@ -79,6 +84,9 @@ window.DataTable = (function () {
     const thead = `<thead><tr>${columns.map(_th).join('')}</tr></thead>`;
 
     const tbody = '<tbody>' + rows.map(row => {
+      if (row && !Array.isArray(row) && row.group !== undefined) {
+        return `<tr class="table-group-row"><td colspan="${columns.length}">${row.group}</td></tr>`;
+      }
       const tds = Array.isArray(row)
         ? row.map((cell, i) => _td(columns[i] || {}, cell)).join('')
         : columns.map(col => _td(col, row[col.id])).join('');

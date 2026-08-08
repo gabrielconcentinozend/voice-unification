@@ -1,39 +1,10 @@
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="32" height="32" fill="#F5F5F5"/>
-<g id="Feature A">
-<path d="M-4882 -2434C-4882 -2435.1 -4881.1 -2436 -4880 -2436H15989C15990.1 -2436 15991 -2435.1 15991 -2434V9122C15991 9123.1 15990.1 9124 15989 9124H-4880C-4881.1 9124 -4882 9123.1 -4882 9122V-2434Z" fill="white"/>
-<path d="M-4880 -2436V-2435H15989V-2436V-2437H-4880V-2436ZM15991 -2434H15990V9122H15991H15992V-2434H15991ZM15989 9124V9123H-4880V9124V9125H15989V9124ZM-4882 9122H-4881V-2434H-4882H-4883V9122H-4882ZM-4880 9124V9123C-4880.55 9123 -4881 9122.55 -4881 9122H-4882H-4883C-4883 9123.66 -4881.66 9125 -4880 9125V9124ZM15991 9122H15990C15990 9122.55 15989.6 9123 15989 9123V9124V9125C15990.7 9125 15992 9123.66 15992 9122H15991ZM15989 -2436V-2435C15989.6 -2435 15990 -2434.55 15990 -2434H15991H15992C15992 -2435.66 15990.7 -2437 15989 -2437V-2436ZM-4880 -2436V-2437C-4881.66 -2437 -4883 -2435.66 -4883 -2434H-4882H-4881C-4881 -2434.55 -4880.55 -2435 -4880 -2435V-2436Z" fill="black" fill-opacity="0.1"/>
-<g id="Overlay">
-<rect width="1445" height="1062" transform="translate(-923 -650)" fill="black" fill-opacity="0.56"/>
-<g id="Frame 1000005840" filter="url(#filter0_d_1_3443)">
-<g id="Frame 2147230592">
-<g id="All ">
-<g id="Cards">
-<rect x="-23.5" y="-23.5" width="319" height="231" rx="23.5" stroke="#DEDDDB"/>
-<g id="Component 1">
 <rect width="32" height="32" rx="8" fill="#EAE8E7"/>
 <rect id="Rectangle 34624587" x="8" y="10" width="16" height="12" fill="#0C0C0D" fill-opacity="0.8"/>
 <g id="quill:vip" clip-path="url(#clip0_1_3443)">
 <path id="Vector" d="M10.4615 14L12.3077 18.3333L14.1538 14M16.3077 14V18.3333M18.7692 16.85H19.68C20.0806 16.85 20.4658 16.6667 20.7391 16.35C20.964 16.0896 21.0999 15.7537 21.124 15.398C21.148 15.0423 21.0589 14.6885 20.8714 14.3953C20.7921 14.2735 20.687 14.1741 20.565 14.1053C20.4429 14.0365 20.3074 14.0004 20.1698 14H18.7692V16.85ZM18.7692 16.85V18.3333M9.23077 10H22.7692C23.0957 10 23.4087 10.1405 23.6395 10.3905C23.8703 10.6406 24 10.9797 24 11.3333V20.6667C24 21.0203 23.8703 21.3594 23.6395 21.6095C23.4087 21.8595 23.0957 22 22.7692 22H9.23077C8.90435 22 8.5913 21.8595 8.36048 21.6095C8.12967 21.3594 8 21.0203 8 20.6667V11.3333C8 10.9797 8.12967 10.6406 8.36048 10.3905C8.5913 10.1405 8.90435 10 9.23077 10Z" stroke="#EAE8E7" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-</g>
-</g>
-</g>
-</g>
-</g>
-</g>
-</g>
 <defs>
-<filter id="filter0_d_1_3443" x="-752" y="-496" width="1104" height="759" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="2"/>
-<feGaussianBlur stdDeviation="7"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_3443"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_3443" result="shape"/>
-</filter>
 <clipPath id="clip0_1_3443">
 <rect width="16" height="16" fill="white" transform="translate(8 8)"/>
 </clipPath>
