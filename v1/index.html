@@ -4825,17 +4825,18 @@ body:not(.subnav-visible) .nav {
   margin-left:0;
   margin-right:0;
   margin-bottom:0;
-  padding:16px 42px;
+  padding:20px 42px;
   box-shadow:0px 1px 4px 0px rgba(0,0,0,0.06);
 }
-/* Figma 2153:4493 — the compact bar takes the 18px title used by the side panels, and
-   keeps it when scrolled, since the bar itself never resizes on this page. */
+/* Figma 2153:4493 — a bar rather than the tall header, since the conversation below needs
+   the height, but on the same 22px title as every other page. It keeps that size when
+   scrolled, because the bar itself never resizes here. */
 .content-inner:has(#page-testdeploy-test.active) .sticky-page-header .sticky-page-header__title,
 .content-inner:has(#page-testdeploy-test.active) .sticky-page-header.is-scrolled .sticky-page-header__title {
   font-family:var(--font-display);
-  font-size:18px;
-  line-height:24px;
-  letter-spacing:-0.45px;
+  font-size:22px;
+  line-height:28px;
+  letter-spacing:0.352px;
 }
 .content-inner:has(#page-testdeploy-test.active) .sticky-page-header .sticky-page-header__brand {
   display:none;
