@@ -88,6 +88,17 @@
   /* Warm neutral pill behind segment / status / category tags */
   --tag-neutral-bg: #edeceb;
   --ease-interactive: 0.18s ease;
+  /* Motion — two decelerating curves and four speeds, so everything that moves feels
+     like it belongs to the same product. --ease-out is the sharper curve already used by
+     the Copilot panel and the insight rings, kept for things that need to feel prompt.
+     --ease-soft is the gentler one, and is what entrances and loading use: it eases out
+     of the gate as well as into the stop, so nothing snaps. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 0.85, 0.4, 1);
+  --dur-instant: 160ms;
+  --dur-fast: 260ms;
+  --dur-base: 420ms;
+  --dur-slow: 620ms;
   /* Tip / promo banners — Figma 272:26924 (lavender gradient) */
   --banner-promo-surface: linear-gradient(263.79deg, rgba(224, 217, 240, 0.7) 9.55%, #f6f4f8 52.85%);
   --banner-promo-border: rgba(175, 142, 199, 0.16);
@@ -1603,7 +1614,7 @@ body:not(.subnav-visible) .nav {
 /* A page-level switch sits beside the title (Figma 2153:4493) — pages that scope
    their whole view to one channel or mode put it here instead of above the content. */
 .sticky-page-header__tabs {
-  margin-left:24px;
+  margin-left:40px;
   flex-shrink:0;
 }
 .sticky-page-header__tabs[hidden] { display:none; }
@@ -1638,10 +1649,6 @@ body:not(.subnav-visible) .nav {
   display:none;
 }
 .sticky-page-header.is-scrolled .sticky-page-header__prompts {
-  display:none;
-}
-/* Hide sticky header for Conversation logs page */
-.content-inner:has(#page-monitor-logs.active) .sticky-page-header {
   display:none;
 }
 /* Remove gap below sticky header on Agent Builder overview page */
@@ -1990,6 +1997,7 @@ body:not(.subnav-visible) .nav {
 .table-wrap tbody td:not(:first-child) { padding-top:20px; padding-bottom:20px; }
 .table-wrap tbody tr:last-child td { border-bottom:none; }
 .table-wrap tbody tr { cursor:default; }
+.table-wrap tbody td { transition:background var(--dur-instant) ease; }
 .table-wrap tbody tr:not(.table-group-row):hover td { background:var(--table-row-hover-bg); }
 .table-wrap.table-wrap--clickable-rows tbody tr:not(.table-group-row) { cursor:pointer; }
 .table-wrap tbody .action-link {
@@ -2458,15 +2466,19 @@ body:not(.subnav-visible) .nav {
 /* Toggle — reusable component with No/Yes labels */
 .toggle {
   position:relative; width:52px; height:24px; border-radius:80px;
-  background:#e1e1e1; cursor:pointer; transition:background 0.15s ease;
+  background:#e1e1e1; cursor:pointer; transition:background var(--dur-fast) ease;
   display:inline-block; flex-shrink:0;
 }
 .toggle.on { background:#2A9D8F; }
+/* The knob eases across rather than sliding at a constant rate, which is what makes a
+   switch feel thrown rather than redrawn. */
 .toggle::after {
   content:''; position:absolute; width:20px; height:20px;
   border-radius:50%; background:#fff; top:2px; left:2px;
-  box-shadow:0 1px 3px rgba(0,0,0,0.2); transition:left 0.15s ease;
+  box-shadow:0 1px 3px rgba(0,0,0,0.2);
+  transition:left var(--dur-fast) var(--ease-soft);
 }
+.toggle:active::after { width:21px; }
 .toggle.on::after { left:30px; }
 .toggle-label {
   position:absolute; top:4px; font-size:12px; line-height:16px;
@@ -2559,19 +2571,15 @@ body:not(.subnav-visible) .nav {
 #page-agentbuilder-identity .tov-card {
   display:flex; align-items:center; gap:20px;
   padding:16px 20px;
-  background-color:var(--glass-card-bg);
-  background-image:var(--glass-card-sheen);
-  backdrop-filter:var(--glass-card-blur);
-  -webkit-backdrop-filter:var(--glass-card-blur);
-  border:1px solid var(--glass-card-border);
-  box-shadow:var(--glass-card-shadow);
+  background:var(--bg-default);
+  border:1px solid var(--border-subtle);
+  box-shadow:0 1px 3px rgba(41, 50, 57, 0.04);
   border-radius:16px;
   cursor:pointer; transition:border-color 0.15s, box-shadow 0.15s;
 }
+/* The filled Selected button already carries the state, so the card keeps the same
+   border as its neighbours. */
 #page-agentbuilder-identity .tov-card:hover { border-color:#d8dcde; }
-#page-agentbuilder-identity .tov-card.selected {
-  border-color:#000;
-}
 #page-agentbuilder-identity .tov-card-icon {
   width:24px; height:24px; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
@@ -2859,7 +2867,7 @@ body:not(.subnav-visible) .nav {
   box-sizing:border-box;
 }
 #segmentModalBackdrop.l-backdrop.is-visible {
-  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+  animation:zd-knowledge-backdrop-in var(--dur-fast) var(--ease-soft) both;
 }
 /* The close pill hangs outside the dialog, which clips its own overflow, so the wrap
    owns the sizing and is the positioning context for the pill. Auto margins centre it
@@ -2877,7 +2885,7 @@ body:not(.subnav-visible) .nav {
   background:#fff; overflow:hidden;
 }
 #segmentModalBackdrop .c-dialog.is-open {
-  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+  animation:zd-knowledge-dialog-in var(--dur-base) var(--ease-soft) both;
 }
 #segmentModalBackdrop .c-dialog__header {
   margin:0; padding:20px 40px; border-bottom:1px solid #e9ebed;
@@ -3168,7 +3176,7 @@ body:not(.subnav-visible) .nav {
   box-sizing:border-box;
 }
 #segmentDeleteModalBackdrop.l-backdrop.is-visible {
-  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+  animation:zd-knowledge-backdrop-in var(--dur-fast) var(--ease-soft) both;
 }
 #segmentDeleteModalBackdrop .c-dialog {
   position:relative; display:flex; flex-direction:column;
@@ -3178,7 +3186,7 @@ body:not(.subnav-visible) .nav {
   background:#fff; overflow:hidden;
 }
 #segmentDeleteModalBackdrop .c-dialog.is-open {
-  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+  animation:zd-knowledge-dialog-in var(--dur-base) var(--ease-soft) both;
 }
 #segmentDeleteModalBackdrop .c-dialog__header {
   margin:0; padding:20px 56px 20px 40px; border-bottom:1px solid #e9ebed;
@@ -3494,7 +3502,7 @@ body:not(.subnav-visible) .nav {
   /* 88.78 = 2π × 14.13; animateInsightDonuts() recomputes it from the r attribute.
      Starting fully offset keeps the ring empty until that first sweep runs. */
   stroke-dasharray:88.78; stroke-dashoffset:88.78;
-  transition:stroke-dashoffset 1.1s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition:stroke-dashoffset 1.4s var(--ease-soft);
 }
 .pi-donut--warning .pi-donut__arc { stroke:#d46f74; }
 @media (prefers-reduced-motion: reduce) {
@@ -3521,19 +3529,32 @@ body:not(.subnav-visible) .nav {
      inset match the scripted replies table, which is the reference for this pairing. */
   /* Channel is 168px: the 84px disc cluster plus 42px either side, so the discs read as
      their own column rather than crowding the name. */
-  grid-template-columns:minmax(0, 340px) 168px minmax(160px, 1fr) minmax(192px, 1fr) 132px 80px 72px;
+  grid-template-columns:minmax(0, 340px) minmax(160px, 1fr) 168px minmax(192px, 1fr) 132px 80px 72px;
   align-items:center;
 }
 /* Below 1440 AR and channel step down and topic/segment give up some of their floor —
    otherwise the name is left with a few characters once the subnav is open. */
 @media (max-width: 1439px) {
   .proc-table-grid {
-    grid-template-columns:minmax(0, 300px) 152px minmax(160px, 1fr) minmax(150px, 1fr) 100px 80px 72px;
+    grid-template-columns:minmax(0, 300px) minmax(160px, 1fr) 152px minmax(150px, 1fr) 100px 80px 72px;
+  }
+}
+/* Past 1600 there is real slack to hand out, and sharing it with topic was pushing the
+   channel discs and everything after them off to the right. So topic is pinned to the two
+   or three words it holds, channel opens up to 208px (the 84px disc cluster plus a 52px
+   inset), and segment is left as the only flexible track to take the rest. Below this the
+   columns are all near their floors, where topic never grew in the first place. */
+@media (min-width: 1600px) {
+  .proc-table-grid {
+    grid-template-columns:minmax(0, 340px) 240px 208px minmax(192px, 1fr) 132px 80px 72px;
   }
 }
 .proc-cell-channels {
   display:flex; align-items:center;
   padding:12px 42px;
+}
+@media (min-width: 1600px) {
+  .proc-cell-channels { padding:12px 52px; }
 }
 /* Channel is shown as a tinted disc per channel, matching the CX-agent set
    (Figma 2153:3507): 32px discs on a 26px pitch, each ringed in white so the disc
@@ -3601,7 +3622,10 @@ body:not(.subnav-visible) .nav {
   border-top-left-radius:24px;
 }
 /* Sits over the channel discs, so it takes their inset rather than the default 12px */
-.proc-table-head .proc-th:nth-child(2) { padding-left:42px; }
+.proc-table-head .proc-th:nth-child(3) { padding-left:42px; }
+@media (min-width: 1600px) {
+  .proc-table-head .proc-th:nth-child(3) { padding-left:52px; }
+}
 .proc-table-head .proc-th:last-child {
   border-top-right-radius:24px;
 }
@@ -3738,7 +3762,7 @@ body:not(.subnav-visible) .nav {
 }
 
 /* Channel tabs — one tab per set of channels that share a version, with a chain glyph
-   marking whether the set is linked. Hovering a tab reveals attach/detach. */
+   marking whether the set is linked. Hovering the glyph reveals attach/detach. */
 .pd-channel-tabs { position:relative; flex-shrink:0; margin-left:20px; }
 .pd-channel-tabs .tab-switch__btn {
   display:inline-flex; align-items:center; gap:6px;
@@ -3748,8 +3772,10 @@ body:not(.subnav-visible) .nav {
 .pd-channel-tabs .tab-switch__btn.active { color:var(--fg-default); }
 /* Exported icons carry their own fills — the linked chain is blue, everything else grey */
 .pd-channel-tabs .tab-switch__btn img { width:16px; height:16px; flex-shrink:0; display:block; }
-.pd-channel-tabs__link { opacity:0.6; }
-.pd-channel-tabs .tab-switch__btn.active .pd-channel-tabs__link { opacity:1; }
+.pd-channel-tabs__link { opacity:0.6; transition:opacity var(--dur-instant) var(--ease-soft); }
+.pd-channel-tabs .tab-switch__btn.active .pd-channel-tabs__link,
+/* The glyph is what opens the menu, so it brightens to say it's the thing to aim at */
+.pd-channel-tabs__link:hover { opacity:1; }
 /* Hover menu — same surface as the Flora menu used for table filters */
 .pd-channel-menu {
   position:absolute; top:calc(100% + 6px); left:0; z-index:60;
@@ -4218,7 +4244,7 @@ body:not(.subnav-visible) .nav {
   position:relative; width:120px; height:120px; flex-shrink:0;
 }
 #page-monitor-automation .ap-donut svg {
-  width:120px; height:120px; display:block; transform:rotate(-90deg);
+  width:120px; height:120px; display:block;
 }
 #page-monitor-automation .ap-donut-track {
   fill:none; stroke:var(--border-subtle); stroke-width:8;
@@ -4226,11 +4252,17 @@ body:not(.subnav-visible) .nav {
 #page-monitor-automation .ap-donut-arc {
   fill:none; stroke:var(--ap-green); stroke-width:8;
   stroke-linecap:round;
-  animation: donutFill 1s ease-out forwards;
+  /* Anticlockwise from 12 o'clock, the same direction as the insight donuts. The mirror
+     is what reverses the sweep; the rotation then puts the start back at the top. */
+  transform:rotate(90deg) scaleX(-1); transform-origin:center;
+  animation: donutFill 1.4s var(--ease-soft) forwards;
 }
 @keyframes donutFill {
   from { stroke-dasharray: 0 314.16; }
   to { stroke-dasharray: 163.36 314.16; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page-monitor-automation .ap-donut-arc { animation:none; }
 }
 #page-monitor-automation .ap-donut-center {
   position:absolute; inset:0; display:flex; flex-direction:column;
@@ -4540,7 +4572,7 @@ body:not(.subnav-visible) .nav {
   box-sizing:border-box;
 }
 #knowledgeRemoveBackdrop.l-backdrop.is-visible {
-  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+  animation:zd-knowledge-backdrop-in var(--dur-fast) var(--ease-soft) both;
 }
 @keyframes zd-knowledge-backdrop-in {
   from { opacity:0; }
@@ -4554,12 +4586,13 @@ body:not(.subnav-visible) .nav {
   background:#fff; overflow:hidden;
 }
 #knowledgeRemoveBackdrop .c-dialog.is-open {
-  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+  animation:zd-knowledge-dialog-in var(--dur-base) var(--ease-soft) both;
 }
+/* A short rise and a fade, rather than growing from nothing through an overshoot — the
+   dialog is already the loudest thing on screen without the movement shouting too. */
 @keyframes zd-knowledge-dialog-in {
-  0% { transform:scale(0); opacity:0; }
-  50% { transform:scale(1.05); }
-  100% { transform:scale(1); opacity:1; }
+  from { transform:translateY(8px) scale(0.985); opacity:0; }
+  to { transform:none; opacity:1; }
 }
 #knowledgeRemoveBackdrop .c-dialog__header {
   margin:0; padding:20px 56px 20px 40px; border-bottom:1px solid #e9ebed;
@@ -4597,7 +4630,7 @@ body:not(.subnav-visible) .nav {
   box-sizing:border-box;
 }
 #templatesBackdrop.l-backdrop.is-visible {
-  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+  animation:zd-knowledge-backdrop-in var(--dur-fast) var(--ease-soft) both;
 }
 .tpl-dialog-wrap { position:relative; display:flex; max-width:100%; max-height:100%; }
 .tpl-dialog {
@@ -4611,7 +4644,7 @@ body:not(.subnav-visible) .nav {
   box-shadow:0 4px 8px rgba(10,13,14,0.16);
   overflow:hidden;
 }
-.tpl-dialog.is-open { animation:zd-knowledge-dialog-in 0.3s ease-in forwards; }
+.tpl-dialog.is-open { animation:zd-knowledge-dialog-in var(--dur-base) var(--ease-soft) both; }
 .tpl-dialog__title {
   margin:0; padding:42px 42px 0; flex-shrink:0;
   font-size:26px; font-weight:600; line-height:32px;
@@ -4649,7 +4682,7 @@ body:not(.subnav-visible) .nav {
   box-sizing:border-box;
 }
 #articlePreviewBackdrop.l-backdrop.is-visible {
-  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+  animation:zd-knowledge-backdrop-in var(--dur-fast) var(--ease-soft) both;
 }
 .artprev-wrap { position:relative; display:flex; max-width:100%; max-height:100%; }
 .artprev-dialog {
@@ -4663,7 +4696,7 @@ body:not(.subnav-visible) .nav {
   border-radius:32px; box-shadow:0 2px 14px rgba(0,0,0,0.05);
   overflow:hidden;
 }
-.artprev-dialog.is-open { animation:zd-knowledge-dialog-in 0.3s ease-in forwards; }
+.artprev-dialog.is-open { animation:zd-knowledge-dialog-in var(--dur-base) var(--ease-soft) both; }
 /* A draft is shorter than a published article, so the dialog closes up around it
    instead of leaving the page-height sheet half empty. */
 .artprev-dialog--draft { height:auto; max-height:928px; }
@@ -4847,6 +4880,8 @@ body:not(.subnav-visible) .nav {
   display:flex; align-items:center; justify-content:flex-end;
   gap:12px; flex-shrink:0;
 }
+/* Channel sits at the left of the row; language and segment stay on the right */
+.ab-test-context .tab-switch { margin-right:auto; }
 .ab-test-context .filter-btn { min-height:38px; padding:8px 14px; gap:8px; }
 .ab-test-context .filter-btn > svg:first-child { width:15px; height:15px; }
 .ab-test-context .filter-btn > svg:last-child { width:13px; height:13px; }
@@ -4863,8 +4898,37 @@ body:not(.subnav-visible) .nav {
   box-sizing:border-box;
   padding:32px 20px 16px 20px;
   min-height:0;
+  /* Flex items get a content-based minimum size, which would stop the collapse short */
+  min-width:0;
   overflow-x:hidden;
   overflow-y:auto;
+  transition:
+    width var(--dur-base) var(--ease-soft),
+    padding var(--dur-base) var(--ease-soft),
+    border-left-width var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft),
+    /* Held back so the content only appears once there is room for it */
+    opacity var(--dur-fast) var(--ease-soft) 140ms;
+}
+/* Closing narrows the aside to nothing and lets the conversation column grow into it.
+   The content fades first so the reflow to zero width happens out of sight. */
+.ab-test-details.is-collapsed {
+  width:0;
+  padding-left:0;
+  padding-right:0;
+  border-left-width:0;
+  opacity:0;
+  transform:translateX(16px);
+  overflow:hidden;
+  visibility:hidden;
+  pointer-events:none;
+  transition:
+    width var(--dur-base) var(--ease-soft),
+    padding var(--dur-base) var(--ease-soft),
+    border-left-width var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft),
+    opacity var(--dur-instant) var(--ease-soft),
+    visibility 0s linear var(--dur-base);
 }
 /* Side panel selector — Figma 2159:6754. Picks what the Details aside shows. */
 .ab-test-rail {
@@ -4875,7 +4939,9 @@ body:not(.subnav-visible) .nav {
   flex-direction:column;
   align-items:center;
   gap:10px;
-  padding:13px 12px 50px;
+  /* 28px so the first 40px button centres on the 32px panel title beside it, which sits on
+     the shell's 32px top inset */
+  padding:28px 12px 50px;
   background:var(--bg-default);
   border-left:1px solid #e9ebed;
 }
@@ -4891,6 +4957,37 @@ body:not(.subnav-visible) .nav {
 .ab-test-details__head {
   flex-shrink:0;
   padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.ab-test-details__close {
+  width:32px;
+  height:32px;
+  flex-shrink:0;
+  margin-right:-6px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border:none;
+  border-radius:50%;
+  background:none;
+  color:var(--fg-subtle);
+  cursor:pointer;
+  transition:background-color var(--dur-instant) var(--ease-soft),
+             color var(--dur-instant) var(--ease-soft);
+}
+.ab-test-details__close:hover {
+  background:var(--opacity-neutral-100);
+  color:var(--fg-default);
+}
+.ab-test-details__close svg { width:16px; height:16px; display:block; }
+@media (prefers-reduced-motion: reduce) {
+  .ab-test-details,
+  .ab-test-details.is-collapsed,
+  .ab-test-details__close { transition:none; }
 }
 .ab-test-panel[hidden] { display:none; }
 .ab-test-details__title {
@@ -4990,6 +5087,9 @@ body:not(.subnav-visible) .nav {
   margin:0;
   color:#0a0d0e;
   font-weight:400;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
 }
 .ab-det-kv__toggle {
   margin:0;
@@ -5083,17 +5183,17 @@ body:not(.subnav-visible) .nav {
   flex:1;
   min-width:0;
   margin:0;
-  font-size:12px;
+  font-size:14px;
   font-weight:600;
-  line-height:16px;
-  letter-spacing:-0.0004px;
+  line-height:20px;
+  letter-spacing:-0.154px;
   color:#2f3941;
 }
 .ab-det-doc__meta {
   margin:4px 0 0;
-  font-size:12px;
-  line-height:16px;
-  letter-spacing:-0.0004px;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
   color:#5c6970;
 }
 .ab-det-doc__actions {
@@ -5116,13 +5216,13 @@ body:not(.subnav-visible) .nav {
   align-items:flex-start;
   gap:8px;
   padding:6px 0;
-  font-size:12px;
-  line-height:16px;
-  letter-spacing:-0.0004px;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
   color:#2f3941;
 }
 .ab-det-step__mark {
-  width:16px; height:16px; flex-shrink:0; margin-top:0;
+  width:16px; height:16px; flex-shrink:0; margin-top:2px;
   display:inline-flex; align-items:center; justify-content:center;
   border-radius:50%;
   background:var(--green-100); color:var(--green-700);
@@ -5135,18 +5235,21 @@ body:not(.subnav-visible) .nav {
 }
 .ab-det-coach__field {
   width:100%;
-  min-height:88px;
+  min-height:176px;
   box-sizing:border-box;
-  padding:10px 12px;
+  padding:14px 16px;
   resize:vertical;
   background:var(--bg-default);
-  border:1px solid var(--border-input);
-  border-radius:var(--radius-btn);
+  border:1px solid var(--field-border);
+  border-radius:var(--field-radius);
+  box-shadow:var(--field-shadow);
   font-family:inherit;
-  font-size:12px;
-  line-height:16px;
-  letter-spacing:-0.0004px;
+  font-size:14px;
+  line-height:20px;
+  letter-spacing:-0.154px;
   color:var(--fg-default);
+  outline:none;
+  transition:border-color 0.12s;
 }
 .ab-det-coach__field::placeholder { color:var(--fg-placeholder); }
 .ab-det-coach__field:focus {
@@ -5340,26 +5443,36 @@ body:not(.subnav-visible) .nav {
 }
 .mt-widget-launcher svg { width:24px; height:24px; display:block; }
 
-/* Email surface — a subject line and Send, so a test email can be fired at the agent */
+/* Email surface — a subject, the message itself and Send, so a test email can be fired at
+   the agent. Held at the bottom of the column the way the voice controls are. */
 .mt-surface--email {
   flex:1;
   min-height:0;
   display:flex;
+  flex-direction:column;
   align-items:center;
-  justify-content:center;
+  justify-content:flex-end;
   padding-bottom:32px;
 }
 .mt-email-compose {
   width:100%;
   max-width:520px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
 }
-/* Stretch rather than centre so the field takes its height from the button */
+.mt-email-compose__field {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+/* The gap owns the spacing here, so the label doesn't add its own */
+.mt-email-compose__field .form-label { margin-bottom:0; }
+.mt-email-compose__body { min-height:132px; }
 .mt-email-compose__row {
   display:flex;
-  align-items:stretch;
-  gap:12px;
+  justify-content:flex-end;
 }
-.mt-email-compose__row .form-input { flex:1; min-width:0; }
 .mt-email-compose__row .btn { flex-shrink:0; }
 
 /* Voice surface — Figma 2159:6785. Nothing but the agent's voice and the call
@@ -5380,8 +5493,65 @@ body:not(.subnav-visible) .nav {
   align-items:center;
   justify-content:center;
 }
+/* Inline rather than an <img> so the nine bars of the waveform can move individually */
 .mt-voice__orb { display:block; width:171px; height:171px; }
+.mt-voice__disc { fill:#e4eaf6; }
+.mt-voice__bar { fill:#000; }
+/* Call bar — who is on the call at one end, what you can do about it at the other, on
+   one surface at the foot of the stage. */
 .mt-voice__controls {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  flex-shrink:0;
+  width:100%;
+  max-width:560px;
+  box-sizing:border-box;
+  padding:12px 16px;
+  border:1px solid var(--border-subtle);
+  border-radius:20px;
+  background:var(--bg-default);
+  box-shadow:0 4px 16px rgba(10,13,14,0.08);
+}
+.mt-voice__caller {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.mt-voice__avatar {
+  width:40px; height:40px; flex-shrink:0;
+  border-radius:50%; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.mt-voice__avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+.mt-voice__ident { min-width:0; }
+.mt-voice__name {
+  margin:0;
+  font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.154px;
+  color:var(--fg-default);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.mt-voice__status {
+  display:flex; align-items:center; gap:6px;
+  margin:0;
+  font-size:12px; line-height:16px; letter-spacing:-0.0004px;
+  color:var(--fg-subtle);
+}
+/* Same live dot as the channel status field */
+.mt-voice__dot {
+  position:relative;
+  width:6px; height:6px; flex-shrink:0;
+  border-radius:50%;
+  background:var(--green-700);
+}
+.mt-voice__dot::after {
+  content:''; position:absolute; inset:0; border-radius:50%;
+  background:var(--green-700);
+  animation:ctcStatusPulse 1.9s ease-out infinite;
+}
+.mt-voice__tools {
   display:flex;
   align-items:center;
   gap:8px;
@@ -5391,6 +5561,7 @@ body:not(.subnav-visible) .nav {
   display:flex;
   align-items:center;
   gap:6px;
+  flex-shrink:0;
 }
 .mt-voice__btn {
   width:40px; height:40px; flex-shrink:0;
@@ -5428,6 +5599,19 @@ body:not(.subnav-visible) .nav {
     border-left:none;
     border-top:1px solid #e9ebed;
     padding:24px 32px 16px;
+  }
+  /* Stacked, so it closes upwards instead of sideways */
+  .ab-test-details.is-collapsed {
+    width:100%;
+    height:0;
+    min-height:0;
+    padding-top:0;
+    padding-bottom:0;
+    padding-left:32px;
+    padding-right:32px;
+    border-left-width:0;
+    border-top-width:0;
+    transform:translateY(-12px);
   }
 }
 
@@ -6508,6 +6692,11 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 #knowledgePanelArticles .table-wrap th:nth-child(4),
 #knowledgePanelArticles .table-wrap td:nth-child(4) { padding-left:60px; padding-right:32px; }
 
+/* Guidance: the name column would otherwise take every spare pixel and strand the date
+   against the actions, so the two reading columns are shares and the slack collects in
+   the (right-aligned, so invisible) actions column. Widths are on the header cells. */
+#page-agentbuilder-instructions .table-wrap table { min-width:0; table-layout:fixed; }
+
 /* Search rules — segments promo (shell shared with .cr-promo-banner above) */
 .sr-promo-body { flex:1; min-width:0; }
 .sr-promo-title {
@@ -6590,6 +6779,25 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   min-height:0;
   display:flex;
   flex-direction:column;
+}
+/* Full-bleed page, so the bar takes the compact treatment used on Manual testing:
+   no bleed margins, its own inset, and a hairline shadow instead of a gap. */
+.content-inner:has(#page-monitor-logs.active) .sticky-page-header {
+  margin-left:0;
+  margin-right:0;
+  margin-bottom:0;
+  padding:16px 24px;
+  box-shadow:0px 1px 4px 0px rgba(0,0,0,0.06);
+}
+.content-inner:has(#page-monitor-logs.active) .sticky-page-header .sticky-page-header__title,
+.content-inner:has(#page-monitor-logs.active) .sticky-page-header.is-scrolled .sticky-page-header__title {
+  font-family:var(--font-display);
+  font-size:18px;
+  line-height:24px;
+  letter-spacing:-0.45px;
+}
+.content-inner:has(#page-monitor-logs.active) .sticky-page-header .sticky-page-header__brand {
+  display:none;
 }
 #page-monitor-logs.active {
   flex:1;
@@ -6692,7 +6900,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   border-bottom-color:transparent;
   box-shadow:0 0 0 1px rgba(31,115,183,0.12);
 }
-#page-monitor-logs .cl-row-wrap:last-child .cl-row-card { border-bottom:none; }
+#page-monitor-logs .cl-row-wrap:last-child .cl-row-card,
+/* Filtering by channel changes which row is visually last; CSS can't see that, so
+   selectLogsChannel marks it. */
+#page-monitor-logs .cl-row-wrap.is-last .cl-row-card { border-bottom:none; }
 #page-monitor-logs .cl-row-top {
   display:flex;
   align-items:center;
@@ -7331,28 +7542,50 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .ctc-status.is-paused .ctc-status__tag .ctc-status__dot { background:var(--fg-subtle); }
 .ctc-status.is-paused .ctc-status__dot::after { display:none; }
 @media (prefers-reduced-motion: reduce) {
-  .ctc-status__dot::after { animation:none; opacity:0; }
+  .ctc-status__dot::after,
+  .mt-voice__dot::after { animation:none; opacity:0; }
 }
 /* Flora 🌸 Menu, same recipe as .filter-menu */
-.ctc-status__menu {
+.ctc-status__menu,
+.fsel__menu {
   position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:20;
   display:flex; flex-direction:column; gap:2px;
   padding:4px; border:1px solid var(--menu-border); border-radius:8px;
   background:var(--bg-default); box-shadow:var(--menu-shadow);
 }
-.ctc-status__menu[hidden] { display:none; }
-.ctc-status__option {
+.ctc-status__menu[hidden],
+.fsel__menu[hidden] { display:none; }
+.ctc-status__option,
+.fsel__option {
   display:flex; align-items:center; gap:8px; width:100%;
   min-height:36px; padding:8px 12px; border:none; border-radius:4px; background:none;
   font-family:var(--font); font-size:14px; line-height:20px; letter-spacing:-0.154px;
   color:var(--fg-default); cursor:pointer; text-align:left;
 }
-.ctc-status__option:hover { background:var(--menu-item-hover); }
+.ctc-status__option:hover,
+.fsel__option:hover { background:var(--menu-item-hover); }
+.ctc-status__option:focus-visible,
+.fsel__option:focus-visible { background:var(--menu-item-hover); outline:none; }
 .ctc-status__option .ctc-status__dot::after { display:none; }
 .ctc-status__option--paused .ctc-status__dot { background:var(--fg-subtle); }
 .ctc-status__option-hint { color:var(--fg-subtle); }
-.ctc-status__check { width:14px; height:14px; margin-left:auto; color:var(--fg-primary); }
-.ctc-status__option[aria-selected="false"] .ctc-status__check { visibility:hidden; }
+.ctc-status__check,
+.fsel__check { width:14px; height:14px; margin-left:auto; flex-shrink:0; color:var(--fg-primary); }
+.ctc-status__option[aria-selected="false"] .ctc-status__check,
+.fsel__option[aria-selected="false"] .fsel__check { visibility:hidden; }
+/* A native <select> hands its list to the browser, which is the one surface Flora can't
+   reach, so the field is a button and the options are drawn as the menu above. The trigger
+   keeps .ctc-select, so width and chevron modifiers like .hd-time still apply to it. */
+.fsel { position:relative; }
+.fsel__trigger { text-align:left; font-family:var(--font); }
+.fsel__trigger[aria-expanded="true"] { border-color:var(--flora-blue); }
+.fsel__value {
+  display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+/* Stretches to the field but never narrower than its longest option, and scrolls once the
+   list is longer than the times list. */
+.fsel__menu { min-width:max-content; max-height:280px; overflow-y:auto; }
+.fsel__option-label { min-width:0; }
 .ctc-behaviour-row {
   display:flex; align-items:center; justify-content:space-between;
   padding:12px 0 12px 10px; border-top:1px solid var(--border-subtle);
@@ -7817,6 +8050,350 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   text-align:left; padding:12px 0 4px;
   font-size:13px; color:var(--fg-default, #2f3941);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOTION & LOADING
+   Everything here is feedback rather than decoration: a page settling into
+   place, a surface arriving, a control acknowledging a press, or work that
+   takes a moment saying so. All of it collapses under reduced-motion.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Page enter ───
+   A page fades up as it becomes active, which reads as arriving rather than
+   cutting. The class is removed on animation end so nothing lingers. */
+@keyframes pageEnter {
+  from { opacity:0; transform:translateY(5px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.page.is-entering {
+  animation:pageEnter var(--dur-base) var(--ease-soft) both;
+}
+
+/* ─── Subnav ───
+   The panel widens and its rows arrive in order behind it, so opening a section reads
+   as one movement instead of a block of text appearing. */
+@keyframes subnavRowIn {
+  from { opacity:0; transform:translateX(-4px); }
+  to { opacity:1; transform:translateX(0); }
+}
+.subnav.open .subnav-heading,
+.subnav.open .subnav-group,
+.subnav.open .subnav-item {
+  animation:subnavRowIn var(--dur-base) var(--ease-soft) both;
+  animation-delay:calc(var(--row, 0) * 20ms);
+}
+
+/* ─── Surface enter ───
+   Menus, popovers and panels grow a hair as they appear, anchored to the
+   control that opened them. */
+@keyframes surfaceIn {
+  from { opacity:0; transform:translateY(-3px) scale(0.99); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.filter-menu:not([hidden]),
+.pd-channel-menu:not([hidden]),
+.ctc-status__menu:not([hidden]),
+.fsel__menu:not([hidden]),
+.overflow-menu.open,
+.proc-segment-ms__menu:not([hidden]) {
+  animation:surfaceIn var(--dur-fast) var(--ease-soft);
+  transform-origin:top center;
+}
+
+/* ─── Control feedback ───
+   Buttons take a barely-there dip on press. It's the difference between a
+   picture of a button and something that answers. */
+.btn,
+.filter-btn,
+.tab-switch__btn,
+.more-btn,
+.tp-chip-dismiss {
+  transition:background var(--dur-instant) ease, border-color var(--dur-instant) ease,
+             color var(--dur-instant) ease, box-shadow var(--dur-instant) ease,
+             transform var(--dur-instant) var(--ease-soft);
+}
+.btn:active,
+.filter-btn:active,
+.tp-chip-dismiss:active { transform:scale(0.985); }
+.more-btn:active { transform:scale(0.94); }
+
+/* Template cards deal themselves out as the dialog opens */
+.tpl-dialog.is-open .tpl-card {
+  animation:contentIn var(--dur-slow) var(--ease-soft) both;
+  animation-delay:calc(140ms + var(--tpl-row, 0) * 46ms);
+}
+
+/* Cards that lift on hover, so the pointer has something to find */
+.rec-card,
+.ca-card,
+.tpl-card,
+.knowledge-card {
+  transition:border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease,
+             transform var(--dur-fast) var(--ease-soft);
+}
+.ca-card:hover,
+.tpl-card:hover { transform:translateY(-1px); }
+
+/* ─── Working buttons ───
+   A button that kicks off work swaps its label for a spinner, then a tick,
+   then goes back to normal. .btn keeps its width so the row doesn't reflow. */
+.btn.is-working,
+.btn.is-done { position:relative; pointer-events:none; }
+.btn.is-working > *,
+.btn.is-done > * { visibility:hidden; }
+.btn.is-working::after,
+.btn.is-done::after {
+  content:''; position:absolute; top:50%; left:50%;
+  width:14px; height:14px; margin:-7px 0 0 -7px;
+}
+.btn.is-working::after {
+  border:1.5px solid currentColor; border-top-color:transparent;
+  border-radius:50%; opacity:0.85;
+  animation:spin 0.95s linear infinite;
+}
+/* A tick drawn from the two strokes of a rotated L */
+.btn.is-done::after {
+  width:12px; height:7px; margin:-5px 0 0 -6px;
+  border:1.75px solid currentColor; border-top:0; border-right:0;
+  border-radius:1px;
+  transform:rotate(-45deg);
+  animation:btnDoneIn var(--dur-fast) var(--ease-soft);
+}
+@keyframes btnDoneIn {
+  from { opacity:0; transform:rotate(-45deg) scale(0.82); }
+  to { opacity:1; transform:rotate(-45deg) scale(1); }
+}
+
+/* ─── Skeletons ───
+   Placeholder shapes for data that's still arriving. The sheen is a single soft highlight
+   travelling across the shape rather than a pulse, so it reads as loading instead of
+   blinking. It's deliberately slow and low-contrast: a skeleton is the quietest thing on
+   screen, and a bright fast shimmer turns waiting into an event. */
+@keyframes skeletonSheen {
+  from { background-position:-140% 0; }
+  to { background-position:240% 0; }
+}
+.sk {
+  --sk-base:#f0f0ee;
+  display:block; border-radius:6px;
+  background-color:var(--sk-base);
+  background-image:linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%);
+  background-size:85% 100%;
+  background-repeat:no-repeat;
+  animation:skeletonSheen 2.1s ease-in-out infinite;
+}
+/* The whole placeholder breathes very slightly under the sheen, which keeps a screen of
+   mostly-empty rows from looking frozen without drawing attention to any one of them. */
+@keyframes skeletonSettle {
+  0%, 100% { opacity:0.88; }
+  50% { opacity:1; }
+}
+.sk-holder { animation:skeletonSettle 2.8s ease-in-out infinite; }
+/* Fades out under the content arriving in its place, so the swap is a cross-fade rather
+   than a cut */
+.sk-holder.is-fading {
+  animation:none;
+  opacity:0;
+  transition:opacity var(--dur-fast) ease-out;
+}
+.sk-text { height:12px; }
+.sk-text--sm { height:10px; }
+.sk-pill { height:20px; border-radius:999px; }
+.sk-btn { height:32px; width:56px; border-radius:999px; }
+.sk-disc { width:32px; height:32px; border-radius:50%; }
+.sk-donut { width:72px; height:72px; border-radius:50%; }
+/* Rows and cards fade in behind the skeleton they replace. Barely any travel — the fade
+   is what carries it, and 4px is enough to give the fade a direction. */
+@keyframes contentIn {
+  from { opacity:0; transform:translateY(4px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.is-loaded-in { animation:contentIn var(--dur-slow) var(--ease-soft) both; }
+.is-opening { animation:contentIn var(--dur-base) var(--ease-soft) both; }
+
+/* Where there are rows or cards to reveal, they arrive one after another instead of the
+   whole block landing at once. Table rows only fade — sliding a <tr> drags its borders
+   with it — while card and grid rows can travel. Each fade is long relative to the gap
+   between them, so the rows overlap into one wash rather than ticking past one by one. */
+@keyframes rowIn { from { opacity:0; } to { opacity:1; } }
+.is-revealing tbody tr { animation:rowIn var(--dur-slow) ease-out both; }
+.is-revealing .proc-table-row,
+.is-revealing .ca-card { animation:contentIn var(--dur-slow) var(--ease-soft) both; }
+/* Rows in a bordered list only fade, for the same reason table rows do */
+.is-revealing .cl-row-wrap { animation:rowIn var(--dur-slow) ease-out both; }
+.is-revealing tbody tr,
+.is-revealing .proc-table-row,
+.is-revealing .ca-card,
+.is-revealing .cl-row-wrap { animation-delay:calc(var(--row, 0) * 34ms); }
+
+/* The stand-in for a table takes the real shell so the page doesn't resize when the
+   rows arrive; each skeleton row carries the same column template as the table it
+   replaces, which is passed in per page. */
+.sk-table {
+  border:1px solid var(--border-subtle); border-radius:24px;
+  background:var(--table-header-bg); overflow:hidden;
+}
+.sk-row {
+  display:grid; align-items:center; gap:16px;
+  padding:16px 24px;
+  background:var(--bg-default);
+  border-top:1px solid var(--border-subtle);
+}
+.sk-row--head { background:transparent; border-top:none; height:48px; padding-block:0; }
+.sk-row--head .sk { --sk-base:#e9e9e6; }
+
+.sk-grid { display:grid; gap:16px; }
+.sk-card {
+  display:flex; flex-direction:column; gap:14px;
+  padding:20px; box-sizing:border-box;
+  border:1px solid var(--border-subtle); border-radius:20px;
+  background:var(--bg-default);
+}
+.sk-card--action { min-height:170px; }
+.sk-card--metric { min-height:104px; gap:16px; }
+.sk-card--insight { min-height:132px; }
+.sk-card__head { display:flex; align-items:center; gap:12px; }
+.sk-card__row { display:flex; align-items:center; gap:14px; }
+.sk-card__foot { display:flex; align-items:center; justify-content:space-between; margin-top:auto; }
+/* A name over its supporting line, the shape most first columns take */
+.sk-stack { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.sk-discs { display:flex; align-items:center; }
+.sk-discs .sk { border:1px solid #fff; }
+
+/* ─── Messaging widget: the agent composing a reply ─── */
+.mt-bubble--typing { padding:16px 18px; align-self:flex-start; }
+.mt-typing {
+  display:inline-flex; align-items:center; gap:4px;
+}
+.mt-typing span {
+  width:7px; height:7px; border-radius:50%;
+  background:var(--fg-subtle); opacity:0.45;
+  animation:mtTypingDot 1.5s ease-in-out infinite both;
+}
+.mt-typing span:nth-child(2) { animation-delay:0.2s; }
+.mt-typing span:nth-child(3) { animation-delay:0.4s; }
+@keyframes mtTypingDot {
+  0%, 80%, 100% { transform:translateY(0); opacity:0.32; }
+  40% { transform:translateY(-2px); opacity:0.72; }
+}
+/* Each bubble settles in as it's "sent" */
+@keyframes bubbleIn {
+  from { opacity:0; transform:translateY(4px) scale(0.995); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.mt-bubble.is-arriving { animation:bubbleIn var(--dur-base) var(--ease-soft) both; }
+
+/* ─── Voice: the orb listens ───
+   A slow swell on the call surface, so a live call doesn't look like a
+   screenshot. Small enough that the orb keeps its 171px footprint. */
+@keyframes voiceListen {
+  0%, 100% { transform:scale(1); opacity:0.97; }
+  50% { transform:scale(1.018); opacity:1; }
+}
+.mt-surface--voice:not([hidden]) .mt-voice__orb {
+  animation:voiceListen 5s ease-in-out infinite;
+  will-change:transform;
+}
+/* Speech, not a metronome: the amplitudes step around unevenly and drop almost to nothing
+   around the two-thirds mark, which reads as the gap between words. Each bar starts at a
+   different point in that sequence, so at any instant the nine of them make an irregular
+   profile; the mismatched durations stop the whole thing from settling into a loop. */
+@keyframes voiceTalk {
+  0%   { transform:scaleY(0.30); }
+  6%   { transform:scaleY(0.92); }
+  13%  { transform:scaleY(0.46); }
+  19%  { transform:scaleY(1); }
+  26%  { transform:scaleY(0.60); }
+  33%  { transform:scaleY(0.86); }
+  39%  { transform:scaleY(0.34); }
+  46%  { transform:scaleY(0.72); }
+  53%  { transform:scaleY(0.24); }
+  59%  { transform:scaleY(0.20); }
+  66%  { transform:scaleY(0.96); }
+  72%  { transform:scaleY(0.50); }
+  79%  { transform:scaleY(0.88); }
+  86%  { transform:scaleY(0.38); }
+  93%  { transform:scaleY(0.68); }
+  100% { transform:scaleY(0.30); }
+}
+.mt-surface--voice:not([hidden]) .mt-voice__bar {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:voiceTalk 2.8s ease-in-out infinite;
+  animation-delay:calc(var(--bar, 0) * -0.19s);
+}
+.mt-surface--voice:not([hidden]) .mt-voice__bar:nth-child(3n) { animation-duration:3.1s; }
+.mt-surface--voice:not([hidden]) .mt-voice__bar:nth-child(3n+1) { animation-duration:2.5s; }
+
+/* ─── Toast ───
+   Confirmation for actions that otherwise leave no trace. */
+.toast-stack {
+  position:fixed; left:50%; bottom:28px; z-index:400;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.toast {
+  display:flex; align-items:center; gap:10px;
+  max-width:420px; padding:12px 18px; box-sizing:border-box;
+  border-radius:999px;
+  background:#2f3130; color:#fff;
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.18);
+  animation:toastIn var(--dur-slow) var(--ease-soft) both;
+}
+.toast.is-leaving { animation:toastOut var(--dur-base) ease-in-out both; }
+.toast__icon {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:18px; height:18px; flex-shrink:0;
+  border-radius:50%; background:var(--green-700); color:#fff;
+}
+.toast__icon svg { width:10px; height:10px; }
+@keyframes toastIn {
+  from { opacity:0; transform:translateY(8px) scale(0.985); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes toastOut {
+  from { opacity:1; transform:translateY(0); }
+  to { opacity:0; transform:translateY(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subnav.open .subnav-heading,
+  .subnav.open .subnav-group,
+  .subnav.open .subnav-item,
+  .tpl-dialog.is-open .tpl-card,
+  .tpl-dialog.is-open,
+  .artprev-dialog.is-open,
+  .l-backdrop.is-visible,
+  .l-backdrop .c-dialog.is-open,
+  .page.is-entering,
+  .is-loaded-in,
+  .is-opening,
+  .is-revealing tbody tr,
+  .is-revealing .proc-table-row,
+  .is-revealing .ca-card,
+  .is-revealing .cl-row-wrap,
+  .mt-bubble.is-arriving,
+  .toast,
+  .filter-menu:not([hidden]),
+  .pd-channel-menu:not([hidden]),
+  .ctc-status__menu:not([hidden]),
+  .fsel__menu:not([hidden]),
+  .overflow-menu.open,
+  .proc-segment-ms__menu:not([hidden]) { animation:none; }
+  .sk,
+  .sk-holder { animation:none; }
+  .mt-surface--voice:not([hidden]) .mt-voice__orb,
+  .mt-surface--voice:not([hidden]) .mt-voice__bar { animation:none; }
+  .mt-typing span { animation:none; opacity:0.5; }
+  .btn:active,
+  .filter-btn:active,
+  .more-btn:active,
+  .tp-chip-dismiss:active,
+  .ca-card:hover,
+  .tpl-card:hover { transform:none; }
+}
 </style>
 </head>
 <body>
@@ -7974,7 +8551,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <button type="button" class="tab-switch__btn" data-period="YTD">YTD</button>
     </div>
   </div>
-  <div class="card-grid" style="margin-bottom:8px">
+  <!-- 16px rather than the section row's own 8px: the period toggle is taller than the
+       title beside it, so it needs the extra clearance off the cards. Adjacent margins
+       collapse, so this is the gap. -->
+  <div class="card-grid" style="margin:16px 0 8px">
     <div class="card" data-insight-card="ar">
       <div class="stat-label">Automated resolutions (AR) <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-row"><div class="insight-ring" aria-hidden="true"><svg class="insight-ring__svg" viewBox="0 0 32 32"><circle class="insight-ring__track" cx="16" cy="16" r="12.5"/><circle class="insight-ring__arc" cx="16" cy="16" r="12.5" pathLength="100" transform="rotate(-90 16 16)" style="--insight-dashoff:37"/></svg></div><div class="stat-value">63%</div></div>
@@ -8168,7 +8748,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         <p class="cl-list-count">6 tickets</p>
       </div>
       <div class="cl-list-scroll" role="listbox" aria-label="Tickets">
-        <div class="cl-row-wrap">
+        <div class="cl-row-wrap" data-channel="messaging">
           <div class="cl-row-card" role="option" tabindex="-1" aria-selected="false" onclick="this.closest('.cl-list-scroll').querySelectorAll('.cl-row-card').forEach(function(r){r.classList.remove('is-selected');r.setAttribute('aria-selected','false');});this.classList.add('is-selected');this.setAttribute('aria-selected','true');">
             <div class="cl-row-top">
               <h3 class="cl-row-title">Quality concerns</h3>
@@ -8186,7 +8766,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             </div>
           </div>
         </div>
-        <div class="cl-row-wrap">
+        <div class="cl-row-wrap" data-channel="messaging">
           <div class="cl-row-card is-selected" role="option" tabindex="0" aria-selected="true" onclick="this.closest('.cl-list-scroll').querySelectorAll('.cl-row-card').forEach(function(r){r.classList.remove('is-selected');r.setAttribute('aria-selected','false');});this.classList.add('is-selected');this.setAttribute('aria-selected','true');">
             <div class="cl-row-top">
               <h3 class="cl-row-title">Cancelling my order</h3>
@@ -8204,7 +8784,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             </div>
           </div>
         </div>
-        <div class="cl-row-wrap">
+        <div class="cl-row-wrap" data-channel="email">
           <div class="cl-row-card" role="option" tabindex="-1" aria-selected="false" onclick="this.closest('.cl-list-scroll').querySelectorAll('.cl-row-card').forEach(function(r){r.classList.remove('is-selected');r.setAttribute('aria-selected','false');});this.classList.add('is-selected');this.setAttribute('aria-selected','true');">
             <div class="cl-row-top">
               <h3 class="cl-row-title">Quality concerns</h3>
@@ -8222,7 +8802,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             </div>
           </div>
         </div>
-        <div class="cl-row-wrap">
+        <div class="cl-row-wrap" data-channel="email">
           <div class="cl-row-card" role="option" tabindex="-1" aria-selected="false" onclick="this.closest('.cl-list-scroll').querySelectorAll('.cl-row-card').forEach(function(r){r.classList.remove('is-selected');r.setAttribute('aria-selected','false');});this.classList.add('is-selected');this.setAttribute('aria-selected','true');">
             <div class="cl-row-top">
               <h3 class="cl-row-title">Late delivery</h3>
@@ -8240,7 +8820,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             </div>
           </div>
         </div>
-        <div class="cl-row-wrap">
+        <div class="cl-row-wrap" data-channel="messaging">
           <div class="cl-row-card" role="option" tabindex="-1" aria-selected="false" onclick="this.closest('.cl-list-scroll').querySelectorAll('.cl-row-card').forEach(function(r){r.classList.remove('is-selected');r.setAttribute('aria-selected','false');});this.classList.add('is-selected');this.setAttribute('aria-selected','true');">
             <div class="cl-row-top">
               <h3 class="cl-row-title">Too many notifications</h3>
@@ -8258,7 +8838,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
             </div>
           </div>
         </div>
-        <div class="cl-row-wrap">
+        <div class="cl-row-wrap" data-channel="voice">
           <div class="cl-row-card" role="option" tabindex="-1" aria-selected="false" onclick="this.closest('.cl-list-scroll').querySelectorAll('.cl-row-card').forEach(function(r){r.classList.remove('is-selected');r.setAttribute('aria-selected','false');});this.classList.add('is-selected');this.setAttribute('aria-selected','true');">
             <div class="cl-row-top">
               <h3 class="cl-row-title">Missing product</h3>
@@ -8282,7 +8862,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="cl-detail-stack">
       <div class="cl-detail-main">
         <header class="cl-pane-head">
-          <h2>Cancelling my order</h2>
+          <h2 id="clThreadTitle">Cancelling my order</h2>
         </header>
         <div class="cl-thread">
           <div class="cl-thread-inner">
@@ -8966,8 +9546,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div role="rowgroup">
       <div class="proc-table-grid proc-table-head" role="row">
         <div class="proc-th" role="columnheader">Procedure name</div>
-        <div class="proc-th" role="columnheader">Channel</div>
         <div class="proc-th" role="columnheader">Topic</div>
+        <div class="proc-th" role="columnheader">Channel</div>
         <div class="proc-th" role="columnheader">Segment</div>
         <div class="proc-th" role="columnheader">Total AR %</div>
         <div class="proc-th" role="columnheader"><span class="visually-hidden">View</span></div>
@@ -9625,11 +10205,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="ctc-form-row">
         <div class="ctc-form-group">
           <label class="ctc-label">AI agent brand</label>
-          <select class="ctc-select">
-            <option>Uber agent</option>
-            <option>Support Bot</option>
-            <option>Sales Assistant</option>
-          </select>
+          <div data-fsel-label="AI agent brand" data-fsel-options="Uber agent|Support Bot|Sales Assistant"></div>
         </div>
         <div class="ctc-form-group">
           <label class="ctc-label">AI agent type</label>
@@ -9646,13 +10222,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       <div class="ctc-form-row">
         <div class="ctc-form-group">
           <label class="ctc-label">Visibility</label>
-          <select class="ctc-select">
-            <option>All segments</option>
-            <option>Signed-in US riders</option>
-            <option>Guest riders</option>
-            <option>LATAM Spanish speakers</option>
-            <option>California residents</option>
-          </select>
+          <div data-fsel-label="Visibility" data-fsel-options="All segments|Signed-in US riders|Guest riders|LATAM Spanish speakers|California residents"></div>
         </div>
         <div class="ctc-form-group">
           <label class="ctc-label" id="channelStatusLabel">Current status</label>
@@ -9953,7 +10523,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
           <img src="assets/uber.png" alt="Uber agent">
         </div>
         <div class="avatar-info">
-          <div class="avatar-filename">chewie...png</div>
+          <div class="avatar-filename">Uber.png</div>
           <div class="avatar-filesize">3.43 KB</div>
         </div>
         <svg class="avatar-remove" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -10483,7 +11053,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Name</th><th style="width:140px">Last updated</th><th style="width:160px;text-align:right"></th></tr>
+        <tr><th style="width:46%">Name</th><th style="width:24%">Last updated</th><th style="width:160px;text-align:right"></th></tr>
       </thead>
       <tbody>
         <tr>
@@ -10564,9 +11134,15 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 <div class="page" id="page-testdeploy-test">
 <div class="ab-test-shell">
   <div class="ab-test-main">
-   <!-- A test runs as one language and one customer segment, so both are set here
-        rather than inside each channel surface. -->
+   <!-- A test runs as one channel, one language and one customer segment, so all three are
+        set here rather than inside each channel surface. -->
    <div class="ab-test-context" role="group" aria-label="Test context">
+    <div class="tab-switch" role="group" aria-label="Test channel">
+      <span class="tab-switch__thumb" aria-hidden="true"></span>
+      <button type="button" class="tab-switch__btn active" onclick="selectTestChannel('messaging')">Messaging</button>
+      <button type="button" class="tab-switch__btn" onclick="selectTestChannel('email')">Email</button>
+      <button type="button" class="tab-switch__btn" onclick="selectTestChannel('voice')">Voice</button>
+    </div>
     <div class="filter-dropdown">
       <button type="button" class="filter-btn" id="mtLanguageBtn" aria-haspopup="true" aria-expanded="false" aria-controls="mtLanguageMenu" onclick="toggleTestContextMenu(event,'language')">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.6 1.7 2.5 3.9 2.5 6.25S9.6 12.55 8 14.25C6.4 12.55 5.5 10.35 5.5 8S6.4 3.45 8 1.75z"/></svg>
@@ -10633,9 +11209,15 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
    <!-- Email: send a test email and let the agent answer it -->
    <div class="mt-surface mt-surface--email" id="mtSurfaceEmail" hidden>
     <div class="mt-email-compose">
-      <label class="form-label" for="mtEmailSubject">Email subject</label>
-      <div class="mt-email-compose__row">
+      <div class="mt-email-compose__field">
+        <label class="form-label" for="mtEmailSubject">Email subject</label>
         <input class="form-input" type="text" id="mtEmailSubject" placeholder="I was charged for a trip the driver cancelled" />
+      </div>
+      <div class="mt-email-compose__field">
+        <label class="form-label" for="mtEmailBody">Message</label>
+        <textarea class="form-input form-textarea mt-email-compose__body" id="mtEmailBody" placeholder="My driver cancelled after waiting two minutes and I was still charged a &euro;7.50 fee. Can you refund it?"></textarea>
+      </div>
+      <div class="mt-email-compose__row">
         <button type="button" class="btn btn-primary" onclick="return false;">Send</button>
       </div>
     </div>
@@ -10644,33 +11226,58 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         (Figma 2159:6785) -->
    <div class="mt-surface mt-surface--voice" id="mtSurfaceVoice" hidden>
     <div class="mt-voice__stage">
-      <img class="mt-voice__orb" src="assets/voice-orb.svg" width="171" height="171" alt="" decoding="async" />
+      <svg class="mt-voice__orb" viewBox="0 0 171 171" width="171" height="171" aria-hidden="true">
+        <circle class="mt-voice__disc" cx="85.5" cy="85.5" r="85.5" />
+        <g class="mt-voice__wave">
+          <rect class="mt-voice__bar" style="--bar:0" x="53.16" y="78.46" width="4.76" height="12.88" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:1" x="60.77" y="70.85" width="4.76" height="28.11" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:2" x="68.39" y="60.69" width="4.76" height="48.42" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:3" x="76.00" y="73.39" width="4.76" height="23.03" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:4" x="83.62" y="78.46" width="4.76" height="12.89" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:5" x="91.24" y="68.31" width="4.76" height="33.19" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:6" x="98.85" y="58.16" width="4.76" height="53.49" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:7" x="106.47" y="73.39" width="4.76" height="23.03" rx="2.38" />
+          <rect class="mt-voice__bar" style="--bar:8" x="114.08" y="78.46" width="4.76" height="12.88" rx="2.38" />
+        </g>
+      </svg>
     </div>
     <div class="mt-voice__controls" role="group" aria-label="Call controls">
-      <div class="mt-voice__actions">
-        <button type="button" class="mt-voice__btn" aria-label="Record call" aria-pressed="true">
-          <img src="assets/voice-record.svg" width="40" height="40" alt="" decoding="async" />
-        </button>
-        <button type="button" class="mt-voice__btn" aria-label="Mute microphone">
-          <img src="assets/voice-mic.svg" width="20" height="20" alt="" decoding="async" />
-        </button>
-        <button type="button" class="mt-voice__btn" aria-label="Hold call">
-          <img src="assets/voice-pause.svg" width="20" height="20" alt="" decoding="async" />
-        </button>
-        <button type="button" class="mt-voice__btn" aria-label="Transfer call">
-          <img src="assets/voice-transfer.svg" width="20" height="20" alt="" decoding="async" />
+      <div class="mt-voice__caller">
+        <span class="mt-voice__avatar"><img src="assets/uber.png" alt="" decoding="async" /></span>
+        <div class="mt-voice__ident">
+          <p class="mt-voice__name">Uber AI Agent</p>
+          <p class="mt-voice__status"><span class="mt-voice__dot" aria-hidden="true"></span>On a call &middot; 02:14</p>
+        </div>
+      </div>
+      <div class="mt-voice__tools">
+        <div class="mt-voice__actions">
+          <button type="button" class="mt-voice__btn" aria-label="Record call" aria-pressed="true">
+            <img src="assets/voice-record.svg" width="40" height="40" alt="" decoding="async" />
+          </button>
+          <button type="button" class="mt-voice__btn" aria-label="Mute microphone">
+            <img src="assets/voice-mic.svg" width="20" height="20" alt="" decoding="async" />
+          </button>
+          <button type="button" class="mt-voice__btn" aria-label="Hold call">
+            <img src="assets/voice-pause.svg" width="20" height="20" alt="" decoding="async" />
+          </button>
+          <button type="button" class="mt-voice__btn" aria-label="Transfer call">
+            <img src="assets/voice-transfer.svg" width="20" height="20" alt="" decoding="async" />
+          </button>
+        </div>
+        <button type="button" class="mt-voice__end">
+          End
+          <img src="assets/voice-hangup.svg" width="20" height="20" alt="" decoding="async" />
         </button>
       </div>
-      <button type="button" class="mt-voice__end">
-        End
-        <img src="assets/voice-hangup.svg" width="20" height="20" alt="" decoding="async" />
-      </button>
     </div>
    </div>
   </div>
   <aside class="ab-test-details" aria-label="Details">
     <div class="ab-test-details__head">
       <h2 class="ab-test-details__title" id="abTestPanelTitle">Details</h2>
+      <button type="button" class="ab-test-details__close" aria-label="Close panel" title="Close panel" onclick="closeTestPanel()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.75 3.75l8.5 8.5M12.25 3.75l-8.5 8.5"/></svg>
+      </button>
     </div>
     <div class="ab-test-details__body ab-test-panel" id="abTestPanel-details">
       <details class="ab-det-acc" open>
@@ -11411,6 +12018,7 @@ function togglePdSection(btn) {
   if (!section) return;
   const collapsed = section.classList.toggle('is-collapsed');
   btn.setAttribute('aria-label', collapsed ? 'Expand section' : 'Collapse section');
+  if (!collapsed) revealOnOpen(section.querySelector('.pd-steps'));
 }
 
 function collapseAllPdSections() {
@@ -11471,6 +12079,12 @@ function openTemplatesModal() {
   dialog.classList.add('is-open');
   const body = dialog.querySelector('.tpl-dialog__body');
   if (body) body.scrollTop = 0;
+  /* Numbered per grid so both sections deal from their own first card */
+  dialog.querySelectorAll('.tpl-grid').forEach(function (grid) {
+    grid.querySelectorAll('.tpl-card').forEach(function (card, index) {
+      card.style.setProperty('--tpl-row', index);
+    });
+  });
   backdrop.querySelector('.tpl-close')?.focus();
 }
 
@@ -12137,6 +12751,14 @@ function openArticlePreview(trigger) {
   });
 }
 
+/* The draft doesn't exist until it's asked for, so the button spends a moment writing it
+   before the preview opens. */
+function generateDraft(btn, name) {
+  if (!AP_DRAFT_PREVIEWS[name]) return;
+  if (prefersReducedMotion()) { openDraftPreview(name); return; }
+  runButtonCommit(btn, function () { openDraftPreview(name); }, 1050);
+}
+
 /* Opportunities table — what the agent would write for a gap, before it exists */
 function openDraftPreview(name) {
   const draft = AP_DRAFT_PREVIEWS[name];
@@ -12309,6 +12931,52 @@ function monitorLogsToggleRailTool(tool) {
     b.classList.toggle('is-active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+}
+
+/* Channel tabs in the page header narrow the ticket list. The transcript beside it is a
+   fixed sample, so switching channel re-points the selection at whatever is on top. */
+function selectLogsChannel(channel) {
+  const scroll = document.querySelector('#page-monitor-logs .cl-list-scroll');
+  if (!scroll) return;
+  const wraps = scroll.querySelectorAll('.cl-row-wrap');
+  let visible = 0;
+  let last = null;
+  wraps.forEach(function (wrap) {
+    const match = channel === 'all' || wrap.dataset.channel === channel;
+    wrap.hidden = !match;
+    wrap.classList.remove('is-last');
+    if (match) {
+      visible++;
+      last = wrap;
+    }
+  });
+  if (last) last.classList.add('is-last');
+
+  const count = document.querySelector('#page-monitor-logs .cl-list-count');
+  if (count) count.textContent = visible + (visible === 1 ? ' ticket' : ' tickets');
+
+  const selected = scroll.querySelector('.cl-row-card.is-selected');
+  if (!selected || selected.closest('.cl-row-wrap').hidden) {
+    scroll.querySelectorAll('.cl-row-card').forEach(function (card) {
+      card.classList.remove('is-selected');
+      card.setAttribute('aria-selected', 'false');
+      card.tabIndex = -1;
+    });
+    const first = scroll.querySelector('.cl-row-wrap:not([hidden]) .cl-row-card');
+    if (first) {
+      first.classList.add('is-selected');
+      first.setAttribute('aria-selected', 'true');
+      first.tabIndex = 0;
+    }
+  }
+  syncLogsThreadTitle();
+  staggerReveal(scroll);
+}
+
+function syncLogsThreadTitle() {
+  const heading = document.getElementById('clThreadTitle');
+  const selected = document.querySelector('#page-monitor-logs .cl-row-card.is-selected .cl-row-title');
+  if (heading && selected) heading.textContent = selected.textContent;
 }
 
 function monitorLogsResetContextPanel() {
@@ -12796,15 +13464,18 @@ function openSubnav(key) {
   const def = NAV[key];
   if (!def || !def.groups) return;
   const sn = document.getElementById('subnavInner');
-  let html = `<div class="subnav-heading"><span class="subnav-heading-text">${def.label}</span></div>`;
+  /* Rows are numbered as they're written so they can fade in one after another as the
+     panel widens, rather than all landing at once. */
+  let row = 0;
+  let html = `<div class="subnav-heading" style="--row:${row++}"><span class="subnav-heading-text">${def.label}</span></div>`;
   def.groups.forEach(group => {
     if (group.label) {
-      html += `<div class="subnav-group"><span class="subnav-group-label">${group.label}</span><div class="subnav-group-line"></div></div>`;
+      html += `<div class="subnav-group" style="--row:${row++}"><span class="subnav-group-label">${group.label}</span><div class="subnav-group-line"></div></div>`;
     }
     html += '<div class="subnav-items">';
     group.pages.forEach(p => {
       const badge = p.badge ? `<span class="subnav-badge">${p.badge}</span>` : '';
-      html += `<div class="subnav-item${p.id === currentPage ? ' active' : ''}" data-page="${p.id}" onclick="showPage('${p.id}')"><span class="sn-label">${p.label}</span>${badge}</div>`;
+      html += `<div class="subnav-item${p.id === currentPage ? ' active' : ''}" style="--row:${row++}" data-page="${p.id}" onclick="showPage('${p.id}')"><span class="sn-label">${p.label}</span>${badge}</div>`;
     });
     html += '</div>';
   });
@@ -12831,6 +13502,10 @@ const PAGE_HEADER_CONFIG = {
   'monitor-overview': { title: 'Performance', showBrand: true },
   'monitor-topics': { title: 'Topics', showBrand: true },
   'monitor-automation': { title: 'Automation opportunities', showBrand: true },
+  'monitor-logs': { title: 'Conversation logs', showBrand: true, tabs: {
+    label: 'Channel', onselect: 'selectLogsChannel',
+    items: [{ label: 'All', value: 'all' }, { label: 'Messaging', value: 'messaging' }, { label: 'Email', value: 'email' }, { label: 'Voice', value: 'voice' }]
+  } },
   'monitor-journey': { title: 'Conversation journey', showBrand: true },
   'monitor-reasons': { title: 'Topics', showBrand: true },
   'monitor-resolutions': { title: 'Custom Resolutions', showBrand: true },
@@ -12854,10 +13529,9 @@ const PAGE_HEADER_CONFIG = {
   'deploy-email': { title: 'Email', showBrand: true },
   'deploy-voice': { title: 'Voice channels', showBrand: true },
   'deploy-integrations': { title: 'Third party', showBrand: true },
-  'testdeploy-test': { title: 'Manual testing', showBrand: true, tabs: {
-    label: 'Test channel', onselect: 'selectTestChannel',
-    items: [{ label: 'Messaging', value: 'messaging' }, { label: 'Email', value: 'email' }, { label: 'Voice', value: 'voice' }]
-  } },
+  /* Channel lives in the page's own toolbar, level with language and segment, rather than
+     in the header — the three of them describe one test run. */
+  'testdeploy-test': { title: 'Manual testing', showBrand: true },
   'testdeploy-ab': { title: 'A/B testing', showBrand: true },
   'testdeploy-simulation': { title: 'Simulation tests', showBrand: true },
   'settings-general': { title: 'General settings', showBrand: false },
@@ -12926,9 +13600,6 @@ function updateStickyHeader(pageId) {
       return `<button class="btn ${cta.primary ? 'btn-primary' : 'btn-outline'}"${onclick}>${cta.label}</button>`;
     }).join('');
   }
-
-  // Hide sticky header for Conversation logs page (also handled by CSS)
-  header.style.display = pageId === 'monitor-logs' ? 'none' : '';
 }
 
 function updateHeaderBrandSelector(pageId) {
@@ -13003,6 +13674,11 @@ document.addEventListener('DOMContentLoaded', function() {
   initSegmentDrawer();
   initSegmentDeleteModal();
   initProceduresInventory();
+  /* Home is active in the markup rather than shown through showPage, so its first load
+     is kicked off here. */
+  const home = document.getElementById('page-home');
+  runPageSkeleton('home', home);
+  requestAnimationFrame(function () { animateCountUps(home); });
 });
 
 function showPage(id) {
@@ -13012,9 +13688,18 @@ function showPage(id) {
   if (id !== 'deploy-settings') {
     closeWidgetPreviewPanel();
   }
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.classList.remove('is-entering'); });
   const el = document.getElementById('page-' + id);
-  if (el) el.classList.add('active');
+  if (el) {
+    el.classList.add('active');
+    /* The page fades up as it arrives, and the class comes off afterwards so the
+       transform doesn't stay as a containing block for anything positioned inside. */
+    el.classList.add('is-entering');
+    el.addEventListener('animationend', function handler() {
+      el.classList.remove('is-entering');
+      el.removeEventListener('animationend', handler);
+    });
+  }
   currentPage = id;
   if (el) requestAnimationFrame(() => syncTabSwitchThumbs(el));
   document.querySelectorAll('.subnav-item').forEach(si => si.classList.toggle('active', si.dataset.page === id));
@@ -13035,7 +13720,15 @@ function showPage(id) {
   if (CHANNEL_HANDOFF_PAGES[id]) {
     renderChannelHandoff(CHANNEL_HANDOFF_PAGES[id]);
   }
-  
+  /* A confirmation belongs to the page it was raised on, so it goes when you leave */
+  dismissToasts();
+  /* Data-heavy pages load once per session; the reveal replays their donuts and counts,
+     so anything still visible here is animated straight away. */
+  if (el) {
+    runPageSkeleton(id, el);
+    requestAnimationFrame(() => animateCountUps(el));
+  }
+
   // Update sticky header for the new page
   updateStickyHeader(id);
   updateHeaderBrandSelector(id);
@@ -13048,6 +13741,10 @@ function showPage(id) {
   const header = document.getElementById('stickyPageHeader');
   if (header) header.classList.remove('is-scrolled');
   
+  if (id === 'testdeploy-test') {
+    const messaging = document.getElementById('mtSurfaceMessaging');
+    if (messaging && !messaging.hidden) replayMessagingWidget();
+  }
   if (id === 'agentbuilder-overview') {
     syncOverviewAgentName();
   }
@@ -13417,8 +14114,9 @@ function renderSegmentDrawer() {
 function toggleSegmentDrawerSection(trigger) {
   const section = trigger.closest('.seg-drawer-section');
   if (!section) return;
-  section.classList.toggle('is-collapsed');
-  trigger.setAttribute('aria-expanded', section.classList.contains('is-collapsed') ? 'false' : 'true');
+  const collapsed = section.classList.toggle('is-collapsed');
+  trigger.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  if (!collapsed) revealOnOpen(section.querySelector('.seg-drawer-section__body'));
 }
 
 function filterSegmentDrawerReferences(value) {
@@ -14068,8 +14766,8 @@ function renderProceduresInventory() {
     return ''
       + '<div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail(\'' + procedureId + '\')">'
       + '<div class="proc-cell-topic" role="cell"><div class="proc-topic-title">' + safeName + '</div><div class="proc-topic-sub">' + safeSubtitle + '</div></div>'
-      + renderProcedureChannelsHtml(proc.channels)
       + '<div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="' + safeTopicPath + '">' + safeTopicLabel + '</span></div>'
+      + renderProcedureChannelsHtml(proc.channels)
       + '<div class="proc-cell-segments" role="cell">' + renderProcedureSegmentTagsHtml(proc.segmentIds) + '</div>'
       + '<div class="proc-cell-plain proc-cell-ar" role="cell">' + safeAr + '</div>'
       + '<div class="proc-cell-view" role="cell"><button type="button" class="btn btn-sm btn-view" onclick="event.stopPropagation(); openProcedureDetail(\'' + procedureId + '\'); return false;">View</button></div>'
@@ -14094,8 +14792,10 @@ document.addEventListener('keydown', function (e) {
    offset is reset with the transition suppressed so the replay starts from zero rather
    than animating backwards out of the previous state. */
 function animateInsightDonuts(containerId) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
+  const container = containerId ? document.getElementById(containerId) : null;
+  /* Behind a skeleton or in a closed tab the sweep would finish unseen, so it waits
+     until the container is actually on screen. */
+  if (!container || !isRenderable(container)) return;
   const arcs = container.querySelectorAll('.pi-donut__arc');
   if (!arcs.length) return;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14112,10 +14812,412 @@ function animateInsightDonuts(containerId) {
     arc.style.strokeDashoffset = circumference;
     void arc.getBoundingClientRect();
     arc.style.transition = '';
-    arc.style.transitionDelay = (index * 90) + 'ms';
+    arc.style.transitionDelay = (index * 110) + 'ms';
     arc.style.strokeDashoffset = target;
   });
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOTION & LOADING
+   Page-level feedback: the beat a data-heavy page spends loading, the numbers
+   ticking up once it lands, the acknowledgement a button gives when clicked,
+   and the toast that says the work went through.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/* An element inside a hidden tab panel or behind a skeleton has no offsetParent, and
+   animating it there would burn the reveal before anyone sees it. */
+function isRenderable(el) {
+  return !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+}
+
+/* ─── Count-ups ───
+   A metric counts from zero to its value, so the number reads as measured rather than
+   printed. The written value stays the source of truth: it's parsed for its prefix,
+   digits and suffix, and put back exactly as it was at the end of the run. */
+const COUNT_UP_SELECTOR = '.stat-value, .pi-card__value, .ap-display-num, .ap-donut-pct-num';
+
+function animateCountUps(scope) {
+  const root = scope || document;
+  if (prefersReducedMotion()) return;
+  root.querySelectorAll(COUNT_UP_SELECTOR).forEach(function (el, index) {
+    if (!isRenderable(el) || el.dataset.counting === 'true') return;
+    const parts = /^(\D*?)([\d,]+(?:\.\d+)?)(.*)$/.exec(el.dataset.countFrom || el.textContent.trim());
+    if (!parts) return;
+    const prefix = parts[1];
+    const suffix = parts[3];
+    const raw = parts[2];
+    const grouped = raw.indexOf(',') !== -1;
+    const decimals = (raw.split('.')[1] || '').length;
+    const target = parseFloat(raw.replace(/,/g, ''));
+    if (!isFinite(target)) return;
+    el.dataset.countFrom = el.textContent.trim();
+    el.dataset.counting = 'true';
+    const format = function (value) {
+      const fixed = value.toFixed(decimals);
+      return prefix + (grouped ? Number(fixed).toLocaleString('en-US', {
+        minimumFractionDigits: decimals, maximumFractionDigits: decimals,
+      }) : fixed) + suffix;
+    };
+    const duration = 900;
+    const startDelay = Math.min(index, 6) * 70;
+    let start = null;
+    const step = function (now) {
+      if (start === null) start = now;
+      const elapsed = now - start - startDelay;
+      if (elapsed < 0) { requestAnimationFrame(step); return; }
+      const t = Math.min(1, elapsed / duration);
+      /* Ease out quadratic — a gentler climb than cubic, which bolts off the mark and
+         then crawls the last few digits */
+      el.textContent = format(target * (1 - Math.pow(1 - t, 2)));
+      if (t < 1) { requestAnimationFrame(step); return; }
+      el.textContent = el.dataset.countFrom;
+      el.dataset.counting = 'false';
+    };
+    el.textContent = format(0);
+    requestAnimationFrame(step);
+  });
+}
+
+/* ─── Skeleton loading ───
+   Data-heavy pages spend a beat showing the shape of their content before the content
+   itself. Each page loads once per session: coming back reads as cached and lands
+   instantly, which is what makes the first load feel like a fetch rather than a tic.
+   `cols` mirrors the real table's grid so the columns don't jump on the swap, and each
+   cell names the shape it stands in for. */
+const PAGE_SKELETONS = {
+  'home': [
+    { sel: '.card-grid', kind: 'metrics', count: 3, delay: 260 },
+    { sel: '.table-wrap', kind: 'table', rows: 6, delay: 460,
+      cols: '240px minmax(180px, 1fr) 132px 120px 100px 72px',
+      cells: ['stack:64%', 'text:52%', 'pill:88px', 'text:70%', 'btn', 'kebab'] },
+  ],
+  /* DataTable.mount replaces its placeholder div, so the mounted tables are reached
+     through .table-wrap rather than the id they were rendered into. */
+  'monitor-topics': [
+    { sel: '#topicsCards', kind: 'metrics', count: 8, delay: 280,
+      cols: 'repeat(4, minmax(0, 1fr))' },
+    { sel: '.table-wrap', kind: 'table', rows: 7, delay: 480,
+      cols: 'minmax(280px, 1fr) 96px 116px 72px 116px 132px 56px',
+      cells: ['stack:72%', 'text:60%', 'text:52%', 'text:56%', 'text:48%', 'btn', 'kebab'] },
+  ],
+  'agentbuilder-knowledge': [
+    { sel: '#knowledgeInsights', kind: 'insights', count: 3, delay: 300 },
+    { sel: '#knowledgePanelArticles .table-wrap', kind: 'table', rows: 6, delay: 500,
+      cols: 'minmax(280px, 1fr) 200px 88px 96px',
+      cells: ['text:68%', 'text:46%', 'toggle', 'btn'] },
+  ],
+  'agentbuilder-procedures': [
+    { sel: '#procedureInsights', kind: 'insights', count: 4, delay: 300 },
+    { sel: '#proceduresPanelAuto .procedures-table-shell', kind: 'table', rows: 6, delay: 500,
+      cols: '300px minmax(160px, 1fr) 168px minmax(192px, 1fr) 132px 80px 72px',
+      cells: ['stack:70%', 'text:56%', 'discs:3', 'pill:96px', 'text:48%', 'btn', 'kebab'] },
+  ],
+  'monitor-automation': [
+    { sel: '.ap-metrics-grid', kind: 'insights', count: 3, delay: 300 },
+    { sel: '#apOppPanelKnowledge .table-wrap', kind: 'table', rows: 5, delay: 520,
+      cols: 'minmax(280px, 1fr) 132px 120px 132px 224px',
+      cells: ['stack:66%', 'text:54%', 'text:60%', 'text:48%', 'btn:132px'] },
+  ],
+  'skills-actions': [
+    { sel: '#actionsPanelInstalled', kind: 'cards', count: 6, delay: 340 },
+  ],
+  'skills-segments': [
+    { sel: '#segmentsTableWrap', kind: 'table', rows: 4, delay: 320,
+      cols: 'minmax(280px, 1fr) 160px 160px 132px',
+      cells: ['stack:62%', 'text:44%', 'text:56%', 'btn'] },
+  ],
+};
+
+const skeletonedPages = new Set();
+
+function skShape(spec) {
+  const bits = String(spec).split(':');
+  const kind = bits[0];
+  const arg = bits[1];
+  switch (kind) {
+    case 'stack':
+      return '<span class="sk-stack"><span class="sk sk-text" style="width:' + (arg || '70%') + '"></span>'
+        + '<span class="sk sk-text sk-text--sm" style="width:42%"></span></span>';
+    case 'pill':
+      return '<span class="sk sk-pill" style="width:' + (arg || '80px') + '"></span>';
+    case 'btn':
+      return '<span class="sk sk-btn" style="width:' + (arg || '56px') + '"></span>';
+    case 'toggle':
+      return '<span class="sk sk-pill" style="width:44px;height:24px"></span>';
+    case 'kebab':
+      return '<span class="sk" style="width:4px;height:18px;border-radius:99px"></span>';
+    case 'discs': {
+      let discs = '';
+      const count = parseInt(arg, 10) || 3;
+      for (let i = 0; i < count; i++) {
+        discs += '<span class="sk sk-disc"' + (i ? ' style="margin-left:-6px"' : '') + '></span>';
+      }
+      return '<span class="sk-discs">' + discs + '</span>';
+    }
+    case 'donut':
+      return '<span class="sk sk-donut"></span>';
+    default:
+      return '<span class="sk sk-text" style="width:' + (arg || '70%') + '"></span>';
+  }
+}
+
+function skRow(cols, cells, headRow) {
+  const shapes = cells.map(function (cell) {
+    return skShape(headRow ? 'text:' + (44 + (cell.length % 4) * 6) + '%' : cell);
+  }).join('');
+  return '<div class="sk-row' + (headRow ? ' sk-row--head' : '') + '"'
+    + ' style="grid-template-columns:' + cols + '">' + shapes + '</div>';
+}
+
+function skGrid(cardHtml, count, cols, gap) {
+  let cards = '';
+  for (let i = 0; i < count; i++) cards += cardHtml;
+  return '<div class="sk-grid" style="grid-template-columns:' + cols + ';gap:' + (gap || '16px') + '">'
+    + cards + '</div>';
+}
+
+function skeletonMarkup(item) {
+  if (item.kind === 'table') {
+    let rows = skRow(item.cols, item.cells, true);
+    for (let i = 0; i < (item.rows || 5); i++) rows += skRow(item.cols, item.cells);
+    return '<div class="sk-table">' + rows + '</div>';
+  }
+  if (item.kind === 'cards') {
+    return skGrid(
+      '<div class="sk-card sk-card--action">'
+      + '<div class="sk-card__head"><span class="sk sk-disc" style="width:40px;height:40px"></span>'
+      + '<span class="sk-stack" style="flex:1"><span class="sk sk-text" style="width:62%"></span>'
+      + '<span class="sk sk-text sk-text--sm" style="width:38%"></span></span></div>'
+      + '<span class="sk sk-text" style="width:100%"></span>'
+      + '<span class="sk sk-text" style="width:74%"></span>'
+      + '<div class="sk-card__foot"><span class="sk sk-text sk-text--sm" style="width:88px"></span>'
+      + '<span class="sk sk-pill" style="width:56px"></span></div>'
+      + '</div>',
+      item.count || 6, item.cols || 'repeat(auto-fill, minmax(300px, 1fr))', item.gap
+    );
+  }
+  if (item.kind === 'insights') {
+    return skGrid(
+      '<div class="sk-card sk-card--insight">'
+      + '<span class="sk sk-text" style="width:58%"></span>'
+      + '<div class="sk-card__row"><span class="sk sk-donut" style="width:32px;height:32px"></span>'
+      + '<span class="sk sk-text" style="width:72px;height:20px"></span></div>'
+      + '<span class="sk sk-text sk-text--sm" style="width:70%"></span>'
+      + '</div>',
+      item.count || 3,
+      item.cols || 'repeat(' + (item.count || 3) + ', minmax(0, 1fr))',
+      item.gap || '20px'
+    );
+  }
+  return skGrid(
+    '<div class="sk-card sk-card--metric">'
+    + '<span class="sk sk-text" style="width:64%"></span>'
+    + '<div class="sk-card__row"><span class="sk sk-text" style="width:80px;height:22px"></span></div>'
+    + '<span class="sk sk-text sk-text--sm" style="width:52%"></span>'
+    + '</div>',
+    item.count || 3,
+    item.cols || 'repeat(' + Math.min(item.count || 3, 4) + ', minmax(0, 1fr))',
+    item.gap || '12px'
+  );
+}
+
+/* Only the first dozen are numbered — beyond that the delay would outlast the load it
+   belongs to, and rows below the fold don't need the introduction. */
+const REVEAL_ROW_SELECTOR = 'tbody tr, .proc-table-row, .ca-card, .cl-row-wrap:not([hidden])';
+
+function staggerReveal(target) {
+  const rows = target.querySelectorAll(REVEAL_ROW_SELECTOR);
+  if (!rows.length) return false;
+  target.classList.add('is-revealing');
+  rows.forEach(function (row, index) {
+    row.style.setProperty('--row', Math.min(index, 12));
+  });
+  setTimeout(function () {
+    target.classList.remove('is-revealing');
+    rows.forEach(function (row) { row.style.removeProperty('--row'); });
+  }, 1400);
+  return true;
+}
+
+function runPageSkeleton(pageId, pageEl) {
+  const items = PAGE_SKELETONS[pageId];
+  if (!items || !pageEl || skeletonedPages.has(pageId)) return;
+  skeletonedPages.add(pageId);
+  if (prefersReducedMotion()) return;
+  const jobs = [];
+  items.forEach(function (item) {
+    const target = pageEl.querySelector(item.sel);
+    if (!target || target.hasAttribute('hidden')) return;
+    const holder = document.createElement('div');
+    holder.className = 'sk-holder';
+    holder.setAttribute('aria-hidden', 'true');
+    holder.innerHTML = skeletonMarkup(item);
+    /* The placeholder inherits the target's outer spacing, so the page doesn't shift
+       vertically at the moment they swap. */
+    const styles = window.getComputedStyle(target);
+    holder.style.marginTop = styles.marginTop;
+    holder.style.marginBottom = styles.marginBottom;
+    const previousDisplay = target.style.display;
+    target.style.display = 'none';
+    target.parentNode.insertBefore(holder, target);
+    jobs.push({ target: target, holder: holder, previousDisplay: previousDisplay, item: item });
+  });
+  if (!jobs.length) return;
+  jobs.forEach(function (job, index) {
+    setTimeout(function () {
+      /* The placeholder fades while the content fades in over the top of it, so the two
+         cross rather than one being cut out for the other. It's taken out of the layout
+         first so it can't push the content down while it goes. */
+      job.holder.style.width = job.holder.offsetWidth + 'px';
+      job.holder.style.position = 'absolute';
+      job.holder.style.pointerEvents = 'none';
+      job.holder.classList.add('is-fading');
+      setTimeout(function () { job.holder.remove(); }, 320);
+      job.target.style.display = job.previousDisplay;
+      if (!staggerReveal(job.target)) {
+        job.target.classList.add('is-loaded-in');
+        setTimeout(function () { job.target.classList.remove('is-loaded-in'); }, 700);
+      }
+      animateInsightDonuts(job.target.id);
+      animateCountUps(job.target);
+      if (index === jobs.length - 1) syncTabSwitchThumbs(pageEl);
+    }, job.item.delay || (320 + index * 200));
+  });
+}
+
+/* ─── Expanding sections ───
+   Collapsed bodies are display:none, so there's no height to animate between. What sells
+   the expand is the content itself arriving: it fades up once, on the way open. Closing
+   stays immediate — that's the one direction where waiting feels slow. */
+function revealOnOpen(el) {
+  if (!el || prefersReducedMotion()) return;
+  el.classList.remove('is-opening');
+  void el.getBoundingClientRect();
+  el.classList.add('is-opening');
+  el.addEventListener('animationend', function handler() {
+    el.classList.remove('is-opening');
+    el.removeEventListener('animationend', handler);
+  });
+}
+
+/* The conversation log accordions toggle themselves from markup, so the open is picked up
+   here rather than threaded through each inline handler. */
+document.addEventListener('click', function (e) {
+  const trigger = e.target.closest && e.target.closest('.cl-actionacc__trigger, .cl-ctx-section__trigger');
+  if (!trigger) return;
+  const section = trigger.parentElement;
+  if (!section || section.classList.contains('is-collapsed')) return;
+  revealOnOpen(section.querySelector('.cl-actionacc__body, .cl-ctx-section__body'));
+});
+
+/* Ticket selection is handled inline on each card, so the transcript heading follows
+   along from here. */
+document.addEventListener('click', function (e) {
+  if (!e.target.closest) return;
+  if (!e.target.closest('#page-monitor-logs .cl-row-card')) return;
+  syncLogsThreadTitle();
+});
+
+/* ─── Toasts ───
+   Confirmation for work that otherwise leaves nothing behind. */
+const TOAST_TICK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"'
+  + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.4l2.6 2.6L10 3.4"/></svg>';
+
+function showToast(message) {
+  let stack = document.getElementById('toastStack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'toastStack';
+    stack.className = 'toast-stack';
+    stack.setAttribute('role', 'status');
+    stack.setAttribute('aria-live', 'polite');
+    document.body.appendChild(stack);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = '<span class="toast__icon">' + TOAST_TICK + '</span><span>' + message + '</span>';
+  stack.appendChild(toast);
+  setTimeout(function () {
+    toast.classList.add('is-leaving');
+    setTimeout(function () { toast.remove(); }, 240);
+  }, 2600);
+}
+
+function dismissToasts() {
+  document.querySelectorAll('.toast:not(.is-leaving)').forEach(function (toast) {
+    toast.classList.add('is-leaving');
+    setTimeout(function () { toast.remove(); }, 240);
+  });
+}
+
+/* ─── Committing buttons ───
+   A button that stands for saved work shouldn't sit there doing nothing. Buttons with no
+   wired-up behaviour and a saving verb in their label run a short spinner, land on a tick
+   and raise a toast, so the prototype answers a click the way the product would.
+   Deliberately only verbs that commit what's already on screen: "Create…" and "Add…"
+   open a flow that doesn't exist here, and confirming those would be a lie. */
+const COMMIT_PAST_TENSE = {
+  save: 'saved', publish: 'published', apply: 'applied', update: 'updated',
+  confirm: 'confirmed', send: 'sent', export: 'exported', sync: 'synced',
+  activate: 'activated', deploy: 'deployed', submit: 'submitted',
+};
+const COMMIT_LABEL = new RegExp('^(?:\\+\\s*)?(' + Object.keys(COMMIT_PAST_TENSE).join('|') + ')\\b\\s*(.*)$', 'i');
+
+/* Buttons whose label is only a verb need a subject supplied for the toast to read */
+const COMMIT_BARE_LABEL = {
+  send: 'Message sent', export: 'Export ready', sync: 'Sync complete',
+};
+
+function commitToastMessage(label) {
+  const parts = COMMIT_LABEL.exec(label);
+  if (!parts) return 'Changes saved';
+  const verb = parts[1].toLowerCase();
+  const object = parts[2].trim().replace(/\s+/g, ' ');
+  if (!object || /^changes$/i.test(object)) {
+    return COMMIT_BARE_LABEL[verb] || ('Changes ' + COMMIT_PAST_TENSE[verb]);
+  }
+  return object.charAt(0).toUpperCase() + object.slice(1) + ' ' + COMMIT_PAST_TENSE[verb];
+}
+
+/* Holds the button's width across the swap so the row it sits in doesn't reflow */
+function runButtonCommit(btn, onDone, duration) {
+  if (btn.classList.contains('is-working') || btn.classList.contains('is-done')) return;
+  const label = (btn.textContent || '').trim();
+  const original = btn.innerHTML;
+  btn.style.minWidth = btn.getBoundingClientRect().width + 'px';
+  btn.innerHTML = '<span class="btn__label">' + original + '</span>';
+  btn.classList.add('is-working');
+  setTimeout(function () {
+    btn.classList.remove('is-working');
+    if (onDone) {
+      btn.innerHTML = original;
+      btn.style.minWidth = '';
+      onDone();
+      return;
+    }
+    btn.classList.add('is-done');
+    showToast(commitToastMessage(label));
+    setTimeout(function () {
+      btn.classList.remove('is-done');
+      btn.innerHTML = original;
+      btn.style.minWidth = '';
+    }, 1000);
+  }, duration || 720);
+}
+
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest && e.target.closest('button.btn');
+  if (!btn || btn.disabled || btn.dataset.commit === 'off') return;
+  const wired = (btn.getAttribute('onclick') || '').replace(/\s|;/g, '');
+  if (wired && wired !== 'returnfalse') return;
+  const label = (btn.textContent || '').trim();
+  if (!COMMIT_LABEL.test(label)) return;
+  runButtonCommit(btn);
+});
 
 /* Action library — the connected actions inventory, split into what this agent has
    installed and what it could add. Cards are rendered from this one source so both tabs
@@ -14412,7 +15514,11 @@ function attachPdChannelGroup(group) {
     return menu;
   }
 
-  function show(btn) {
+  /* Anchored on the chain glyph rather than the tab, since that is what has to be
+     hovered to get here. */
+  function show(link) {
+    const btn = link.closest('.tab-switch__btn');
+    if (!btn) return;
     const group = btn.dataset.view.split('-');
     const detach = group.length > 1;
     if (!detach && pdChannelGroups.length < 2) return;
@@ -14425,15 +15531,27 @@ function attachPdChannelGroup(group) {
       if (detach) detachPdChannelGroup(group); else attachPdChannelGroup(group);
     });
     el.hidden = false;
-    el.style.left = (btn.closest('.tab-switch').offsetLeft + btn.offsetLeft) + 'px';
+    const hostRect = host.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const centred = linkRect.left - hostRect.left + linkRect.width / 2 - el.offsetWidth / 2;
+    el.style.left = Math.max(0, Math.round(centred)) + 'px';
   }
 
   let pointer = null;
   host.addEventListener('mouseover', function(e) {
-    clearTimeout(hideTimer);
     pointer = { x: e.clientX, y: e.clientY };
-    const btn = e.target.closest('.tab-switch__btn');
-    if (btn) show(btn);
+    const link = e.target.closest('.pd-channel-tabs__link');
+    if (link) {
+      clearTimeout(hideTimer);
+      show(link);
+      return;
+    }
+    /* Staying open while the pointer is inside the menu is what makes it clickable */
+    if (e.target.closest('.pd-channel-menu')) {
+      clearTimeout(hideTimer);
+      return;
+    }
+    scheduleHide();
   });
   host.addEventListener('mouseleave', scheduleHide);
   document.addEventListener('keydown', function(e) { if (e.key === 'Escape') hide(); });
@@ -14441,8 +15559,8 @@ function attachPdChannelGroup(group) {
   pdChannelMenuRefresh = function() {
     if (!pointer || !menu || menu.hidden) return;
     const under = document.elementFromPoint(pointer.x, pointer.y);
-    const btn = under && under.closest('.tab-switch__btn');
-    if (btn && host.contains(btn)) show(btn); else hide();
+    const link = under && under.closest('.pd-channel-tabs__link');
+    if (link && host.contains(link)) show(link); else hide();
   };
 })();
 
@@ -15384,7 +16502,7 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
   const actions = (kind, name) =>
     '<span class="sd-actions-inner">'
     + '<button type="button" class="btn btn-sm btn-view ap-opp-generate"'
-    + ' onclick="openDraftPreview(&quot;' + name + '&quot;)">'
+    + ' onclick="generateDraft(this, &quot;' + name + '&quot;)">'
     + sparkle + 'Generate ' + kind + '</button>'
     + kebab + '</span>';
   const IMPACT_LABELS = { high: 'High', med: 'Medium', low: 'Low' };
@@ -15431,15 +16549,14 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
     ]},
   ];
 
-  /* The figures and the Generate action are sized to their content in px rather than
-     shares of the table, so the opportunity name takes every pixel left over and the
-     numbers stay grouped on the right instead of drifting apart on a wide screen. */
+  /* Actions is pinned in px so the Generate pill and kebab always fit; the five reading
+     columns are shares that add up on their own, so the space left over is split between
+     all of them instead of piling onto the name on a wide screen. */
   const columns = kind => [
-    { id: 'name',          label: 'Opportunity' },
-    { id: 'conversations', label: 'Conversations', width: '124px' },
-    { id: 'impact',        label: 'Impact',        width: '104px', nowrap: true },
-    { id: 'potential',     label: 'Potential AR',  width: '112px' },
-    { id: 'status',        label: 'Status',        width: '80px',  nowrap: true },
+    { id: 'name',          label: 'Opportunity',   width: '38%' },
+    { id: 'conversations', label: 'Conversations', width: '20%' },
+    { id: 'impact',        label: 'Impact',        width: '18%', nowrap: true },
+    { id: 'potential',     label: 'Potential AR',  width: '24%' },
     /* Fits the Generate pill, the kebab and the row inset */
     { id: 'actions',       label: '<span class="visually-hidden">Actions</span>',
       width: kind === 'procedure' ? '248px' : '224px',
@@ -15453,7 +16570,6 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
       conversations: item[1],
       impact:        impact(item[2]),
       potential:     item[3],
-      status:        '<span class="tag">Draft</span>',
       actions:       actions(kind, item[0]),
     })),
   ]);
@@ -15480,6 +16596,7 @@ function toggleTopicsCards() {
   btn.setAttribute('aria-expanded', String(collapsed));
   const label = document.getElementById('topicsCollapseLabel');
   if (label) label.textContent = collapsed ? 'Collapse cards' : 'Expand cards';
+  if (collapsed) revealOnOpen(cards);
 }
 
 DataTable.mount('dt-api-integrations', {
@@ -15790,10 +16907,74 @@ function selectChannelStatus(option) {
 
 document.addEventListener('click', function(e) {
   if (!e.target.closest('.ctc-status')) closeChannelStatusMenus();
+  if (!e.target.closest('.fsel')) closeFloraSelects();
 });
 document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeChannelStatusMenus();
+  if (e.key === 'Escape') { closeChannelStatusMenus(); closeFloraSelects(); }
 });
+
+/* ── Flora select ───────────────────────────────────────────────────────────
+   The Flora field is easy to draw, but a native <select> hands its list to the
+   browser and that menu can't be styled. So the field is a button carrying the
+   same .ctc-select shape and the options are a Flora menu. Fields declare
+   themselves with data-fsel-options and are filled in on load. */
+const FSEL_CHECK = '<svg class="fsel__check" viewBox="0 0 14 14" fill="none" aria-hidden="true">'
+  + '<path d="M2 7.5l3.2 3.2L12 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function floraSelectHtml(options, selected, label, extraClass) {
+  const value = options.indexOf(selected) > -1 ? selected : options[0];
+  const items = options.map(function(option) {
+    return '<button type="button" class="fsel__option" role="option" aria-selected="'
+      + (option === value ? 'true' : 'false') + '" onclick="selectFloraOption(this)">'
+      + '<span class="fsel__option-label">' + option + '</span>' + FSEL_CHECK + '</button>';
+  }).join('');
+  return '<div class="fsel">'
+    + '<button type="button" class="ctc-select fsel__trigger' + (extraClass ? ' ' + extraClass : '')
+    + '" aria-haspopup="listbox" aria-expanded="false" aria-label="' + label
+    + '" onclick="toggleFloraSelect(this)"><span class="fsel__value">' + value + '</span></button>'
+    + '<div class="fsel__menu" role="listbox" aria-label="' + label + '" hidden>' + items + '</div>'
+    + '</div>';
+}
+
+function closeFloraSelects(except) {
+  document.querySelectorAll('.fsel').forEach(function(root) {
+    if (root === except) return;
+    root.querySelector('.fsel__menu').hidden = true;
+    root.querySelector('.fsel__trigger').setAttribute('aria-expanded', 'false');
+  });
+}
+
+function toggleFloraSelect(trigger) {
+  const root = trigger.closest('.fsel');
+  const menu = root.querySelector('.fsel__menu');
+  const open = menu.hidden;
+  closeFloraSelects(root);
+  menu.hidden = !open;
+  trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) {
+    const current = menu.querySelector('.fsel__option[aria-selected="true"]');
+    if (current) current.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function selectFloraOption(option) {
+  const root = option.closest('.fsel');
+  root.querySelector('.fsel__value').textContent = option.querySelector('.fsel__option-label').textContent;
+  root.querySelectorAll('.fsel__option').forEach(function(item) {
+    item.setAttribute('aria-selected', item === option ? 'true' : 'false');
+  });
+  closeFloraSelects();
+  root.querySelector('.fsel__trigger').focus();
+}
+
+function initFloraSelects(scope) {
+  (scope || document).querySelectorAll('[data-fsel-options]').forEach(function(host) {
+    const options = host.dataset.fselOptions.split('|');
+    host.outerHTML = floraSelectHtml(options, host.dataset.fselSelected, host.dataset.fselLabel || 'Select', host.dataset.fselClass);
+  });
+}
+
+initFloraSelects();
 
 /* ── Channel handoff ────────────────────────────────────────────────────────
    Every channel page carries the same Settings/Handoff tabs. The handoff panel
@@ -15810,9 +16991,6 @@ const CHANNEL_HANDOFF = {
     banner: 'The first match hands the conversation to a teammate and the rest are skipped.',
     askLabel: 'Customer asks for a person',
     askDesc: 'Wording like &ldquo;talk to a human&rdquo; hands off straight away.',
-    retryLabel: 'Unresolved after a few replies',
-    retryDesc: 'Hand off after this many replies without an answer.',
-    retryUnit: 'Replies',
     topics: ['Safety incident', 'Payment dispute', 'Account compromised'],
     closedLabel: 'Outside business hours',
     closedOptions: ['Take a message and reply by email', 'Offer a callback when we open', 'Hold in queue until we open', 'Let the AI agent keep trying'],
@@ -15821,9 +16999,6 @@ const CHANNEL_HANDOFF = {
     banner: 'The first match assigns the ticket to a teammate and the rest are skipped.',
     askLabel: 'Customer asks for a person',
     askDesc: 'A reply asking for a human assigns the ticket straight away.',
-    retryLabel: 'Unresolved after a few replies',
-    retryDesc: 'Hand off after this many replies without an answer.',
-    retryUnit: 'Replies',
     topics: ['Safety incident', 'Refund over $100', 'Legal request'],
     closedLabel: 'Outside business hours',
     closedOptions: ['Queue for the next working day', 'Send an acknowledgement and queue', 'Let the AI agent keep trying'],
@@ -15832,9 +17007,6 @@ const CHANNEL_HANDOFF = {
     banner: 'The first match transfers the call to a teammate and the rest are skipped.',
     askLabel: 'Caller asks for a person',
     askDesc: 'Saying &ldquo;agent&rdquo; or pressing 0 transfers the call right away.',
-    retryLabel: 'Unresolved after a few turns',
-    retryDesc: 'Transfer after this many turns without an answer.',
-    retryUnit: 'Turns',
     topics: ['Safety incident', 'Accessibility support', 'Account compromised'],
     closedLabel: 'Outside business hours',
     closedOptions: ['Offer a callback when we open', 'Take a voicemail', 'Let the AI agent keep trying'],
@@ -15872,20 +17044,7 @@ function handoffSwitchHtml(on, label) {
 }
 
 function handoffSelectHtml(options, selected, label, extraClass) {
-  const opts = options.map(function(option) {
-    return '<option' + (option === selected ? ' selected' : '') + '>' + option + '</option>';
-  }).join('');
-  return '<select class="ctc-select' + (extraClass ? ' ' + extraClass : '') + '" aria-label="' + label + '">' + opts + '</select>';
-}
-
-function handoffStepperHtml(value, unit) {
-  return '<div class="chb-stepper-group">'
-    + '<button type="button" class="chb-stepper-btn" aria-label="Decrease" onclick="stepperChange(this, -1)">'
-    + '<svg viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>'
-    + '<span class="chb-stepper-value">' + value + '</span>'
-    + '<button type="button" class="chb-stepper-btn" aria-label="Increase" onclick="stepperChange(this, 1)">'
-    + '<svg viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>'
-    + '<span class="chb-stepper-unit">' + unit + '</span></div>';
+  return floraSelectHtml(options, selected, label, extraClass);
 }
 
 function handoffRuleHtml(label, desc, control, extra) {
@@ -15950,7 +17109,6 @@ function renderChannelHandoff(key) {
     { label: cfg.askLabel, desc: cfg.askDesc, control: handoffSwitchHtml(true, cfg.askLabel) },
     { label: 'Frustration detected', desc: 'Escalate once sentiment passes this point.',
       control: handoffSelectHtml(['Any negative sentiment', 'Clearly frustrated', 'Only when angry'], 'Clearly frustrated', 'Frustration threshold', 'hd-select-sm') },
-    { label: cfg.retryLabel, desc: cfg.retryDesc, control: handoffStepperHtml(3, cfg.retryUnit) },
   ];
   const escalationRules = rules.map(function(rule) {
     return handoffRuleHtml(rule.label, rule.desc, rule.control, rule.extra);
@@ -15995,6 +17153,49 @@ function selectTestChannel(channel) {
   const target = MT_CHANNEL_SURFACE[channel] || MT_CHANNEL_SURFACE.messaging;
   document.querySelectorAll('#page-testdeploy-test .mt-surface').forEach(function (surface) {
     surface.hidden = surface.id !== target;
+  });
+  if (target === MT_CHANNEL_SURFACE.messaging) replayMessagingWidget();
+}
+
+/* The greeting is re-typed each time the messaging test is opened: the agent composes,
+   then each bubble lands. The markup in the page is the script — it's captured once and
+   replayed, so editing the conversation there is all that's needed. */
+let mtWidgetScript = null;
+let mtWidgetTimers = [];
+
+function replayMessagingWidget() {
+  const bubbles = document.querySelector('#mtSurfaceMessaging .mt-msg-group__bubbles');
+  if (!bubbles) return;
+  const receipt = document.querySelector('#mtSurfaceMessaging .mt-msg-group__receipt');
+  if (mtWidgetScript === null) mtWidgetScript = bubbles.innerHTML;
+  mtWidgetTimers.forEach(clearTimeout);
+  mtWidgetTimers = [];
+  if (prefersReducedMotion()) {
+    bubbles.innerHTML = mtWidgetScript;
+    if (receipt) receipt.style.visibility = '';
+    return;
+  }
+  const staged = document.createElement('div');
+  staged.innerHTML = mtWidgetScript;
+  const lines = Array.prototype.slice.call(staged.children);
+  const typing = document.createElement('div');
+  typing.className = 'mt-bubble mt-bubble--typing';
+  typing.innerHTML = '<span class="mt-typing" role="status" aria-label="Agent is typing">'
+    + '<span></span><span></span><span></span></span>';
+  bubbles.innerHTML = '';
+  bubbles.appendChild(typing);
+  if (receipt) receipt.style.visibility = 'hidden';
+  let delay = 760;
+  lines.forEach(function (line, index) {
+    mtWidgetTimers.push(setTimeout(function () {
+      line.classList.add('is-arriving');
+      bubbles.insertBefore(line, typing);
+      if (index === lines.length - 1) {
+        typing.remove();
+        if (receipt) receipt.style.visibility = '';
+      }
+    }, delay));
+    delay += 820;
   });
 }
 
@@ -16081,7 +17282,29 @@ const MT_PANEL_TITLES = {
   procedures: 'Procedures'
 };
 
+function testDetailsAside() {
+  return document.querySelector('#page-testdeploy-test .ab-test-details');
+}
+
+function closeTestPanel() {
+  const aside = testDetailsAside();
+  if (!aside) return;
+  aside.classList.add('is-collapsed');
+  document.querySelectorAll('#page-testdeploy-test .ab-test-rail__btn').forEach(function (btn) {
+    btn.setAttribute('aria-pressed', 'false');
+  });
+}
+
 function selectTestPanel(key) {
+  const aside = testDetailsAside();
+  const wasClosed = aside ? aside.classList.contains('is-collapsed') : false;
+  const isCurrent = document.querySelector('#page-testdeploy-test .ab-test-rail__btn[data-panel="' + key + '"][aria-pressed="true"]');
+  // The rail doubles as the way back in, so re-picking the open section closes the panel
+  if (!wasClosed && isCurrent) {
+    closeTestPanel();
+    return;
+  }
+  if (aside) aside.classList.remove('is-collapsed');
   const title = document.getElementById('abTestPanelTitle');
   if (title) title.textContent = MT_PANEL_TITLES[key] || MT_PANEL_TITLES.details;
   document.querySelectorAll('#page-testdeploy-test .ab-test-panel').forEach(function (panel) {
