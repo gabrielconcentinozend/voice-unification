@@ -51,11 +51,144 @@
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(103, 67, 217, 0.18) 0%, transparent 55%),
-        radial-gradient(ellipse 60% 50% at 85% 75%, rgba(179, 68, 150, 0.12) 0%, transparent 50%),
-        radial-gradient(ellipse 40% 30% at 50% 100%, rgba(103, 67, 217, 0.08) 0%, transparent 60%),
-        var(--bg-deep);
+      overflow: hidden;
+      background: var(--bg-deep);
+    }
+
+    /* Each wash is built from three independent cycles rather than one: the wrapper
+       wanders, and the two colour layers inside it turn, stretch and fade against each
+       other. Because every duration is a different prime the three never resync, so the
+       silhouette and the hue keep arriving somewhere they haven't been — the difference
+       between something drifting and something alive. */
+    .atmosphere__blob {
+      position: absolute;
+      will-change: transform;
+    }
+
+    .atmosphere__blob::before,
+    .atmosphere__blob::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform, opacity;
+    }
+
+    /* The two layers sit off-centre from one another, so as they cross-fade the bright
+       core of the wash slides around inside the shape instead of just changing colour. */
+    .atmosphere__blob::before { inset: 0; }
+    .atmosphere__blob::after  { inset: 6% -14% -10% 12%; }
+
+    .atmosphere__blob--one {
+      width: 125vw;
+      height: 105vh;
+      top: -32vh;
+      left: -42vw;
+      animation: driftOne 43s ease-in-out infinite;
+    }
+    .atmosphere__blob--one::before {
+      background: radial-gradient(circle at 46% 44%, rgba(103, 67, 217, 0.26) 0%, rgba(103, 67, 217, 0) 62%);
+      animation: swellOne 61s ease-in-out infinite, tintOne 29s ease-in-out infinite;
+    }
+    .atmosphere__blob--one::after {
+      background: radial-gradient(circle at 54% 52%, rgba(155, 122, 237, 0.18) 0%, rgba(155, 122, 237, 0) 60%);
+      animation: swellTwo 47s ease-in-out infinite, tintTwo 37s ease-in-out infinite;
+    }
+
+    .atmosphere__blob--two {
+      width: 100vw;
+      height: 92vh;
+      top: 28vh;
+      left: 33vw;
+      animation: driftTwo 53s ease-in-out infinite;
+    }
+    .atmosphere__blob--two::before {
+      background: radial-gradient(circle at 52% 48%, rgba(179, 68, 150, 0.20) 0%, rgba(179, 68, 150, 0) 60%);
+      animation: swellTwo 59s ease-in-out infinite, tintTwo 31s ease-in-out infinite;
+    }
+    .atmosphere__blob--two::after {
+      background: radial-gradient(circle at 44% 56%, rgba(124, 92, 224, 0.16) 0%, rgba(124, 92, 224, 0) 58%);
+      animation: swellOne 41s ease-in-out infinite, tintOne 23s ease-in-out infinite;
+    }
+
+    .atmosphere__blob--three {
+      width: 85vw;
+      height: 70vh;
+      top: 64vh;
+      left: 6vw;
+      animation: driftThree 67s ease-in-out infinite;
+    }
+    .atmosphere__blob--three::before {
+      background: radial-gradient(circle at 50% 46%, rgba(103, 67, 217, 0.17) 0%, rgba(103, 67, 217, 0) 64%);
+      animation: swellThree 71s ease-in-out infinite, tintOne 43s ease-in-out infinite;
+    }
+    .atmosphere__blob--three::after {
+      background: radial-gradient(circle at 56% 50%, rgba(184, 158, 245, 0.11) 0%, rgba(184, 158, 245, 0) 62%);
+      animation: swellTwo 73s ease-in-out infinite, tintTwo 19s ease-in-out infinite;
+    }
+
+    /* Four-point paths rather than a there-and-back, so the wash never retraces its
+       own line. Travel stays under a tenth of the frame — enough to notice if you look
+       for it, not enough to pull focus off the type. */
+    @keyframes driftOne {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      27%      { transform: translate3d(4.5vw, 3.5vh, 0); }
+      54%      { transform: translate3d(7vw, -2.5vh, 0); }
+      78%      { transform: translate3d(1.5vw, 5vh, 0); }
+    }
+
+    @keyframes driftTwo {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      31%      { transform: translate3d(-5.5vw, -3vh, 0); }
+      58%      { transform: translate3d(-2vw, 4.5vh, 0); }
+      82%      { transform: translate3d(-6.5vw, 1.5vh, 0); }
+    }
+
+    @keyframes driftThree {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      24%      { transform: translate3d(5vw, -3.5vh, 0); }
+      52%      { transform: translate3d(8vw, 2vh, 0); }
+      76%      { transform: translate3d(2.5vw, -1.5vh, 0); }
+    }
+
+    /* Uneven scale plus a few degrees of turn: the wash swells along one axis while it
+       narrows on the other, which reads as breathing rather than zooming. */
+    @keyframes swellOne {
+      0%, 100% { transform: rotate(0deg) scale(1, 1); }
+      34%      { transform: rotate(7deg) scale(1.12, 0.94); }
+      67%      { transform: rotate(-5deg) scale(0.93, 1.09); }
+    }
+
+    @keyframes swellTwo {
+      0%, 100% { transform: rotate(-3deg) scale(1.04, 0.98); }
+      38%      { transform: rotate(6deg) scale(0.91, 1.1); }
+      72%      { transform: rotate(2deg) scale(1.14, 1.02); }
+    }
+
+    @keyframes swellThree {
+      0%, 100% { transform: rotate(4deg) scale(0.97, 1.03); }
+      43%      { transform: rotate(-6deg) scale(1.11, 0.95); }
+      75%      { transform: rotate(1deg) scale(1.02, 1.12); }
+    }
+
+    /* The colour change lives here: the two layers fade against each other on their own
+       clocks, so the mix lands anywhere between the two hues. */
+    @keyframes tintOne {
+      0%, 100% { opacity: 0.9; }
+      36%      { opacity: 0.55; }
+      68%      { opacity: 1; }
+    }
+
+    @keyframes tintTwo {
+      0%, 100% { opacity: 0.6; }
+      42%      { opacity: 1; }
+      74%      { opacity: 0.4; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .atmosphere__blob,
+      .atmosphere__blob::before,
+      .atmosphere__blob::after,
+      .hero-glow { animation: none; }
     }
 
     .grain {
@@ -193,12 +326,14 @@
       top: 10%;
       right: 10%;
       pointer-events: none;
-      animation: pulse 6s ease-in-out infinite;
+      /* Slower than the washes behind it, so the two never beat against each other */
+      animation: pulse 29s ease-in-out infinite;
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 0.6; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.08); }
+      0%, 100% { opacity: 0.72; transform: translate3d(0, 0, 0) scale(1); }
+      35%      { opacity: 0.95; transform: translate3d(-1.5vw, 1vh, 0) scale(1.07); }
+      70%      { opacity: 0.82; transform: translate3d(1vw, -1.5vh, 0) scale(0.98); }
     }
 
     .title-slide .kicker {
@@ -654,119 +789,112 @@
     }
 
     /* Channels */
-    .channels-flow {
-      display: grid;
-      grid-template-columns: minmax(220px, 26%) auto 1fr;
-      align-items: center;
-      gap: 0;
-      margin-top: 2.25rem;
-    }
-
-    .channel-hub {
-      padding: 2.25rem 1.5rem;
-      background: linear-gradient(135deg, var(--purple-600), var(--purple-500));
-      border-radius: 18px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(103, 67, 217, 0.35);
+    /* ── Lifecycle loop ──────────────────────────────────────────────────────
+       A racetrack rather than a row of arrows: the point of the slide is that the
+       four sections have no end, so the diagram deliberately has no arrowhead and
+       no start. Markers crawl the two tracks at unequal speeds so the figure reads
+       as running rather than drawn. */
+    .loop {
+      position: relative;
+      margin-top: 1.25rem;
+      aspect-ratio: 1000 / 460;
+      /* Sized off the viewport height rather than capped by it, so the figure keeps
+         its proportions instead of letterboxing inside a wider box. */
+      width: min(100%, 112vh);
+      margin-inline: auto;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+      transition: opacity 0.6s var(--slide-ease), transform 0.6s var(--slide-ease);
     }
 
-    .slide.active .channel-hub {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .channel-hub__label {
-      display: block;
-      font-family: var(--font-serif);
-      font-size: 1.6rem;
-      font-weight: 400;
-      color: #fff;
-      margin-bottom: 0.75rem;
-    }
-
-    .channel-hub__desc {
-      display: block;
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.85);
-      line-height: 1.5;
-    }
-
-    .channel-hub__arrow {
-      width: 2.75rem;
-      height: 1px;
-      margin: 0 1.25rem;
-      background: linear-gradient(90deg, rgba(155, 122, 237, 0.6), rgba(155, 122, 237, 0.15));
-      position: relative;
-      opacity: 0;
-      transition: opacity 0.5s var(--slide-ease);
-      transition-delay: 0.2s;
-    }
-
-    .channel-hub__arrow::after {
+    /* The plotting grid the tracks are laid out on. It lives on its own layer so the
+       fade at the edges is applied to the grid alone — masking the whole figure would
+       eat the ends of the dashed boundary. */
+    .loop::before {
       content: '';
       position: absolute;
-      right: 0;
-      top: 50%;
-      width: 0;
-      height: 0;
-      border-top: 5px solid transparent;
-      border-bottom: 5px solid transparent;
-      border-left: 7px solid rgba(155, 122, 237, 0.6);
-      transform: translateY(-50%);
+      inset: -12% -8%;
+      background-image:
+        linear-gradient(rgba(155, 122, 237, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155, 122, 237, 0.1) 1px, transparent 1px);
+      background-size: 46px 46px;
+      -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 25%, transparent 100%);
+      mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 25%, transparent 100%);
+      pointer-events: none;
     }
 
-    .slide.active .channel-hub__arrow {
-      opacity: 1;
+    .slide.active .loop { opacity: 1; transform: translateY(0); }
+
+    .loop__svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
     }
 
-    .channel-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+    .loop__bound {
+      fill: none;
+      stroke: rgba(168, 163, 184, 0.28);
+      stroke-width: 1;
+      stroke-dasharray: 7 9;
     }
 
-    .channel-chip {
-      padding: 1.9rem 1.5rem;
-      background: linear-gradient(135deg, rgba(18, 18, 28, 0.95), rgba(26, 26, 40, 0.6));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      border-top: 3px solid rgba(124, 92, 224, 0.55);
-      font-family: var(--font-serif);
-      font-size: 1.3rem;
-      font-weight: 400;
+    .loop__track {
+      fill: none;
+      stroke: rgba(236, 230, 245, 0.4);
+      stroke-width: 1.25;
+    }
+
+    .loop__track--inner { stroke: rgba(236, 230, 245, 0.22); }
+
+    .loop__core {
+      fill: none;
+      stroke: rgba(168, 163, 184, 0.3);
+      stroke-width: 1;
+      stroke-dasharray: 5 7;
+      transform-origin: 500px 230px;
+      animation: loopCoreSpin 90s linear infinite;
+    }
+
+    @keyframes loopCoreSpin { to { transform: rotate(360deg); } }
+
+    .loop__marker--live {
+      fill: #ff5b2e;
+      filter: drop-shadow(0 0 7px rgba(255, 91, 46, 0.6));
+    }
+
+    .loop__marker--quiet { fill: rgba(168, 163, 184, 0.75); }
+
+    /* Positioned at the four points where the pills meet the outer track:
+       500/1000 and 80/460 for the top, and so on. */
+    .loop__stage {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0.5rem 1.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(155, 122, 237, 0.3);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       color: var(--purple-soft);
-      text-align: center;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+      white-space: nowrap;
     }
 
-    .slide.active .channel-chip {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .slide.active .channel-chip:nth-child(1) { transition-delay: 0.25s; }
-    .slide.active .channel-chip:nth-child(2) { transition-delay: 0.3s; }
-    .slide.active .channel-chip:nth-child(3) { transition-delay: 0.35s; }
-    .slide.active .channel-chip:nth-child(4) { transition-delay: 0.4s; }
+    .loop__stage--top    { left: 50%;    top: 17.39%; }
+    .loop__stage--right  { left: 89%;    top: 50%; }
+    .loop__stage--bottom { left: 50%;    top: 82.61%; }
+    .loop__stage--left   { left: 11%;    top: 50%; }
 
     @media (max-width: 1100px) {
-      .channels-flow {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
+      .loop { max-height: none; }
+      .loop__stage { font-size: 0.62rem; padding: 0.4rem 0.85rem; letter-spacing: 0.12em; }
+    }
 
-      .channel-hub__arrow {
-        display: none;
-      }
-
-      .channel-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    @media (prefers-reduced-motion: reduce) {
+      .loop__core { animation: none; }
     }
 
     h2.slide-title {
@@ -938,7 +1066,11 @@
   </style>
 </head>
 <body>
-  <div class="atmosphere"></div>
+  <div class="atmosphere">
+    <span class="atmosphere__blob atmosphere__blob--one"></span>
+    <span class="atmosphere__blob atmosphere__blob--two"></span>
+    <span class="atmosphere__blob atmosphere__blob--three"></span>
+  </div>
   <div class="grain"></div>
 
   <div class="deck" id="deck">
@@ -952,8 +1084,8 @@
       <div class="slide-body">
         <p class="kicker">Zendesk CX Agent</p>
         <h1>Unified CX<br>Agent <em>Experience</em></h1>
-        <p class="subtitle">A jobs-to-be-done dashboard that helps customers onboard and scale automation with ease.</p>
-        <p class="meta">AI Agents 2026</p>
+        <p class="subtitle">One CX Agent. All channels. Any platform.</p>
+        <p class="meta">Caroline Murphy, Graham Sysko, Magnus Jonsson, Sonny Kong</p>
       </div>
       <footer class="slide-footer">
         <a class="deck__home" href="/">← Home</a>
@@ -1135,27 +1267,43 @@
       </footer>
     </section>
 
-    <!-- 4 · Channels -->
-    <section class="slide slide--content slide--wide slide--flow" data-slide="4">
+    <!-- 4 · Lifecycle -->
+    <section class="slide slide--content slide--wide slide--flow slide--loop" data-slide="4">
       <header class="slide-header">
-        <span class="slide-tag">Channels</span>
+        <span class="slide-tag">Lifecycle</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">Build once, deploy everywhere</h2>
-        <p class="slide-lead">One agent configuration — knowledge, procedures, and persona — deployed consistently across every channel your customers use.</p>
-        <div class="channels-flow">
-          <div class="channel-hub">
-            <span class="channel-hub__label">CX Agent</span>
-            <span class="channel-hub__desc">Knowledge, procedures &amp; persona configured once</span>
-          </div>
-          <div class="channel-hub__arrow" aria-hidden="true"></div>
-          <div class="channel-grid">
-            <div class="channel-chip">Messaging</div>
-            <div class="channel-chip">Voice</div>
-            <div class="channel-chip">Email</div>
-            <div class="channel-chip">Webform</div>
-          </div>
+        <h2 class="slide-title">A loop, not a launch</h2>
+        <p class="slide-lead">The four sections of the console are one continuous cycle. What Optimize surfaces becomes the next thing you build — so the navigation <strong>is</strong> the workflow.</p>
+        <div class="loop" role="img" aria-label="A continuous cycle: Build, Validate, Launch, Optimize, returning to Build">
+          <svg class="loop__svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <!-- Outermost dashed boundary: the product edge the cycle runs inside -->
+            <path class="loop__bound" d="M 240 30 H 760 A 200 200 0 0 1 760 430 H 240 A 200 200 0 0 1 240 30 Z"/>
+            <!-- The cycle itself. The four stage pills sit on this line. -->
+            <path id="loopTrack" class="loop__track" d="M 260 80 H 740 A 150 150 0 0 1 740 380 H 260 A 150 150 0 0 1 260 80 Z"/>
+            <!-- A second, tighter pass — the iteration that happens without a full lap -->
+            <path id="loopTrackInner" class="loop__track loop__track--inner" d="M 270 140 H 730 A 90 90 0 0 1 730 320 H 270 A 90 90 0 0 1 270 140 Z"/>
+            <circle class="loop__core" cx="500" cy="230" r="48"/>
+
+            <circle class="loop__marker loop__marker--live" r="5">
+              <animateMotion dur="34s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#loopTrack" xlink:href="#loopTrack"/>
+              </animateMotion>
+            </circle>
+            <circle class="loop__marker loop__marker--quiet" r="3.5">
+              <animateMotion dur="53s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#loopTrackInner" xlink:href="#loopTrackInner"/>
+              </animateMotion>
+            </circle>
+          </svg>
+
+          <!-- Labels are HTML so they inherit the deck's type; they occlude the track
+               beneath them the way a station sits on a line. -->
+          <span class="loop__stage loop__stage--top">Build</span>
+          <span class="loop__stage loop__stage--right">Validate</span>
+          <span class="loop__stage loop__stage--bottom">Launch</span>
+          <span class="loop__stage loop__stage--left">Optimize</span>
         </div>
       </div>
       <footer class="slide-footer">

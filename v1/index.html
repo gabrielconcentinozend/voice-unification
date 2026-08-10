@@ -86,7 +86,7 @@
   --table-header-bg: #f7f7f7;
   --table-group-row-bg: rgba(255, 255, 255, 0.8);
   /* Opaque so the row reads the same over white cards and the grey page behind them */
-  --table-row-hover-bg: #eeebf5;
+  --table-row-hover-bg: #faf9f9;
   /* Warm neutral pill behind segment / status / category tags */
   --tag-neutral-bg: #edeceb;
   --ease-interactive: 0.18s ease;
@@ -104,10 +104,10 @@
   /* Tip / promo banners. Flat rather than graded: these run the full width of the page,
      and a gradient stretched that far reads as an uneven colour cast instead of a
      surface. The fill is the purple the glass cards enter on. */
-  --banner-promo-surface: #efe9f4;
-  --banner-promo-border: #e5dcee;
-  --banner-promo-surface-hover: #e9e1f0;
-  --banner-promo-illu-bg: #e2dbed;
+  --banner-promo-surface: #f6f4f8;
+  --banner-promo-border: #ece7ef;
+  --banner-promo-surface-hover: #f0ecf4;
+  --banner-promo-illu-bg: #e9e5f0;
   /* Insight donut — home metrics (Figma 17441:89427) */
   --insight-ring-track: #e8eaec;
   --insight-ring-size: 32px;
@@ -2926,15 +2926,14 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .lang-section-hint {
   font-size:14px; line-height:20px; letter-spacing:-0.154px; color:#5c6970;
 }
+/* A plain settings row rather than a highlight, so it stays on the white card
+   surface the rest of the page uses. */
 .lang-default-card {
   display:flex; align-items:center; justify-content:space-between;
   padding:16px 20px;
-  background-color:var(--glass-card-bg);
-  background-image:var(--glass-card-sheen);
-  backdrop-filter:var(--glass-card-blur);
-  -webkit-backdrop-filter:var(--glass-card-blur);
-  border:1px solid var(--glass-card-border);
-  box-shadow:var(--glass-card-shadow);
+  background:var(--bg-default);
+  border:1px solid var(--border-subtle);
+  box-shadow:0 1px 3px rgba(41, 50, 57, 0.04);
   border-radius:16px;
 }
 .lang-default-card-left { display:flex; align-items:center; gap:20px; }
@@ -3876,77 +3875,188 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 
 /* Chart placeholder */
 /* Plotted data sits on white so the series colours and gridlines stay true */
-.chart-area {
+/* ── Agent switch overlay ───────────────────────────────────────────────────
+   Sits over the whole workspace for the moment the profile is rewritten, so
+   the swap reads as a reload rather than content mutating under the cursor. */
+#agentSwitchOverlay {
+  position:fixed; inset:0; z-index:2400;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(252, 251, 250, 0.72);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  opacity:0; transition:opacity 240ms var(--ease-soft);
+}
+#agentSwitchOverlay[hidden] { display:none; }
+#agentSwitchOverlay.is-open { opacity:1; }
+.agent-switch__card {
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  padding:28px 36px 24px; border-radius:22px;
+  background:var(--bg-default);
+  border:1px solid var(--border-subtle);
+  box-shadow:0 12px 40px rgba(41, 50, 57, 0.12);
+  transform:translateY(6px) scale(0.985);
+  transition:transform 320ms var(--ease-soft);
+}
+#agentSwitchOverlay.is-open .agent-switch__card { transform:none; }
+.agent-switch__avatar {
+  width:44px; height:44px; border-radius:50%; overflow:hidden;
+  display:grid; place-items:center; background:var(--bg-subtle);
+}
+.agent-switch__avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+.agent-switch__label { font-size:13px; line-height:18px; color:var(--fg-subtle); }
+/* An indeterminate sweep — the wait is short enough that a percentage would lie */
+.agent-switch__bar {
+  width:132px; height:3px; border-radius:99px;
+  background:var(--bg-subtle); overflow:hidden;
+}
+.agent-switch__bar span {
+  display:block; width:40%; height:100%; border-radius:99px;
+  background:var(--flora-blue);
+  animation:agentSwitchSweep 900ms var(--ease-soft) infinite;
+}
+@keyframes agentSwitchSweep {
+  from { transform:translateX(-100%); }
+  to   { transform:translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-switch__bar span { animation:none; width:100%; }
+}
+
+/* ── Metric charts ──────────────────────────────────────────────────────────
+   A grid of small report cards, each one metric measured against the period
+   before it: title and date range on top, the chart in the middle, and the
+   current/previous key along the bottom so every card is read the same way. */
+.mchart-grid {
+  /* One accent carries the metric being measured; everything it's measured against
+     is warm grey, so a card reads before you get to the legend. */
+  --mc-accent:#8d59b1;
+  --mc-accent-soft:#c9aede;
+  --mc-neutral:#b0a99f;
+  --mc-track:#eae9e8;
+  --mc-surface:#f7f6f3;
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:16px; margin-top:12px;
+}
+@media (max-width:1100px) { .mchart-grid { grid-template-columns:minmax(0, 1fr); } }
+.mchart {
+  display:flex; flex-direction:column;
   background:var(--bg-default);
   border:1px solid var(--border-subtle);
   box-shadow:0 1px 3px rgba(41, 50, 57, 0.04);
-  border-radius:20px;
-  padding:24px; margin-top:12px;
+  border-radius:20px; padding:20px 24px 16px;
 }
-.chart-header { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; }
-.chart-title {
-  margin:0;
-  font-size:16px; line-height:24px; font-weight:400; letter-spacing:-0.2px;
-  color:#131313;
+.mchart__head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.mchart__title {
+  display:flex; align-items:center; gap:6px; margin:0;
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
 }
-/* Names the slice a chart is showing when the control that picked it lives elsewhere */
-.chart-caption {
-  font-size:12px; line-height:16px; color:var(--fg-subtle);
+.mchart__title svg { width:14px; height:14px; color:var(--fg-subtle); flex-shrink:0; }
+.mchart__range {
+  font-size:11px; line-height:16px; letter-spacing:0.2px;
+  color:var(--fg-subtle); white-space:nowrap; flex-shrink:0;
 }
-.chart-toolbar {
-  display:inline-flex; align-items:center; gap:2px;
-  background:var(--bg-default);
-  border:1px solid #e5e5e2;
-  border-radius:28px;
-  padding:4px;
+.mchart__body { flex:1; min-height:0; padding:16px 0 20px; }
+.mchart__value {
+  margin:0 0 16px;
+  font-family:var(--font-display); font-size:26px; font-weight:400;
+  line-height:32px; letter-spacing:0.354px; color:var(--fg-default);
 }
-.chart-toolbar-btn {
-  font-family:inherit;
-  appearance:none; border:0; background:transparent;
-  padding:6px 12px;
-  border-radius:44px;
-  font-size:12px; line-height:16px; font-weight:400;
-  color:#5c6970;
-  letter-spacing:-0.0004px;
-  cursor:pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+.mchart__value small {
+  font-family:var(--font);
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  color:var(--fg-subtle); margin-left:4px;
 }
-.chart-toolbar-btn:hover:not(.active) { background:var(--bg-subtle); }
-.chart-toolbar-btn.active { background:#EDEDEB; color:#293239; }
-.tv-reveal-rect {
-  transform-box: fill-box;
-  transform-origin: left center;
-  transform: scaleX(0);
+.mchart__foot {
+  display:flex; align-items:center; gap:20px;
+  padding-top:12px; border-top:1px solid var(--border-subtle);
 }
-.tv-reveal-rect.animate {
-  animation: tv-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.mchart__key {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:11px; line-height:16px; color:var(--fg-subtle);
 }
-@keyframes tv-reveal {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+.mchart__swatch {
+  width:9px; height:9px; border-radius:2px; flex-shrink:0;
+  background:var(--mc-accent);
 }
-@media (prefers-reduced-motion: reduce) {
-  .tv-reveal-rect { transform: scaleX(1); animation: none; }
+/* Hatched rather than a second colour, so the comparison never competes with
+   the categories the chart is actually about. */
+.mchart__swatch--prev {
+  background:repeating-linear-gradient(135deg, var(--mc-neutral) 0 1.5px, transparent 1.5px 3px);
 }
-.chart-body { position:relative; }
-.chart-body svg {
-  width:100%; height:auto;
-  display:block;
-  overflow:visible;
+
+/* Stacked share bar — current period solid, previous period a slimmer echo */
+.mchart-bar { display:flex; height:14px; border-radius:99px; overflow:hidden; background:var(--mc-track); }
+.mchart-bar--prev { height:7px; margin-top:6px; opacity:0.5; }
+.mchart-bar__seg { height:100%; transition:width 900ms var(--ease-soft); }
+.mchart-bar__seg--pos { background:var(--mc-accent); }
+.mchart-bar__seg--neg { background:var(--mc-neutral); }
+
+/* Category readout under a bar: swatch, label, count, share */
+.mchart-rows { margin-top:20px; display:flex; flex-direction:column; gap:10px; }
+.mchart-row { display:flex; align-items:center; gap:8px; font-size:12px; line-height:16px; color:var(--fg-default); }
+.mchart-row__dot { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
+.mchart-row__dot--pos { background:var(--mc-accent); }
+.mchart-row__dot--neg { background:var(--mc-neutral); }
+.mchart-row__label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mchart-row__count { color:var(--fg-subtle); font-variant-numeric:tabular-nums; }
+.mchart-row__share { width:44px; text-align:right; font-variant-numeric:tabular-nums; }
+.mchart-money {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:18px; padding-top:14px; border-top:1px solid var(--border-subtle);
+  font-size:12px; line-height:16px; color:var(--fg-default);
 }
-.chart-plot { position:relative; }
-.chart-axis-label {
-  position:absolute;
-  font-size:12px;
-  line-height:1;
-  color:#8d8c8b;
-  font-weight:500;
-  letter-spacing:-0.3px;
-  pointer-events:none;
-  white-space:nowrap;
+.mchart-money span { display:inline-flex; align-items:center; gap:5px; }
+.mchart-money svg { width:12px; height:12px; color:var(--fg-subtle); }
+.mchart-money em { font-style:normal; color:var(--fg-subtle); }
+
+/* Trend area — the period's shape, with the previous period behind it dashed */
+.mchart-trend { display:block; width:100%; height:104px; overflow:visible; }
+.mchart-trend__area { fill:url(#mchartTrendFill); }
+.mchart-trend__line { fill:none; stroke:var(--mc-accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.mchart-trend__prev {
+  fill:none; stroke:var(--mc-neutral); stroke-width:1.5; stroke-dasharray:3 4;
+  stroke-linecap:round;
 }
-.chart-y-label { right:97.24%; transform:translateY(-50%); padding-right:6px; }
-.chart-x-label { top:93.18%; transform:translateX(-50%); }
+.mchart-trend__grid { stroke:var(--mc-track); stroke-width:1; stroke-dasharray:2 3; }
+.mchart-scale {
+  display:flex; justify-content:space-between; margin-top:8px;
+  font-size:10px; letter-spacing:0.3px; color:var(--fg-subtle);
+}
+
+/* Donut — one share worth reading on its own, with the delta beside it */
+.mchart-donut-row { display:flex; align-items:center; gap:24px; }
+.mchart-donut { width:104px; height:104px; flex-shrink:0; transform:rotate(-90deg); }
+.mchart-donut__track { fill:none; stroke:var(--mc-track); stroke-width:10; }
+.mchart-donut__arc {
+  fill:none; stroke:var(--mc-accent); stroke-width:10; stroke-linecap:round;
+  transition:stroke-dashoffset 1000ms var(--ease-soft);
+}
+.mchart-donut-legend { display:flex; flex-direction:column; gap:12px; min-width:0; }
+
+/* Thumbs — a face or hand beside the count it stands for */
+.mchart-faces { display:flex; gap:12px; }
+.mchart-face {
+  flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;
+  padding:14px 16px; border-radius:16px; background:var(--mc-surface);
+}
+.mchart-face__top { display:flex; align-items:center; gap:8px; }
+.mchart-face__icon { width:22px; height:22px; flex-shrink:0; }
+.mchart-face__icon--pos { color:var(--mc-accent); }
+.mchart-face__icon--neg { color:var(--mc-neutral); }
+.mchart-face__count {
+  font-size:20px; font-weight:400; line-height:26px;
+  letter-spacing:-0.4px; color:var(--fg-default); font-variant-numeric:tabular-nums;
+}
+.mchart-face__meta { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:11px; line-height:16px; color:var(--fg-subtle); }
+/* Sits on the warm panel rather than the card, so the track has to be a shade down */
+.mchart-face__track { height:6px; border-radius:99px; background:#e3e0da; overflow:hidden; }
+.mchart-face__fill { display:block; height:100%; border-radius:99px; transition:width 900ms var(--ease-soft); }
+.mchart-face__fill--pos { background:var(--mc-accent); }
+.mchart-face__fill--neg { background:var(--mc-neutral); }
+.mchart-delta { display:inline-flex; align-items:center; gap:4px; font-size:12px; line-height:16px; }
+.mchart-delta svg { width:13px; height:13px; }
+.mchart-delta--up { color:var(--flora-green); }
+.mchart-delta--down { color:var(--flora-red); }
 
 /* List items */
 .list-card { border:1px solid var(--border-subtle); border-radius:var(--radius-sm); overflow:hidden; background:var(--bg-default); }
@@ -4117,10 +4227,11 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
   -webkit-mask:var(--glyph) center / contain no-repeat;
   mask:var(--glyph) center / contain no-repeat;
 }
-/* Disc fills from the table design (Figma CX-agent 2153:3507) */
-.proc-channel--messaging { background:#40787a; }
-.proc-channel--voice { background:#f1d75a; }
-.proc-channel--email { background:#25b471; }
+/* One dark disc for every channel — the glyph tells them apart, and the white ring
+   is what keeps overlapping discs legible. */
+.proc-channel--messaging,
+.proc-channel--voice,
+.proc-channel--email { background:#2F3130; }
 .proc-cell-segments {
   padding:12px;
   min-width:0;
@@ -4192,15 +4303,19 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .proc-cell-topic { padding:12px 12px 12px 20px; min-width:0; }
 /* The name track is sized by this cap, so it doubles as the column width: keep it
    tight and let the longer subtitles truncate, leaving room for topic and segment. */
-.proc-topic-title,
+.proc-topic-name,
 .proc-topic-sub {
   max-width:248px;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
+/* The name truncates, the draft tag beside it doesn't */
 .proc-topic-title {
+  display:flex; align-items:center; gap:8px; max-width:248px;
   font-size:14px; font-weight:400; line-height:20px;
   letter-spacing:-0.154px; color:var(--fg-default);
 }
+.proc-topic-name { min-width:0; }
+.proc-topic-tag { flex-shrink:0; }
 .proc-topic-sub {
   margin-top:2px; font-size:12px; line-height:16px;
   letter-spacing:-0.0004px; color:var(--fg-subtle);
@@ -4304,6 +4419,8 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
   font-size:12px; font-weight:600; line-height:16px;
   letter-spacing:-0.0004px; flex-shrink:0;
 }
+/* A published procedure reads as live so an unpublished draft stands apart */
+.pd-tag--live { background:var(--flora-green-surface); color:var(--flora-green-fg); }
 
 /* Channel tabs — which channel's version of the procedure the editor is showing */
 .pd-channel-tabs { flex-shrink:0; margin-left:20px; }
@@ -5107,6 +5224,10 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
   width:20px; height:20px;
 }
 .knowledge-icon-letter { font-size:17px; font-weight:600; line-height:1; color:var(--fg-default); }
+/* Fin's mark ships on a light plate, so it's multiplied onto the icon box */
+.knowledge-icon-box img.knowledge-icon-multiply { mix-blend-mode:multiply; }
+.knowledge-card-title { display:flex; align-items:center; gap:8px; }
+.knowledge-card-tag { flex-shrink:0; }
 .knowledge-remove {
   display:inline-flex; align-items:center; justify-content:center;
   width:32px; height:32px; padding:0; border:none; border-radius:50%;
@@ -7315,7 +7436,6 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .chart-legend { display:flex; align-items:center; justify-content:center; gap:60px; margin-top:8px; font-size:11.5px; line-height:16px; color:#68737d; }
 .chart-legend span { display:inline-flex; align-items:center; gap:4px; }
 .chart-legend .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
-#page-monitor-overview .chart-body svg { font-family:var(--font-display); }
 
 /* Page promo / tip banners — one shared shell (see cr-promo-banner on Topics) */
 .cr-toggle-banner,
@@ -7562,6 +7682,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   flex-direction:column;
   overflow:hidden;
 }
+/* Square across the top: the list, thread and tool rail all run to the edge of the
+   shell, so a rounded corner would clip whichever of them sits at that end. */
 #page-monitor-logs .cl-panels {
   display:flex;
   width:100%;
@@ -7569,7 +7691,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   min-height:0;
   overflow:hidden;
   background:var(--bg-default);
-  border-radius:16px 16px 0 0;
+  border-radius:0;
   box-shadow:var(--shadow-xs);
 }
 #page-monitor-logs .cl-list-panel {
@@ -9464,8 +9586,7 @@ body.has-savebar .feedback-widget { display:none; }
       <div style="font-size:14px;font-weight:400;margin-top:4px">01/01/2024 – 30/01/2024 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <!-- Channel is a tab switch rather than a chip: it is the one filter that is always set -->
-  <div class="filter-bar"><div class="tab-switch" role="group" aria-label="Channel"><span class="tab-switch__thumb" aria-hidden="true"></span><button type="button" class="tab-switch__btn active" onclick="selectOverviewChannel('all')">All</button><button type="button" class="tab-switch__btn" onclick="selectOverviewChannel('messaging')">Messaging</button><button type="button" class="tab-switch__btn" onclick="selectOverviewChannel('email')">Email</button><button type="button" class="tab-switch__btn" onclick="selectOverviewChannel('voice')">Voice</button></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
+  <div class="filter-bar"><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
   <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">Key metrics <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
   <div class="card-grid card-grid--metrics" style="margin-bottom:12px">
     <div class="card" data-metric="volume">
@@ -9504,53 +9625,156 @@ body.has-savebar .feedback-widget { display:none; }
       <div class="stat-value-trend"><span class="stat-value">11.3 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
   </div>
-  <div class="chart-area">
-    <div class="chart-header">
-      <h3 class="chart-title">Ticket volume</h3>
-      <!-- The header tab switch is the page's one channel control; this card follows it -->
-      <span class="chart-caption" id="overviewChartCaption">All channels</span>
-    </div>
-    <div class="chart-body">
-      <div class="chart-plot" style="margin-top:8px">
-      <svg viewBox="22 0 798 220" aria-label="Ticket volume across the year">
-        <defs>
-          <linearGradient id="tv-fill-gradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#c8bce4" stop-opacity="0.5"/>
-            <stop offset="100%" stop-color="#c8bce4" stop-opacity="0"/>
-          </linearGradient>
-          <clipPath id="tv-reveal-clip">
-            <rect class="tv-reveal-rect" x="0" y="0" width="820" height="220"/>
-          </clipPath>
-        </defs>
-        <line x1="56" y1="20" x2="816" y2="20" stroke="#eae8e7" stroke-width="1" stroke-dasharray="2 3"/>
-        <line x1="56" y1="60" x2="816" y2="60" stroke="#eae8e7" stroke-width="1" stroke-dasharray="2 3"/>
-        <line x1="56" y1="100" x2="816" y2="100" stroke="#eae8e7" stroke-width="1" stroke-dasharray="2 3"/>
-        <line x1="56" y1="140" x2="816" y2="140" stroke="#eae8e7" stroke-width="1" stroke-dasharray="2 3"/>
-        <line x1="56" y1="180" x2="816" y2="180" stroke="#eae8e7" stroke-width="1" stroke-dasharray="2 3"/>
-        <g clip-path="url(#tv-reveal-clip)">
-          <path fill="url(#tv-fill-gradient)" d="M 60 155 C 92 154, 100 150, 129 150 C 162 150, 169 142, 198 140 C 230 138, 240 105, 266 100 C 300 95, 314 75, 335 70 C 367 65, 380 55, 404 55 C 437 55, 460 135, 472 155 C 502 156, 515 147, 541 148 C 572 148, 587 143, 609 140 C 642 135, 654 85, 678 75 C 710 65, 725 50, 747 45 C 779 40, 794 33, 816 30 L 816 180 L 60 180 Z"/>
-          <path fill="none" stroke="#7c6fb5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4" d="M 60 155 C 92 154, 100 150, 129 150 C 162 150, 169 142, 198 140 C 230 138, 240 105, 266 100 C 300 95, 314 75, 335 70 C 367 65, 380 55, 404 55 C 437 55, 460 135, 472 155 C 502 156, 515 147, 541 148 C 572 148, 587 143, 609 140 C 642 135, 654 85, 678 75 C 710 65, 725 50, 747 45 C 779 40, 794 33, 816 30"/>
-        </g>
-      </svg>
-        <span class="chart-axis-label chart-y-label" style="top:9.09%">100k</span>
-        <span class="chart-axis-label chart-y-label" style="top:27.27%">50k</span>
-        <span class="chart-axis-label chart-y-label" style="top:45.45%">20k</span>
-        <span class="chart-axis-label chart-y-label" style="top:63.64%">10k</span>
-        <span class="chart-axis-label chart-y-label" style="top:81.82%">0</span>
-        <span class="chart-axis-label chart-x-label" style="left:4.76%">JAN</span>
-        <span class="chart-axis-label chart-x-label" style="left:13.41%">FEB</span>
-        <span class="chart-axis-label chart-x-label" style="left:22.06%">MAR</span>
-        <span class="chart-axis-label chart-x-label" style="left:30.58%">APR</span>
-        <span class="chart-axis-label chart-x-label" style="left:39.22%">MAY</span>
-        <span class="chart-axis-label chart-x-label" style="left:47.87%">JUN</span>
-        <span class="chart-axis-label chart-x-label" style="left:56.39%">JUL</span>
-        <span class="chart-axis-label chart-x-label" style="left:65.04%">AUG</span>
-        <span class="chart-axis-label chart-x-label" style="left:73.56%">SEP</span>
-        <span class="chart-axis-label chart-x-label" style="left:82.21%">OCT</span>
-        <span class="chart-axis-label chart-x-label" style="left:90.85%">NOV</span>
-        <span class="chart-axis-label chart-x-label" style="left:99.50%">DEC</span>
+  <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">Performance trends <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
+  <!-- Each card is one metric measured against the period before it -->
+  <div class="mchart-grid" id="overviewCharts">
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <defs>
+        <linearGradient id="mchartTrendFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8d59b1" stop-opacity="0.20"/>
+          <stop offset="100%" stop-color="#8d59b1" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <article class="mchart" data-mchart="deflections">
+      <header class="mchart__head">
+        <h3 class="mchart__title">Deflections</h3>
+        <span class="mchart__range">Jul 09, 2026 – Aug 07, 2026</span>
+      </header>
+      <div class="mchart__body">
+        <p class="mchart__value"><span data-mc-value="deflRate">61%</span> <small>of 6,853 conversations</small></p>
+        <div class="mchart-bar" role="img" aria-label="61% deflected, 39% not deflected">
+          <span class="mchart-bar__seg mchart-bar__seg--pos" data-mc-width="61"></span>
+          <span class="mchart-bar__seg mchart-bar__seg--neg" data-mc-width="39"></span>
+        </div>
+        <div class="mchart-bar mchart-bar--prev" aria-hidden="true">
+          <span class="mchart-bar__seg mchart-bar__seg--pos" data-mc-width="54"></span>
+          <span class="mchart-bar__seg mchart-bar__seg--neg" data-mc-width="46"></span>
+        </div>
+        <div class="mchart-rows">
+          <div class="mchart-row">
+            <span class="mchart-row__dot mchart-row__dot--pos" aria-hidden="true"></span>
+            <span class="mchart-row__label">Deflections</span>
+            <span class="mchart-row__count" data-mc-value="deflCount">4,180</span>
+            <span class="mchart-row__share" data-mc-value="deflShare">61%</span>
+          </div>
+          <div class="mchart-row">
+            <span class="mchart-row__dot mchart-row__dot--neg" aria-hidden="true"></span>
+            <span class="mchart-row__label">Non-deflections</span>
+            <span class="mchart-row__count" data-mc-value="nonDeflCount">2,673</span>
+            <span class="mchart-row__share" data-mc-value="nonDeflShare">39%</span>
+          </div>
+        </div>
+        <div class="mchart-money">
+          <span><strong data-mc-value="saved">$52,250</strong>
+            <svg viewBox="0 0 15 15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z"/></svg>
+            <em>saved this period</em>
+          </span>
+          <em data-mc-value="savedPrev">$41,880 previous</em>
+        </div>
       </div>
-    </div>
+      <footer class="mchart__foot">
+        <span class="mchart__key"><span class="mchart__swatch" aria-hidden="true"></span>Current period</span>
+        <span class="mchart__key"><span class="mchart__swatch mchart__swatch--prev" aria-hidden="true"></span>Previous period</span>
+      </footer>
+    </article>
+
+    <article class="mchart" data-mchart="csat">
+      <header class="mchart__head">
+        <h3 class="mchart__title">CSAT
+          <svg viewBox="0 0 15 15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z"/></svg>
+        </h3>
+        <span class="mchart__range">Jul 09, 2026 – Aug 07, 2026</span>
+      </header>
+      <div class="mchart__body">
+        <p class="mchart__value"><span data-mc-value="csat">88%</span>
+          <small>satisfied <span class="mchart-delta mchart-delta--up" data-mc-delta="csat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>3.4 pts</span></small>
+        </p>
+        <svg class="mchart-trend" viewBox="0 0 320 104" preserveAspectRatio="none" role="img" aria-label="CSAT across the period, above the previous period throughout">
+          <line class="mchart-trend__grid" x1="0" y1="16" x2="320" y2="16"/>
+          <line class="mchart-trend__grid" x1="0" y1="52" x2="320" y2="52"/>
+          <line class="mchart-trend__grid" x1="0" y1="88" x2="320" y2="88"/>
+          <path class="mchart-trend__prev" d="M0 62 L45 58 L91 64 L137 54 L183 57 L229 48 L274 52 L320 44"/>
+          <path class="mchart-trend__area" data-mc-area d="M0 46 L45 40 L91 44 L137 30 L183 34 L229 22 L274 26 L320 16 L320 104 L0 104 Z"/>
+          <path class="mchart-trend__line" data-mc-line d="M0 46 L45 40 L91 44 L137 30 L183 34 L229 22 L274 26 L320 16"/>
+        </svg>
+        <div class="mchart-scale"><span>WK 1</span><span>WK 2</span><span>WK 3</span><span>WK 4</span></div>
+      </div>
+      <footer class="mchart__foot">
+        <span class="mchart__key"><span class="mchart__swatch" aria-hidden="true"></span>Current period</span>
+        <span class="mchart__key"><span class="mchart__swatch mchart__swatch--prev" aria-hidden="true"></span>Previous period</span>
+      </footer>
+    </article>
+
+    <article class="mchart" data-mchart="relevance">
+      <header class="mchart__head">
+        <h3 class="mchart__title">Relevance
+          <svg viewBox="0 0 15 15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z"/></svg>
+        </h3>
+        <span class="mchart__range">Jul 09, 2026 – Aug 07, 2026</span>
+      </header>
+      <div class="mchart__body">
+        <div class="mchart-donut-row">
+          <svg class="mchart-donut" viewBox="0 0 100 100" role="img" aria-label="92% of answers rated relevant">
+            <circle class="mchart-donut__track" cx="50" cy="50" r="40"/>
+            <circle class="mchart-donut__arc" cx="50" cy="50" r="40" data-mc-donut="92"/>
+          </svg>
+          <div class="mchart-donut-legend">
+            <p class="mchart__value" style="margin:0"><span data-mc-value="relevance">92%</span> <small>rated relevant</small></p>
+            <div class="mchart-row">
+              <span class="mchart-row__dot mchart-row__dot--pos" aria-hidden="true"></span>
+              <span class="mchart-row__label">Relevant answers</span>
+              <span class="mchart-row__count" data-mc-value="relCount">3,846</span>
+            </div>
+            <div class="mchart-row">
+              <span class="mchart-row__dot mchart-row__dot--neg" aria-hidden="true"></span>
+              <span class="mchart-row__label">Off-target answers</span>
+              <span class="mchart-row__count" data-mc-value="relOff">334</span>
+            </div>
+            <span class="mchart-delta mchart-delta--up" data-mc-delta="relevance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>1.8 pts on previous period</span>
+          </div>
+        </div>
+      </div>
+      <footer class="mchart__foot">
+        <span class="mchart__key"><span class="mchart__swatch" aria-hidden="true"></span>Current period</span>
+        <span class="mchart__key"><span class="mchart__swatch mchart__swatch--prev" aria-hidden="true"></span>Previous period</span>
+      </footer>
+    </article>
+
+    <article class="mchart" data-mchart="feedback">
+      <header class="mchart__head">
+        <h3 class="mchart__title">Quick feedback
+          <svg viewBox="0 0 15 15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z"/></svg>
+        </h3>
+        <span class="mchart__range">Jul 09, 2026 – Aug 07, 2026</span>
+      </header>
+      <div class="mchart__body">
+        <p class="mchart__value"><span data-mc-value="fbTotal">1,204</span> <small>ratings left</small></p>
+        <div class="mchart-faces">
+          <div class="mchart-face">
+            <div class="mchart-face__top">
+              <svg class="mchart-face__icon mchart-face__icon--pos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 10.5v9H4.5a1 1 0 01-1-1v-7a1 1 0 011-1H7z"/><path d="M7 10.5l4-7a2.2 2.2 0 013 2.6l-.8 3.1h4.6a2 2 0 011.95 2.45l-1.2 5.4A2.6 2.6 0 0115.9 19.5H7"/></svg>
+              <span class="mchart-face__count" data-mc-value="fbUp">1,058</span>
+            </div>
+            <div class="mchart-face__track"><span class="mchart-face__fill mchart-face__fill--pos" data-mc-width="88"></span></div>
+            <div class="mchart-face__meta"><span>Helpful</span><span data-mc-value="fbUpShare">88%</span></div>
+          </div>
+          <div class="mchart-face">
+            <div class="mchart-face__top">
+              <svg class="mchart-face__icon mchart-face__icon--neg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(180deg)"><path d="M7 10.5v9H4.5a1 1 0 01-1-1v-7a1 1 0 011-1H7z"/><path d="M7 10.5l4-7a2.2 2.2 0 013 2.6l-.8 3.1h4.6a2 2 0 011.95 2.45l-1.2 5.4A2.6 2.6 0 0115.9 19.5H7"/></svg>
+              <span class="mchart-face__count" data-mc-value="fbDown">146</span>
+            </div>
+            <div class="mchart-face__track"><span class="mchart-face__fill mchart-face__fill--neg" data-mc-width="12"></span></div>
+            <div class="mchart-face__meta"><span>Not helpful</span><span data-mc-value="fbDownShare">12%</span></div>
+          </div>
+        </div>
+      </div>
+      <footer class="mchart__foot">
+        <span class="mchart__key"><span class="mchart__swatch" aria-hidden="true"></span>Current period</span>
+        <span class="mchart__key"><span class="mchart__swatch mchart__swatch--prev" aria-hidden="true"></span>Previous period</span>
+      </footer>
+    </article>
   </div>
 </div>
 
@@ -9988,38 +10212,38 @@ body.has-savebar .feedback-widget { display:none; }
   <div class="card-grid card-grid--metrics" id="topicsCards" style="margin-bottom:20px">
     <div class="card">
       <div class="stat-label">Categorized tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value-trend"><span class="stat-value">7,067</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="stat-value-trend"><span class="stat-value" data-topic-metric="categorized">7,067</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Uncategorized tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value-trend"><span class="stat-value">1,204</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
+      <div class="stat-value-trend"><span class="stat-value" data-topic-metric="uncategorized">1,204</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">First contact resolution <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value-trend"><span class="stat-value">74.9%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="stat-value-trend"><span class="stat-value" data-topic-metric="fcr">74.9%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Avg. first resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value-trend"><span class="stat-value">25.7 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
+      <div class="stat-value-trend"><span class="stat-value" data-topic-metric="frt">25.7 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Avg. full resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value-trend"><span class="stat-value">32 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="stat-value-trend"><span class="stat-value" data-topic-metric="fullres">32 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Sentiment <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-row stat-value-row--icon">
         <svg class="stat-sentiment-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <div class="stat-value-trend"><span class="stat-value">41.4%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <div class="stat-value-trend"><span class="stat-value" data-topic-metric="sentiment">41.4%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
       </div>
     </div>
     <div class="card">
       <div class="stat-label">Agent reply time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value-trend"><span class="stat-value">11.4 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
+      <div class="stat-value-trend"><span class="stat-value" data-topic-metric="reply">11.4 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
     <div class="card">
       <div class="stat-label">Agent replies <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-      <div class="stat-value-trend"><span class="stat-value">1.17</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="stat-value-trend"><span class="stat-value" data-topic-metric="replies">1.17</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
   </div>
 
@@ -10436,7 +10660,7 @@ body.has-savebar .feedback-widget { display:none; }
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>
       </button>
       <h1 class="pd-header__title">Refund a trip</h1>
-      <span class="pd-tag">Draft</span>
+      <span class="pd-tag" id="pdStatusTag">Draft</span>
       <div class="pd-channel-tabs" data-view-group="pd-channel">
         <div class="tab-switch" role="tablist" aria-label="Channel">
           <span class="tab-switch__thumb" aria-hidden="true"></span>
@@ -11223,14 +11447,14 @@ body.has-savebar .feedback-widget { display:none; }
 <div class="page" id="page-deploy-integrations">
   <div class="page-header">
     <h1 class="page-title">Platform connections</h1>
-    <p class="page-desc">Connect the third-party systems your team already uses so your AI agent can look up data and take action outside Zendesk.</p>
+    <p class="page-desc" id="tpiPageDesc">Connect the third-party systems your team already uses so your AI agent can look up data and take action outside Zendesk.</p>
   </div>
   <!-- The systems a CX team is most likely already running, each with what the AI agent can
        do once it's connected (Figma CX-agent 2196:3864). -->
   <div class="tpi-list">
     <section class="tpi-group">
       <h2 class="tpi-group__label">Current connection</h2>
-      <div class="tpi-group__cards">
+      <div class="tpi-group__cards" id="tpiCurrentCards">
         <!-- Zendesk is connected by definition — this is the instance the agent runs on -->
         <article class="tpi-card" data-integration="zendesk">
           <div class="tpi-card__ident">
@@ -11253,7 +11477,7 @@ body.has-savebar .feedback-widget { display:none; }
     </section>
     <section class="tpi-group">
       <h2 class="tpi-group__label">Third party</h2>
-      <div class="tpi-group__cards">
+      <div class="tpi-group__cards" id="tpiThirdPartyCards">
         <article class="tpi-card" data-integration="fin">
           <div class="tpi-card__ident">
             <span class="tpi-card__logo" style="--tint:rgba(233,233,233,0.57)">
@@ -11485,7 +11709,7 @@ body.has-savebar .feedback-widget { display:none; }
             <span class="lang-tag-default">Default</span>
           </div>
         </div>
-        <button class="btn btn-basic btn-sm">Edit</button>
+        <button type="button" class="btn btn-sm btn-view">Edit</button>
       </div>
     </div>
     <div class="lang-section">
@@ -11708,7 +11932,7 @@ body.has-savebar .feedback-widget { display:none; }
           <svg class="ao-metric-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
         <div class="ao-metric-card__value-row">
-          <span class="ao-metric-card__value">63.5%</span>
+          <span class="ao-metric-card__value" data-ao-metric="ar">63.5%</span>
           <span class="ao-metric-card__delta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 6,7 9,10 14,4"/></svg>3.2%</span>
         </div>
       </div>
@@ -11718,7 +11942,7 @@ body.has-savebar .feedback-widget { display:none; }
           <svg class="ao-metric-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
         <div class="ao-metric-card__value-row">
-          <span class="ao-metric-card__value">18.2</span>
+          <span class="ao-metric-card__value" data-ao-metric="escalations">18.2</span>
           <span class="ao-metric-card__delta ao-metric-card__delta--down"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 6,7 9,10 14,4"/></svg>1.2%</span>
         </div>
       </div>
@@ -11728,7 +11952,7 @@ body.has-savebar .feedback-widget { display:none; }
           <svg class="ao-metric-card__info" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="currentColor"/></svg>
         </div>
         <div class="ao-metric-card__value-row">
-          <span class="ao-metric-card__value">1,278</span>
+          <span class="ao-metric-card__value" data-ao-metric="conversations">1,278</span>
           <span class="ao-metric-card__delta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 6,7 9,10 14,4"/></svg>6.5%</span>
         </div>
       </div>
@@ -12865,6 +13089,15 @@ body.has-savebar .feedback-widget { display:none; }
   <div class="segment-drawer__scroll" id="segmentDrawerScroll"></div>
 </aside>
 
+<!-- Covers the workspace while an agent swap rewrites it -->
+<div id="agentSwitchOverlay" hidden role="status" aria-live="polite">
+  <div class="agent-switch__card">
+    <span class="agent-switch__avatar" aria-hidden="true"><img src="assets/uber.png" alt="" /></span>
+    <span class="agent-switch__label">Switching agent</span>
+    <span class="agent-switch__bar" aria-hidden="true"><span></span></span>
+  </div>
+</div>
+
 <div id="integrationDrawerBackdrop" hidden role="presentation" onclick="closeIntegrationDrawer()"></div>
 <aside id="integrationDrawer" aria-hidden="true" aria-labelledby="intDrawerTitle">
   <button type="button" class="int-drawer__close" aria-label="Close panel" onclick="closeIntegrationDrawer()">
@@ -13517,15 +13750,18 @@ function pdDraftSectionHtml(section, index) {
   + '</section>';
 }
 
-function procedureDraftHtml(draft) {
+/* The document on its own, without the page column around it — the preview modal and
+   the build editor both host this, so the draft you approve is the draft you land on. */
+function procedureDraftBodyHtml(draft) {
   const intro = (draft.intro || []).map((text, i) =>
     '<p class="pd-p' + (i === 0 ? ' pd-doc__intro' : '') + '">' + text + '</p>').join('');
   const sections = (draft.sections || []).map(pdDraftSectionHtml).join('');
   const closing = draft.closing ? pdDraftSectionHtml(draft.closing, null) : '';
-  return '<div class="pd-doc pd-doc--preview">'
-    + '<h2 class="pd-doc__title">' + draft.title + '</h2>'
-    + intro + sections + closing
-  + '</div>';
+  return '<h2 class="pd-doc__title">' + draft.title + '</h2>' + intro + sections + closing;
+}
+
+function procedureDraftHtml(draft) {
+  return '<div class="pd-doc pd-doc--preview">' + procedureDraftBodyHtml(draft) + '</div>';
 }
 
 /* Opportunities table — the article or procedure the agent would write for each gap.
@@ -13643,7 +13879,7 @@ const AP_DRAFT_PREVIEWS = {
     `,
   },
   'Trip charged twice': {
-    kind: 'procedure',
+    kind: 'procedure', topic: 'Fare disputes', potential: '15%',
     title: 'Resolve a duplicate trip charge',
     intro: [
       'Use this when a rider sees two charges for one trip. Most cases are a pending authorisation sitting alongside the real fare, not a second charge.',
@@ -13673,7 +13909,7 @@ const AP_DRAFT_PREVIEWS = {
     },
   },
   'Route longer than quoted': {
-    kind: 'procedure',
+    kind: 'procedure', topic: 'Fare disputes', potential: '10%',
     title: 'Review a fare when the route was longer than quoted',
     intro: [
       'Use this when a rider says the driver took a longer way round and the fare came in above the estimate.',
@@ -13703,7 +13939,7 @@ const AP_DRAFT_PREVIEWS = {
     },
   },
   'Toll added after the trip': {
-    kind: 'procedure',
+    kind: 'procedure', topic: 'Fare disputes', potential: '6%',
     title: 'Explain a toll added after a trip',
     intro: [
       'Use this when a toll appears on the receipt after the trip has ended. Barrier-free tolls reach us days later, so they can&rsquo;t always be included up front.',
@@ -13730,7 +13966,7 @@ const AP_DRAFT_PREVIEWS = {
     },
   },
   'Driver never arrived': {
-    kind: 'procedure',
+    kind: 'procedure', topic: 'Cancellation fees', potential: '12%',
     title: 'Refund a cancellation fee when the driver never arrived',
     intro: [
       'Use this when a rider is charged a cancellation fee for a trip where the driver never reached the pickup point.',
@@ -13758,7 +13994,7 @@ const AP_DRAFT_PREVIEWS = {
     },
   },
   'Cancelled within 2 minutes': {
-    kind: 'procedure',
+    kind: 'procedure', topic: 'Cancellation fees', potential: '10%',
     title: 'Waive a cancellation fee inside the free window',
     intro: [
       'Use this when a rider cancels quickly and is still charged. Cancelling within two minutes of matching is free in most cities.',
@@ -13785,7 +14021,7 @@ const AP_DRAFT_PREVIEWS = {
     },
   },
   'Item left in the vehicle': {
-    kind: 'procedure',
+    kind: 'procedure', topic: 'Lost items', potential: '9%',
     title: 'Start a lost item report',
     intro: [
       'Use this when a rider has left something behind and wants it back.',
@@ -13813,7 +14049,7 @@ const AP_DRAFT_PREVIEWS = {
     },
   },
   'Contact the driver about a return': {
-    kind: 'procedure',
+    kind: 'procedure', topic: 'Lost items', potential: '5%',
     title: 'Connect a rider with their driver about a returned item',
     intro: [
       'Use this once a driver has confirmed they have the item and the two need to arrange a handover.',
@@ -13862,9 +14098,13 @@ const ARTICLE_PREVIEW_FOOTERS = {
     '<button type="button" class="btn btn-basic" onclick="closeArticlePreview()">Ignore</button>'
     + '<div class="artprev-dialog__footer-end">'
     + '<button type="button" class="btn btn-outline" onclick="closeArticlePreview()">Save for later</button>'
-    + '<button type="button" class="btn btn-primary" onclick="closeArticlePreview()">Build procedure</button>'
+    + '<button type="button" class="btn btn-primary" data-commit="off" onclick="buildProcedureFromDraft()">Build procedure</button>'
     + '</div>',
 };
+
+/* Which draft the modal is showing, so the footer can act on it without the button
+   having to carry the name through the markup. */
+let articlePreviewDraftName = null;
 
 function showArticlePreview(preview) {
   const backdrop = document.getElementById('articlePreviewBackdrop');
@@ -13919,6 +14159,7 @@ function openDraftPreview(name) {
   const draft = AP_DRAFT_PREVIEWS[name];
   if (!draft) return;
   const isProcedure = draft.kind === 'procedure';
+  articlePreviewDraftName = name;
   showArticlePreview({
     heading: isProcedure ? 'Procedure draft' : 'Article draft',
     title: draft.title,
@@ -13926,6 +14167,55 @@ function openDraftPreview(name) {
     document: isProcedure,
     footer: isProcedure ? 'procedureDraft' : 'draft',
   });
+}
+
+function draftProcedureId(name) {
+  return 'draft-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function stripHtml(html) {
+  const el = document.createElement('div');
+  el.innerHTML = html;
+  return (el.textContent || '').trim();
+}
+
+/* Accepting a draft turns it into a real, unpublished procedure: it joins the
+   inventory so it's there when you come back to the list, and opens in the editor
+   carrying the document the agent just wrote. */
+function buildProcedureFromDraft() {
+  const name = articlePreviewDraftName;
+  const draft = name && AP_DRAFT_PREVIEWS[name];
+  closeArticlePreview();
+  if (!draft || draft.kind !== 'procedure') return;
+  const id = draftProcedureId(name);
+  if (!PROCEDURES_DEMO_BY_ID[id]) {
+    const summary = stripHtml((draft.intro && draft.intro[0]) || '');
+    PROCEDURES_DEMO_BY_ID[id] = {
+      id,
+      name: draft.title,
+      subtitle: summary,
+      category: draft.topic || 'General',
+      topicPath: draft.topic || 'General',
+      topicLabel: draft.topic || 'General',
+      whenUsed: summary,
+      conflicts: 'None',
+      arPercent: draft.potential || '—',
+      channels: ['messaging', 'email'],
+      segmentIds: ['everyone'],
+      status: 'Draft',
+      docHtml: procedureDraftBodyHtml(draft),
+    };
+    /* Newest first, so the thing you just accepted is at the top of the list.
+       It goes into the agent's own inventory too, so it survives a swap and back. */
+    PROCEDURES_TABLE_ORDER.unshift(id);
+    agentContent().procedures.unshift(id);
+    renderProceduresInventory();
+  }
+  openProcedureDetail(id);
+  /* A brand new procedure lands on its own settings rather than whichever panel
+     the editor was left on */
+  setPdPanel('details');
+  showToast('Draft procedure created');
 }
 
 function closeArticlePreview() {
@@ -14146,10 +14436,170 @@ const OVERVIEW_CHANNEL_METRICS = {
   voice:     { label: 'Voice',        volume: '795',   excluded: '0', categorized: '795',   fcr: '72.6%', frt: '4.6 hrs',  fullres: '7.2 hrs',  sentiment: '44.1%', reply: '0.6 hrs' },
 };
 
+/* The four report cards under the metric grid. The per-channel figures add up to the
+   'all' row on every count, so switching channels never contradicts the aggregate. */
+const OVERVIEW_CHART_DATA = {
+  all: {
+    deflRate: 61, deflPrev: 54, deflCount: '4,181', nonDeflCount: '2,672', nonDeflShare: '39%',
+    saved: '$52,260', savedPrev: '$42,880 previous',
+    csat: 88, csatDelta: 3.4,
+    csatNow:  [83, 84.5, 85, 87, 86.5, 89, 88.5, 90],
+    csatPrev: [80, 81, 80.5, 82, 81.5, 83.5, 83, 84.5],
+    relevance: 92, relCount: '3,857', relOff: '324', relDelta: 1.8,
+    fbTotal: '1,204', fbUp: '1,058', fbDown: '146', fbUpShare: 88,
+  },
+  messaging: {
+    deflRate: 71, deflPrev: 63, deflCount: '2,777', nonDeflCount: '1,135', nonDeflShare: '29%',
+    saved: '$34,710', savedPrev: '$28,940 previous',
+    csat: 91, csatDelta: 2.6,
+    csatNow:  [87, 88, 89, 90.5, 90, 92, 91.5, 93],
+    csatPrev: [84, 85, 86, 87, 86.5, 88, 88, 89],
+    relevance: 94, relCount: '2,610', relOff: '167', relDelta: 1.2,
+    fbTotal: '786', fbUp: '712', fbDown: '74', fbUpShare: 91,
+  },
+  email: {
+    deflRate: 51, deflPrev: 44, deflCount: '1,094', nonDeflCount: '1,052', nonDeflShare: '49%',
+    saved: '$13,675', savedPrev: '$10,980 previous',
+    csat: 84, csatDelta: 4.1,
+    csatNow:  [79, 80, 81, 83, 82.5, 85, 84.5, 87],
+    csatPrev: [75, 76, 77, 78, 78.5, 80, 79.5, 81],
+    relevance: 89, relCount: '974', relOff: '120', relDelta: 2.4,
+    fbTotal: '318', fbUp: '262', fbDown: '56', fbUpShare: 82,
+  },
+  voice: {
+    deflRate: 39, deflPrev: 31, deflCount: '310', nonDeflCount: '485', nonDeflShare: '61%',
+    saved: '$3,875', savedPrev: '$2,960 previous',
+    csat: 86, csatDelta: 5.2,
+    csatNow:  [80, 82, 83, 85, 84, 87, 86.5, 89],
+    csatPrev: [74, 76, 77, 79, 78.5, 81, 80.5, 83],
+    relevance: 88, relCount: '273', relOff: '37', relDelta: 3.1,
+    fbTotal: '100', fbUp: '84', fbDown: '16', fbUpShare: 84,
+  },
+};
+
+/* Weekly readings become an SVG path across the card's 320x104 plot. The scale is
+   fixed rather than fitted so the line sits at a different height per channel. */
+const MCHART_SCALE_MIN = 70, MCHART_SCALE_MAX = 95;
+let overviewChannel = 'all';
+function mchartPath(values, close) {
+  const stepX = 320 / (values.length - 1);
+  const points = values.map(function (value, i) {
+    const clamped = Math.max(MCHART_SCALE_MIN, Math.min(MCHART_SCALE_MAX, value));
+    const ratio = (clamped - MCHART_SCALE_MIN) / (MCHART_SCALE_MAX - MCHART_SCALE_MIN);
+    return Math.round(i * stepX) + ' ' + (88 - ratio * 72).toFixed(1);
+  });
+  return 'M' + points.join(' L') + (close ? ' L320 104 L0 104 Z' : '');
+}
+
+function mchartDeltaHtml(el, points, suffix) {
+  const up = points >= 0;
+  el.classList.toggle('mchart-delta--up', up);
+  el.classList.toggle('mchart-delta--down', !up);
+  const arrow = up
+    ? '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>'
+    : '<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>';
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + '</svg>'
+    + Math.abs(points).toFixed(1) + ' pts' + (suffix || '');
+}
+
+/* Both tables move together when the agent changes — the deflection counts are
+   read against the same conversation volume the metric cards show. */
+function overviewMetricsFor(channel) {
+  const set = agentProfile().performance.metrics;
+  return set[channel] || set.all;
+}
+
+function overviewChartsFor(channel) {
+  const set = agentProfile().performance.charts;
+  return set[channel] || set.all;
+}
+
+function renderOverviewCharts(channel) {
+  const grid = document.getElementById('overviewCharts');
+  if (!grid) return;
+  const d = overviewChartsFor(channel);
+  const totals = overviewMetricsFor(channel);
+
+  const text = {
+    deflRate: d.deflRate + '%',
+    deflCount: d.deflCount, deflShare: d.deflRate + '%',
+    nonDeflCount: d.nonDeflCount, nonDeflShare: d.nonDeflShare,
+    saved: d.saved, savedPrev: d.savedPrev,
+    csat: d.csat + '%',
+    relevance: d.relevance + '%', relCount: d.relCount, relOff: d.relOff,
+    fbTotal: d.fbTotal, fbUp: d.fbUp, fbDown: d.fbDown,
+    fbUpShare: d.fbUpShare + '%', fbDownShare: (100 - d.fbUpShare) + '%',
+  };
+  Object.keys(text).forEach(function (key) {
+    const el = grid.querySelector('[data-mc-value="' + key + '"]');
+    if (el) el.textContent = text[key];
+  });
+  const volumeLabel = grid.querySelector('[data-mchart="deflections"] .mchart__value small');
+  if (volumeLabel) volumeLabel.textContent = 'of ' + totals.volume + ' conversations';
+
+  const bars = grid.querySelectorAll('[data-mchart="deflections"] .mchart-bar');
+  if (bars.length === 2) {
+    bars[0].children[0].dataset.mcWidth = d.deflRate;
+    bars[0].children[1].dataset.mcWidth = 100 - d.deflRate;
+    bars[1].children[0].dataset.mcWidth = d.deflPrev;
+    bars[1].children[1].dataset.mcWidth = 100 - d.deflPrev;
+  }
+  const fbFills = grid.querySelectorAll('[data-mchart="feedback"] .mchart-face__fill');
+  if (fbFills.length === 2) {
+    fbFills[0].dataset.mcWidth = d.fbUpShare;
+    fbFills[1].dataset.mcWidth = 100 - d.fbUpShare;
+  }
+
+  const line = grid.querySelector('[data-mc-line]');
+  const area = grid.querySelector('[data-mc-area]');
+  const prev = grid.querySelector('.mchart-trend__prev');
+  if (line) line.setAttribute('d', mchartPath(d.csatNow, false));
+  if (area) area.setAttribute('d', mchartPath(d.csatNow, true));
+  if (prev) prev.setAttribute('d', mchartPath(d.csatPrev, false));
+
+  const donut = grid.querySelector('[data-mc-donut]');
+  if (donut) donut.dataset.mcDonut = d.relevance;
+
+  const csatDelta = grid.querySelector('[data-mc-delta="csat"]');
+  if (csatDelta) mchartDeltaHtml(csatDelta, d.csatDelta, '');
+  const relDelta = grid.querySelector('[data-mc-delta="relevance"]');
+  if (relDelta) mchartDeltaHtml(relDelta, d.relDelta, ' on previous period');
+
+  animateOverviewCharts();
+}
+
+/* Bars and arcs grow from nothing on arrival; with reduced motion they simply land. */
+function animateOverviewCharts() {
+  const grid = document.getElementById('overviewCharts');
+  if (!grid) return;
+  const instant = prefersReducedMotion();
+  grid.querySelectorAll('[data-mc-width]').forEach(function (el) {
+    const target = el.dataset.mcWidth + '%';
+    if (instant) { el.style.width = target; return; }
+    el.style.width = '0%';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { el.style.width = target; });
+    });
+  });
+  grid.querySelectorAll('[data-mc-donut]').forEach(function (arc) {
+    const radius = Number(arc.getAttribute('r')) || 40;
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference * (1 - Number(arc.dataset.mcDonut) / 100);
+    arc.style.strokeDasharray = circumference.toFixed(2);
+    if (instant) { arc.style.strokeDashoffset = offset.toFixed(2); return; }
+    arc.style.strokeDashoffset = circumference.toFixed(2);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { arc.style.strokeDashoffset = offset.toFixed(2); });
+    });
+  });
+}
+
 function selectOverviewChannel(channel) {
   const page = document.getElementById('page-monitor-overview');
   if (!page) return;
-  const data = OVERVIEW_CHANNEL_METRICS[channel] || OVERVIEW_CHANNEL_METRICS.all;
+  overviewChannel = OVERVIEW_CHANNEL_METRICS[channel] ? channel : 'all';
+  const data = overviewMetricsFor(overviewChannel);
   const grid = page.querySelector('.card-grid--metrics');
   Object.keys(data).forEach(function (key) {
     if (key === 'label') return;
@@ -14161,9 +14611,7 @@ function selectOverviewChannel(channel) {
     delete value.dataset.countFrom;
   });
   if (grid) animateCountUps(grid);
-
-  const caption = document.getElementById('overviewChartCaption');
-  if (caption) caption.textContent = data.label;
+  renderOverviewCharts(channel);
 }
 
 function monitorLogsResetContextPanel() {
@@ -14202,6 +14650,137 @@ const AGENT_PICKER_OPTIONS = [
   { id: 'uber-fleet', label: 'Uber Fleet agent', brand: 'uber-fleet', iconSrc: 'assets/uber-fleet.png' },
 ];
 let selectedAgentId = 'uber';
+
+/* ── Agent profiles ─────────────────────────────────────────────────────────
+   The demo runs two stacks side by side: the Uber agents answer on Zendesk,
+   the Uber Eats agent answers on Fin (Intercom) through a platform connection.
+   Rather than duplicating pages per agent, everything that differs between
+   them is declared here and written over the markup when the agent changes.
+   `default` is the Uber content the pages ship with. */
+const AGENT_PLATFORMS = {
+  zendesk: {
+    id: 'zendesk', label: 'Zendesk', short: 'Zendesk',
+    logo: '../assets/systems/zendesk.svg',
+    channels: { messaging: 'Zendesk Messaging', email: 'Zendesk Email', voice: 'Zendesk Voice' },
+  },
+  fin: {
+    id: 'fin', label: 'Fin (Intercom)', short: 'Fin',
+    logo: '../assets/systems/fin.png', multiply: true,
+    channels: { messaging: 'Fin Messenger', email: 'Fin Email', voice: 'Fin Voice' },
+  },
+};
+
+const AGENT_PROFILES = {
+  default: {
+    platform: 'zendesk',
+    performance: { metrics: OVERVIEW_CHANNEL_METRICS, charts: OVERVIEW_CHART_DATA },
+    knowledge: {
+      insights: [42, 67, 81],
+      sections: [
+        { title: 'Zendesk', cards: [
+          { name: 'Uber knowledge base', meta: '52 articles connected', tag: 'Internal', logo: '../assets/systems/zendesk.svg', action: 'Edit' },
+        ]},
+        { title: 'External', cards: [
+          { name: 'Confluence', meta: 'External · Last updated 12 mins ago', logo: 'assets/confluence-icon.png', action: 'Refresh' },
+          { name: 'Guru', meta: 'External help center · Last updated 12 mins ago', letter: 'G', action: 'Refresh' },
+        ]},
+      ],
+      articles: [
+        ['How to request a ride', 'Zendesk', true],
+        ['Cancelling a trip and cancellation fees', 'Zendesk', true],
+        ['Updating your payment method', 'Zendesk', true],
+        ['Report a lost item', 'Zendesk', true],
+        ['Uber One membership benefits', 'Confluence', true],
+        ['Airport pickup rules by city', 'Confluence', false],
+        ['Driver document requirements', 'Guru', true],
+        ['Fare estimates and surge pricing', 'Guru', false],
+      ],
+    },
+  },
+
+  /* Eats runs at roughly twice Uber's volume and answers far faster — an order is
+     in transit while the conversation happens, so the time metrics are in hours
+     rather than days and messaging carries most of it. */
+  'uber-eats': {
+    platform: 'fin',
+    performance: {
+      metrics: {
+        all:       { label: 'All channels', volume: '12,480', excluded: '0', categorized: '12,480', fcr: '82.6%', frt: '3.4 hrs',  fullres: '5.1 hrs',  sentiment: '47.9%', reply: '1.2 hrs' },
+        messaging: { label: 'Messaging',    volume: '9,240',  excluded: '0', categorized: '9,240',  fcr: '86.1%', frt: '1.6 hrs',  fullres: '2.7 hrs',  sentiment: '51.2%', reply: '0.5 hrs' },
+        email:     { label: 'Email',        volume: '2,310',  excluded: '0', categorized: '2,310',  fcr: '71.4%', frt: '12.8 hrs', fullres: '16.4 hrs', sentiment: '37.6%', reply: '5.3 hrs' },
+        voice:     { label: 'Voice',        volume: '930',    excluded: '0', categorized: '930',    fcr: '74.8%', frt: '2.2 hrs',  fullres: '3.6 hrs',  sentiment: '43.1%', reply: '0.4 hrs' },
+      },
+      charts: {
+        all: {
+          deflRate: 74, deflPrev: 66, deflCount: '9,235', nonDeflCount: '3,245', nonDeflShare: '26%',
+          saved: '$115,438', savedPrev: '$96,270 previous',
+          csat: 91, csatDelta: 2.1,
+          csatNow:  [88, 89, 90, 91.5, 91, 92.5, 92, 93.5],
+          csatPrev: [85, 86, 87, 88, 88.5, 89.5, 89, 90.5],
+          relevance: 95, relCount: '8,755', relOff: '480', relDelta: 1.4,
+          fbTotal: '2,484', fbUp: '2,222', fbDown: '262', fbUpShare: 89,
+        },
+        messaging: {
+          deflRate: 79, deflPrev: 71, deflCount: '7,300', nonDeflCount: '1,940', nonDeflShare: '21%',
+          saved: '$91,250', savedPrev: '$77,240 previous',
+          csat: 93, csatDelta: 1.8,
+          csatNow:  [90, 91, 92, 93.5, 93, 94.5, 94, 95],
+          csatPrev: [88, 89, 89.5, 90.5, 90, 92, 91.5, 92.5],
+          relevance: 96, relCount: '7,008', relOff: '292', relDelta: 0.9,
+          fbTotal: '1,820', fbUp: '1,674', fbDown: '146', fbUpShare: 92,
+        },
+        email: {
+          deflRate: 58, deflPrev: 49, deflCount: '1,340', nonDeflCount: '970', nonDeflShare: '42%',
+          saved: '$16,750', savedPrev: '$13,180 previous',
+          csat: 86, csatDelta: 3.6,
+          csatNow:  [82, 83, 84, 86, 85.5, 88, 87, 89],
+          csatPrev: [78, 79, 80, 81, 82, 83, 82.5, 84],
+          relevance: 90, relCount: '1,206', relOff: '134', relDelta: 2.7,
+          fbTotal: '496', fbUp: '407', fbDown: '89', fbUpShare: 82,
+        },
+        voice: {
+          deflRate: 64, deflPrev: 55, deflCount: '595', nonDeflCount: '335', nonDeflShare: '36%',
+          saved: '$7,438', savedPrev: '$5,850 previous',
+          csat: 89, csatDelta: 2.9,
+          csatNow:  [85, 86, 87, 89, 88, 90.5, 90, 92],
+          csatPrev: [81, 83, 84, 85, 85.5, 87, 86.5, 88],
+          relevance: 91, relCount: '541', relOff: '54', relDelta: 3.3,
+          fbTotal: '168', fbUp: '141', fbDown: '27', fbUpShare: 84,
+        },
+      },
+    },
+    knowledge: {
+      insights: [58, 74, 69],
+      sections: [
+        { title: 'Fin (Intercom)', cards: [
+          { name: 'Uber Eats help centre', meta: '86 articles synced · 8 mins ago', tag: 'Internal', logo: '../assets/systems/fin.png', multiply: true, action: 'Edit' },
+        ]},
+        { title: 'External', cards: [
+          { name: 'Restaurant partner handbook', meta: 'Confluence · Last updated 4 mins ago', logo: 'assets/confluence-icon.png', action: 'Refresh' },
+          { name: 'Courier operations wiki', meta: 'External help center · Last updated 21 mins ago', letter: 'C', action: 'Refresh' },
+        ]},
+      ],
+      articles: [
+        ['Where is my order?', 'Fin (Intercom)', true],
+        ['Missing or incorrect items', 'Fin (Intercom)', true],
+        ['Cancelling an order after checkout', 'Fin (Intercom)', true],
+        ['Refunds for a cold or spilled order', 'Fin (Intercom)', true],
+        ['Contacting your courier', 'Fin (Intercom)', true],
+        ['Delivery fees and service charges', 'Fin (Intercom)', false],
+        ['Uber One benefits for Eats orders', 'Confluence', true],
+        ['Restaurant opening hours and availability', 'Confluence', false],
+      ],
+    },
+  },
+};
+
+function agentProfile(agentId) {
+  return AGENT_PROFILES[agentId || selectedAgentId] || AGENT_PROFILES.default;
+}
+
+function agentPlatform(agentId) {
+  return AGENT_PLATFORMS[agentProfile(agentId).platform] || AGENT_PLATFORMS.zendesk;
+}
 
 function agentPickerChevronSvg() {
   return '<svg class="subnav-agent-picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
@@ -14258,6 +14837,7 @@ function toggleAgentPicker(event) {
 
 function selectAgentFromPicker(agentId, event) {
   event.stopPropagation();
+  const changed = agentId !== selectedAgentId;
   selectedAgentId = agentId;
   const opt = AGENT_PICKER_OPTIONS.find(a => a.id === agentId);
   const nameEl = document.getElementById('subnavAgentPickerName');
@@ -14275,6 +14855,7 @@ function selectAgentFromPicker(agentId, event) {
   syncOverviewAgentName();
   updateHeaderAgentDisplay();
   updateHeaderBrandDisplay();
+  if (changed) switchAgentWorkspace(agentId);
 }
 
 function overviewAgentDisplayName(opt) {
@@ -14292,7 +14873,8 @@ function syncOverviewAgentName() {
 }
 
 function selectHeaderAgent(agentId, event) {
-  event.stopPropagation();
+  if (event) event.stopPropagation();
+  const changed = agentId !== selectedAgentId;
   selectedAgentId = agentId;
   updateHeaderAgentDisplay();
   document.querySelectorAll('.header-agent-option').forEach(btn => {
@@ -14306,6 +14888,144 @@ function selectHeaderAgent(agentId, event) {
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
   syncOverviewAgentName();
   updateHeaderBrandDisplay();
+  if (changed) switchAgentWorkspace(agentId);
+  else applyAgentProfile(agentId);
+}
+
+/* ── Applying a profile ──────────────────────────────────────────────────────
+   Each region reads the profile and rewrites itself. Everything is written
+   from data on both sides of the switch, so going back to Uber restores the
+   original content rather than leaving Fin traces behind. */
+function applyAgentProfile(agentId) {
+  const profile = agentProfile(agentId);
+  renderKnowledgeSources(profile);
+  renderKnowledgeArticles(profile);
+  applyKnowledgeInsights(profile);
+  applyAgentContent(agentId);
+  applyPlatformConnection(agentId);
+  selectOverviewChannel(overviewChannel);
+  refreshDeployNav(agentId);
+}
+
+/* The channel pages are the same three surfaces whichever stack answers on them,
+   so only their names change: Zendesk Messaging becomes Fin Messenger, and so on. */
+const CHANNEL_PAGE_KEYS = {
+  'deploy-connect-channels': 'messaging',
+  'deploy-email': 'email',
+  'deploy-voice': 'voice',
+};
+
+function refreshDeployNav(agentId) {
+  const channels = agentPlatform(agentId).channels;
+  Object.keys(CHANNEL_PAGE_KEYS).forEach(function (pageId) {
+    const label = channels[CHANNEL_PAGE_KEYS[pageId]];
+    NAV.launch.groups.forEach(function (group) {
+      group.pages.forEach(function (page) { if (page.id === pageId) page.label = label; });
+    });
+    if (PAGE_HEADER_CONFIG[pageId]) PAGE_HEADER_CONFIG[pageId].title = label;
+  });
+  if (currentNav === 'launch' && subnavOpen) openSubnav('launch');
+  if (CHANNEL_PAGE_KEYS[currentPage]) updateStickyHeader(currentPage);
+}
+
+/* ── Swapping agent ──────────────────────────────────────────────────────────
+   Two agents on two different stacks is a bigger change than a filter, so the
+   swap is staged like a reload: the workspace dims behind the incoming agent's
+   mark, the profile is written while it's covered, and the page underneath
+   replays its skeleton so the new content arrives the way a fresh load would. */
+let agentSwitchTimers = [];
+
+function switchAgentWorkspace(agentId) {
+  agentSwitchTimers.forEach(clearTimeout);
+  agentSwitchTimers = [];
+  const overlay = document.getElementById('agentSwitchOverlay');
+  const option = AGENT_PICKER_OPTIONS.find(a => a.id === agentId);
+
+  if (!overlay || prefersReducedMotion()) {
+    applyAgentProfile(agentId);
+    return;
+  }
+
+  const avatar = overlay.querySelector('.agent-switch__avatar img');
+  const label = overlay.querySelector('.agent-switch__label');
+  if (avatar && option && option.iconSrc) avatar.src = option.iconSrc;
+  if (label) label.textContent = 'Switching to ' + (option ? option.label : 'agent');
+  overlay.hidden = false;
+  requestAnimationFrame(() => overlay.classList.add('is-open'));
+
+  agentSwitchTimers.push(setTimeout(function () {
+    applyAgentProfile(agentId);
+    /* Clearing the record of which pages have already loaded is what lets the
+       page under the overlay run its skeleton a second time. */
+    skeletonedPages.delete(currentPage);
+    const pageEl = document.getElementById('page-' + currentPage);
+    if (pageEl) runPageSkeleton(currentPage, pageEl);
+  }, 420));
+
+  agentSwitchTimers.push(setTimeout(function () {
+    overlay.classList.remove('is-open');
+    agentSwitchTimers.push(setTimeout(function () { overlay.hidden = true; }, 260));
+  }, 700));
+}
+
+function knowledgeSourceLogoHtml(card) {
+  if (card.letter) return '<span class="knowledge-icon-letter">' + card.letter + '</span>';
+  const cls = card.multiply ? ' class="knowledge-icon-multiply"' : '';
+  return '<img src="' + card.logo + '"' + cls + ' alt="" decoding="async" />';
+}
+
+function renderKnowledgeSources(profile) {
+  const host = document.getElementById('knowledgePanelSources');
+  if (!host) return;
+  host.innerHTML = profile.knowledge.sections.map(function (section, i) {
+    const headingId = 'knowledge-src-heading-' + i;
+    const cards = section.cards.map(function (card) {
+      const tag = card.tag ? '<span class="tag knowledge-card-tag">' + card.tag + '</span>' : '';
+      return '<div class="knowledge-card">'
+        + '<div class="knowledge-icon-box" aria-hidden="true">' + knowledgeSourceLogoHtml(card) + '</div>'
+        + '<div class="knowledge-card-body">'
+          + '<div class="knowledge-card-title">' + card.name + tag + '</div>'
+          + '<div class="knowledge-card-meta">' + card.meta + '</div>'
+        + '</div>'
+        + '<div class="knowledge-card-aside">'
+          + '<button type="button" class="btn btn-outline btn-sm">' + card.action + '</button>'
+          + '<div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Enable ' + card.name + '"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>'
+        + '</div>'
+      + '</div>';
+    }).join('');
+    return '<section class="knowledge-section" aria-labelledby="' + headingId + '">'
+      + '<h2 class="knowledge-section-title" id="' + headingId + '">' + section.title + '</h2>'
+      + '<div class="knowledge-section-cards">' + cards + '</div>'
+    + '</section>';
+  }).join('');
+}
+
+function renderKnowledgeArticles(profile) {
+  const body = document.querySelector('#knowledgePanelArticles tbody');
+  if (!body) return;
+  body.innerHTML = profile.knowledge.articles.map(function (row) {
+    const name = row[0], source = row[1], on = row[2];
+    return '<tr>'
+      + '<td><strong>' + name + '</strong></td>'
+      + '<td>' + source + '</td>'
+      + '<td class="table-cell--shrink"><div class="toggle' + (on ? ' on' : '') + '" onclick="toggleSwitch(this)" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="Activate ' + name + '"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div></td>'
+      + '<td class="table-cell--shrink"><button type="button" class="btn btn-sm btn-view" onclick="openArticlePreview(this)" data-article="' + name + '">View</button></td>'
+    + '</tr>';
+  }).join('');
+}
+
+/* The donut sweeps from its data-pct, so the value has to land before the
+   animation is asked to run again. */
+function applyKnowledgeInsights(profile) {
+  const cards = document.querySelectorAll('#knowledgeInsights .pi-card');
+  profile.knowledge.insights.forEach(function (pct, i) {
+    const card = cards[i];
+    if (!card) return;
+    const arc = card.querySelector('.pi-donut__arc');
+    const value = card.querySelector('.pi-card__value');
+    if (arc) arc.dataset.pct = pct;
+    if (value) value.textContent = pct + '%';
+  });
 }
 
 function updateHeaderAgentDisplay() {
@@ -14688,7 +15408,17 @@ const EXTERNAL_LINK_ICON = '<svg class="btn__ext" viewBox="0 0 16 16" fill="none
 /* ─── Sticky Header Configuration ─── */
 const PAGE_HEADER_CONFIG = {
   'home': { title: 'Good morning, Caroline', showBrand: true, subtitle: 'View and manage all of your Agentic teams or ask copilot for insights', quickPrompts: true },
-  'monitor-overview': { title: 'Performance', showBrand: true },
+  /* Performance scopes its whole view to one channel, so the switch belongs beside
+     the title rather than sitting above the filters it isn't one of. */
+  'monitor-overview': { title: 'Performance', showBrand: true, tabs: {
+    label: 'Channel', onselect: 'selectOverviewChannel',
+    items: [
+      { label: 'All', value: 'all' },
+      { label: 'Messaging', value: 'messaging' },
+      { label: 'Email', value: 'email' },
+      { label: 'Voice', value: 'voice' },
+    ],
+  } },
   'monitor-topics': { title: 'Topics', showBrand: true },
   'monitor-automation': { title: 'Automation opportunities', showBrand: true },
   'monitor-logs': { title: 'Conversation logs', showBrand: true, tabs: {
@@ -14906,11 +15636,7 @@ function showPage(id) {
   document.querySelectorAll('.subnav-item').forEach(si => si.classList.toggle('active', si.dataset.page === id));
 
   if (id === 'monitor-overview' && el) {
-    const revealRect = el.querySelector('.tv-reveal-rect');
-    if (revealRect) {
-      revealRect.classList.remove('animate');
-      requestAnimationFrame(() => requestAnimationFrame(() => revealRect.classList.add('animate')));
-    }
+    requestAnimationFrame(() => renderOverviewCharts(overviewChannel));
   }
   if (id === 'agentbuilder-procedures') {
     requestAnimationFrame(() => animateInsightDonuts('procedureInsights'));
@@ -15967,9 +16693,11 @@ function renderProceduresInventory() {
     const safeTopicPath = escapeSegmentHtml(proc.topicPath || proc.category || '');
     const safeTopicLabel = escapeSegmentHtml(proc.topicLabel || proc.category || '—');
     const safeAr = escapeSegmentHtml(proc.arPercent || '—');
+    /* An unpublished procedure is still listed, but says so next to its name */
+    const draftTag = proc.status === 'Draft' ? '<span class="tag proc-topic-tag">Draft</span>' : '';
     return ''
       + '<div class="proc-table-grid proc-table-row" role="row" onclick="openProcedureDetail(\'' + procedureId + '\')">'
-      + '<div class="proc-cell-topic" role="cell"><div class="proc-topic-title">' + safeName + '</div><div class="proc-topic-sub">' + safeSubtitle + '</div></div>'
+      + '<div class="proc-cell-topic" role="cell"><div class="proc-topic-title"><span class="proc-topic-name">' + safeName + '</span>' + draftTag + '</div><div class="proc-topic-sub">' + safeSubtitle + '</div></div>'
       + '<div class="proc-cell-plain" role="cell"><span class="topic-leaf" tabindex="0" data-topic-path="' + safeTopicPath + '">' + safeTopicLabel + '</span></div>'
       + renderProcedureChannelsHtml(proc.channels)
       + '<div class="proc-cell-segments" role="cell">' + renderProcedureSegmentTagsHtml(proc.segmentIds) + '</div>'
@@ -16878,6 +17606,51 @@ function disconnectIntegration(btn) {
   });
 }
 
+/* The platform an agent answers on is its current connection; the other stack
+   drops back into the third-party list as something you could move it to. */
+const PLATFORM_CONNECTIONS = {
+  zendesk: { displayName: 'Uber (production)', user: 'caroline.murphy@uber.com', workspace: 'uber.zendesk.com' },
+  fin: { displayName: 'Fin (Intercom) — Uber Eats', user: 'uber-eats-support', workspace: 'Fin' },
+};
+
+function applyPlatformConnection(agentId) {
+  const home = agentPlatform(agentId).id;
+  const current = document.getElementById('tpiCurrentCards');
+  const thirdParty = document.getElementById('tpiThirdPartyCards');
+  const desc = document.getElementById('tpiPageDesc');
+  if (!current || !thirdParty) return;
+
+  Object.keys(PLATFORM_CONNECTIONS).forEach(function (key) {
+    const rec = INTEGRATIONS[key];
+    const card = document.querySelector('.tpi-card[data-integration="' + key + '"]');
+    if (!rec || !card) return;
+    const isHome = key === home;
+    rec.connected = isHome;
+    if (isHome) {
+      rec.displayName = PLATFORM_CONNECTIONS[key].displayName;
+      rec.user = PLATFORM_CONNECTIONS[key].user;
+      rec.ctaConnected = 'View details';
+      current.appendChild(card);
+    } else {
+      rec.cta = 'Connect to ' + (key === 'zendesk' ? 'Zendesk' : rec.name);
+      thirdParty.prepend(card);
+    }
+    syncIntegrationCard(key);
+    /* The home card offers a swap-instance route; the other only offers connecting */
+    const secondary = card.querySelector('.tpi-card__foot .btn-outline');
+    if (secondary) {
+      secondary.textContent = isHome ? 'Update instance' : 'Learn more';
+      secondary.setAttribute('onclick', isHome ? "openIntegrationDrawer('" + key + "')" : 'return false;');
+    }
+  });
+
+  if (desc) {
+    desc.textContent = 'Connect the third-party systems your team already uses so your AI agent '
+      + 'can look up data and take action outside ' + agentPlatform(agentId).short + '.';
+  }
+  if (integrationDrawerKey) renderIntegrationDrawer();
+}
+
 function syncIntegrationCard(key) {
   const rec = INTEGRATIONS[key];
   const card = document.querySelector('.tpi-card[data-integration="' + key + '"]');
@@ -16952,14 +17725,30 @@ function openProcedureDetail(procedureId) {
   showPage('procedure-detail');
 }
 
+/* The page ships with one worked example in the editor. A procedure built from a
+   draft brings its own document, so the shipped one is kept aside and put back
+   whenever a procedure without its own body is opened. */
+let pdShippedDocHtml = null;
+
 function loadProcedureDetailFields(proc) {
   const headerTitleEl = document.querySelector('#page-procedure-detail .pd-header__title');
-  const docTitleEl = document.querySelector('#page-procedure-detail .pd-doc__title');
+  const statusEl = document.getElementById('pdStatusTag');
+  const docEl = document.querySelector('#page-procedure-detail .pd-doc');
   const nameEl = document.getElementById('procDetailName');
   const categoryEl = document.getElementById('procDetailCategory');
   const whenUsedEl = document.getElementById('procDetailWhenUsed');
+  if (docEl) {
+    if (pdShippedDocHtml === null) pdShippedDocHtml = docEl.innerHTML;
+    docEl.innerHTML = proc.docHtml || pdShippedDocHtml;
+    const docTitleEl = docEl.querySelector('.pd-doc__title');
+    if (docTitleEl) docTitleEl.textContent = proc.name;
+  }
   if (headerTitleEl) headerTitleEl.textContent = proc.name;
-  if (docTitleEl) docTitleEl.textContent = proc.name;
+  if (statusEl) {
+    const draft = proc.status === 'Draft';
+    statusEl.textContent = draft ? 'Draft' : 'Live';
+    statusEl.classList.toggle('pd-tag--live', !draft);
+  }
   if (nameEl) nameEl.value = proc.name;
   if (categoryEl) categoryEl.value = proc.category;
   if (whenUsedEl) whenUsedEl.value = proc.whenUsed;
@@ -17787,17 +18576,6 @@ function updateHomeInsights(period) {
   });
 }
 
-document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
-  btn.addEventListener('click', function() {
-    this.parentElement.querySelectorAll('.chart-toolbar-btn').forEach(b => {
-      b.classList.remove('active');
-      b.removeAttribute('aria-pressed');
-    });
-    this.classList.add('active');
-    this.setAttribute('aria-pressed', 'true');
-  });
-});
-
 /* ─── DataTable pilot mounts ─────────────────────────────────────────────────
  * These two tables are rendered by DataTable.render() to demonstrate the API.
  * The tag/status HTML strings are pre-built from the prototype's own static
@@ -17807,7 +18585,7 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
 
 /* Topics table — baselines in brackets are the previous period, so every row's
  * percentage change reconciles against them. */
-(function mountTopicsTable() {
+function mountTopicsTable(rows, totalLabel) {
   const topic = (name, path) =>
     `<span class="tp-topic">` +
     `<span class="tp-topic-name">${name}</span>` +
@@ -17821,25 +18599,16 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
   const viewProcedure = action('<button type="button" class="btn btn-sm btn-view" onclick="showPage(\'procedure-detail\'); return false;">View procedure</button>');
   const automate = action('<button type="button" class="btn btn-sm btn-view" onclick="return false;">Automate</button>');
 
-  const rows = [
-    ['New Fraudulent Charge Claims', 'Disputes - Unauthorized Activity', '366', '5.18%', '-42.7%', '639', true, '68', '-67.4%', '208.6', true, viewProcedure],
-    ['Incoming Call Details Inquiry Or Confirmation', 'Communications - Inbound Calls', '357', '5.05%', '-47.8%', '684', true, '9', '-33.1%', '13.5', true, viewProcedure],
-    ['Suspended User Uploaded Verification Documents', 'Identity Verification - Document Review', '350', '4.95%', '-59.1%', '856', true, '17', '-32.5%', '25.2', true, viewProcedure],
-    ['Provide Documentation To Unlock Checking Account', 'Identity Verification - Account Unlock', '281', '3.98%', '-44.8%', '509', true, '3', '+41.2%', '2.1', false, viewProcedure],
-    ['Assistance Needed For Account Verification', 'Identity Verification - General', '239', '3.38%', '-51.6%', '494', true, '27', '-27.7%', '37.4', true, viewProcedure],
-    ['Amazon Connect Call Details Or Attributes', 'Communications - Call Metadata', '201', '2.84%', '-42.7%', '351', true, '13', '-37.9%', '20.9', true, viewProcedure],
-    ['General Unlock Request', 'Account Access - Lockout Recovery', '183', '2.59%', '-50.7%', '371', true, '17', '-55.5%', '38.2', true, viewProcedure],
-    ['Freeze Lost Or Stolen Card', 'Account Management - Card Management', '147', '2.08%', '+1030.8%', '13', false, '15', '+1049.9%', '1.3', false, automate],
-    ['Cannot Log In', 'Account Access - Login Issues', '146', '2.07%', '-46.9%', '275', true, '21', '-39%', '34.4', true, viewProcedure],
-    ['Callback Or Return Call Request', 'Communications - Callbacks', '137', '1.94%', '-44.7%', '248', true, '1', '-22.7%', '1.3', true, viewProcedure],
-  ];
+  /* The last column is a flag rather than markup, so the data below stays readable:
+     true means the topic already has a procedure to look at. */
+  const actionFor = covered => (covered ? viewProcedure : automate);
 
   const abbr = (short, full) =>
     `<span class="tp-abbr" tabindex="0">${short}<span class="tp-abbr__tip" role="tooltip">${full}</span></span>`;
 
   DataTable.mount('dt-topics', {
     columns: [
-      { id: 'topic',      label: `Topic <span class="tp-sub">(462)</span>`, width: '33.5%' },
+      { id: 'topic',      label: `Topic <span class="tp-sub">(${totalLabel})</span>`, width: '33.5%' },
       { id: 'tickets',    label: 'Tickets', width: '11%', nowrap: true },
       { id: 'ticketsChg', label: '% of tickets', width: '13%', nowrap: true },
       { id: 'frt',        label: abbr('FRT', 'First resolution time (hrs)'), width: '6%', nowrap: true },
@@ -17852,17 +18621,17 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
       ticketsChg: delta(r[4], r[5], r[6]),
       frt:        r[7],
       frtChg:     delta(r[8], r[9], r[10]),
-      actions:    r[11],
+      actions:    actionFor(r[11]),
     })),
     options: { caption: 'Topics by ticket volume' },
   });
-}());
+}
 
 /* Automation potential — Opportunities.
  * A row is a single suggested change; the group row above it is the topic those
  * suggestions roll up to, so each group's conversations and potential AR add up
  * to the topic totals shown in the subheading. */
-(function mountOpportunityTables() {
+function mountOpportunityTables(knowledge, procedures) {
   const sparkle =
     '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
     '<path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/>' +
@@ -17886,42 +18655,6 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
     `<span class="ap-opp-impact"><span class="ap-opp-ring ap-opp-ring--${level}" aria-hidden="true"></span>` +
     `${IMPACT_LABELS[level]}</span>`;
   const groupLabel = topic => `<span class="ap-opp-group-name">${topic}</span>`;
-
-  /* [name, conversations, impact, potential AR] — each name keys a draft in
-     AP_DRAFT_PREVIEWS, which is what the Generate button previews. */
-  const knowledge = [
-    { topic: 'Password reset', items: [
-      ['Temporary password requests', '6,264', 'high', '12%'],
-      ['Forgot password follow-up',   '4,526', 'med',  '8%'],
-      ['SSO password sync',           '1,773', 'low',  '4%'],
-    ]},
-    { topic: 'Uber One', items: [
-      ['Cancel auto-renewal', '1,820', 'med', '12%'],
-      ['Pause subscription',    '861',  'low', '6%'],
-    ]},
-    { topic: 'Airport pickups', items: [
-      ['Terminal pickup zones',           '5,210', 'med', '5%'],
-      ['Meeting your driver at arrivals', '3,140', 'low', '3%'],
-      ['Airport surcharges explained',    '2,840', 'low', '3%'],
-      ['Scheduled airport rides',         '1,373', 'low', '1%'],
-    ]},
-  ];
-
-  const procedures = [
-    { topic: 'Fare disputes', items: [
-      ['Trip charged twice',        '3,980', 'high', '15%'],
-      ['Route longer than quoted',  '2,614', 'med',  '10%'],
-      ['Toll added after the trip', '1,818', 'low',  '6%'],
-    ]},
-    { topic: 'Cancellation fees', items: [
-      ['Driver never arrived',       '2,760', 'med', '12%'],
-      ['Cancelled within 2 minutes', '2,145', 'low', '10%'],
-    ]},
-    { topic: 'Lost items', items: [
-      ['Item left in the vehicle',           '1,940', 'med', '9%'],
-      ['Contact the driver about a return',  '1,180', 'low', '5%'],
-    ]},
-  ];
 
   /* Actions is pinned in px so the Generate pill and kebab always fit; the five reading
      columns are shares that add up on their own, so the space left over is split between
@@ -17958,7 +18691,299 @@ document.querySelectorAll('.chart-toolbar-btn').forEach(btn => {
     rows: toRows(procedures, 'procedure'),
     options: { wrapClass: 'ap-opp-table', caption: 'Procedure opportunities by topic' },
   });
-}());
+}
+
+/* ── Agent-scoped content ────────────────────────────────────────────────────
+   Topics, automation opportunities and the procedure inventory all describe
+   what an agent actually handles, so they're the parts that have to change
+   wholesale when you swap agents. Declared together here rather than beside
+   each table, so the two agents can be compared side by side.
+
+   Topic rows are [name, path, tickets, share, ticketsChange, ticketsBaseline,
+   favourable, FRT, frtChange, frtBaseline, favourable, hasProcedure]. */
+const AGENT_CONTENT = {
+  default: {
+    topics: {
+      total: '462',
+      overview: {
+        categorized: '7,067', uncategorized: '1,204', fcr: '74.9%', frt: '25.7 hrs',
+        fullres: '32 hrs', sentiment: '41.4%', reply: '11.4 hrs', replies: '1.17',
+      },
+      rows: [
+        ['New Fraudulent Charge Claims', 'Disputes - Unauthorized Activity', '366', '5.18%', '-42.7%', '639', true, '68', '-67.4%', '208.6', true, true],
+        ['Incoming Call Details Inquiry Or Confirmation', 'Communications - Inbound Calls', '357', '5.05%', '-47.8%', '684', true, '9', '-33.1%', '13.5', true, true],
+        ['Suspended User Uploaded Verification Documents', 'Identity Verification - Document Review', '350', '4.95%', '-59.1%', '856', true, '17', '-32.5%', '25.2', true, true],
+        ['Provide Documentation To Unlock Checking Account', 'Identity Verification - Account Unlock', '281', '3.98%', '-44.8%', '509', true, '3', '+41.2%', '2.1', false, true],
+        ['Assistance Needed For Account Verification', 'Identity Verification - General', '239', '3.38%', '-51.6%', '494', true, '27', '-27.7%', '37.4', true, true],
+        ['Amazon Connect Call Details Or Attributes', 'Communications - Call Metadata', '201', '2.84%', '-42.7%', '351', true, '13', '-37.9%', '20.9', true, true],
+        ['General Unlock Request', 'Account Access - Lockout Recovery', '183', '2.59%', '-50.7%', '371', true, '17', '-55.5%', '38.2', true, true],
+        ['Freeze Lost Or Stolen Card', 'Account Management - Card Management', '147', '2.08%', '+1030.8%', '13', false, '15', '+1049.9%', '1.3', false, false],
+        ['Cannot Log In', 'Account Access - Login Issues', '146', '2.07%', '-46.9%', '275', true, '21', '-39%', '34.4', true, true],
+        ['Callback Or Return Call Request', 'Communications - Callbacks', '137', '1.94%', '-44.7%', '248', true, '1', '-22.7%', '1.3', true, true],
+      ],
+    },
+    /* [name, conversations, impact, potential AR] — each name keys a draft in
+       AP_DRAFT_PREVIEWS, which is what the Generate button previews. */
+    opportunities: {
+      knowledge: [
+        { topic: 'Password reset', items: [
+          ['Temporary password requests', '6,264', 'high', '12%'],
+          ['Forgot password follow-up',   '4,526', 'med',  '8%'],
+          ['SSO password sync',           '1,773', 'low',  '4%'],
+        ]},
+        { topic: 'Uber One', items: [
+          ['Cancel auto-renewal', '1,820', 'med', '12%'],
+          ['Pause subscription',    '861',  'low', '6%'],
+        ]},
+        { topic: 'Airport pickups', items: [
+          ['Terminal pickup zones',           '5,210', 'med', '5%'],
+          ['Meeting your driver at arrivals', '3,140', 'low', '3%'],
+          ['Airport surcharges explained',    '2,840', 'low', '3%'],
+          ['Scheduled airport rides',         '1,373', 'low', '1%'],
+        ]},
+      ],
+      procedures: [
+        { topic: 'Fare disputes', items: [
+          ['Trip charged twice',        '3,980', 'high', '15%'],
+          ['Route longer than quoted',  '2,614', 'med',  '10%'],
+          ['Toll added after the trip', '1,818', 'low',  '6%'],
+        ]},
+        { topic: 'Cancellation fees', items: [
+          ['Driver never arrived',       '2,760', 'med', '12%'],
+          ['Cancelled within 2 minutes', '2,145', 'low', '10%'],
+        ]},
+        { topic: 'Lost items', items: [
+          ['Item left in the vehicle',          '1,940', 'med', '9%'],
+          ['Contact the driver about a return', '1,180', 'low', '5%'],
+        ]},
+      ],
+    },
+    overview: { ar: '63.5%', escalations: '18.2', conversations: '1,278' },
+    /* [value, donut %, trend] per card — total conversations has no ring */
+    procedureInsights: [
+      ['72<span class="pi-card__value-unit">k</span>', null, '25%'],
+      ['66%', 66, '52,836'],
+      ['5.6', 70, '10% from last month'],
+      ['5%', 5, '3,761'],
+    ],
+    automation: { potential: 52, ready: '2,365', unlockable: '2,453' },
+    procedures: PROCEDURES_TABLE_ORDER.slice(),
+  },
+
+  'uber-eats': {
+    topics: {
+      total: '318',
+      overview: {
+        categorized: '12,480', uncategorized: '1,918', fcr: '82.6%', frt: '3.4 hrs',
+        fullres: '5.1 hrs', sentiment: '47.9%', reply: '1.2 hrs', replies: '1.42',
+      },
+      rows: [
+        ['Order Late Or Not Yet Delivered', 'Delivery - Order Tracking', '1,412', '11.3%', '+18.4%', '1,193', false, '0.4', '-52.1%', '0.9', true, true],
+        ['Missing Items From Delivered Order', 'Order Accuracy - Missing Items', '1,086', '8.7%', '+9.2%', '994', false, '0.6', '-38.6%', '1.0', true, true],
+        ['Refund Request For Cold Or Spilled Food', 'Order Accuracy - Food Quality', '874', '7.0%', '+22.7%', '712', false, '1.1', '-29.4%', '1.6', true, true],
+        ['Cancel Order After Restaurant Accepted', 'Cancellations - Post Acceptance', '769', '6.2%', '-14.3%', '897', true, '0.5', '-41.2%', '0.9', true, true],
+        ['Courier Cannot Find The Address', 'Delivery - Courier Contact', '648', '5.2%', '+31.8%', '492', false, '0.3', '-25.0%', '0.4', true, true],
+        ['Wrong Restaurant Charged To Card', 'Payments - Billing Errors', '511', '4.1%', '+6.5%', '480', false, '2.4', '-18.9%', '3.0', true, false],
+        ['Promo Code Not Applied At Checkout', 'Payments - Promotions', '463', '3.7%', '-21.4%', '589', true, '1.8', '-33.3%', '2.7', true, true],
+        ['Uber One Delivery Fee Still Charged', 'Memberships - Uber One', '398', '3.2%', '+44.6%', '275', false, '2.1', '+16.7%', '1.8', false, false],
+        ['Restaurant Closed On Arrival', 'Merchants - Store Availability', '344', '2.8%', '-9.7%', '381', true, '0.7', '-30.0%', '1.0', true, true],
+        ['Allergy Or Dietary Request Ignored', 'Order Accuracy - Special Requests', '287', '2.3%', '+12.1%', '256', false, '1.4', '-22.2%', '1.8', true, false],
+      ],
+    },
+    opportunities: {
+      knowledge: [
+        { topic: 'Delivery timing', items: [
+          ['Why an order is taking longer', '9,140', 'high', '14%'],
+          ['Tracking a courier in real time', '6,220', 'med',  '9%'],
+          ['Scheduled orders and delivery windows', '2,480', 'low', '4%'],
+        ]},
+        { topic: 'Uber One', items: [
+          ['When the delivery fee still applies', '3,310', 'med', '11%'],
+          ['Cancelling Uber One from the Eats app', '1,470', 'low', '5%'],
+        ]},
+        { topic: 'Promotions', items: [
+          ['Promo codes that exclude some restaurants', '4,860', 'med', '7%'],
+          ['Minimum basket size for an offer', '2,930', 'low', '4%'],
+          ['Why a credit did not apply', '1,640', 'low', '3%'],
+        ]},
+      ],
+      procedures: [
+        { topic: 'Order accuracy', items: [
+          ['Missing item from a delivered order', '8,720', 'high', '18%'],
+          ['Wrong order handed to the courier',   '3,410', 'med',  '11%'],
+          ['Allergy request not followed',        '1,980', 'med',  '8%'],
+        ]},
+        { topic: 'Food quality', items: [
+          ['Order arrived cold',   '4,260', 'med', '12%'],
+          ['Spilled or damaged in transit', '2,890', 'low', '9%'],
+        ]},
+        { topic: 'Cancellations', items: [
+          ['Cancel after the restaurant accepted', '5,140', 'high', '13%'],
+          ['Restaurant closed after the order was placed', '2,210', 'low', '7%'],
+        ]},
+      ],
+    },
+    overview: { ar: '74.1%', escalations: '11.6', conversations: '2,940' },
+    procedureInsights: [
+      ['126<span class="pi-card__value-unit">k</span>', null, '31%'],
+      ['74%', 74, '93,240'],
+      ['6.1', 76, '14% from last month'],
+      ['3%', 3, '3,780'],
+    ],
+    automation: { potential: 68, ready: '4,910', unlockable: '3,240' },
+    procedures: [
+      'eats-about', 'eats-order-status', 'eats-missing-items', 'eats-refunds',
+      'eats-cancel', 'eats-courier', 'eats-restaurant-closed', 'eats-uber-one',
+    ],
+  },
+};
+
+/* Eats procedures live alongside Uber's rather than replacing them, so switching
+   back and forth is just a change of which ids the inventory lists. */
+Object.assign(PROCEDURES_DEMO_BY_ID, {
+  'eats-about': {
+    id: 'eats-about', name: 'About Uber Eats',
+    subtitle: 'General information on the marketplace and how delivery works.',
+    category: 'General',
+    topicPath: 'Brand & company / Business guidelines / Company overview',
+    topicLabel: 'Company overview',
+    whenUsed: 'General information on the marketplace and how delivery works.',
+    conflicts: 'None', arPercent: '18%',
+    channels: ['messaging', 'email'], segmentIds: ['everyone'],
+  },
+  'eats-order-status': {
+    id: 'eats-order-status', name: 'Where is my order',
+    subtitle: 'Live tracking and courier ETA questions while an order is in transit.',
+    category: 'Orders',
+    topicPath: 'Orders / Delivery / Order tracking',
+    topicLabel: 'Order tracking',
+    whenUsed: 'Live tracking and courier ETA questions while an order is in transit.',
+    conflicts: 'None', arPercent: '71%',
+    channels: ['messaging', 'voice', 'email'], segmentIds: ['everyone'],
+  },
+  'eats-missing-items': {
+    id: 'eats-missing-items', name: 'Missing or incorrect items',
+    subtitle: 'An order arrived incomplete or with items the customer did not order.',
+    category: 'Orders',
+    topicPath: 'Orders / Order accuracy / Missing items',
+    topicLabel: 'Missing items',
+    whenUsed: 'An order arrived incomplete or with items the customer did not order.',
+    conflicts: 'None', arPercent: '54%',
+    channels: ['messaging', 'email'], segmentIds: ['signed-in-us-riders'],
+  },
+  'eats-refunds': {
+    id: 'eats-refunds', name: 'Order refunds',
+    subtitle: 'Refund requests for orders placed in the last 14 days.',
+    category: 'Orders',
+    topicPath: 'Payments / Refunds & credits / Order refunds',
+    topicLabel: 'Order refunds',
+    whenUsed: 'Refund requests for orders placed in the last 14 days.',
+    conflicts: 'None', arPercent: '47%',
+    channels: ['messaging', 'email'], segmentIds: ['signed-in-us-riders', 'california-residents'],
+  },
+  'eats-cancel': {
+    id: 'eats-cancel', name: 'Cancel an order',
+    subtitle: 'Cancellations before and after the restaurant has accepted.',
+    category: 'Orders',
+    topicPath: 'Orders / Cancellations / Cancel after checkout',
+    topicLabel: 'Cancel after checkout',
+    whenUsed: 'Cancellations before and after the restaurant has accepted.',
+    conflicts: 'None', arPercent: '38%',
+    channels: ['messaging', 'voice'], segmentIds: ['everyone'],
+  },
+  'eats-courier': {
+    id: 'eats-courier', name: 'Contact your courier',
+    subtitle: 'Connects the customer to the courier without exchanging phone numbers.',
+    category: 'Delivery',
+    topicPath: 'Orders / Delivery / Courier contact',
+    topicLabel: 'Courier contact',
+    whenUsed: 'Connects the customer to the courier without exchanging phone numbers.',
+    conflicts: 'None', arPercent: '29%',
+    channels: ['messaging'], segmentIds: ['everyone'],
+  },
+  'eats-restaurant-closed': {
+    id: 'eats-restaurant-closed', name: 'Restaurant closed or unavailable',
+    subtitle: 'The store closed after the order was placed, or stopped accepting orders.',
+    category: 'Merchants',
+    topicPath: 'Merchants / Availability / Store closed',
+    topicLabel: 'Store closed',
+    whenUsed: 'The store closed after the order was placed, or stopped accepting orders.',
+    conflicts: 'None', arPercent: '22%',
+    channels: ['messaging', 'voice'], segmentIds: ['latam-spanish-speakers'],
+  },
+  'eats-uber-one': {
+    id: 'eats-uber-one', name: 'Uber One for Eats',
+    subtitle: 'Membership benefits, delivery fees and cancellation for Eats orders.',
+    category: 'Account',
+    topicPath: 'Memberships / Uber One / Eats benefits',
+    topicLabel: 'Eats benefits',
+    whenUsed: 'Membership benefits, delivery fees and cancellation for Eats orders.',
+    conflicts: 'None', arPercent: '61%',
+    channels: ['messaging', 'voice', 'email'], segmentIds: ['guest-riders'],
+  },
+});
+
+function agentContent(agentId) {
+  return AGENT_CONTENT[agentId || selectedAgentId] || AGENT_CONTENT.default;
+}
+
+function applyProcedureInsights(list) {
+  const cards = document.querySelectorAll('#procedureInsights .pi-card');
+  list.forEach(function (spec, i) {
+    const card = cards[i];
+    if (!card) return;
+    const value = card.querySelector('.pi-card__value');
+    const arc = card.querySelector('.pi-donut__arc');
+    const trend = card.querySelector('.pi-card__trend-value');
+    if (value) { value.innerHTML = spec[0]; delete value.dataset.countFrom; }
+    if (arc && spec[1] !== null) arc.dataset.pct = spec[1];
+    if (trend) trend.textContent = spec[2];
+  });
+}
+
+/* The big donut is a fixed-radius arc, so the share has to be written as a dash
+   length rather than a percentage. 2π × 50 = 314.16. */
+function applyAutomationPotential(data) {
+  const page = document.getElementById('page-monitor-automation');
+  if (!page) return;
+  const arc = page.querySelector('.ap-donut-arc');
+  const num = page.querySelector('.ap-donut-pct-num');
+  if (arc) arc.setAttribute('stroke-dasharray', (314.16 * data.potential / 100).toFixed(2) + ' 314.16');
+  if (num) { num.textContent = data.potential; delete num.dataset.countFrom; }
+  const stats = page.querySelectorAll('.ap-display-num');
+  if (stats[0]) { stats[0].textContent = data.ready; delete stats[0].dataset.countFrom; }
+  if (stats[1]) { stats[1].textContent = data.unlockable; delete stats[1].dataset.countFrom; }
+}
+
+function applyAgentContent(agentId) {
+  const content = agentContent(agentId);
+  const cards = document.getElementById('topicsCards');
+  if (cards) {
+    Object.keys(content.topics.overview).forEach(function (key) {
+      const el = cards.querySelector('[data-topic-metric="' + key + '"]');
+      if (!el) return;
+      el.textContent = content.topics.overview[key];
+      /* animateCountUps latches onto its first target, so the old number has to go */
+      delete el.dataset.countFrom;
+    });
+    animateCountUps(cards);
+  }
+  Object.keys(content.overview).forEach(function (key) {
+    const el = document.querySelector('[data-ao-metric="' + key + '"]');
+    if (el) el.textContent = content.overview[key];
+  });
+  applyProcedureInsights(content.procedureInsights);
+  applyAutomationPotential(content.automation);
+  mountTopicsTable(content.topics.rows, content.topics.total);
+  mountOpportunityTables(content.opportunities.knowledge, content.opportunities.procedures);
+  PROCEDURES_TABLE_ORDER.splice(0, PROCEDURES_TABLE_ORDER.length, ...content.procedures);
+  /* The detail page holds whichever procedure was last opened; if that one no longer
+     belongs to this agent, point it at the first of the new set. */
+  if (!content.procedures.includes(currentProcedureId)) currentProcedureId = content.procedures[0];
+  renderProceduresInventory();
+}
+
+applyAgentContent();
 
 function toggleTopicsCards() {
   const cards = document.getElementById('topicsCards');
@@ -19132,7 +20157,7 @@ var OB_FLOW = [
         id: 'zendesk', title: 'Zendesk', tag: 'Recommended',
         logo: '../assets/Logo zendesk.svg', dark: true, glyph: '20px',
         desc: 'Zendesk\u2019s CX AI Agent can resolve customer queries across cases, emails and messages on your Zendesk instance. It connects seamlessly to your instance and picks up your existing knowledge and ticket data automatically.',
-        cta: 'Get started', label: 'Zendesk'
+        label: 'Zendesk'
       },
       {
         id: 'fin', title: 'Fin (Intercom)', compact: true,
@@ -19238,7 +20263,7 @@ function obListOptionHtml(stepIndex, option) {
     '<div class="tpi-card__foot">' +
       '<button type="button" class="btn btn-sm ' + (option.compact ? 'btn-outline' : 'btn-primary') + '"' +
         ' onclick="obChoose(' + stepIndex + ',\'' + option.id + '\')">' +
-        (option.cta || 'Connect') + '</button>' +
+        (option.cta || 'Select') + '</button>' +
     '</div>';
   /* Everything but the current instance is a name and a way in — the pitch only earns
      its space on the one card being recommended. */

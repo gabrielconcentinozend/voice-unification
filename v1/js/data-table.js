@@ -99,13 +99,17 @@ window.DataTable = (function () {
   /**
    * mount(id, spec)
    * Renders a table into the DOM element with the given id, replacing it entirely.
+   * The id carries over to the rendered wrapper, so the same call can be made
+   * again later to re-render the table with different data.
    */
   function mount(id, spec) {
     const el = document.getElementById(id);
     if (!el) { console.warn('DataTable.mount: element not found:', id); return; }
     const wrapper = document.createElement('div');
     wrapper.innerHTML = render(spec);
-    el.replaceWith(wrapper.firstElementChild);
+    const table = wrapper.firstElementChild;
+    table.id = id;
+    el.replaceWith(table);
   }
 
   /**
