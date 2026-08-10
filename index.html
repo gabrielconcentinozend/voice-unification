@@ -4975,13 +4975,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   align-self:flex-start;
 }
 .hire-select__sparkle {
-  width:40px; height:40px; flex-shrink:0;
-  margin-bottom:4px;
+  width:48px; height:48px; flex-shrink:0;
 }
 .hire-select__title {
   font-family:var(--font-display);
   font-size:26px; font-weight:600; line-height:32px;
-  letter-spacing:0.354px; color:var(--fg-default);
+  letter-spacing:0.3536px; color:var(--fg-default);
   margin:0;
 }
 .hire-select__desc {
@@ -4990,12 +4989,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .hire-select__cards {
   display:grid;
-  grid-template-columns:repeat(3, minmax(0, 1fr));
-  gap:12px 12px;
+  grid-template-columns:repeat(3, 298px);
+  gap:32px 12px;
   width:100%;
+  justify-content:start;
 }
 @media (max-width: 960px) {
-  .hire-select__cards { grid-template-columns:1fr; max-width:298px; }
+  .hire-select__cards { grid-template-columns:298px; justify-content:center; }
 }
 .hire-select-card {
   box-sizing:border-box;
@@ -5004,8 +5004,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   border-radius:24px;
   padding:8px;
   display:flex; flex-direction:column;
-  max-width:298px;
+  width:298px; max-width:298px;
+  transition:border-color 0.15s ease;
 }
+.hire-select-card:hover { border-color:#b7b7b3; }
+.hire-select-card--custom { border-style:dashed; }
+.hire-select-card--custom:hover { border-color:#b7b7b3; border-style:dashed; }
 .hire-select-card__inner {
   position:relative; overflow:hidden;
   background:#f7f7f7;
@@ -5014,38 +5018,50 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   display:flex; flex-direction:column; gap:20px;
   flex:1;
 }
-.hire-select-card__inner::before {
-  content:''; position:absolute;
-  width:501px; height:491px;
-  left:50%; top:80px;
-  transform:translateX(calc(-50% - 10px));
-  background:radial-gradient(ellipse at center, rgba(141,89,177,0.12) 0%, rgba(224,217,240,0.35) 45%, transparent 70%);
-  pointer-events:none;
+.hire-select-card--cx .hire-select-card__inner { backdrop-filter:none; -webkit-backdrop-filter:none; }
+.hire-select-card--cx:hover .hire-select-card__inner {
+  backdrop-filter:blur(25px); -webkit-backdrop-filter:blur(25px);
+}
+.hire-select-card--es .hire-select-card__inner,
+.hire-select-card--custom .hire-select-card__inner {
+  backdrop-filter:blur(25px); -webkit-backdrop-filter:blur(25px);
+}
+.hire-select-card__blur {
+  position:absolute; z-index:0; pointer-events:none;
+  width:501.25px; height:490.628px;
+  left:calc(50% - 10.37px); top:80px;
+  transform:translateX(-50%);
+  max-width:none;
 }
 .hire-select-card__icon {
   position:relative; z-index:1;
-  width:44px; height:44px;
-  display:flex; align-items:center; justify-content:center;
+  display:inline-flex; align-items:center; justify-content:center;
   background:#fff; border:1px solid #dcdcda;
   border-radius:12px; padding:12px; box-sizing:border-box;
+  flex-shrink:0;
 }
-.hire-select-card__icon svg { width:20px; height:20px; color:#2f3130; }
+.hire-select-card__icon svg { width:20px; height:20px; color:#2f3130; display:block; }
 .hire-select-card__body {
   position:relative; z-index:1;
   display:flex; flex-direction:column; gap:12px;
 }
+.hire-select-card__copy {
+  display:flex; flex-direction:column; gap:4px;
+}
 .hire-select-card__name {
-  font-size:18px; line-height:24px; letter-spacing:-0.45px;
+  font-size:18px; font-weight:400; line-height:24px; letter-spacing:-0.45px;
   color:var(--fg-default); margin:0;
 }
 .hire-select-card__text {
   font-size:12px; line-height:16px; color:var(--fg-default); margin:0;
 }
 .hire-select-card .btn {
+  align-self:flex-start;
   min-height:32px; height:32px;
   padding:8px 20px;
   font-size:12px; font-weight:600; line-height:16px;
   letter-spacing:-0.0004px;
+  border-radius:99px;
 }
 
 /* ─── Hire Agent: Connect knowledge (Figma 2199:31785) ─── */
@@ -5075,8 +5091,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   font-size:22px; font-weight:400; line-height:28px;
   letter-spacing:0.352px; color:var(--fg-default); margin:0;
 }
-.hire-connect__close {
-  display:inline-flex; align-items:center; gap:8px;
+.hire-connect__close.btn {
+  border-radius:99px;
 }
 .hire-connect__body {
   flex:1; min-height:0;
@@ -5149,6 +5165,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   background:#fff; border:1px solid #eae9e8;
   border-radius:20px; padding:19px;
   display:flex; flex-direction:column; gap:20px;
+  min-height:155px; box-sizing:border-box;
 }
 .hire-knowledge-card__top {
   display:flex; align-items:center; justify-content:space-between; gap:16px;
@@ -5183,6 +5200,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .hire-knowledge-card__actions .btn {
   min-height:32px; height:32px; padding:8px 12px;
   font-size:12px; font-weight:600; line-height:16px;
+  border-radius:99px;
 }
 .hire-knowledge-card__status {
   display:inline-flex; align-items:center; justify-content:center;
@@ -5200,6 +5218,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .hire-connect__footer .btn {
   display:inline-flex; align-items:center; gap:8px;
+  border-radius:99px;
 }
 .hire-connect__footer .btn svg { width:16px; height:16px; flex-shrink:0; }
 
@@ -7955,13 +7974,14 @@ body.hire-agent-active .sticky-page-header { display:none; }
         <p class="hire-select__desc">Each AI agent uses your knowledge and business context to deliver helpful, accurate support.</p>
       </div>
       <div class="hire-select__cards">
-        <article class="hire-select-card">
+        <article class="hire-select-card hire-select-card--cx">
           <div class="hire-select-card__inner">
+            <img class="hire-select-card__blur" src="assets/hire/card-bg-blur.svg" alt="" aria-hidden="true" width="501" height="491">
             <div class="hire-select-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M16.6667 3.33301H3.33333C2.41286 3.33301 1.66667 4.0792 1.66667 4.99967V12.4997C1.66667 13.4201 2.41286 14.1663 3.33333 14.1663H6.66667L10 17.4997L13.3333 14.1663H16.6667C17.5871 14.1663 18.3333 13.4201 18.3333 12.4997V4.99967C18.3333 4.0792 17.5871 3.33301 16.6667 3.33301ZM5.83333 8.33301C5.3731 8.33301 5 7.95991 5 7.49967C5 7.03944 5.3731 6.66634 5.83333 6.66634C6.29357 6.66634 6.66667 7.03944 6.66667 7.49967C6.66667 7.95991 6.29357 8.33301 5.83333 8.33301ZM10 8.33301C9.53975 8.33301 9.16667 7.95991 9.16667 7.49967C9.16667 7.03944 9.53975 6.66634 10 6.66634C10.4602 6.66634 10.8333 7.03944 10.8333 7.49967C10.8333 7.95991 10.4602 8.33301 10 8.33301ZM14.1667 8.33301C13.7064 8.33301 13.3333 7.95991 13.3333 7.49967C13.3333 7.03944 13.7064 6.66634 14.1667 6.66634C14.6269 6.66634 15 7.03944 15 7.49967C15 7.95991 14.6269 8.33301 14.1667 8.33301Z"/></svg>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M16.667 3.333H3.333A1.667 1.667 0 001.667 5v7.5a1.667 1.667 0 001.666 1.667H7.5L10 17.5l2.5-3.333h4.167A1.667 1.667 0 0018.333 12.5V5a1.667 1.667 0 00-1.666-1.667z"/></svg>
             </div>
             <div class="hire-select-card__body">
-              <div>
+              <div class="hire-select-card__copy">
                 <h2 class="hire-select-card__name">CX agent</h2>
                 <p class="hire-select-card__text">Help customers in live chat and messaging channels with fast answers and guided resolutions.</p>
               </div>
@@ -7969,13 +7989,13 @@ body.hire-agent-active .sticky-page-header { display:none; }
             </div>
           </div>
         </article>
-        <article class="hire-select-card">
+        <article class="hire-select-card hire-select-card--es">
           <div class="hire-select-card__inner">
             <div class="hire-select-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.3333 2.5L9.16667 11.6667"/><path d="M18.3333 2.5L12.5 17.5L9.16667 11.6667L2.5 8.33333L18.3333 2.5Z"/></svg>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.333 2.5L9.167 11.667"/><path d="M18.333 2.5L12.5 17.5l-3.333-5.833L2.5 8.333 18.333 2.5z"/></svg>
             </div>
             <div class="hire-select-card__body">
-              <div>
+              <div class="hire-select-card__copy">
                 <h2 class="hire-select-card__name">ES agent</h2>
                 <p class="hire-select-card__text">Respond to email and web form requests with clear, consistent replies and smart escalation.</p>
               </div>
@@ -7983,15 +8003,15 @@ body.hire-agent-active .sticky-page-header { display:none; }
             </div>
           </div>
         </article>
-        <article class="hire-select-card">
+        <article class="hire-select-card hire-select-card--custom">
           <div class="hire-select-card__inner">
             <div class="hire-select-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.3333 2.5L9.16667 11.6667"/><path d="M18.3333 2.5L12.5 17.5L9.16667 11.6667L2.5 8.33333L18.3333 2.5Z"/></svg>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2.5"/><path d="M4.5 5.5l1.75 1.75"/><path d="M2 11h2.5"/><path d="M4.5 16.5l1.75-1.75"/><path d="M10 15.5V18"/><path d="M13.75 14.75l1.75 1.75"/><path d="M15.5 11H18"/><path d="M13.75 7.25L15.5 5.5"/><path d="M7.5 8.5a2.5 2.5 0 015 0v3.5H7.5V8.5z"/><path d="M5.5 12h9v2.5a2 2 0 01-2 2h-5a2 2 0 01-2-2V12z"/></svg>
             </div>
             <div class="hire-select-card__body">
-              <div>
+              <div class="hire-select-card__copy">
                 <h2 class="hire-select-card__name">Custom agent</h2>
-                <p class="hire-select-card__text">Respond to email and web form requests with clear, consistent replies and smart escalation.</p>
+                <p class="hire-select-card__text">Support customers over voice with natural conversations, helpful answers, and guided next steps.</p>
               </div>
               <button type="button" class="btn btn-primary" onclick="hireBeginFlow('custom')">Get started</button>
             </div>
