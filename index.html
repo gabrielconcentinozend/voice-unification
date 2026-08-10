@@ -5279,7 +5279,7 @@ body.hire-agent-active .sticky-page-header { display:none; }
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="header-right">
-      <button class="header-create-btn" onclick="showPage('hire-select')">
+      <button type="button" class="header-create-btn" onclick="openCreateAgentFlow()">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         Create AI agent
       </button>
@@ -8525,6 +8525,8 @@ const PAGE_HEADER_CONFIG = {
   'settings-routing': { title: 'Custom Routing Rules', showBrand: false, cta: { label: '+ Add rule', primary: true } },
   'settings-errorlogs': { title: 'Error Logs', showBrand: false },
   'procedure-detail': { title: 'Procedure details', showBrand: true },
+  'hire-select': { title: 'Create your next AI agent', showBrand: false },
+  'hire-agent': { title: 'Create AI agent', showBrand: false },
 };
 
 function updateStickyHeader(pageId) {
@@ -8645,6 +8647,21 @@ function showPage(id) {
       closeSubnav();
     } else if (id.startsWith('agentbuilder-') && !subnavOpen) {
       openSubnav('agentbuilder');
+    }
+  }
+}
+
+function openCreateAgentFlow() {
+  if (document.getElementById('page-hire-select')) {
+    showPage('hire-select');
+    return;
+  }
+  if (document.getElementById('page-hire-agent')) {
+    showPage('hire-agent');
+    if (typeof hireBeginFlow === 'function') {
+      hireBeginFlow('cx');
+    } else if (typeof hireReset === 'function') {
+      hireReset();
     }
   }
 }
@@ -9732,13 +9749,7 @@ function closeCopilotPanel() {
     }, 200);
   }
 
-  // Initialize on page show
-  document.addEventListener('click', function(e) {
-    var btn = e.target.closest('.header-create-btn');
-    if (btn) {
-      showPage('hire-select');
-    }
-  });
+  // Header button also wired via openCreateAgentFlow() in the main script block.
 
   // Auto-init copilot chat only when hire-agent page is opened directly
   if (document.getElementById('hireChat') && !document.getElementById('hireChat').hasChildNodes()) {
