@@ -790,7 +790,7 @@
 
     /* Channels */
     /* ── Lifecycle loop ──────────────────────────────────────────────────────
-       A racetrack rather than a row of arrows: the point of the slide is that the
+       A figure-eight rather than a row of arrows: the point of the slide is that the
        four sections have no end, so the diagram deliberately has no arrowhead and
        no start. Markers crawl the two tracks at unequal speeds so the figure reads
        as running rather than drawn. */
@@ -866,8 +866,8 @@
 
     .loop__marker--quiet { fill: rgba(168, 163, 184, 0.75); }
 
-    /* Positioned at the four points where the pills meet the outer track:
-       500/1000 and 80/460 for the top, and so on. */
+    /* Positioned where the pills meet the outer track: the lobe crowns at 275/1000
+       and 725/1000 across, 75/460 and 385/460 down. */
     .loop__stage {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -883,10 +883,12 @@
       white-space: nowrap;
     }
 
-    .loop__stage--top    { left: 50%;    top: 17.39%; }
-    .loop__stage--right  { left: 89%;    top: 50%; }
-    .loop__stage--bottom { left: 50%;    top: 82.61%; }
-    .loop__stage--left   { left: 11%;    top: 50%; }
+    /* Making it sits on the left lobe, running it on the right, in the order the
+       marker travels them. */
+    .loop__stage--build    { left: 27.5%; top: 16.3%; }
+    .loop__stage--validate { left: 27.5%; top: 83.7%; }
+    .loop__stage--launch   { left: 72.5%; top: 16.3%; }
+    .loop__stage--optimize { left: 72.5%; top: 83.7%; }
 
     @media (max-width: 1100px) {
       .loop { max-height: none; }
@@ -1276,15 +1278,19 @@
       <div class="slide-body">
         <h2 class="slide-title">A loop, not a launch</h2>
         <p class="slide-lead">The four sections of the console are one continuous cycle. What Optimize surfaces becomes the next thing you build — so the navigation <strong>is</strong> the workflow.</p>
-        <div class="loop" role="img" aria-label="A continuous cycle: Build, Validate, Launch, Optimize, returning to Build">
+        <div class="loop" role="img" aria-label="A figure-eight cycle: Build and Validate on one lobe, Launch and Optimize on the other, crossing in the middle and returning to Build">
           <svg class="loop__svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <!-- Every path is a lemniscate drawn as eight cubics, four per lobe. The two
+                 segments meeting at 500,230 share a tangent, so the waist is a clean X
+                 rather than a kink. -->
             <!-- Outermost dashed boundary: the product edge the cycle runs inside -->
-            <path class="loop__bound" d="M 240 30 H 760 A 200 200 0 0 1 760 430 H 240 A 200 200 0 0 1 240 30 Z"/>
+            <path class="loop__bound" d="M 500 230 C 452 135 380 40 270 40 C 155 40 22 122 22 230 C 22 338 155 420 270 420 C 380 420 452 325 500 230 C 548 135 620 40 730 40 C 845 40 978 122 978 230 C 978 338 845 420 730 420 C 620 420 548 325 500 230 Z"/>
             <!-- The cycle itself. The four stage pills sit on this line. -->
-            <path id="loopTrack" class="loop__track" d="M 260 80 H 740 A 150 150 0 0 1 740 380 H 260 A 150 150 0 0 1 260 80 Z"/>
+            <path id="loopTrack" class="loop__track" d="M 500 230 C 458 152 383 75 275 75 C 167 75 55 144 55 230 C 55 316 167 385 275 385 C 383 385 458 308 500 230 C 542 152 617 75 725 75 C 833 75 945 144 945 230 C 945 316 833 385 725 385 C 617 385 542 308 500 230 Z"/>
             <!-- A second, tighter pass — the iteration that happens without a full lap -->
-            <path id="loopTrackInner" class="loop__track loop__track--inner" d="M 270 140 H 730 A 90 90 0 0 1 730 320 H 270 A 90 90 0 0 1 270 140 Z"/>
-            <circle class="loop__core" cx="500" cy="230" r="48"/>
+            <path id="loopTrackInner" class="loop__track loop__track--inner" d="M 500 230 C 468 178 408 135 330 135 C 252 135 175 178 175 230 C 175 282 252 325 330 325 C 408 325 468 282 500 230 C 532 178 592 135 670 135 C 748 135 825 178 825 230 C 825 282 748 325 670 325 C 592 325 532 282 500 230 Z"/>
+            <!-- The waist, where making it becomes running it and back again -->
+            <circle class="loop__core" cx="500" cy="230" r="38"/>
 
             <circle class="loop__marker loop__marker--live" r="5">
               <animateMotion dur="34s" repeatCount="indefinite" rotate="auto">
@@ -1300,10 +1306,10 @@
 
           <!-- Labels are HTML so they inherit the deck's type; they occlude the track
                beneath them the way a station sits on a line. -->
-          <span class="loop__stage loop__stage--top">Build</span>
-          <span class="loop__stage loop__stage--right">Validate</span>
-          <span class="loop__stage loop__stage--bottom">Launch</span>
-          <span class="loop__stage loop__stage--left">Optimize</span>
+          <span class="loop__stage loop__stage--build">Build</span>
+          <span class="loop__stage loop__stage--validate">Validate</span>
+          <span class="loop__stage loop__stage--launch">Launch</span>
+          <span class="loop__stage loop__stage--optimize">Optimize</span>
         </div>
       </div>
       <footer class="slide-footer">
