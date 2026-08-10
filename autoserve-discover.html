@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-serve: Discover from External Data</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fg: #2f3941;
+  --fg-subtle: #68737d;
+  --fg-muted: #87929d;
+  --bg: #f7f7f7;
+  --card: #ffffff;
+  --border: #e9ebed;
+  --border-subtle: #f1f3f4;
+  --green-700: #038153;
+  --green-100: #edf8f4;
+  --blue-700: #1f73b7;
+  --blue-100: #edf7ff;
+  --purple-600: #6f5ed3;
+  --purple-100: #f3f0ff;
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 32px;
+}
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.page-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--fg-muted);
+  margin-bottom: 8px;
+}
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.page-desc {
+  font-size: 14px;
+  color: var(--fg-subtle);
+  margin-bottom: 32px;
+}
+
+/* Step indicator */
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 40px;
+  padding: 0 20px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  position: relative;
+}
+.step::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  margin: 0 12px;
+}
+.step:last-child::after { display: none; }
+.step:last-child { flex: 0; }
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.step-circle.done { background: var(--green-100); color: var(--green-700); }
+.step-circle.active { background: var(--purple-600); color: #fff; }
+.step-circle.pending { background: #f1f1f1; color: var(--fg-muted); }
+.step-label { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.step.done .step-label { color: var(--green-700); }
+.step.active .step-label { color: var(--purple-600); font-weight: 600; }
+.step.pending .step-label { color: var(--fg-muted); }
+.step.done::after { background: var(--green-700); opacity: 0.3; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.card-icon img { width: 24px; height: 24px; }
+.card-icon.sf { background: #e8f4fd; }
+.card-icon.discover { background: var(--purple-100); }
+.card-icon.topics { background: var(--green-100); }
+.card-title { font-size: 16px; font-weight: 600; }
+.card-subtitle { font-size: 13px; color: var(--fg-subtle); }
+.card-status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.card-status.connected { background: var(--green-100); color: var(--green-700); }
+.card-status.processing { background: #fff8e1; color: #b8860b; }
+.card-status.ready { background: var(--purple-100); color: var(--purple-600); }
+
+/* Salesforce connection card */
+.sf-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px;
+  background: #fafbfc;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+}
+.sf-detail-label { font-size: 11px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.sf-detail-value { font-size: 13px; font-weight: 500; color: var(--fg); margin-top: 2px; }
+
+/* Ingestion progress */
+.ingestion-progress {
+  padding: 16px;
+  background: #fffbf0;
+  border: 1px solid #f5dfa0;
+  border-radius: var(--radius);
+}
+.ingestion-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.ingestion-bar {
+  flex: 1;
+  height: 6px;
+  background: #f0e6c8;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ingestion-bar-fill {
+  height: 100%;
+  width: 78%;
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+  border-radius: 3px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+.ingestion-percent { font-size: 13px; font-weight: 600; color: #b8860b; }
+.ingestion-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--fg-subtle);
+}
+.ingestion-stat strong { color: var(--fg); font-weight: 600; }
+
+/* Discover results */
+.discover-intro {
+  font-size: 14px;
+  color: var(--fg-subtle);
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+.discover-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.discover-metric {
+  padding: 16px;
+  background: #fafbfc;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+.discover-metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--purple-600);
+}
+.discover-metric-label {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-top: 2px;
+}
+
+/* Topic list */
+.topic-list { display: flex; flex-direction: column; gap: 0; }
+.topic-header {
+  display: grid;
+  grid-template-columns: 1fr 120px 100px 180px;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.topic-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 100px 180px;
+  gap: 12px;
+  padding: 14px 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.15s;
+}
+.topic-row:hover { background: #fafbfc; }
+.topic-row:last-child { border-bottom: none; }
+.topic-name { font-size: 14px; font-weight: 500; }
+.topic-volume { font-size: 13px; color: var(--fg-subtle); }
+.topic-impact {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green-700);
+}
+.topic-channels {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.ch-tag {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.ch-tag.active { opacity: 1; }
+.ch-tag.inactive { opacity: 0.4; }
+.ch-tag.messaging { background: #dbeafe; color: #1d4ed8; }
+.ch-tag.email { background: #fce7f3; color: #be185d; }
+.ch-tag.voice { background: #d1fae5; color: #065f46; }
+
+/* Actions */
+.actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary {
+  background: var(--purple-600);
+  color: #fff;
+}
+.btn-primary:hover { background: #5a4bc0; }
+.btn-secondary {
+  background: transparent;
+  color: var(--fg-subtle);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: #f5f5f5; }
+.actions-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+/* Connector line between cards */
+.connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  position: relative;
+}
+.connector::before {
+  content: "";
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--border), var(--purple-600));
+  border-radius: 1px;
+}
+.connector-dot {
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--purple-600);
+}
+
+/* Annotation callouts */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--purple-100);
+  border-radius: 8px;
+  border-left: 3px solid var(--purple-600);
+  font-size: 12px;
+  color: #4a3d8f;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.callout-icon { flex-shrink: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="page-title">CX Agent Onboarding / Auto-serve</div>
+  <h1>Discover: External ticket data analysis</h1>
+  <p class="page-desc">Connect your CRM, ingest historical tickets, and surface automation topics automatically.</p>
+
+  <!-- Step indicator -->
+  <div class="steps">
+    <div class="step done">
+      <div class="step-circle done">✓</div>
+      <div class="step-label">Connect CRM</div>
+    </div>
+    <div class="step done">
+      <div class="step-circle done">✓</div>
+      <div class="step-label">Ingest data</div>
+    </div>
+    <div class="step active">
+      <div class="step-circle active">3</div>
+      <div class="step-label">Discover topics</div>
+    </div>
+    <div class="step pending">
+      <div class="step-circle pending">4</div>
+      <div class="step-label">Generate procedures</div>
+    </div>
+  </div>
+
+  <!-- Card 1: Salesforce Connected -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon sf">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M10 4.5c1.2-1.3 2.9-2 4.7-2 2.8 0 5.2 1.8 6.1 4.3.9-.4 1.9-.6 2.9-.6 3.8 0 6.8 3.1 6.8 6.8s-3.1 6.8-6.8 6.8c-.7 0-1.3-.1-1.9-.3-1 1.7-2.9 2.8-5 2.8-1.3 0-2.5-.4-3.5-1.2-1 1.5-2.7 2.5-4.7 2.5-2.3 0-4.3-1.4-5.2-3.5C1.8 19.8 0 17.6 0 15c0-2.9 2.1-5.3 4.8-5.8.3-2.7 2.5-4.7 5.2-4.7z" fill="#00A1E0" transform="scale(0.8) translate(3,3)"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Salesforce</div>
+        <div class="card-subtitle">Connected via JWT authentication</div>
+      </div>
+      <div class="card-status connected">● Connected</div>
+    </div>
+    <div class="sf-details">
+      <div>
+        <div class="sf-detail-label">Environment</div>
+        <div class="sf-detail-value">Production</div>
+      </div>
+      <div>
+        <div class="sf-detail-label">Last sync</div>
+        <div class="sf-detail-value">Aug 6, 2026 — 17:21</div>
+      </div>
+      <div>
+        <div class="sf-detail-label">Integration user</div>
+        <div class="sf-detail-value">jtopige@zendesk.com</div>
+      </div>
+      <div>
+        <div class="sf-detail-label">Objects synced</div>
+        <div class="sf-detail-value">Cases, Contacts, Accounts</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-dot"></div></div>
+
+  <!-- Card 2: Ingestion Progress -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#fff8e1;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Ticket ingestion</div>
+        <div class="card-subtitle">Analysing historical case data from Salesforce</div>
+      </div>
+      <div class="card-status processing">⟳ Processing</div>
+    </div>
+    <div class="ingestion-progress">
+      <div style="font-size:13px;font-weight:500;color:#92400e;">Ingesting and clustering ticket data...</div>
+      <div class="ingestion-bar-wrap">
+        <div class="ingestion-bar"><div class="ingestion-bar-fill"></div></div>
+        <div class="ingestion-percent">78%</div>
+      </div>
+      <div class="ingestion-stats">
+        <div><strong>89,478</strong> tickets imported</div>
+        <div><strong>26,093</strong> conversations mapped</div>
+        <div><strong>~12 min</strong> remaining</div>
+      </div>
+    </div>
+    <div class="callout">
+      <span class="callout-icon">⚡</span>
+      <span>Discover is analysing your data in the background. For off-platform customers, ingestion starts at CRM connection so topics are ready by the time you reach this step.</span>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-dot"></div></div>
+
+  <!-- Card 3: Discover Results -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon discover">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6f5ed3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </div>
+      <div>
+        <div class="card-title">Discover: Recommended topics</div>
+        <div class="card-subtitle">Based on 89,478 historical tickets from Salesforce</div>
+      </div>
+      <div class="card-status ready">✦ Ready</div>
+    </div>
+
+    <div class="discover-metrics">
+      <div class="discover-metric">
+        <div class="discover-metric-value">82%</div>
+        <div class="discover-metric-label">Est. automation rate</div>
+      </div>
+      <div class="discover-metric">
+        <div class="discover-metric-value">7</div>
+        <div class="discover-metric-label">Topics identified</div>
+      </div>
+      <div class="discover-metric">
+        <div class="discover-metric-value">+34%</div>
+        <div class="discover-metric-label">Projected AR lift</div>
+      </div>
+    </div>
+
+    <div class="discover-intro">
+      Select which channels each topic should apply to. Intent is shared across channels; procedure variants will be auto-generated per channel.
+    </div>
+
+    <div class="topic-list">
+      <div class="topic-header">
+        <span>Topic</span>
+        <span>Volume</span>
+        <span>AR impact</span>
+        <span>Channels</span>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Returns &amp; refunds</div>
+        <div class="topic-volume">32% of cases</div>
+        <div class="topic-impact">+18% AR</div>
+        <div class="topic-channels">
+          <span class="ch-tag messaging active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Messaging ✓</span>
+          <span class="ch-tag email active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Email ✓</span>
+          <span class="ch-tag voice active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Voice ✓</span>
+        </div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Shipping status</div>
+        <div class="topic-volume">24% of cases</div>
+        <div class="topic-impact">+12% AR</div>
+        <div class="topic-channels">
+          <span class="ch-tag messaging active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Messaging ✓</span>
+          <span class="ch-tag email active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Email ✓</span>
+          <span class="ch-tag voice inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Voice</span>
+        </div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Account access &amp; password</div>
+        <div class="topic-volume">11% of cases</div>
+        <div class="topic-impact">+6% AR</div>
+        <div class="topic-channels">
+          <span class="ch-tag messaging active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Messaging ✓</span>
+          <span class="ch-tag email inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Email</span>
+          <span class="ch-tag voice inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Voice</span>
+        </div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Product information</div>
+        <div class="topic-volume">9% of cases</div>
+        <div class="topic-impact">+4% AR</div>
+        <div class="topic-channels">
+          <span class="ch-tag messaging active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Messaging ✓</span>
+          <span class="ch-tag email active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Email ✓</span>
+          <span class="ch-tag voice active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Voice ✓</span>
+        </div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Billing &amp; payment issues</div>
+        <div class="topic-volume">8% of cases</div>
+        <div class="topic-impact">+5% AR</div>
+        <div class="topic-channels">
+          <span class="ch-tag messaging active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Messaging ✓</span>
+          <span class="ch-tag email active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Email ✓</span>
+          <span class="ch-tag voice inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Voice</span>
+        </div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Order modifications</div>
+        <div class="topic-volume">6% of cases</div>
+        <div class="topic-impact">+3% AR</div>
+        <div class="topic-channels">
+          <span class="ch-tag messaging active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Messaging ✓</span>
+          <span class="ch-tag email inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Email</span>
+          <span class="ch-tag voice inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Voice</span>
+        </div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Schedule callback</div>
+        <div class="topic-volume">4% of cases</div>
+        <div class="topic-impact">+2% AR</div>
+        <div class="topic-channels">
+          <span class="ch-tag messaging inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Messaging</span>
+          <span class="ch-tag email inactive" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Email</span>
+          <span class="ch-tag voice active" onclick="this.classList.toggle('active');this.classList.toggle('inactive')">Voice ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="callout-icon">💡</span>
+      <span>Channel selection is per-topic: different topics suit different channels. "Schedule callback" is voice-only; "Returns" works across all channels. Toggling a channel off means no procedure variant is generated for it.</span>
+    </div>
+
+    <div class="actions-bar">
+      <button class="btn btn-primary">Approve selected &amp; generate procedures</button>
+      <button class="btn btn-secondary">Skip (knowledge only)</button>
+      <span class="actions-hint">5 topics selected across 3 channels</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
