@@ -5048,6 +5048,161 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   letter-spacing:-0.0004px;
 }
 
+/* ─── Hire Agent: Connect knowledge (Figma 2199:31785) ─── */
+.content-inner:has(#page-hire-connect.active) .sticky-page-header { display:none; }
+.content-inner:has(#page-hire-connect.active) {
+  min-height:calc(100vh - var(--header-h) - 16px);
+  display:flex; flex-direction:column;
+  padding-bottom:0;
+}
+#page-hire-connect.active {
+  display:flex; flex-direction:column; flex:1; min-height:0;
+  margin:0 calc(-1 * var(--content-padding, 2%));
+  width:calc(100% + 2 * var(--content-padding, 2%));
+}
+.hire-connect {
+  flex:1; min-height:0;
+  display:flex; flex-direction:column;
+  padding:32px var(--content-padding, 2%) 20px;
+  box-sizing:border-box; gap:20px;
+}
+.hire-connect__header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding-left:8px; flex-shrink:0;
+}
+.hire-connect__title {
+  font-family:var(--font-display);
+  font-size:22px; font-weight:400; line-height:28px;
+  letter-spacing:0.352px; color:var(--fg-default); margin:0;
+}
+.hire-connect__close {
+  display:inline-flex; align-items:center; gap:8px;
+}
+.hire-connect__body {
+  flex:1; min-height:0;
+  display:flex; gap:8px; align-items:stretch;
+}
+.hire-connect__stepper-panel {
+  flex-shrink:0; width:168px;
+  background:#fff; border:1px solid #dcdcda;
+  border-radius:16px;
+  padding:32px 24px 20px;
+  display:flex; flex-direction:column; gap:12px;
+  box-sizing:border-box;
+}
+.hire-journey-stepper { display:flex; flex-direction:column; flex:1; }
+.hire-journey-step { display:flex; flex-direction:column; }
+.hire-journey-step__head {
+  display:flex; align-items:center; gap:12px; width:120px;
+}
+.hire-journey-step__circle {
+  width:24px; height:24px; border-radius:100px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:600; line-height:16px; flex-shrink:0;
+}
+.hire-journey-step__circle--active {
+  background:#8d59b1; color:#fff;
+}
+.hire-journey-step__circle--pending {
+  background:#eae9e8; color:#2f3130;
+}
+.hire-journey-step__label {
+  font-size:12px; line-height:16px; flex:1;
+}
+.hire-journey-step__label--active { font-weight:600; color:var(--fg-default); }
+.hire-journey-step__label--pending { font-weight:400; color:var(--fg-subtle); }
+.hire-journey-step__line {
+  margin-left:12px; padding:8px 0;
+  border-left:1px solid #dcdcda; height:26px; box-sizing:border-box;
+}
+.hire-journey-step:last-child .hire-journey-step__line { border:none; height:24px; }
+.hire-connect__stepper-back {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; padding:0; margin-top:auto;
+  background:transparent; border:0; border-radius:8px;
+  cursor:pointer; color:#2f3130;
+}
+.hire-connect__stepper-back:hover { background:rgba(0,0,0,0.05); }
+.hire-connect__stepper-back svg { width:16px; height:16px; }
+.hire-connect__main {
+  flex:1; min-width:0;
+  background:#fff; border:1px solid #dcdcda;
+  border-radius:16px;
+  padding:32px 40px;
+  display:flex; flex-direction:column; gap:32px;
+  box-sizing:border-box; overflow:auto;
+}
+.hire-connect__intro { display:flex; flex-direction:column; gap:4px; }
+.hire-connect__intro-title {
+  font-size:18px; font-weight:400; line-height:24px;
+  letter-spacing:-0.45px; color:var(--fg-default); margin:0;
+}
+.hire-connect__intro-desc {
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  color:var(--fg-subtle); margin:0;
+}
+.hire-connect__sources {
+  display:flex; flex-direction:column; gap:20px;
+  padding-top:10px;
+}
+.hire-knowledge-card {
+  background:#fff; border:1px solid #eae9e8;
+  border-radius:20px; padding:19px;
+  display:flex; flex-direction:column; gap:20px;
+}
+.hire-knowledge-card__top {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  flex-wrap:wrap;
+}
+.hire-knowledge-card__brand {
+  display:flex; align-items:center; gap:16px;
+}
+.hire-knowledge-card__logo {
+  width:42px; height:42px; position:relative; flex-shrink:0;
+}
+.hire-knowledge-card__logo-bg {
+  position:absolute; inset:2px; border-radius:40px;
+}
+.hire-knowledge-card__logo-bg--neutral { background:rgba(233,233,233,0.57); }
+.hire-knowledge-card__logo-bg--salesforce { background:rgba(185,225,241,0.57); }
+.hire-knowledge-card__logo-bg--freshdesk { background:rgba(35,183,105,0.23); }
+.hire-knowledge-card__logo-bg--kustomer { background:rgba(242,81,77,0.13); }
+.hire-knowledge-card__logo img {
+  position:absolute; width:18px; height:18px;
+  left:50%; top:50%; transform:translate(-50%, -50%);
+  object-fit:contain;
+}
+.hire-knowledge-card__logo img.hire-knowledge-card__logo--sf { width:20px; height:20px; }
+.hire-knowledge-card__name {
+  font-size:18px; font-weight:600; line-height:24px;
+  letter-spacing:-0.45px; color:var(--fg-default); margin:0;
+}
+.hire-knowledge-card__actions {
+  display:flex; align-items:center; gap:12px; flex-shrink:0;
+}
+.hire-knowledge-card__actions .btn {
+  min-height:32px; height:32px; padding:8px 12px;
+  font-size:12px; font-weight:600; line-height:16px;
+}
+.hire-knowledge-card__status {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:32px; padding:8px 12px;
+  background:#2f3130; color:#fff; border-radius:99px;
+  font-size:12px; font-weight:600; line-height:16px;
+}
+.hire-knowledge-card__desc {
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  color:#404241; margin:0;
+}
+.hire-connect__footer {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0; padding-top:4px;
+}
+.hire-connect__footer .btn {
+  display:inline-flex; align-items:center; gap:8px;
+}
+.hire-connect__footer .btn svg { width:16px; height:16px; flex-shrink:0; }
+
 /* ─── Hire Agent Copilot (full-page chat layout) ─── */
 body.hire-agent-active .subnav { width:0 !important; overflow:hidden; border:none; }
 body.hire-agent-active .subnav.open { width:0 !important; }
@@ -7847,6 +8002,152 @@ body.hire-agent-active .sticky-page-header { display:none; }
   </div>
 </div>
 
+<!-- ███ HIRE: CONNECT KNOWLEDGE (Figma 2199:31785) ███ -->
+<div class="page" id="page-hire-connect">
+  <div class="hire-connect">
+    <header class="hire-connect__header">
+      <h1 class="hire-connect__title">Create AI agent</h1>
+      <button type="button" class="btn btn-outline btn-sm hire-connect__close" onclick="hireConnectClose()">
+        Save and close
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+      </button>
+    </header>
+
+    <div class="hire-connect__body">
+      <aside class="hire-connect__stepper-panel">
+        <nav class="hire-journey-stepper" aria-label="Create AI agent progress">
+          <div class="hire-journey-step">
+            <div class="hire-journey-step__head">
+              <span class="hire-journey-step__circle hire-journey-step__circle--active">1</span>
+              <span class="hire-journey-step__label hire-journey-step__label--active">Connect</span>
+            </div>
+            <div class="hire-journey-step__line" aria-hidden="true"></div>
+          </div>
+          <div class="hire-journey-step">
+            <div class="hire-journey-step__head">
+              <span class="hire-journey-step__circle hire-journey-step__circle--pending">2</span>
+              <span class="hire-journey-step__label hire-journey-step__label--pending">Personalize</span>
+            </div>
+            <div class="hire-journey-step__line" aria-hidden="true"></div>
+          </div>
+          <div class="hire-journey-step">
+            <div class="hire-journey-step__head">
+              <span class="hire-journey-step__circle hire-journey-step__circle--pending">3</span>
+              <span class="hire-journey-step__label hire-journey-step__label--pending">Build</span>
+            </div>
+            <div class="hire-journey-step__line" aria-hidden="true"></div>
+          </div>
+          <div class="hire-journey-step">
+            <div class="hire-journey-step__head">
+              <span class="hire-journey-step__circle hire-journey-step__circle--pending">4</span>
+              <span class="hire-journey-step__label hire-journey-step__label--pending">Test</span>
+            </div>
+            <div class="hire-journey-step__line" aria-hidden="true"></div>
+          </div>
+          <div class="hire-journey-step">
+            <div class="hire-journey-step__head">
+              <span class="hire-journey-step__circle hire-journey-step__circle--pending">5</span>
+              <span class="hire-journey-step__label hire-journey-step__label--pending">Activate</span>
+            </div>
+            <div class="hire-journey-step__line" aria-hidden="true"></div>
+          </div>
+        </nav>
+        <button type="button" class="hire-connect__stepper-back" onclick="hireConnectBack()" aria-label="Back to agent selection">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12L6 8l4-4"/></svg>
+        </button>
+      </aside>
+
+      <div class="hire-connect__main">
+        <div class="hire-connect__intro">
+          <h2 class="hire-connect__intro-title">Power your AI agent with knowledge</h2>
+          <p class="hire-connect__intro-desc">Your AI agent uses your trusted knowledge content to instantly answer common questions</p>
+        </div>
+
+        <div class="hire-connect__sources">
+          <article class="hire-knowledge-card">
+            <div class="hire-knowledge-card__top">
+              <div class="hire-knowledge-card__brand">
+                <div class="hire-knowledge-card__logo">
+                  <span class="hire-knowledge-card__logo-bg hire-knowledge-card__logo-bg--neutral"></span>
+                  <img src="assets/hire/intercom.png" alt="" width="18" height="18">
+                </div>
+                <h3 class="hire-knowledge-card__name">Fin (Intercom)</h3>
+              </div>
+              <div class="hire-knowledge-card__actions">
+                <button type="button" class="btn btn-outline btn-sm">Remove</button>
+                <span class="hire-knowledge-card__status">Connected</span>
+              </div>
+            </div>
+            <p class="hire-knowledge-card__desc">Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Intercom. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.</p>
+          </article>
+
+          <article class="hire-knowledge-card">
+            <div class="hire-knowledge-card__top">
+              <div class="hire-knowledge-card__brand">
+                <div class="hire-knowledge-card__logo">
+                  <span class="hire-knowledge-card__logo-bg hire-knowledge-card__logo-bg--salesforce"></span>
+                  <img class="hire-knowledge-card__logo--sf" src="assets/hire/salesforce.svg" alt="" width="20" height="20">
+                </div>
+                <h3 class="hire-knowledge-card__name">Salesforce</h3>
+              </div>
+              <div class="hire-knowledge-card__actions">
+                <button type="button" class="btn btn-outline btn-sm">Learn more</button>
+                <button type="button" class="btn btn-primary btn-sm">Connect to Salesforce</button>
+              </div>
+            </div>
+            <p class="hire-knowledge-card__desc">Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Service Cloud. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.</p>
+          </article>
+
+          <article class="hire-knowledge-card">
+            <div class="hire-knowledge-card__top">
+              <div class="hire-knowledge-card__brand">
+                <div class="hire-knowledge-card__logo">
+                  <span class="hire-knowledge-card__logo-bg hire-knowledge-card__logo-bg--freshdesk"></span>
+                  <img src="assets/hire/freshdesk.png" alt="" width="18" height="18">
+                </div>
+                <h3 class="hire-knowledge-card__name">Freshdesk</h3>
+              </div>
+              <div class="hire-knowledge-card__actions">
+                <button type="button" class="btn btn-outline btn-sm">Learn more</button>
+                <button type="button" class="btn btn-primary btn-sm">Connect to Fin</button>
+              </div>
+            </div>
+            <p class="hire-knowledge-card__desc">Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Freshdesk. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.</p>
+          </article>
+
+          <article class="hire-knowledge-card">
+            <div class="hire-knowledge-card__top">
+              <div class="hire-knowledge-card__brand">
+                <div class="hire-knowledge-card__logo">
+                  <span class="hire-knowledge-card__logo-bg hire-knowledge-card__logo-bg--kustomer"></span>
+                  <img src="assets/hire/kustomer.png" alt="" width="18" height="18">
+                </div>
+                <h3 class="hire-knowledge-card__name">Kustomer</h3>
+              </div>
+              <div class="hire-knowledge-card__actions">
+                <button type="button" class="btn btn-outline btn-sm">Learn more</button>
+                <button type="button" class="btn btn-primary btn-sm">Connect to Fin</button>
+              </div>
+            </div>
+            <p class="hire-knowledge-card__desc">Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Kustomer. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <footer class="hire-connect__footer">
+      <button type="button" class="btn btn-outline" onclick="hireConnectBack()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12L6 8l4-4"/></svg>
+        Back
+      </button>
+      <button type="button" class="btn btn-primary" onclick="hireConnectContinue()">
+        Continue
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg>
+      </button>
+    </footer>
+  </div>
+</div>
+
 <div class="page" id="page-hire-agent">
   <div class="hire-layout">
     <!-- Left Sidebar -->
@@ -8636,6 +8937,9 @@ function showPage(id) {
     syncOverviewAgentName();
   }
   if (id === 'hire-select') {
+    closeSubnav();
+    document.body.classList.remove('hire-agent-active');
+  } else if (id === 'hire-connect') {
     closeSubnav();
     document.body.classList.remove('hire-agent-active');
   } else if (id === 'hire-agent') {
@@ -9703,7 +10007,31 @@ function closeCopilotPanel() {
     showPage('hire-select');
   };
 
+  window.hireConnectBack = function() {
+    showPage('hire-select');
+  };
+
+  window.hireConnectClose = function() {
+    showPage('home');
+  };
+
+  window.hireConnectContinue = function() {
+    var chat = document.getElementById('hireChat');
+    if (chat) chat.innerHTML = '';
+    hireUpdateStepper(1, 'personalize');
+    var empty = document.querySelector('.hire-sidebar__empty');
+    if (empty) empty.textContent = 'Nothing yet';
+    showPage('hire-agent');
+    hireAddMsg("Great — your knowledge sources are connected. Now let's define your agent's identity.");
+    hireAddActions();
+    setTimeout(function() { hireShowIdentity(); }, 300);
+  };
+
   window.hireBeginFlow = function(type) {
+    if (type === 'cx') {
+      showPage('hire-connect');
+      return;
+    }
     var chat = document.getElementById('hireChat');
     if (chat) chat.innerHTML = '';
     hireUpdateStepper(1, 'type');
