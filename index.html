@@ -8552,8 +8552,8 @@ function updateStickyHeader(pageId) {
     }
   }
 
-  // Hide sticky header for Conversation logs page (also handled by CSS)
-  header.style.display = pageId === 'monitor-logs' ? 'none' : '';
+  // Hide sticky header for full-bleed hire flow pages (also handled by CSS for hire-select)
+  header.style.display = (pageId === 'monitor-logs' || pageId === 'hire-select' || pageId === 'hire-agent') ? 'none' : '';
 }
 
 function initStickyHeaderScroll() {
