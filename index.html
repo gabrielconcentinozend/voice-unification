@@ -4946,23 +4946,37 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 
 /* ─── Hire Agent: type selection (Figma 2182:25362) ─── */
-.content-inner:has(#page-hire-select.active) .sticky-page-header { display:none; }
-.content-inner:has(#page-hire-select.active) {
-  min-height:calc(100vh - var(--header-h) - 16px);
+body.hire-flow-active .subnav { width:0 !important; overflow:hidden; border:none; }
+body.hire-flow-active .subnav.open { width:0 !important; }
+body.hire-flow-active .content {
   display:flex; flex-direction:column;
-  padding-bottom:0;
+  overflow:hidden; height:100%;
 }
-#page-hire-select.active {
+body.hire-flow-active .content-inner {
+  --content-padding:0;
+  padding:0 !important;
+  margin:0;
+  width:100%;
+  max-width:none;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+.content-inner:has(#page-hire-select.active) .sticky-page-header,
+.content-inner:has(#page-hire-connect.active) .sticky-page-header { display:none; }
+#page-hire-select.active,
+#page-hire-connect.active {
   display:flex; flex-direction:column; flex:1; min-height:0;
-  margin:0 calc(-1 * var(--content-padding, 2%));
-  width:calc(100% + 2 * var(--content-padding, 2%));
+  width:100%; margin:0;
 }
 .hire-select {
   flex:1; min-height:0;
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
-  padding:48px var(--content-padding, 2%) 48px;
+  padding:32px 32px 48px;
   box-sizing:border-box;
+  overflow-y:auto;
 }
 .hire-select__inner {
   width:100%; max-width:1024px;
@@ -5065,22 +5079,12 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 
 /* ─── Hire Agent: Connect knowledge (Figma 2199:31785) ─── */
-.content-inner:has(#page-hire-connect.active) .sticky-page-header { display:none; }
-.content-inner:has(#page-hire-connect.active) {
-  min-height:calc(100vh - var(--header-h) - 16px);
-  display:flex; flex-direction:column;
-  padding-bottom:0;
-}
-#page-hire-connect.active {
-  display:flex; flex-direction:column; flex:1; min-height:0;
-  margin:0 calc(-1 * var(--content-padding, 2%));
-  width:calc(100% + 2 * var(--content-padding, 2%));
-}
 .hire-connect {
   flex:1; min-height:0;
   display:flex; flex-direction:column;
-  padding:32px var(--content-padding, 2%) 20px;
+  padding:32px 32px 20px;
   box-sizing:border-box; gap:20px;
+  overflow:hidden;
 }
 .hire-connect__header {
   display:flex; align-items:center; justify-content:space-between;
@@ -5090,6 +5094,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   font-family:var(--font-display);
   font-size:22px; font-weight:400; line-height:28px;
   letter-spacing:0.352px; color:var(--fg-default); margin:0;
+}
+.hire-connect__close {
+  display:inline-flex; align-items:center; gap:8px;
 }
 .hire-connect__close.btn {
   border-radius:99px;
@@ -7985,7 +7992,7 @@ body.hire-agent-active .sticky-page-header { display:none; }
                 <h2 class="hire-select-card__name">CX agent</h2>
                 <p class="hire-select-card__text">Help customers in live chat and messaging channels with fast answers and guided resolutions.</p>
               </div>
-              <button type="button" class="btn btn-primary" onclick="hireBeginFlow('cx')">Get started</button>
+              <button type="button" class="btn btn-primary" onclick="showPage('hire-connect')">Get started</button>
             </div>
           </div>
         </article>
@@ -8956,16 +8963,16 @@ function showPage(id) {
   if (id === 'agentbuilder-overview') {
     syncOverviewAgentName();
   }
-  if (id === 'hire-select') {
+  if (id === 'hire-select' || id === 'hire-connect') {
     closeSubnav();
-    document.body.classList.remove('hire-agent-active');
-  } else if (id === 'hire-connect') {
-    closeSubnav();
+    document.body.classList.add('hire-flow-active');
     document.body.classList.remove('hire-agent-active');
   } else if (id === 'hire-agent') {
     closeSubnav();
+    document.body.classList.remove('hire-flow-active');
     document.body.classList.add('hire-agent-active');
   } else {
+    document.body.classList.remove('hire-flow-active');
     document.body.classList.remove('hire-agent-active');
     if (id === 'procedure-detail') {
       closeSubnav();
@@ -8980,6 +8987,10 @@ function openCreateAgentFlow() {
     showPage('hire-select');
     return;
   }
+  if (document.getElementById('page-hire-connect')) {
+    showPage('hire-connect');
+    return;
+  }
   if (document.getElementById('page-hire-agent')) {
     showPage('hire-agent');
     if (typeof hireBeginFlow === 'function') {
@@ -8989,6 +9000,20 @@ function openCreateAgentFlow() {
     }
   }
 }
+
+window.hireGoToSelection = window.hireGoToSelection || function() {
+  showPage('hire-select');
+};
+
+window.hireBeginFlow = window.hireBeginFlow || function(type) {
+  if (type === 'cx' && document.getElementById('page-hire-connect')) {
+    showPage('hire-connect');
+    return;
+  }
+  if (document.getElementById('page-hire-agent')) {
+    showPage('hire-agent');
+  }
+};
 
 function enterAgent(name) {
   selectNav('agentbuilder');
