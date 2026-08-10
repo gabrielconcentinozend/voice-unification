@@ -12,12 +12,14 @@
 :root {
   --fg-default: #293239;
   --fg-subtle: #5c6970;
-  --fg-primary: #1f73b7;
+  /* Accents run on Flora, not Garden. Flora leads with its dark neutral rather than a
+     blue, and keeps the blue for focus and selection — see the --flora-* block below. */
+  --fg-primary: var(--flora-fg);
   --fg-placeholder: #848f99;
   --fg-on-emphasis: #fff;
   --bg-default: #fff;
   --bg-subtle: #F8F9F9;
-  --bg-primary-emphasis: #1f73b7;
+  --bg-primary-emphasis: var(--flora-blue);
   --bg-success-emphasis: #037f52;
   --bg-emphasis: #5c6970;
   --nav-bg: #F6F5F4;
@@ -30,8 +32,8 @@
   --border-default: #d8dcde;
   --border-subtle: #e8eaec;
   --border-input: #b0b8be;
-  --border-primary: #1f73b7;
-  --opacity-primary-200: rgba(31,115,183,0.16);
+  --border-primary: var(--flora-blue);
+  --opacity-primary-200: rgba(64, 108, 196, 0.16);
   /* Warm base (Flora grey), so translucent hovers read as the same family of greys as
      the surfaces underneath — over white these land on #f5f4f4 and #eae9e8. */
   --opacity-neutral-100: rgba(125,118,111,0.08);
@@ -99,9 +101,12 @@
   --dur-fast: 260ms;
   --dur-base: 420ms;
   --dur-slow: 620ms;
-  /* Tip / promo banners — Figma 272:26924 (lavender gradient) */
-  --banner-promo-surface: linear-gradient(263.79deg, rgba(224, 217, 240, 0.7) 9.55%, #f6f4f8 52.85%);
-  --banner-promo-border: rgba(175, 142, 199, 0.16);
+  /* Tip / promo banners. Flat rather than graded: these run the full width of the page,
+     and a gradient stretched that far reads as an uneven colour cast instead of a
+     surface. The fill is the purple the glass cards enter on. */
+  --banner-promo-surface: #efe9f4;
+  --banner-promo-border: #e5dcee;
+  --banner-promo-surface-hover: #e9e1f0;
   --banner-promo-illu-bg: #e2dbed;
   /* Insight donut — home metrics (Figma 17441:89427) */
   --insight-ring-track: #e8eaec;
@@ -135,14 +140,21 @@
   --menu-shadow: 0 16px 24px rgba(12, 12, 13, 0.16);
   --menu-item-hover: rgba(64, 108, 196, 0.08);
   --fg-disabled: var(--flora-fg-disabled);
-  /* Frosted glass card surface (Figma CX-agent 2153:4654) — a light sesame tint under a
-     translucent white sheen, blurred so whatever sits behind bleeds through. The inset
-     highlight is the top edge catching light; the border keeps the card legible on white. */
-  --glass-card-bg: rgba(248, 248, 246, 0.66);
-  --glass-card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 60%);
+  /* Frosted glass card surface (Figma CX-agent 2196:4662) — the purple wash is the whole
+     fill, entering at the top-left corner and spent a fifth of the way in. Nothing opaque
+     sits under it, so it lands straight on the white page; the blur only matters where a
+     card is laid over something with colour in it. */
+  --glass-card-bg: transparent;
+  /* Figma stretches a gradient to the layer's box, so its exported angle (104deg) and stops
+     (-4.02% / 22.84%) only describe the unit square — on the card's aspect they render as a
+     45-degree wash. These values are sampled off the design: #EFE9F4 at the corner, clearing
+     to white just under a quarter of the way in. */
+  --glass-card-sheen: linear-gradient(135deg, rgba(164, 126, 191, 0.17) 0%, rgba(255, 255, 255, 0.20) 23%);
   --glass-card-blur: blur(16px) saturate(180%);
-  --glass-card-border: rgba(229, 229, 226, 0.9);
-  --glass-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 3px rgba(41, 50, 57, 0.04);
+  --glass-card-border: #eae9e8;
+  /* No highlight or drop shadow — the design is stroke and wash only, and an inset highlight
+     reads as a white gap between the two. */
+  --glass-card-shadow: none;
 }
 
 /*
@@ -857,6 +869,8 @@ body.copilot-full .copilot-input-inner {
 .copilot-iconbtn--external {
   display:none;
 }
+/* Breathing room between the sub-panel toggle and the title it labels */
+.copilot-panel__mission-title { margin-left:8px; }
 /* Left-side header icons (Expand + Menu toggle) sit in soft-grey 32px circle
    backgrounds — matches the Figma design where both icons live in pill containers. */
 .copilot-iconbtn--expand,
@@ -1110,6 +1124,236 @@ body.copilot-subpanel-open:not(.copilot-full) .copilot-panel__main {
   letter-spacing:-0.154px; color:rgba(41,50,56,0.84);
 }
 
+/* ─── Hire a new AI agent: full-width copilot onboarding (Figma CX-agent 2171:12430) ───
+   Re-uses the existing full-width copilot shell — the sub-panel becomes the build
+   stepper and the chat column becomes the guided conversation. */
+body.copilot-onboarding.copilot-full .copilot-panel__mission-title { display:block; }
+body.copilot-onboarding.copilot-full .copilot-iconbtn--external { display:inline-flex; }
+body.copilot-onboarding.copilot-full .copilot-iconbtn--expand,
+body.copilot-onboarding.copilot-full .copilot-iconbtn[aria-label="New chat"] { display:none; }
+/* The thread scrolls from the top rather than sitting centred like the empty state */
+/* No bottom pad here — the thread carries the whole resting gap to the composer */
+body.copilot-onboarding.copilot-full .copilot-panel__body {
+  justify-content:flex-start; align-items:center;
+  padding:0 20px 0;
+}
+/* Soft wash rising off the composer, as in the design */
+body.copilot-onboarding .copilot-panel__main::after {
+  content:""; position:absolute; z-index:0; pointer-events:none;
+  left:50%; bottom:-460px; width:1250px; height:840px;
+  transform:translateX(-50%) rotate(-0.77deg);
+  border-radius:999px; opacity:0.5;
+  background:radial-gradient(closest-side at 62% 37%, #f6f5f4 0%, rgba(246,245,244,0) 100%);
+}
+body.copilot-onboarding .copilot-panel__body,
+body.copilot-onboarding .copilot-panel__footer { position:relative; z-index:1; }
+/* Composer tracks the thread, including the inset the assistant's messages sit in, so it
+   ends flush with the cards above it */
+body.copilot-onboarding.copilot-full .copilot-panel__footer {
+  width:1000px; padding:0 60px 20px 0;
+}
+
+/* Draft agent left behind in the conversations list when you back out mid-build */
+.copilot-subpanel__item-tag {
+  flex-shrink:0; padding:1px 8px; border-radius:99px;
+  background:var(--tag-neutral-bg); color:var(--fg-subtle);
+  font-size:11px; font-weight:500; line-height:16px; letter-spacing:0;
+}
+
+/* Sub-panel stepper */
+.ob-back {
+  align-self:flex-start;
+  gap:4px; padding:8px 10px 8px 6px; margin:0 0 0 -6px;
+  font-size:14px; font-weight:600; line-height:20px; letter-spacing:-0.154px;
+  color:var(--fg-default);
+}
+.ob-back svg { width:16px; height:16px; }
+.ob-stepper {
+  list-style:none; margin:0;
+  padding:0 6px 0 20px;
+  display:flex; flex-direction:column;
+}
+.ob-step__head { display:flex; align-items:center; gap:12px; }
+.ob-step__num {
+  width:24px; height:24px; flex-shrink:0; border-radius:100px;
+  display:flex; align-items:center; justify-content:center;
+  background:#e8eaec; color:#2f3130;
+  font-size:12px; font-weight:600; line-height:16px; letter-spacing:-0.0004px;
+  transition:background 240ms ease, color 240ms ease;
+}
+.ob-step__label {
+  flex:1; min-width:0;
+  font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:#646864;
+}
+.ob-step.is-current > .ob-step__head .ob-step__num { background:#8d59b1; color:#fff; }
+.ob-step.is-current > .ob-step__head .ob-step__label,
+.ob-step.is-done > .ob-step__head .ob-step__label { color:#2f3130; font-weight:600; }
+.ob-step.is-done > .ob-step__head .ob-step__num { background:#8d59b1; color:#fff; }
+.ob-step__panel { padding:12px 0 12px 12px; }
+.ob-substep {
+  display:flex; align-items:center; gap:8px;
+  border-left:1px solid #dcdcda;
+}
+.ob-substep__elbow { width:16px; height:30px; flex-shrink:0; display:block; }
+.ob-substep__label {
+  flex:1; min-width:0;
+  font-size:12px; font-weight:400; line-height:16px;
+  letter-spacing:-0.0004px; color:#646864;
+  transition:color 240ms ease;
+}
+.ob-substep.is-current .ob-substep__label { color:#2f3130; font-weight:600; }
+.ob-substep.is-done .ob-substep__label { color:#2f3130; }
+.ob-step__rail { display:block; height:24px; border-left:1px solid #dcdcda; }
+
+/* Conversation column. The deep bottom padding is the resting gap between the last
+   message and the composer — scrolling to the end lands on it rather than jamming the
+   thread against the input. */
+.copilot-panel__view--onboarding {
+  width:1000px; max-width:100%;
+  gap:32px;
+  padding:40px 0 100px;
+}
+.ob-thread { display:flex; flex-direction:column; gap:32px; width:100%; }
+.ob-msg { display:flex; flex-direction:column; width:100%; box-sizing:border-box; }
+.ob-msg--ai { align-items:flex-start; gap:12px; padding-right:60px; }
+.ob-msg.is-entering { animation:obMessageIn 420ms cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes obMessageIn {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:none; }
+}
+.ob-msg__body { display:flex; flex-direction:column; gap:12px; width:100%; }
+
+/* Opening title — the flow introduces itself before it starts asking questions
+   (Figma CX-agent 2208:8791) */
+.ob-intro { display:flex; flex-direction:column; gap:4px; margin-bottom:36px; }
+.ob-intro__icon {
+  display:flex; align-items:center; justify-content:center;
+  width:34px; height:34px; margin-bottom:8px;
+  color:#8d59b1;
+}
+.ob-intro__icon svg { width:28px; height:28px; display:block; }
+.ob-intro__title {
+  margin:0;
+  font-size:18px; font-weight:600; line-height:24px;
+  letter-spacing:-0.45px; color:var(--fg-default);
+}
+.ob-intro__sub {
+  margin:0;
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+/* The opening message cascades in a piece at a time rather than landing all at once */
+@keyframes obIntroIn {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:none; }
+}
+@keyframes obSparkleIn {
+  0%   { opacity:0; transform:scale(0.4) rotate(-24deg); }
+  60%  { opacity:1; transform:scale(1.06) rotate(4deg); }
+  100% { opacity:1; transform:none; }
+}
+.ob-msg--intro .ob-intro__title,
+.ob-msg--intro .ob-intro__sub,
+.ob-msg--intro .ob-msg__text,
+.ob-msg--intro .ob-card,
+.ob-msg--intro .ob-msg__actions {
+  animation:obIntroIn 520ms var(--ease-soft) both;
+}
+.ob-msg--intro .ob-intro__icon { animation:obSparkleIn 620ms var(--ease-soft) both; }
+.ob-msg--intro .ob-intro__title { animation-delay:170ms; }
+.ob-msg--intro .ob-intro__sub { animation-delay:270ms; }
+.ob-msg--intro .ob-msg__text { animation-delay:460ms; }
+.ob-msg--intro .ob-card:nth-child(1) { animation-delay:580ms; }
+.ob-msg--intro .ob-card:nth-child(2) { animation-delay:660ms; }
+.ob-msg--intro .ob-card:nth-child(3) { animation-delay:740ms; }
+.ob-msg--intro .ob-msg__actions { animation-delay:860ms; }
+.ob-msg__text { display:flex; flex-direction:column; gap:20px; }
+.ob-msg__text p {
+  margin:0;
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+/* Agent types are offered as the same stacked row as the platforms in the next question,
+   so the two reads as one list rather than two card systems back to back. */
+.ob-cards { display:flex; flex-direction:column; gap:16px; width:100%; }
+.ob-card {
+  width:100%; box-sizing:border-box;
+  display:flex; flex-direction:column; align-items:flex-start; gap:12px;
+  padding:24px;
+  border:1px solid var(--flora-divider); border-radius:24px;
+  background:#fff;
+  font-family:inherit; text-align:left; cursor:pointer;
+  transition:border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease, opacity 200ms ease;
+}
+.ob-card:hover { border-color:#8d59b1; box-shadow:0 2px 10px rgba(141,89,177,0.14); }
+.ob-card:active { transform:translateY(1px); }
+.ob-card:focus-visible { outline:2px solid #8d59b1; outline-offset:2px; }
+.ob-cards.is-resolved .ob-card { cursor:default; pointer-events:none; }
+.ob-cards.is-resolved .ob-card.is-chosen { border-style:solid; border-color:#8d59b1; }
+/* Reopens the question — sits under the answer in both lists */
+.ob-back { display:flex; align-items:center; align-self:flex-start; }
+.ob-back .btn { gap:6px; }
+.ob-back .btn svg { width:12px; height:12px; flex-shrink:0; }
+.ob-card__ident { display:flex; align-items:center; gap:16px; min-width:0; }
+.ob-card__icon {
+  width:38px; height:38px; flex-shrink:0; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:#eae8e7; color:rgba(12,12,13,0.8);
+}
+.ob-card__icon svg,
+.ob-card__icon img { width:18px; height:18px; display:block; }
+.ob-card__title {
+  min-width:0;
+  font-size:18px; font-weight:600; line-height:24px; letter-spacing:-0.45px;
+  color:#2f3130; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.ob-card__desc {
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  color:var(--flora-fg-body);
+}
+/* Systems are offered as the same stacked card the Platform connections page uses, so
+   what you pick here matches what you'd see later (Figma CX-agent 2200:5369). */
+.ob-list {
+  --royal-100: var(--flora-blue-surface);
+  --royal-700: var(--flora-blue-fg);
+  --tag-neutral-bg: var(--flora-neutral-surface);
+  display:flex; flex-direction:column; gap:16px; width:100%;
+}
+/* Action the agent hands back mid-thread, e.g. opening a consent screen */
+.ob-authz-cta { display:flex; align-items:center; gap:12px; }
+.ob-list .tpi-card { transition:border-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease; }
+.ob-list .tpi-card:hover { border-color:#8d59b1; box-shadow:0 2px 10px rgba(141,89,177,0.14); }
+.ob-list.is-resolved .tpi-card { pointer-events:none; }
+.ob-list.is-resolved .tpi-card.is-chosen { border-color:#8d59b1; }
+
+.ob-msg__actions { display:flex; align-items:center; gap:4px; }
+.ob-action {
+  width:32px; height:32px; flex-shrink:0; border-radius:8px;
+  display:inline-flex; align-items:center; justify-content:center;
+  border:0; background:transparent; cursor:pointer; color:var(--fg-default);
+}
+.ob-action:hover { background:var(--opacity-neutral-100); }
+.ob-action.is-on { color:#8d59b1; }
+.ob-action svg { width:16px; height:16px; display:block; }
+/* Only the build flow has progress worth keeping or throwing away */
+.copilot-panel__header-actions .copilot-ob-action { display:none; }
+body.copilot-onboarding.copilot-full .copilot-panel__header-actions .copilot-ob-action { display:inline-flex; }
+/* The row's own 4px gap is too tight for two pills side by side, and the pair needs
+   clearing from the icon buttons that follow it. */
+.copilot-panel__header-actions .copilot-start-over { margin-right:4px; }
+.copilot-panel__header-actions .copilot-save-progress { margin-right:8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-msg.is-entering,
+  .ob-msg--intro .ob-intro__icon,
+  .ob-msg--intro .ob-intro__title,
+  .ob-msg--intro .ob-intro__sub,
+  .ob-msg--intro .ob-msg__text,
+  .ob-msg--intro .ob-card,
+  .ob-msg--intro .ob-msg__actions { animation:none; }
+}
+
 .header-avatar {
   width:24px; height:24px; border-radius:50%;
   overflow:hidden; flex-shrink:0;
@@ -1190,7 +1434,10 @@ body:not(.subnav-visible) .nav {
   mask-image:url('../assets/Settings.svg'); -webkit-mask-image:url('../assets/Settings.svg');
 }
 .nav-item.active .nav-icon { background-color:var(--nav-active-fg); }
-.nav-bottom { margin-top:auto; position:relative; z-index:1; }
+.nav-bottom {
+  margin-top:auto; position:relative; z-index:1;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+}
 .nav-toggle {
   width:32px; height:32px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
@@ -1214,6 +1461,13 @@ body:not(.subnav-visible) .nav {
 }
 .nav-item:hover .tooltip { opacity:1; }
 .subnav-visible .nav-item .tooltip { opacity:0 !important; }
+/* Two-line variant — a destination that leaves this product needs to say where it goes */
+.nav-item .tooltip--stacked {
+  flex-direction:column; align-items:flex-start; justify-content:center;
+  height:auto; padding:6px 12px; gap:1px; border-radius:8px;
+}
+.tooltip__title { font-size:12px; line-height:16px; }
+.tooltip__sub { font-size:11px; line-height:14px; color:rgba(255,255,255,0.7); }
 
 /* ─── Subnav ─── */
 .subnav {
@@ -1453,7 +1707,7 @@ body:not(.subnav-visible) .nav {
   letter-spacing: -0.154px;
   text-align: left;
   font-family: inherit;
-  color: var(--fg-primary, #1f73b7);
+  color: var(--fg-primary);
   transition: background 0.1s ease;
 }
 .subnav-agent-picker-add:hover {
@@ -1471,11 +1725,14 @@ body:not(.subnav-visible) .nav {
   display:flex; flex-direction:column; overflow:hidden;
   background:var(--bg-default);
   border-radius:28px;
+  /* Conversation logs runs its columns to the frame's edges, so the corner curve would
+     clip the ticket list and the tool rail rather than the page's own padding */
   margin-bottom:8px;
   /* Shadow on .main (not .content): parent overflow:hidden clips child box-shadows */
   box-shadow:var(--shadow-xs);
   position:relative; z-index:10;
 }
+body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .content {
   flex:1; min-height:0; min-width:0;
   overflow-y:auto; overflow-x:hidden; padding:0;
@@ -1695,6 +1952,8 @@ body:not(.subnav-visible) .nav {
   background:transparent; color:#2f3130;
   border-color:#999b97;
 }
+/* Trailing glyph on a CTA that hands off to another product */
+.btn__ext { width:14px; height:14px; flex-shrink:0; }
 .btn-default:hover,
 .btn-outline:hover {
   background:rgba(0,0,0,0.05); color:#2f3130;
@@ -1792,13 +2051,14 @@ body:not(.subnav-visible) .nav {
 .recommendations-banner {
   display:flex; align-items:center; gap:20px;
   padding:20px;
-  background:linear-gradient(270deg, rgba(224, 217, 240, 0.70) -9.55%, #F6F4F8 52.85%);
-  border:1px solid #e7e9f8;
+  background:var(--banner-promo-surface);
+  border:1px solid var(--banner-promo-border);
   border-radius:20px; margin-bottom:24px; cursor:pointer;
   transition:background 0.15s ease, box-shadow 0.15s ease;
 }
 .recommendations-banner:hover {
-  background:rgba(224, 217, 240, 0.5); box-shadow:0 2px 8px rgba(76,103,211,0.08);
+  background:var(--banner-promo-surface-hover);
+  box-shadow:0 2px 8px rgba(76,103,211,0.08);
 }
 .recommendations-banner__icon {
   width:40px; height:40px; flex-shrink:0;
@@ -1838,10 +2098,10 @@ body:not(.subnav-visible) .nav {
 
 .stat-label {
   font-size:12px; line-height:16px; letter-spacing:-0.0004px;
-  color:var(--fg-subtle); display:flex; align-items:center;
+  color:var(--flora-fg); display:flex; align-items:center;
   justify-content:space-between; margin-bottom:8px;
 }
-.stat-label svg { width:16px; height:16px; color:var(--fg-subtle); }
+.stat-label svg { width:16px; height:16px; color:var(--flora-fg); }
 .stat-value {
   font-family:var(--font-display); font-size:26px; font-weight:400;
   line-height:32px; letter-spacing:0.354px; color:var(--fg-default);
@@ -2645,8 +2905,8 @@ body:not(.subnav-visible) .nav {
 .lang-info-banner {
   display:flex; align-items:center; gap:20px;
   padding:20px 24px 20px 20px;
-  background:linear-gradient(263.48deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
-  border:1px solid rgba(175,142,199,0.16);
+  background:var(--banner-promo-surface);
+  border:1px solid var(--banner-promo-border);
   border-radius:20px;
 }
 .lang-info-icon {
@@ -2686,7 +2946,7 @@ body:not(.subnav-visible) .nav {
 }
 .lang-tag-default {
   display:inline-flex; align-items:center; justify-content:center;
-  padding:0 8px; height:20px; background:#edf7ff; color:#1f73b7;
+  padding:0 8px; height:20px; background:var(--flora-blue-surface); color:var(--flora-blue-fg);
   border-radius:1000px; font-size:12px; font-weight:600; line-height:1.5;
 }
 .lang-cell { display:flex; align-items:center; gap:12px; }
@@ -2834,63 +3094,68 @@ body:not(.subnav-visible) .nav {
   --royal-700: var(--flora-blue-fg);
   --tag-neutral-bg: var(--flora-neutral-surface);
 }
-#page-deploy-integrations .tpi-list {
+/* Unscoped so the copilot's onboarding flow can offer the same systems in the same
+   card — the Flora token remap above is what keeps this page's tags warm. */
+.tpi-list {
   display:flex; flex-direction:column; gap:36px;
 }
 /* The instance the agent runs on is a different kind of thing from the systems you can
    point it at, so each group says which it is */
-#page-deploy-integrations .tpi-group {
+.tpi-group {
   display:flex; flex-direction:column; gap:12px;
 }
-#page-deploy-integrations .tpi-group__label {
+.tpi-group__label {
   margin:0; font-size:14px; font-weight:400; line-height:20px;
   letter-spacing:-0.154px; color:var(--fg-default);
 }
-#page-deploy-integrations .tpi-group__cards {
+.tpi-group__cards {
   display:flex; flex-direction:column; gap:24px;
 }
-#page-deploy-integrations .tpi-card {
+.tpi-card {
   display:flex; flex-direction:column; gap:20px;
   box-sizing:border-box; padding:24px;
   background:var(--bg-default);
   border:1px solid var(--flora-divider); border-radius:24px;
 }
-#page-deploy-integrations .tpi-card__ident {
+.tpi-card__ident {
   display:flex; align-items:center; gap:16px; min-width:0;
 }
 /* The mark keeps its own brand colour, and the disc behind it picks that colour up at a
    low opacity so the four read as a set without competing with the logos. */
-#page-deploy-integrations .tpi-card__logo {
+.tpi-card__logo {
   display:flex; align-items:center; justify-content:center;
   width:38px; height:38px; margin:2px; flex-shrink:0;
   background:var(--tint, #f7f7f7); border-radius:50%;
 }
-#page-deploy-integrations .tpi-card__logo img {
+.tpi-card__logo img {
   width:var(--glyph, 18px); height:var(--glyph, 18px); object-fit:contain;
 }
 /* Zendesk's own mark, on its own dark disc — the single-colour glyph flips to white */
-#page-deploy-integrations .tpi-card__logo--dark { background:#000; }
-#page-deploy-integrations .tpi-card__glyph--invert { filter:brightness(0) invert(1); }
-#page-deploy-integrations .tpi-card__tag-check { gap:6px; padding-right:8px; }
+.tpi-card__logo--dark { background:#000; }
+.tpi-card__glyph--invert { filter:brightness(0) invert(1); }
+.tpi-card__tag-check { gap:6px; padding-right:8px; }
 /* The row's 16px gap belongs between the mark and the name; status tags sit closer */
-#page-deploy-integrations .tpi-card__ident .tag { margin-left:-8px; }
+.tpi-card__ident .tag { margin-left:-8px; }
 /* The Fin mark ships on white, so it multiplies into the disc rather than sitting on a
    square of its own */
-#page-deploy-integrations .tpi-card__glyph--multiply { mix-blend-mode:multiply; }
-#page-deploy-integrations .tpi-card__name {
+.tpi-card__glyph--multiply { mix-blend-mode:multiply; }
+.tpi-card__name {
   margin:0; min-width:0;
   font-size:18px; font-weight:600; line-height:24px; letter-spacing:-0.45px;
   color:#2f3130; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-#page-deploy-integrations .tpi-card__desc {
+.tpi-card__desc {
   margin:0; max-width:971px;
   font-size:14px; line-height:20px; letter-spacing:-0.154px;
   color:var(--flora-fg-body);
 }
-#page-deploy-integrations .tpi-card__foot {
+.tpi-card__foot {
   display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-wrap:wrap;
 }
-#page-deploy-integrations .tpi-card__foot .btn { font-weight:600; }
+.tpi-card__foot .btn { font-weight:600; }
+/* Condensed variant — no pitch, so the buttons ride up onto the name row */
+.tpi-card--compact { padding:16px 24px; }
+.tpi-card--compact .tpi-card__foot { margin-left:auto; padding-left:16px; flex-wrap:nowrap; }
 /* Segments inventory — ported from parameter-management segments-domain-spec */
 #page-skills-segments .seg-inventory-toolbar {
   margin-top:8px; padding-bottom:8px;
@@ -3089,8 +3354,8 @@ body:not(.subnav-visible) .nav {
 }
 #segmentModalBackdrop .seg-example-dd__trigger:hover { border-color:var(--border-subtle); }
 #segmentModalBackdrop .seg-example-dd.open .seg-example-dd__trigger {
-  border-color:#1f73b7;
-  box-shadow:0 0 0 3px rgba(31,115,183,0.2);
+  border-color:var(--flora-blue);
+  box-shadow:0 0 0 3px var(--menu-item-hover);
 }
 #segmentModalBackdrop .seg-example-dd__value {
   flex:1; min-width:0; font-size:14px; line-height:20px; color:var(--fg-default);
@@ -3247,11 +3512,9 @@ body:not(.subnav-visible) .nav {
 #integrationDrawer {
   --fg-default: var(--flora-fg);
   --fg-subtle: var(--flora-fg-subtle);
-  --fg-primary: var(--flora-fg);
   --fg-placeholder: var(--flora-fg-disabled);
   --border-default: var(--flora-border);
   --border-subtle: var(--flora-divider);
-  --border-primary: var(--flora-blue);
   --bg-subtle: var(--flora-surface);
   --opacity-neutral-100: rgba(100, 104, 100, 0.08);
   --opacity-neutral-200: rgba(100, 104, 100, 0.16);
@@ -3305,7 +3568,7 @@ body:not(.subnav-visible) .nav {
   transition:background-color var(--dur-fast) ease;
 }
 #integrationDrawer .int-drawer__close:hover { background:var(--opacity-neutral-100); }
-#integrationDrawer .int-head { display:flex; flex-direction:column; gap:12px; }
+#integrationDrawer .int-head { display:flex; flex-direction:column; gap:16px; }
 #integrationDrawer .int-head__row {
   display:flex; align-items:center; gap:12px; min-width:0;
   /* Clears the close button, which shares this row */
@@ -3324,7 +3587,7 @@ body:not(.subnav-visible) .nav {
 /* The row's 12px gap belongs between the mark and the name; the status tag sits closer */
 #integrationDrawer .int-head__status { margin-left:-4px; }
 #integrationDrawer .int-head__title {
-  margin:0; min-width:0; font-size:22px; font-weight:600; line-height:28px;
+  margin:0; min-width:0; font-size:18px; font-weight:600; line-height:24px;
   letter-spacing:-0.45px; color:var(--fg-default);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
@@ -3391,16 +3654,12 @@ body:not(.subnav-visible) .nav {
   margin:0 0 10px; font-size:14px; line-height:20px;
   letter-spacing:-0.154px; color:var(--flora-fg-body);
 }
-#integrationDrawer .int-link {
-  font-size:14px; line-height:20px; letter-spacing:-0.154px;
-  color:var(--flora-blue); text-decoration:underline; cursor:pointer;
-}
 #integrationDrawer .int-cert-btn {
   margin-top:16px;
-  background:var(--flora-blue-surface); color:var(--flora-blue-fg);
+  background:var(--flora-neutral-surface); color:var(--fg-default);
   border-color:transparent; font-weight:600;
 }
-#integrationDrawer .int-cert-btn:hover { background:#d5e0f2; color:var(--flora-blue-fg); }
+#integrationDrawer .int-cert-btn:hover { background:#dfdedc; color:var(--fg-default); }
 #integrationDrawer .int-field { margin:0 0 20px; }
 #integrationDrawer .int-field:last-child { margin-bottom:0; }
 #integrationDrawer .int-field .form-label { color:var(--fg-default); }
@@ -3490,8 +3749,8 @@ body:not(.subnav-visible) .nav {
 #page-settings-general .gs-mode-card {
   display:flex; gap:20px; align-items:flex-start;
   padding:20px; border-radius:20px;
-  background:linear-gradient(265.34deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
-  border:1px solid rgba(175,142,199,0.16);
+  background:var(--banner-promo-surface);
+  border:1px solid var(--banner-promo-border);
   overflow:hidden;
 }
 #page-settings-general .gs-mode-illu {
@@ -3629,6 +3888,10 @@ body:not(.subnav-visible) .nav {
   margin:0;
   font-size:16px; line-height:24px; font-weight:400; letter-spacing:-0.2px;
   color:#131313;
+}
+/* Names the slice a chart is showing when the control that picked it lives elsewhere */
+.chart-caption {
+  font-size:12px; line-height:16px; color:var(--fg-subtle);
 }
 .chart-toolbar {
   display:inline-flex; align-items:center; gap:2px;
@@ -3814,6 +4077,15 @@ body:not(.subnav-visible) .nav {
     grid-template-columns:minmax(0, 340px) 240px 208px minmax(192px, 1fr) 132px 80px 72px;
   }
 }
+/* Wider than this, segment was the only track still growing and it took all the slack,
+   stranding the AR figure out by the row actions. Sharing it three ways instead — an equal
+   cut to name (which truncates until it gets one) and segment, a third of that to AR —
+   leaves the left-aligned AR figure sitting midway between the segment pills and View. */
+@media (min-width: 1900px) {
+  .proc-table-grid {
+    grid-template-columns:minmax(0, 3fr) 240px 208px minmax(0, 3fr) minmax(132px, 1fr) 80px 72px;
+  }
+}
 .proc-cell-channels {
   display:flex; align-items:center;
   padding:12px 42px;
@@ -3821,10 +4093,10 @@ body:not(.subnav-visible) .nav {
 @media (min-width: 1600px) {
   .proc-cell-channels { padding:12px 52px; }
 }
-/* Channel is shown as a tinted disc per channel, matching the CX-agent set
-   (Figma 2153:3507): 32px discs on a 26px pitch, each ringed in white so the disc
-   in front separates from the one it covers. The glyph SVGs carry their own accent
-   colour. Leftmost disc stacks on top, so the ring reads on its trailing edge. */
+/* Channel is shown as a filled disc per channel, matching the CX-agent set
+   (Figma 2153:3507): 32px discs on a 26px pitch in the channel's own colour with a white
+   glyph, each ringed so the disc in front separates from the one it covers. Leftmost disc
+   stacks on top, so the ring reads on its trailing edge. */
 .proc-channel {
   position:relative;
   display:inline-flex; align-items:center; justify-content:center;
@@ -3839,9 +4111,16 @@ body:not(.subnav-visible) .nav {
 .proc-channel:nth-child(1) { z-index:3; }
 .proc-channel:nth-child(2) { z-index:2; }
 .proc-channel:nth-child(3) { z-index:1; }
-.proc-channel--messaging { background:#ddeff1; }
-.proc-channel--voice { background:#fef8dc; }
-.proc-channel--email { background:#deefe7; }
+.proc-channel__glyph {
+  display:block; width:15px; height:15px;
+  background-color:#fff;
+  -webkit-mask:var(--glyph) center / contain no-repeat;
+  mask:var(--glyph) center / contain no-repeat;
+}
+/* Disc fills from the table design (Figma CX-agent 2153:3507) */
+.proc-channel--messaging { background:#40787a; }
+.proc-channel--voice { background:#f1d75a; }
+.proc-channel--email { background:#25b471; }
 .proc-cell-segments {
   padding:12px;
   min-width:0;
@@ -4026,39 +4305,10 @@ body:not(.subnav-visible) .nav {
   letter-spacing:-0.0004px; flex-shrink:0;
 }
 
-/* Channel tabs — one tab per set of channels that share a version, with a chain glyph
-   marking whether the set is linked. Hovering the glyph reveals attach/detach. */
-.pd-channel-tabs { position:relative; flex-shrink:0; margin-left:20px; }
-.pd-channel-tabs .tab-switch__btn {
-  display:inline-flex; align-items:center; gap:6px;
-  height:28px; padding:0 12px;
-  color:var(--fg-subtle);
-}
+/* Channel tabs — which channel's version of the procedure the editor is showing */
+.pd-channel-tabs { flex-shrink:0; margin-left:20px; }
+.pd-channel-tabs .tab-switch__btn { color:var(--fg-subtle); }
 .pd-channel-tabs .tab-switch__btn.active { color:var(--fg-default); }
-/* Exported icons carry their own fills — the linked chain is blue, everything else grey */
-.pd-channel-tabs .tab-switch__btn img { width:16px; height:16px; flex-shrink:0; display:block; }
-.pd-channel-tabs__link { opacity:0.6; transition:opacity var(--dur-instant) var(--ease-soft); }
-.pd-channel-tabs .tab-switch__btn.active .pd-channel-tabs__link,
-/* The glyph is what opens the menu, so it brightens to say it's the thing to aim at */
-.pd-channel-tabs__link:hover { opacity:1; }
-/* Hover menu — same surface as the Flora menu used for table filters */
-.pd-channel-menu {
-  position:absolute; top:calc(100% + 6px); left:0; z-index:60;
-  display:flex; flex-direction:column; gap:2px;
-  min-width:148px; padding:4px; box-sizing:border-box;
-  background:var(--bg-default); border:1px solid var(--menu-border);
-  border-radius:8px; box-shadow:var(--menu-shadow);
-}
-.pd-channel-menu[hidden] { display:none; }
-.pd-channel-menu__item {
-  display:flex; align-items:center; gap:8px; width:100%;
-  min-height:36px; padding:8px 12px; box-sizing:border-box;
-  border:none; border-radius:4px; background:none; cursor:pointer;
-  font-family:inherit; font-size:14px; line-height:20px; letter-spacing:-0.154px;
-  color:var(--fg-default); text-align:left; white-space:nowrap;
-}
-.pd-channel-menu__item:hover { background:var(--menu-item-hover); }
-.pd-channel-menu__item img { width:16px; height:16px; flex-shrink:0; display:block; }
 
 /* Toolbar — Figma 142:23397 */
 .pd-toolbar {
@@ -4140,17 +4390,19 @@ body:not(.subnav-visible) .nav {
 }
 .proc-segment-ms { position:relative; }
 .proc-segment-ms__wrap { position:relative; }
+/* Same Flora field as every other input — hairline border, 12px radius, soft lift — and
+   the same blue edge with a translucent halo when it opens as the Flora selects. */
 .proc-segment-ms__trigger {
   display:flex; align-items:center; gap:8px; width:100%;
   min-height:40px; padding:6px 12px 6px 8px;
-  border:1px solid var(--border-default); border-radius:12px;
-  background:var(--bg-default); cursor:pointer; text-align:left;
-  font-family:inherit;
+  border:1px solid var(--field-border); border-radius:var(--field-radius);
+  background:var(--bg-default); box-shadow:var(--field-shadow);
+  cursor:pointer; text-align:left; font-family:var(--font);
 }
-.proc-segment-ms__trigger:hover { border-color:var(--border-subtle); }
+.proc-segment-ms__trigger:hover { border-color:var(--flora-fg-subtle); }
 .proc-segment-ms.open .proc-segment-ms__trigger {
-  border-color:#1f73b7;
-  box-shadow:0 0 0 3px rgba(31,115,183,0.2);
+  border-color:var(--flora-blue);
+  box-shadow:0 0 0 3px var(--menu-item-hover);
 }
 .proc-segment-ms__chips {
   display:flex; flex-wrap:wrap; align-items:center; gap:4px; flex:1; min-width:0;
@@ -4181,10 +4433,11 @@ body:not(.subnav-visible) .nav {
   transition:transform 0.2s;
 }
 .proc-segment-ms.open .proc-segment-ms__chevron { transform:rotate(180deg); }
+/* Same surface as the Flora menu behind .fsel and the table filters */
 .proc-segment-ms__menu {
-  position:absolute; top:calc(100% + 4px); left:0; right:0;
-  background:var(--bg-default); border:1px solid var(--border-subtle);
-  border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.12);
+  position:absolute; top:calc(100% + 6px); left:0; right:0;
+  background:var(--bg-default); border:1px solid var(--menu-border);
+  border-radius:8px; box-shadow:var(--menu-shadow);
   z-index:50; overflow:hidden;
 }
 .proc-segment-ms__list {
@@ -4192,10 +4445,10 @@ body:not(.subnav-visible) .nav {
 }
 .proc-segment-ms__option {
   display:flex; align-items:flex-start; gap:8px; width:100%;
-  padding:8px 12px; border:none; border-radius:8px;
-  background:none; cursor:pointer; text-align:left; font-family:inherit;
+  padding:8px 12px; border:none; border-radius:4px;
+  background:none; cursor:pointer; text-align:left; font-family:var(--font);
 }
-.proc-segment-ms__option:hover { background:var(--bg-subtle); }
+.proc-segment-ms__option:hover { background:var(--menu-item-hover); }
 .proc-segment-ms__option-check {
   width:16px; height:20px; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
@@ -4218,7 +4471,7 @@ body:not(.subnav-visible) .nav {
   display:inline-flex; align-items:center; gap:4px;
   padding:0; border:none; background:none; cursor:pointer;
   font-size:14px; line-height:20px; color:var(--fg-primary);
-  font-family:inherit;
+  font-family:var(--font);
 }
 .proc-segment-ms__create:hover { text-decoration:underline; }
 .proc-detail-actions-title {
@@ -4392,6 +4645,44 @@ body:not(.subnav-visible) .nav {
   position:absolute; right:14px; top:50%; margin-top:-8px;
   width:16px; height:16px; color:var(--fg-default); pointer-events:none;
 }
+/* Radio group — Flora 🌸 Radio, in the same shell as the rail's other fields. The native
+   input stays in the DOM but hidden, so the group keeps arrow-key navigation and form
+   semantics for free and only the disc is drawn by hand. */
+.pd-radio-group {
+  display:flex; flex-direction:column; overflow:hidden;
+  border:1px solid var(--field-border); border-radius:var(--field-radius);
+  background:var(--bg-default); box-shadow:var(--field-shadow);
+}
+.pd-radio {
+  position:relative; display:flex; align-items:center; gap:10px;
+  padding:10px 14px; cursor:pointer;
+  border-top:1px solid var(--border-subtle);
+  font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--fg-default);
+  transition:background var(--dur-fast) var(--ease-soft);
+}
+.pd-radio:first-child { border-top:none; }
+.pd-radio:hover { background:var(--opacity-neutral-100); }
+.pd-radio input { position:absolute; width:0; height:0; opacity:0; }
+/* Reads like the Flora checkbox: hairline control border when empty, filled with the dark
+   neutral and a white centre once chosen. */
+.pd-radio__mark {
+  width:16px; height:16px; flex-shrink:0; box-sizing:border-box; position:relative;
+  border:1px solid var(--flora-border-input); border-radius:50%;
+  background:var(--bg-default);
+  transition:border-color var(--dur-fast) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+}
+.pd-radio__mark::after {
+  content:''; position:absolute; inset:0; margin:auto;
+  width:6px; height:6px; border-radius:50%; background:#fff;
+  transform:scale(0); transition:transform var(--dur-fast) var(--ease-soft);
+}
+.pd-radio input:checked + .pd-radio__mark {
+  border-color:var(--flora-fg); background:var(--flora-fg);
+}
+.pd-radio input:checked + .pd-radio__mark::after { transform:scale(1); }
+.pd-radio input:focus-visible + .pd-radio__mark {
+  border-color:var(--flora-blue); box-shadow:0 0 0 3px var(--menu-item-hover);
+}
 .pd-drag-list { display:flex; flex-direction:column; gap:8px; }
 .pd-drag {
   display:flex; align-items:center; gap:8px;
@@ -4402,9 +4693,8 @@ body:not(.subnav-visible) .nav {
 }
 .pd-drag__grip { width:12px; height:12px; flex-shrink:0; color:#8b8e89; }
 
-/* Match the segments picker to the rail's field inputs rather than the old sidebar's */
-.pd-rail .proc-segment-ms__trigger { min-height:34px; border-color:#b7b7b3; border-radius:8px; }
-.pd-rail .proc-segment-ms__menu { border-radius:8px; }
+/* The rail's fields run tighter than a full-width form, so the picker follows them down */
+.pd-rail .proc-segment-ms__trigger { min-height:36px; padding:6px 12px; }
 
 /* Context panel nav — Figma 142:23401 */
 .pd-nav {
@@ -4434,7 +4724,7 @@ body:not(.subnav-visible) .nav {
   --ap-green-bright:#00d26d;
   --ap-red:#e35b66;
   --ap-amber:#ffb057;
-  --ap-blue-pill:#edf7ff;
+  --ap-blue-pill:var(--flora-blue-surface);
   --ap-accent-pill:#e7e9f8;
 }
 #page-monitor-automation .ap-stack {
@@ -4471,9 +4761,12 @@ body:not(.subnav-visible) .nav {
   #page-monitor-automation .ap-metrics-grid { grid-template-columns:1fr; }
 }
 #page-monitor-automation .ap-metric-card {
-  background:var(--bg-default);
-  border:1px solid var(--border-subtle);
-  box-shadow:0 1px 3px rgba(41, 50, 57, 0.04);
+  background-color:var(--glass-card-bg);
+  background-image:var(--glass-card-sheen);
+  backdrop-filter:var(--glass-card-blur);
+  -webkit-backdrop-filter:var(--glass-card-blur);
+  border:1px solid var(--glass-card-border);
+  box-shadow:var(--glass-card-shadow);
   border-radius:20px; padding:24px; min-height:240px;
   box-sizing:border-box; display:flex; flex-direction:column; gap:32px;
 }
@@ -5023,6 +5316,144 @@ body:not(.subnav-visible) .nav {
 .artprev-article ol ol { list-style:lower-alpha outside; }
 .artprev-article li { font-weight:600; }
 .artprev-article ul.artprev-article__steps { list-style:none; margin:0; padding:0; }
+
+/* A procedure draft is previewed in the build editor's own document markup, minus
+   the editor's centred page column — the dialog is already the page here. */
+.artprev-dialog__body .pd-doc { max-width:none; margin:0; padding:0 0 8px; }
+.artprev-dialog__body .pd-doc__title { margin:0 0 20px; }
+.artprev-dialog__body .pd-section:first-of-type { margin-top:28px; }
+
+/* ─── Authorisation modal ─── Figma CX-agent 2199:31669 (544x658: 60 header,
+   506 body on a 40/20 inset, 92 footer). The OAuth consent screen a third-party
+   platform shows before it hands over its data. */
+#authzBackdrop[hidden] { display:none !important; }
+#authzBackdrop {
+  position:fixed; inset:0; z-index:620;
+  display:flex; align-items:center; justify-content:center;
+  padding:40px; box-sizing:border-box;
+  background:rgba(47,49,48,0.8); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  animation:zd-knowledge-backdrop-in var(--dur-fast) var(--ease-soft) both;
+}
+.authz-dialog {
+  display:flex; flex-direction:column;
+  width:544px; max-width:100%; max-height:100%;
+  box-sizing:border-box; background:var(--bg-default);
+  border-radius:16px; box-shadow:0 24px 48px rgba(12,12,13,0.24);
+  overflow:hidden;
+  animation:zd-knowledge-dialog-in var(--dur-base) var(--ease-soft) both;
+}
+.authz-dialog__head {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  height:60px; flex-shrink:0; padding:0 40px; box-sizing:border-box;
+  border-bottom:1px solid var(--flora-divider);
+}
+.authz-dialog__title {
+  margin:0; font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--flora-fg);
+}
+.authz-dialog__close {
+  display:flex; align-items:center; justify-content:center;
+  width:28px; height:28px; margin-right:-6px; padding:0; flex-shrink:0;
+  border:none; border-radius:50%; background:none;
+  color:var(--flora-fg); cursor:pointer;
+  transition:background-color var(--dur-fast) var(--ease-soft);
+}
+.authz-dialog__close:hover { background:var(--opacity-neutral-100); }
+.authz-dialog__close svg { width:16px; height:16px; }
+/* The slot's own 20px rhythm carries every gap in the body */
+.authz-dialog__body {
+  display:flex; flex-direction:column; gap:20px;
+  flex:1; min-height:0; overflow-y:auto;
+  padding:20px 40px; box-sizing:border-box;
+}
+.authz-lede { display:flex; flex-direction:column; gap:4px; text-align:center; }
+.authz-lede__title {
+  margin:0; font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.authz-lede__sub {
+  margin:0; font-size:12px; line-height:16px;
+  letter-spacing:-0.0004px; color:var(--fg-default);
+}
+/* Two products and the exchange between them, drawn as discs joined by rules */
+.authz-flow { display:flex; align-items:center; justify-content:center; gap:4px; }
+.authz-flow__disc {
+  display:flex; align-items:center; justify-content:center;
+  width:56px; height:56px; box-sizing:border-box; flex-shrink:0;
+  border:1px solid var(--border-default); border-radius:99px;
+  overflow:hidden;
+}
+.authz-flow__disc img { display:block; width:32px; height:32px; object-fit:contain; }
+.authz-flow__disc img.authz-flow__glyph--multiply { mix-blend-mode:multiply; }
+.authz-flow__disc--sm {
+  width:30px; height:30px;
+  border-width:0.937px; color:var(--flora-fg);
+}
+.authz-flow__disc--sm svg { width:14px; height:14px; }
+.authz-flow__line {
+  width:48px; height:2px; flex-shrink:0;
+  border-radius:2px; background:var(--border-default);
+}
+.authz-rule { height:1px; background:var(--flora-divider); }
+.authz-account {
+  display:flex; align-items:center; gap:12px;
+  padding:8px 12px; box-sizing:border-box;
+  border:1px solid var(--flora-divider); border-radius:12px;
+  background:var(--flora-surface);
+}
+.authz-account__avatar {
+  display:flex; align-items:center; justify-content:center;
+  width:32px; height:32px; flex-shrink:0;
+  border-radius:50%; background:var(--flora-fg-subtle); color:#fff;
+  font-size:12px; font-weight:600; line-height:16px;
+}
+.authz-account__text { display:flex; flex-direction:column; min-width:0; }
+.authz-account__name {
+  font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.authz-account__sub {
+  font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--fg-default);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.authz-scopes { display:flex; flex-direction:column; gap:12px; padding:12px; }
+.authz-scopes__title {
+  margin:0; font-size:14px; font-weight:600; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.authz-scopes__list { display:flex; flex-direction:column; gap:8px; }
+.authz-scope {
+  display:flex; align-items:center; gap:8px;
+  min-height:24px; padding:2px 4px; box-sizing:border-box;
+}
+.authz-scope__icon {
+  display:flex; align-items:center; justify-content:center;
+  width:12px; height:12px; flex-shrink:0; color:var(--fg-default);
+}
+.authz-scope__icon svg { width:12px; height:12px; }
+.authz-scope__label {
+  flex:1; min-width:0;
+  font-size:12px; line-height:16px; letter-spacing:-0.0004px; color:var(--fg-default);
+}
+/* Square rather than pill — Flora Tag with Shape=Square */
+.authz-scope__tag {
+  display:inline-flex; align-items:center; justify-content:center;
+  height:20px; padding:0 8px; flex-shrink:0;
+  border-radius:4px;
+  font-size:12px; font-weight:600; line-height:16px; letter-spacing:-0.0004px;
+  background:var(--tag-neutral-bg); color:var(--flora-fg);
+}
+.authz-scope__tag--write { background:var(--flora-yellow-surface); }
+.authz-legal {
+  margin:0; text-align:center;
+  font-size:12px; line-height:16px; letter-spacing:-0.0004px; color:var(--flora-fg);
+}
+.authz-legal a { color:var(--flora-blue); text-decoration:underline; }
+.authz-dialog__foot {
+  display:flex; align-items:center; justify-content:flex-end; gap:12px;
+  flex-shrink:0; padding:20px 40px 32px; box-sizing:border-box;
+}
 
 .tpl-section + .tpl-section { margin-top:28px; }
 .tpl-section__head {
@@ -5757,8 +6188,9 @@ body:not(.subnav-visible) .nav {
   display:flex;
   flex-direction:column;
   align-items:center;
-  /* .ab-test-main already pads the top, so only the bottom inset is needed */
-  padding-bottom:60px;
+  /* .ab-test-main already pads the top and 42px of the sides; the extra 18px here brings
+     the call bar's side gaps up to the same 60px it sits above the bottom edge. */
+  padding:0 18px 60px;
 }
 .mt-voice__stage {
   flex:1;
@@ -5767,8 +6199,43 @@ body:not(.subnav-visible) .nav {
   align-items:center;
   justify-content:center;
 }
+.mt-voice__stack {
+  display:flex; flex-direction:column; align-items:center; gap:24px;
+  min-height:0; max-height:100%;
+}
 /* Inline rather than an <img> so the nine bars of the waveform can move individually */
-.mt-voice__orb { display:block; width:171px; height:171px; }
+.mt-voice__orb { display:block; width:171px; height:171px; flex-shrink:0; }
+.mt-voice__transcript-btn { flex-shrink:0; }
+/* What was said, kept out of the way until it's asked for */
+.mt-voice__transcript {
+  box-sizing:border-box;
+  width:520px; max-width:100%;
+  min-height:0; overflow-y:auto;
+  display:flex; flex-direction:column; gap:12px;
+  padding:16px 20px; text-align:left;
+  background:var(--bg-default);
+  border:1px solid var(--border-subtle); border-radius:12px;
+  box-shadow:var(--shadow-xs);
+  animation:voiceTranscriptIn 320ms var(--ease-soft) both;
+}
+.mt-voice__transcript[hidden] { display:none; }
+@keyframes voiceTranscriptIn {
+  from { opacity:0; transform:translateY(-6px); }
+  to   { opacity:1; transform:none; }
+}
+.mt-voice__line {
+  margin:0;
+  font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.mt-voice__who {
+  display:block;
+  font-size:12px; font-weight:600; line-height:16px;
+  letter-spacing:-0.0004px; color:var(--fg-subtle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-voice__transcript { animation:none; }
+}
 .mt-voice__disc { fill:#e4eaf6; }
 .mt-voice__bar { fill:#698cd3; }
 /* Call bar — who is on the call at one end, what you can do about it at the other, on
@@ -5961,15 +6428,16 @@ body:not(.subnav-visible) .nav {
   display:flex; flex-wrap:wrap; gap:12px; width:100%;
 }
 .ao-metric-card {
-  flex:1 1 230px; min-width:230px;
+  flex:1 0 0; min-width:230px;
   background-color:var(--glass-card-bg);
   background-image:var(--glass-card-sheen);
   backdrop-filter:var(--glass-card-blur);
   -webkit-backdrop-filter:var(--glass-card-blur);
   border:1px solid var(--glass-card-border);
   box-shadow:var(--glass-card-shadow);
-  border-radius:20px; padding:20px;
-  display:flex; flex-direction:column; gap:8px;
+  /* The stroke sits inside the 20px inset in Figma, so the border eats a pixel of it */
+  border-radius:20px; padding:15px 19px;
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px;
   box-sizing:border-box;
 }
 .ao-metric-card__head {
@@ -6863,12 +7331,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .cr-promo-banner .btn,
 .inst-tip-banner .btn,
 .sr-promo-banner .btn { flex-shrink:0; margin-left:auto; }
-/* Instructions tip banner — Figma 272:26924 (purple gradient surface) */
-.inst-tip-banner {
-  padding:20px 24px 20px 20px;
-  border-color:rgba(175,142,199,0.16);
-  background:linear-gradient(263.48deg, rgba(224,217,240,0.7) 9.55%, rgb(246,244,248) 52.85%);
-}
+/* Instructions tip banner — Figma 272:26924. Surface and border come from the shared
+   banner shell above; only the inset differs. */
+.inst-tip-banner { padding:20px 24px 20px 20px; }
 .inst-tip-banner .ui-promo-banner__lead { gap:20px; }
 .inst-tip-banner .btn { font-weight:600; }
 .inst-tip-illu {
@@ -7046,7 +7511,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .instructions-test-link:hover { text-decoration:underline; }
 .instructions-test-link svg { width:14px; height:14px; flex-shrink:0; }
 
-.ch-pill-msg { background:rgba(31,115,183,0.12); color:#1f73b7; }
+.ch-pill-msg { background:var(--flora-blue-surface); color:var(--flora-blue-fg); }
 .ch-pill-voice { background:rgba(229,120,0,0.12); color:var(--orange-600); }
 .ch-pill-email { background:rgba(76,103,211,0.12); color:var(--royal-700); }
 
@@ -7173,7 +7638,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   display:flex;
   flex-direction:column;
   gap:2px;
-  padding:0 8px 12px;
+  /* Room for the selected row's rounded fill, which the divider above would otherwise clip */
+  padding:8px 8px 12px;
 }
 #page-monitor-logs .cl-row-card {
   display:flex;
@@ -7187,9 +7653,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 #page-monitor-logs .cl-row-card:hover { background:var(--table-row-hover-bg); }
 #page-monitor-logs .cl-row-card.is-selected {
-  background:#edf7ff;
+  background:var(--flora-blue-surface);
   border-bottom-color:transparent;
-  box-shadow:0 0 0 1px rgba(31,115,183,0.12);
+  box-shadow:0 0 0 1px rgba(64, 108, 196, 0.12);
 }
 #page-monitor-logs .cl-row-wrap:last-child .cl-row-card,
 /* Filtering by channel changes which row is visually last; CSS can't see that, so
@@ -7694,12 +8160,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 #page-deploy-voice {
   --fg-default: var(--flora-fg);
   --fg-subtle: var(--flora-fg-subtle);
-  --fg-primary: var(--flora-fg);
   --fg-placeholder: var(--flora-fg-disabled);
   --border-default: var(--flora-border);
   --border-subtle: var(--flora-divider);
   --border-input: var(--flora-border-input);
-  --border-primary: var(--flora-blue);
   --bg-subtle: var(--flora-surface);
   --opacity-neutral-100: rgba(100, 104, 100, 0.08);
   --opacity-neutral-200: rgba(100, 104, 100, 0.16);
@@ -7896,11 +8360,9 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 /* The explainer borrows the dashboard banner but isn't a link, and the stack's 32px gap
    already does the spacing work. */
+/* A note rather than a link, so it doesn't answer the pointer */
 .hd-banner { margin-bottom:0; cursor:default; }
-.hd-banner:hover {
-  background:linear-gradient(270deg, rgba(224, 217, 240, 0.70) -9.55%, #F6F4F8 52.85%);
-  box-shadow:none;
-}
+.hd-banner:hover { background:var(--banner-promo-surface); box-shadow:none; }
 .hd-card {
   background:var(--bg-default); border:1px solid var(--border-default);
   border-radius:20px; padding:4px 24px;
@@ -8267,9 +8729,10 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .feedback-widget {
   position:fixed; bottom:24px; right:24px; z-index:9999;
 }
-/* The widget outranks everything, so it steps aside for a drawer whose actions it would
-   otherwise cover */
-body.has-drawer .feedback-widget { display:none; }
+/* The widget outranks everything, so it steps aside for a drawer or save bar whose actions
+   it would otherwise cover */
+body.has-drawer .feedback-widget,
+body.has-savebar .feedback-widget { display:none; }
 .feedback-btn {
   display:flex; align-items:center; gap:6px;
   padding:8px 14px; height:36px;
@@ -8385,7 +8848,6 @@ body.has-drawer .feedback-widget { display:none; }
   to { opacity:1; transform:translateY(0) scale(1); }
 }
 .filter-menu:not([hidden]),
-.pd-channel-menu:not([hidden]),
 .ctc-status__menu:not([hidden]),
 .fsel__menu:not([hidden]),
 .overflow-menu.open,
@@ -8619,6 +9081,40 @@ body.has-drawer .feedback-widget { display:none; }
 .mt-surface--voice.is-live .mt-voice__bar:nth-child(3n) { animation-duration:3.1s; }
 .mt-surface--voice.is-live .mt-voice__bar:nth-child(3n+1) { animation-duration:2.5s; }
 
+/* ─── Save bar ───
+   Settings pages commit as a set rather than field by field, so edits collect here until
+   they're saved. It sits inside .main, which is why it picks up the surface's rounded
+   foot, and it lifts the page's own bottom padding so nothing hides behind it. */
+.save-bar {
+  position:absolute; left:0; right:0; bottom:0; z-index:120;
+  display:flex; align-items:center; justify-content:space-between; gap:24px;
+  box-sizing:border-box; padding:16px 5%;
+  background:var(--bg-default); border-top:1px solid var(--flora-divider);
+  box-shadow:0 -8px 24px rgba(12, 12, 13, 0.06);
+  animation:saveBarIn var(--dur-base) var(--ease-soft) both;
+}
+.save-bar[hidden] { display:none; }
+.save-bar.is-leaving { animation:saveBarOut var(--dur-fast) ease-in both; }
+.save-bar__status {
+  display:flex; align-items:center; gap:10px; min-width:0;
+  font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--flora-fg);
+}
+.save-bar__dot {
+  width:8px; height:8px; border-radius:50%; flex-shrink:0;
+  background:var(--flora-blue);
+}
+.save-bar__actions { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+/* Clears the bar so the last field in a form is still reachable while it's up */
+.content:has(~ .save-bar:not([hidden])) .content-inner { padding-bottom:96px; }
+@keyframes saveBarIn {
+  from { opacity:0; transform:translateY(100%); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes saveBarOut {
+  from { opacity:1; transform:translateY(0); }
+  to { opacity:0; transform:translateY(100%); }
+}
+
 /* ─── Toast ───
    Confirmation for actions that otherwise leave no trace. */
 .toast-stack {
@@ -8671,10 +9167,13 @@ body.has-drawer .feedback-widget { display:none; }
   .mt-bubble.is-arriving,
   .toast,
   .filter-menu:not([hidden]),
-  .pd-channel-menu:not([hidden]),
   .ctc-status__menu:not([hidden]),
   .fsel__menu:not([hidden]),
   .overflow-menu.open,
+  .save-bar,
+  .save-bar.is-leaving,
+  #authzBackdrop,
+  .authz-dialog,
   .proc-segment-ms__menu:not([hidden]) { animation:none; }
   .sk,
   .sk-holder { animation:none; }
@@ -8726,7 +9225,7 @@ body.has-drawer .feedback-widget { display:none; }
       <div class="header-agent-menu" id="headerAgentMenu" role="listbox" aria-label="Select agent"></div>
     </div>
     <div class="header-right">
-      <button class="header-create-btn">
+      <button class="header-create-btn" type="button" onclick="startAgentOnboarding()">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         Hire new AI agent
       </button>
@@ -8784,6 +9283,15 @@ body.has-drawer .feedback-widget { display:none; }
         </div>
       </div>
       <div class="nav-bottom">
+        <div class="nav-item" data-nav="settings" onclick="selectNav('settings')">
+          <div class="nav-item-inner">
+            <span class="nav-icon" aria-hidden="true"></span>
+          </div>
+          <span class="tooltip tooltip--stacked">
+            <span class="tooltip__title">AI agent settings</span>
+            <span class="tooltip__sub">Admin center</span>
+          </span>
+        </div>
         <button class="nav-toggle" onclick="toggleSubnav()" title="Toggle sidebar">
           <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="16" fill="white"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.5 10.1667V21.8333H21C21.4602 21.8333 21.8333 21.4602 21.8333 21V11C21.8333 10.5398 21.4602 10.1667 21 10.1667H13.5ZM8.5 11C8.5 9.61929 9.61929 8.5 11 8.5H21C22.3807 8.5 23.5 9.61929 23.5 11V21C23.5 22.3807 22.3807 23.5 21 23.5H11C9.61929 23.5 8.5 22.3807 8.5 21V11Z" fill="#5C6970"/></svg>
         </button>
@@ -8956,41 +9464,42 @@ body.has-drawer .feedback-widget { display:none; }
       <div style="font-size:14px;font-weight:400;margin-top:4px">01/01/2024 – 30/01/2024 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <div class="filter-bar"><div class="filter-chip">Channel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
+  <!-- Channel is a tab switch rather than a chip: it is the one filter that is always set -->
+  <div class="filter-bar"><div class="tab-switch" role="group" aria-label="Channel"><span class="tab-switch__thumb" aria-hidden="true"></span><button type="button" class="tab-switch__btn active" onclick="selectOverviewChannel('all')">All</button><button type="button" class="tab-switch__btn" onclick="selectOverviewChannel('messaging')">Messaging</button><button type="button" class="tab-switch__btn" onclick="selectOverviewChannel('email')">Email</button><button type="button" class="tab-switch__btn" onclick="selectOverviewChannel('voice')">Voice</button></div><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
   <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">Key metrics <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
   <div class="card-grid card-grid--metrics" style="margin-bottom:12px">
-    <div class="card">
+    <div class="card" data-metric="volume">
       <div class="stat-label">Ticket volume <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-trend"><span class="stat-value">6,853</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-metric="excluded">
       <div class="stat-label">Excluded tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-trend"><span class="stat-value">0</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-metric="categorized">
       <div class="stat-label">Categorized tickets <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-trend"><span class="stat-value">6,853</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-metric="fcr">
       <div class="stat-label">First contact resolution <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-trend"><span class="stat-value">75.2%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-metric="frt">
       <div class="stat-label">Avg. first resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-trend"><span class="stat-value">25.5 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-metric="fullres">
       <div class="stat-label">Avg. full resolution time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-trend"><span class="stat-value">31.7 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-metric="sentiment">
       <div class="stat-label">Sentiment <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-row stat-value-row--icon">
         <svg class="stat-sentiment-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><line x1="9" y1="15" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         <div class="stat-value-trend"><span class="stat-value">41.4%</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" data-metric="reply">
       <div class="stat-label">Agent reply time <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
       <div class="stat-value-trend"><span class="stat-value">11.3 hrs</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
     </div>
@@ -8998,11 +9507,8 @@ body.has-drawer .feedback-widget { display:none; }
   <div class="chart-area">
     <div class="chart-header">
       <h3 class="chart-title">Ticket volume</h3>
-      <div class="chart-toolbar" role="tablist" aria-label="Channel">
-        <button type="button" class="chart-toolbar-btn">Email</button>
-        <button type="button" class="chart-toolbar-btn">Voice</button>
-        <button type="button" class="chart-toolbar-btn active" aria-pressed="true">Messaging</button>
-      </div>
+      <!-- The header tab switch is the page's one channel control; this card follows it -->
+      <span class="chart-caption" id="overviewChartCaption">All channels</span>
     </div>
     <div class="chart-body">
       <div class="chart-plot" style="margin-top:8px">
@@ -9932,7 +10438,12 @@ body.has-drawer .feedback-widget { display:none; }
       <h1 class="pd-header__title">Refund a trip</h1>
       <span class="pd-tag">Draft</span>
       <div class="pd-channel-tabs" data-view-group="pd-channel">
-        <div class="tab-switch" role="tablist" aria-label="Channel"></div>
+        <div class="tab-switch" role="tablist" aria-label="Channel">
+          <span class="tab-switch__thumb" aria-hidden="true"></span>
+          <button type="button" class="tab-switch__btn active" role="tab" aria-selected="true" data-view="messaging" onclick="showViewTab('pd-channel','messaging')">Messaging</button>
+          <button type="button" class="tab-switch__btn" role="tab" aria-selected="false" data-view="email" onclick="showViewTab('pd-channel','email')">Email</button>
+          <button type="button" class="tab-switch__btn" role="tab" aria-selected="false" data-view="voice" onclick="showViewTab('pd-channel','voice')">Voice</button>
+        </div>
       </div>
     </div>
     <div class="pd-header__actions">
@@ -10261,6 +10772,15 @@ body.has-drawer .feedback-widget { display:none; }
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+        <div class="pd-field">
+          <span class="pd-field__label" id="procInheritLabel">Inherit from</span>
+          <p class="pd-field__hint">Reuse another channel's steps and wording here, or write this channel's own.</p>
+          <div class="pd-radio-group" role="radiogroup" aria-labelledby="procInheritLabel">
+            <label class="pd-radio"><input type="radio" name="procInheritFrom" value="email"><span class="pd-radio__mark" aria-hidden="true"></span>Email</label>
+            <label class="pd-radio"><input type="radio" name="procInheritFrom" value="voice"><span class="pd-radio__mark" aria-hidden="true"></span>Voice</label>
+            <label class="pd-radio"><input type="radio" name="procInheritFrom" value="none" checked><span class="pd-radio__mark" aria-hidden="true"></span>None</label>
           </div>
         </div>
       </div>
@@ -10719,14 +11239,14 @@ body.has-drawer .feedback-widget { display:none; }
             </span>
             <h2 class="tpi-card__name">Zendesk</h2>
             <span class="tag tag-blue">Recommended</span>
-            <span class="tag tag-green tpi-card__tag-check">Connected
+            <span class="tag tag-green tpi-card__tag-check tpi-card__status">Connected
               <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.4 8.2l1.9 1.9 3.4-3.7"/></svg>
             </span>
           </div>
           <p class="tpi-card__desc">Zendesk&rsquo;s CX AI Agent can resolve customer queries across cases, emails and messages on your Zendesk instance. It connects seamlessly to your instance and picks up your existing knowledge and ticket data automatically. Start automating across your Zendesk channels in a few simple steps.</p>
           <div class="tpi-card__foot">
             <button type="button" class="btn btn-sm btn-outline" onclick="openIntegrationDrawer('zendesk')">Update instance</button>
-            <button type="button" class="btn btn-sm btn-primary" onclick="disconnectIntegrationFromCard('zendesk', this)">Disconnect</button>
+            <button type="button" class="btn btn-sm btn-primary tpi-card__cta" onclick="openIntegrationDrawer('zendesk')">View details</button>
           </div>
         </article>
       </div>
@@ -11133,22 +11653,22 @@ body.has-drawer .feedback-widget { display:none; }
       <div class="ap-opp-tabs" data-view-group="apOpportunities">
         <div class="tab-switch" role="tablist" aria-label="Opportunity type">
           <span class="tab-switch__thumb" aria-hidden="true"></span>
-          <button type="button" class="tab-switch__btn active" id="apOppTabKnowledge" role="tab" aria-selected="true" aria-controls="apOppPanelKnowledge" data-view="knowledge" onclick="showViewTab('apOpportunities','knowledge')">Knowledge</button>
-          <button type="button" class="tab-switch__btn" id="apOppTabProcedures" role="tab" aria-selected="false" aria-controls="apOppPanelProcedures" data-view="procedures" onclick="showViewTab('apOpportunities','procedures')">Procedures</button>
+          <button type="button" class="tab-switch__btn active" id="apOppTabProcedures" role="tab" aria-selected="true" aria-controls="apOppPanelProcedures" data-view="procedures" onclick="showViewTab('apOpportunities','procedures')">Procedures</button>
+          <button type="button" class="tab-switch__btn" id="apOppTabKnowledge" role="tab" aria-selected="false" aria-controls="apOppPanelKnowledge" data-view="knowledge" onclick="showViewTab('apOpportunities','knowledge')">Knowledge</button>
         </div>
       </div>
-      <div id="apOppPanelKnowledge" role="tabpanel" aria-labelledby="apOppTabKnowledge">
-      <div id="dt-ap-knowledge-opps"></div>
-      <div class="ap-gap-more-row">
-        <button type="button" class="btn btn-basic">View 3 more</button>
-      </div>
-      </div>
-
-      <div id="apOppPanelProcedures" role="tabpanel" aria-labelledby="apOppTabProcedures" hidden>
+      <div id="apOppPanelProcedures" role="tabpanel" aria-labelledby="apOppTabProcedures">
         <div id="dt-ap-procedure-opps"></div>
         <div class="ap-gap-more-row">
           <button type="button" class="btn btn-basic">View 2 more</button>
         </div>
+      </div>
+
+      <div id="apOppPanelKnowledge" role="tabpanel" aria-labelledby="apOppTabKnowledge" hidden>
+      <div id="dt-ap-knowledge-opps"></div>
+      <div class="ap-gap-more-row">
+        <button type="button" class="btn btn-basic">View 3 more</button>
+      </div>
       </div>
     </section>
 
@@ -11599,6 +12119,7 @@ body.has-drawer .feedback-widget { display:none; }
         (Figma 2159:6785) -->
    <div class="mt-surface mt-surface--voice" id="mtSurfaceVoice" hidden>
     <div class="mt-voice__stage">
+     <div class="mt-voice__stack">
       <svg class="mt-voice__orb" viewBox="0 0 171 171" width="171" height="171" aria-hidden="true">
         <circle class="mt-voice__disc" cx="85.5" cy="85.5" r="85.5" />
         <g class="mt-voice__wave">
@@ -11613,6 +12134,16 @@ body.has-drawer .feedback-widget { display:none; }
           <rect class="mt-voice__bar" style="--bar:8" x="114.08" y="78.46" width="4.76" height="12.88" rx="2.38" />
         </g>
       </svg>
+      <button type="button" class="btn btn-sm btn-outline mt-voice__transcript-btn" data-commit="off"
+              aria-expanded="false" aria-controls="mtVoiceTranscript" onclick="toggleVoiceTranscript(this)">View transcript</button>
+      <div class="mt-voice__transcript" id="mtVoiceTranscript" hidden>
+        <p class="mt-voice__line"><span class="mt-voice__who">Customer</span>Hi, I think I&rsquo;ve been charged twice for a trip this morning.</p>
+        <p class="mt-voice__line"><span class="mt-voice__who">Uber AI Agent</span>Sorry about that. I can see two amounts against your 8:14am trip to Dublin Airport &mdash; one of them is a pending authorisation rather than a charge.</p>
+        <p class="mt-voice__line"><span class="mt-voice__who">Customer</span>How long does that take to come off?</p>
+        <p class="mt-voice__line"><span class="mt-voice__who">Uber AI Agent</span>Normally three to five working days. I&rsquo;ve released it now so you won&rsquo;t have to wait &mdash; you&rsquo;ll get an email confirming the &euro;24.60.</p>
+        <p class="mt-voice__line"><span class="mt-voice__who">Customer</span>That&rsquo;s great, thanks.</p>
+      </div>
+     </div>
     </div>
     <div class="mt-voice__controls" role="group" aria-label="Call controls">
       <div class="mt-voice__caller">
@@ -11842,6 +12373,17 @@ body.has-drawer .feedback-widget { display:none; }
 
         </div>
       </div>
+
+      <!-- ═══ SAVE BAR ═══
+           Pinned to the foot of the main surface, so it reads as belonging to the page
+           being edited rather than floating over the whole window. -->
+      <div class="save-bar" id="saveBar" role="region" aria-label="Unsaved changes" hidden>
+        <span class="save-bar__status"><span class="save-bar__dot" aria-hidden="true"></span>You have unsaved changes</span>
+        <div class="save-bar__actions">
+          <button type="button" class="btn btn-outline" onclick="discardPageChanges()">Discard</button>
+          <button type="button" class="btn btn-primary" onclick="savePageChanges(this)">Save changes</button>
+        </div>
+      </div>
     </main>
 
     <!-- ════ COPILOT SIDE PANEL ════ -->
@@ -11858,6 +12400,8 @@ body.has-drawer .feedback-widget { display:none; }
           <span class="copilot-panel__expand-label" id="copilotExpandLabel" hidden>Expand</span>
           <span class="copilot-panel__mission-title" id="copilotMissionTitle">Copilot</span>
           <div class="copilot-panel__header-actions">
+            <button type="button" class="btn btn-sm btn-outline copilot-ob-action copilot-start-over" onclick="obStartOver()">Start over</button>
+            <button type="button" class="btn btn-sm btn-primary copilot-ob-action copilot-save-progress">Save progress</button>
             <button type="button" class="copilot-iconbtn copilot-iconbtn--external" aria-label="Open in new">
               <img src="../assets/🌸 Icon button.svg" alt="" aria-hidden="true">
             </button>
@@ -11881,7 +12425,7 @@ body.has-drawer .feedback-widget { display:none; }
             </label>
             <div class="copilot-subpanel__list-wrap">
               <div class="copilot-subpanel__section-title">
-                <img src="../assets/agent-icon.svg" alt="" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.8333 2.49935C10.8333 2.03912 10.4602 1.66602 10 1.66602C9.53975 1.66602 9.16667 2.03912 9.16667 2.49935V3.33268H4.58333C3.20262 3.33268 2.08333 4.45197 2.08333 5.83268V6.88898C1.58517 7.17716 1.25 7.71578 1.25 8.33268C1.25 8.9496 1.58517 9.48818 2.08333 9.77635V13.3327C2.08333 15.1736 3.57572 16.666 5.41667 16.666H14.5833C16.4242 16.666 17.9167 15.1736 17.9167 13.3327V9.77635C18.4148 9.48818 18.75 8.9496 18.75 8.33268C18.75 7.71578 18.4148 7.17716 17.9167 6.88898V5.83268C17.9167 4.45197 16.7974 3.33268 15.4167 3.33268H10.8333V2.49935ZM7.08333 7.08268C6.39297 7.08268 5.83333 7.64232 5.83333 8.33268C5.83333 9.02302 6.39297 9.58268 7.08333 9.58268C7.77369 9.58268 8.33333 9.02302 8.33333 8.33268C8.33333 7.64232 7.77369 7.08268 7.08333 7.08268ZM12.9167 7.08268C12.2263 7.08268 11.6667 7.64232 11.6667 8.33268C11.6667 9.02302 12.2263 9.58268 12.9167 9.58268C13.607 9.58268 14.1667 9.02302 14.1667 8.33268C14.1667 7.64232 13.607 7.08268 12.9167 7.08268ZM8.33333 11.666C7.8731 11.666 7.5 12.0391 7.5 12.4993C7.5 12.9596 7.8731 13.3327 8.33333 13.3327H11.6667C12.1269 13.3327 12.5 12.9596 12.5 12.4993C12.5 12.0391 12.1269 11.666 11.6667 11.666H8.33333Z"/></svg>
                 Agents
               </div>
               <button type="button" class="copilot-subpanel__item" onclick="openAgentInSubpanel(this, 'Uber agent')">
@@ -11896,7 +12440,7 @@ body.has-drawer .feedback-widget { display:none; }
                 <span class="copilot-subpanel__item-label">Uber Eats agent</span>
                 <svg class="copilot-subpanel__item-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 4 10 8 6 12"/></svg>
               </button>
-              <div class="copilot-subpanel__divider" role="presentation"></div>
+              <div class="copilot-subpanel__divider" id="copilotAgentsDivider" role="presentation"></div>
               <div class="copilot-subpanel__section-title">
                 <img src="../assets/Previous convos.svg" alt="" aria-hidden="true">
                 Conversations
@@ -11945,6 +12489,69 @@ body.has-drawer .feedback-widget { display:none; }
               </div>
             </div>
           </div>
+
+          <div class="copilot-subpanel__view" data-subpanel-view="onboarding" data-state="right">
+            <div class="copilot-subpanel__head">
+              <button type="button" class="copilot-subpanel__back-link ob-back" onclick="exitAgentOnboarding()">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3 5 8 10 13"/></svg>
+                Create AI Agent
+              </button>
+            </div>
+            <div class="copilot-subpanel__list-wrap">
+              <div class="copilot-subpanel__section-title">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.4 9.6 4 9.1a.6.6 0 0 1-.35-1L5.2 6.5a1.5 1.5 0 0 1 1.06-.44h1.3"/>
+                  <path d="M6.4 9.6c.9-2.6 2.2-4.5 4-5.7a5.9 5.9 0 0 1 3.4-1 .6.6 0 0 1 .6.6 5.9 5.9 0 0 1-1 3.4c-1.2 1.8-3.1 3.1-5.7 4"/>
+                  <path d="M6.4 9.6 8 12l.5 2.4a.6.6 0 0 0 1 .35l1.6-1.55c.28-.28.44-.66.44-1.06v-1.3"/>
+                  <path d="M4.6 11.4c-.8.8-1 3-1 3s2.2-.2 3-1"/>
+                </svg>
+                Build your agent
+              </div>
+              <ol class="ob-stepper" id="obStepper">
+                <li class="ob-step is-current" data-step="build">
+                  <div class="ob-step__head">
+                    <span class="ob-step__num">1</span>
+                    <span class="ob-step__label">Build</span>
+                  </div>
+                  <div class="ob-step__panel">
+                    <div class="ob-substep is-current" data-substep="connect">
+                      <img class="ob-substep__elbow" src="../assets/onboarding/step-connector.svg" alt="" aria-hidden="true">
+                      <span class="ob-substep__label">Connect</span>
+                    </div>
+                    <div class="ob-substep" data-substep="goals">
+                      <img class="ob-substep__elbow" src="../assets/onboarding/step-connector.svg" alt="" aria-hidden="true">
+                      <span class="ob-substep__label">Goals</span>
+                    </div>
+                    <div class="ob-substep" data-substep="personalise">
+                      <img class="ob-substep__elbow" src="../assets/onboarding/step-connector.svg" alt="" aria-hidden="true">
+                      <span class="ob-substep__label">Personalise</span>
+                    </div>
+                    <div class="ob-substep" data-substep="build">
+                      <img class="ob-substep__elbow" src="../assets/onboarding/step-connector.svg" alt="" aria-hidden="true">
+                      <span class="ob-substep__label">Build</span>
+                    </div>
+                    <div class="ob-substep" data-substep="test">
+                      <img class="ob-substep__elbow" src="../assets/onboarding/step-connector.svg" alt="" aria-hidden="true">
+                      <span class="ob-substep__label">Test</span>
+                    </div>
+                  </div>
+                </li>
+                <li class="ob-step" data-step="preview">
+                  <div class="ob-step__head">
+                    <span class="ob-step__num">2</span>
+                    <span class="ob-step__label">Preview</span>
+                  </div>
+                  <div class="ob-step__panel"><span class="ob-step__rail"></span></div>
+                </li>
+                <li class="ob-step" data-step="launch">
+                  <div class="ob-step__head">
+                    <span class="ob-step__num">3</span>
+                    <span class="ob-step__label">Launch</span>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
         </aside>
 
         <div class="copilot-panel__main">
@@ -11960,6 +12567,9 @@ body.has-drawer .feedback-widget { display:none; }
               <button type="button" class="copilot-suggestion">Whats my AR rate?</button>
               <button type="button" class="copilot-suggestion">How is my agent performing?</button>
             </div>
+          </div>
+          <div class="copilot-panel__view copilot-panel__view--onboarding" data-copilot-view="onboarding" hidden>
+            <div class="ob-thread" id="obThread"></div>
           </div>
         </div>
         <div class="copilot-panel__footer">
@@ -12149,6 +12759,23 @@ body.has-drawer .feedback-widget { display:none; }
     <button type="button" class="artprev-close" aria-label="Close" onclick="closeArticlePreview()">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
     </button>
+  </div>
+</div>
+
+<!-- OAuth consent screen for a third-party platform; the body is rendered per platform -->
+<div id="authzBackdrop" hidden role="presentation">
+  <div class="authz-dialog" id="authzDialog" role="dialog" aria-modal="true" aria-labelledby="authzTitle" tabindex="-1">
+    <div class="authz-dialog__head">
+      <h2 class="authz-dialog__title" id="authzTitle"></h2>
+      <button type="button" class="authz-dialog__close" aria-label="Close" onclick="closeAuthzModal()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13L13 3M13 13L3 3"/></svg>
+      </button>
+    </div>
+    <div class="authz-dialog__body" id="authzBody"></div>
+    <div class="authz-dialog__foot">
+      <button type="button" class="btn btn-outline" onclick="closeAuthzModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="authzConnect(this)">Connect</button>
+    </div>
   </div>
 </div>
 
@@ -12854,6 +13481,53 @@ const KB_ARTICLE_PREVIEWS = {
   },
 };
 
+/* A generated procedure previews in the same document furniture the build editor
+   uses — same chips, variables, numbered sections — so the draft reads as the thing
+   you'd land on after building it. */
+const PD_GLYPH_REF = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1.5h6a1.5 1.5 0 011.5 1.5v10A1.5 1.5 0 0111 14.5H5A1.5 1.5 0 013.5 13V3A1.5 1.5 0 015 1.5zm.5 3.5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>';
+const PD_GLYPH_ACTION = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.8l6 2.7-6 2.7-6-2.7 6-2.7z"/><path d="M2 8.1l6 2.7 6-2.7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 11.4l6 2.7 6-2.7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PD_GLYPH_LOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M6 7V5.2a2 2 0 014 0V7"/></svg>';
+const PD_GLYPH_CHEV = '<svg class="pd-section__chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>';
+
+const pdVar = name => '<span class="pd-var">' + name + '</span>';
+const pdAction = label =>
+  '<span class="pd-chip pd-chip--action">' + PD_GLYPH_ACTION + label + '</span>';
+const pdRef = label =>
+  '<span class="pd-chip pd-chip--ref">' + PD_GLYPH_LOCK + label + '</span>';
+const pdReply = label =>
+  '<span class="pd-chip pd-chip--ref">' + PD_GLYPH_REF + label
+  + '<svg class="pd-chip__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></span>';
+
+function pdDraftSectionHtml(section, index) {
+  const steps = (section.steps || []).map((text, i) =>
+    '<div class="pd-step"><span class="pd-step__num">' + (i + 1) + '.</span>'
+    + '<div class="pd-step__body"><p class="pd-step__text">' + text + '</p></div></div>').join('');
+  const note = section.note ? '<p class="pd-p">' + section.note + '</p>' : '';
+  const count = (section.steps || []).length;
+  const tag = count
+    ? '<span class="pd-tag">' + count + (count === 1 ? ' step' : ' steps') + '</span>'
+    : '';
+  const heading = index === null ? section.title : (index + 1) + '. ' + section.title;
+  return '<section class="pd-section" data-pd-section>'
+    + '<div class="pd-section__head">'
+      + '<h3 class="pd-section__title">' + heading + '</h3>' + tag
+      + '<button type="button" class="pd-iconbtn" aria-label="Collapse section" onclick="togglePdSection(this)">' + PD_GLYPH_CHEV + '</button>'
+    + '</div>'
+    + '<div class="pd-steps">' + note + steps + '</div>'
+  + '</section>';
+}
+
+function procedureDraftHtml(draft) {
+  const intro = (draft.intro || []).map((text, i) =>
+    '<p class="pd-p' + (i === 0 ? ' pd-doc__intro' : '') + '">' + text + '</p>').join('');
+  const sections = (draft.sections || []).map(pdDraftSectionHtml).join('');
+  const closing = draft.closing ? pdDraftSectionHtml(draft.closing, null) : '';
+  return '<div class="pd-doc pd-doc--preview">'
+    + '<h2 class="pd-doc__title">' + draft.title + '</h2>'
+    + intro + sections + closing
+  + '</div>';
+}
+
 /* Opportunities table — the article or procedure the agent would write for each gap.
    Nothing here exists in knowledge yet, so the modal previews it as a draft. */
 const AP_DRAFT_PREVIEWS = {
@@ -12971,111 +13645,200 @@ const AP_DRAFT_PREVIEWS = {
   'Trip charged twice': {
     kind: 'procedure',
     title: 'Resolve a duplicate trip charge',
-    body: `
-      <p>Use this when a rider sees two charges for one trip. Most cases are a pending authorisation sitting alongside the real fare, not a double charge.</p>
-      <p class="artprev-blank"></p>
-      <ul class="artprev-article__steps">
-        <li>1. Confirm the account, then find the trip by time and route.</li>
-        <li>2. Compare the amounts &mdash; a matching pair where one is still pending is an authorisation hold.</li>
-        <li>3. If it&rsquo;s a hold, tell the rider it drops off within three days and no money has left their account.</li>
-        <li>4. If both charges have settled, refund the later one and confirm the amount and timing.</li>
-      </ul>
-      <p class="artprev-blank"></p>
-      <p>Hand off to a teammate when the two charges are on different payment methods, or when the rider has already been refunded once for this trip.</p>
-    `,
+    intro: [
+      'Use this when a rider sees two charges for one trip. Most cases are a pending authorisation sitting alongside the real fare, not a second charge.',
+    ],
+    sections: [
+      {
+        title: 'Find the trip',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ' to verify the rider before opening any payment detail.',
+          'Find the trip by time and route, then take its ' + pdVar('trip_id') + ' from the receipt.',
+          'Use ' + pdAction('Trip lookup') + ' to pull every charge attached to that trip.',
+        ],
+      },
+      {
+        title: 'Work out what the second charge is',
+        note: 'A matching pair where one amount is still pending is an authorisation hold, not a second fare.',
+        steps: [
+          'Compare the two amounts and read ' + pdVar('charge_status') + ' on each.',
+          'If one is still pending, tell the rider it drops off within three days and that no money has left their account.',
+          'If both have settled, refund the later one with ' + pdAction('Issue refund') + ' and confirm the amount and timing.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Use ' + pdReply('Escalation reply') + ' when the two charges sit on different payment methods, or when the rider has already been refunded once for this trip.',
+    },
   },
   'Route longer than quoted': {
     kind: 'procedure',
     title: 'Review a fare when the route was longer than quoted',
-    body: `
-      <p>Use this when a rider says the driver took a longer way round and the fare came in above the estimate.</p>
-      <p class="artprev-blank"></p>
-      <ul class="artprev-article__steps">
-        <li>1. Pull up the trip and compare the route taken with the route quoted.</li>
-        <li>2. Check for a rider-requested stop or a change of destination, which re-prices the trip legitimately.</li>
-        <li>3. Where the detour isn&rsquo;t explained by traffic or a closure, adjust the fare back to the original estimate.</li>
-        <li>4. Tell the rider what was adjusted and when they&rsquo;ll see it.</li>
-      </ul>
-      <p class="artprev-blank"></p>
-      <p>Anything that reads as deliberate &mdash; a driver taking the long way more than once &mdash; goes to a teammate rather than being adjusted here.</p>
-    `,
+    intro: [
+      'Use this when a rider says the driver took a longer way round and the fare came in above the estimate.',
+    ],
+    sections: [
+      {
+        title: 'Compare the routes',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ' to verify the rider.',
+          'Use ' + pdAction('Trip lookup') + ' to pull the route taken alongside the route quoted.',
+          'Check for a rider-requested stop or a change of destination, which re-prices the trip legitimately.',
+        ],
+      },
+      {
+        title: 'Adjust the fare',
+        note: 'Traffic and road closures are expected variation and aren&rsquo;t adjusted.',
+        steps: [
+          'Where the detour isn&rsquo;t explained by traffic or a closure, adjust ' + pdVar('fare_total') + ' back to the quoted estimate.',
+          'Use ' + pdAction('Issue refund') + ' to return the difference.',
+          'Tell the rider what was adjusted and when they&rsquo;ll see it.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Anything that reads as deliberate &mdash; a driver taking the long way more than once &mdash; goes to a teammate rather than being adjusted here.',
+    },
   },
   'Toll added after the trip': {
     kind: 'procedure',
     title: 'Explain a toll added after a trip',
-    body: `
-      <p>Use this when a toll appears on the receipt after the trip has ended. Barrier-free tolls reach us days later, so they can&rsquo;t always be included up front.</p>
-      <p class="artprev-blank"></p>
-      <ul class="artprev-article__steps">
-        <li>1. Find the toll on the receipt and check the road and crossing time against the route.</li>
-        <li>2. If the crossing matches the trip, explain the delay and point to the receipt breakdown.</li>
-        <li>3. If it doesn&rsquo;t match, refund the toll in full.</li>
-      </ul>
-      <p class="artprev-blank"></p>
-      <p>Never refund a toll that matches the route &mdash; the charge is passed straight through to the road operator.</p>
-    `,
+    intro: [
+      'Use this when a toll appears on the receipt after the trip has ended. Barrier-free tolls reach us days later, so they can&rsquo;t always be included up front.',
+    ],
+    sections: [
+      {
+        title: 'Check the toll',
+        steps: [
+          'Use ' + pdAction('Trip lookup') + ' to open the receipt and find the ' + pdVar('toll_amount') + ' line.',
+          'Check the road and the crossing time against the route the trip actually took.',
+        ],
+      },
+      {
+        title: 'Resolve it',
+        steps: [
+          'If the crossing matches the trip, explain the delay and point the rider to the breakdown on the receipt.',
+          'If it doesn&rsquo;t match, use ' + pdAction('Issue refund') + ' to return the toll in full.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Never refund a toll that matches the route &mdash; the charge is passed straight through to the road operator.',
+    },
   },
   'Driver never arrived': {
     kind: 'procedure',
     title: 'Refund a cancellation fee when the driver never arrived',
-    body: `
-      <p>Use this when a rider is charged a cancellation fee for a trip where the driver never reached the pickup point.</p>
-      <p class="artprev-blank"></p>
-      <ul class="artprev-article__steps">
-        <li>1. Open the trip and check who cancelled and how close the driver got.</li>
-        <li>2. Where the driver stopped short of the pickup point or moved away from it, refund the fee in full.</li>
-        <li>3. Confirm the amount and the 3&ndash;5 business day window to the rider.</li>
-      </ul>
-      <p class="artprev-blank"></p>
-      <p>If the driver was waiting at the pickup point and the rider didn&rsquo;t appear, the fee stands &mdash; explain the free waiting period instead.</p>
-    `,
+    intro: [
+      'Use this when a rider is charged a cancellation fee for a trip where the driver never reached the pickup point.',
+    ],
+    sections: [
+      {
+        title: 'Check what happened',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ' to verify the rider.',
+          'Use ' + pdAction('Trip lookup') + ' to see who cancelled and how close the driver got.',
+          'Read ' + pdVar('cancel_reason') + ' alongside the driver&rsquo;s last recorded location.',
+        ],
+      },
+      {
+        title: 'Refund the fee',
+        steps: [
+          'Where the driver stopped short of the pickup point or moved away from it, use ' + pdAction('Issue refund') + ' to return the fee in full.',
+          'Confirm the amount and the 3&ndash;5 business day window to the rider.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'If the driver was waiting at the pickup point and the rider didn&rsquo;t appear, the fee stands &mdash; explain the free waiting period instead.',
+    },
   },
   'Cancelled within 2 minutes': {
     kind: 'procedure',
     title: 'Waive a cancellation fee inside the free window',
-    body: `
-      <p>Use this when a rider cancels quickly and is still charged. Cancelling within two minutes of matching is free in most cities.</p>
-      <p class="artprev-blank"></p>
-      <ul class="artprev-article__steps">
-        <li>1. Check the gap between the match and the cancellation.</li>
-        <li>2. If it&rsquo;s inside the free window for that city, waive the fee.</li>
-        <li>3. If it&rsquo;s outside, explain the window and that the fee covers the driver&rsquo;s time and distance.</li>
-      </ul>
-      <p class="artprev-blank"></p>
-      <p>The window differs by city, so read it from the trip rather than assuming two minutes.</p>
-    `,
+    intro: [
+      'Use this when a rider cancels quickly and is still charged. Cancelling within two minutes of matching is free in most cities.',
+    ],
+    sections: [
+      {
+        title: 'Check the timing',
+        steps: [
+          'Use ' + pdAction('Trip lookup') + ' to read ' + pdVar('matched_at') + ' and ' + pdVar('cancelled_at') + ' on the trip.',
+          'Read the free window for the pickup city rather than assuming two minutes.',
+        ],
+      },
+      {
+        title: 'Decide',
+        steps: [
+          'If the cancellation falls inside the window, use ' + pdAction('Issue refund') + ' to waive the fee.',
+          'If it falls outside, explain the window and that the fee covers the driver&rsquo;s time and distance.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'The window differs by city, so always read it from the trip.',
+    },
   },
   'Item left in the vehicle': {
     kind: 'procedure',
     title: 'Start a lost item report',
-    body: `
-      <p>Use this when a rider has left something behind and wants it back.</p>
-      <p class="artprev-blank"></p>
-      <ul class="artprev-article__steps">
-        <li>1. Confirm which trip the item was left on.</li>
-        <li>2. Take a short description of the item and where in the car it was.</li>
-        <li>3. Open a lost item report against the trip, which notifies the driver.</li>
-        <li>4. Tell the rider to expect a call from a masked number within 24 hours.</li>
-      </ul>
-      <p class="artprev-blank"></p>
-      <p>Anything involving a passport, a bank card or medication is escalated to a teammate as well as reported.</p>
-    `,
+    intro: [
+      'Use this when a rider has left something behind and wants it back.',
+    ],
+    sections: [
+      {
+        title: 'Take the details',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ' to verify the rider.',
+          'Confirm which trip the item was left on and note its ' + pdVar('trip_id') + ' for the report.',
+          'Take a short description of the item and where in the car it was.',
+        ],
+      },
+      {
+        title: 'Open the report',
+        steps: [
+          'Use ' + pdAction('Lost item report') + ' to open a report against the trip, which notifies the driver.',
+          'Tell the rider to expect a call from a masked number within 24 hours.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Anything involving a passport, a bank card or medication is escalated to a teammate as well as reported.',
+    },
   },
   'Contact the driver about a return': {
     kind: 'procedure',
     title: 'Connect a rider with their driver about a returned item',
-    body: `
-      <p>Use this once a driver has confirmed they have the item and the two need to arrange a handover.</p>
-      <p class="artprev-blank"></p>
-      <ul class="artprev-article__steps">
-        <li>1. Check the driver has confirmed the item on the lost item report.</li>
-        <li>2. Connect the rider and driver on a masked call so neither number is shared.</li>
-        <li>3. Note the agreed time and place on the report.</li>
-        <li>4. Explain the return trip fee before the handover is arranged.</li>
-      </ul>
-      <p class="artprev-blank"></p>
-      <p>Don&rsquo;t connect a call before the driver has confirmed the item &mdash; the report is the record both sides rely on.</p>
-    `,
+    intro: [
+      'Use this once a driver has confirmed they have the item and the two need to arrange a handover.',
+    ],
+    sections: [
+      {
+        title: 'Check the report',
+        steps: [
+          'Find the lost item report filed against the ' + pdVar('trip_id') + ' and open it.',
+          'Confirm the driver has marked the item as found.',
+        ],
+      },
+      {
+        title: 'Arrange the handover',
+        steps: [
+          'Use ' + pdAction('Masked call') + ' to connect the rider and driver so neither number is shared.',
+          'Note the agreed time and place on the report.',
+          'Explain the return trip fee before the handover is arranged.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Don&rsquo;t connect a call before the driver has confirmed the item &mdash; the report is the record both sides rely on.',
+    },
   },
 };
 
@@ -13095,6 +13858,12 @@ const ARTICLE_PREVIEW_FOOTERS = {
     + '<button type="button" class="btn btn-outline" onclick="return false;">Edit</button>'
     + '<button type="button" class="btn btn-primary" onclick="closeArticlePreview()">Accept</button>'
     + '</div>',
+  procedureDraft:
+    '<button type="button" class="btn btn-basic" onclick="closeArticlePreview()">Ignore</button>'
+    + '<div class="artprev-dialog__footer-end">'
+    + '<button type="button" class="btn btn-outline" onclick="closeArticlePreview()">Save for later</button>'
+    + '<button type="button" class="btn btn-primary" onclick="closeArticlePreview()">Build procedure</button>'
+    + '</div>',
 };
 
 function showArticlePreview(preview) {
@@ -13104,17 +13873,20 @@ function showArticlePreview(preview) {
   const headingEl = document.getElementById('articlePreviewHeading');
   const footerEl = document.getElementById('articlePreviewFooter');
   if (!backdrop || !dialog || !bodyEl) return;
-  const isDraft = preview.footer === 'draft';
+  const isDraft = preview.footer === 'draft' || preview.footer === 'procedureDraft';
   if (headingEl) headingEl.textContent = preview.heading;
   if (footerEl) {
     footerEl.innerHTML = ARTICLE_PREVIEW_FOOTERS[preview.footer] || ARTICLE_PREVIEW_FOOTERS.published;
-    footerEl.classList.toggle('artprev-dialog__footer--end', isDraft);
+    footerEl.classList.toggle('artprev-dialog__footer--end', preview.footer === 'draft');
   }
   dialog.classList.toggle('artprev-dialog--draft', isDraft);
-  bodyEl.innerHTML = '<div class="artprev-article">'
-    + '<p class="artprev-article__title">' + preview.title + '</p>'
-    + preview.body
-    + '</div>';
+  /* A procedure arrives already marked up as a document, an article as loose prose */
+  bodyEl.innerHTML = preview.document
+    ? preview.body
+    : '<div class="artprev-article">'
+      + '<p class="artprev-article__title">' + preview.title + '</p>'
+      + preview.body
+      + '</div>';
   bodyEl.scrollTop = 0;
   articlePreviewReturnFocusEl = document.activeElement;
   backdrop.removeAttribute('hidden');
@@ -13146,11 +13918,13 @@ function generateDraft(btn, name) {
 function openDraftPreview(name) {
   const draft = AP_DRAFT_PREVIEWS[name];
   if (!draft) return;
+  const isProcedure = draft.kind === 'procedure';
   showArticlePreview({
-    heading: draft.kind === 'procedure' ? 'Procedure draft' : 'Article draft',
+    heading: isProcedure ? 'Procedure draft' : 'Article draft',
     title: draft.title,
-    body: draft.body,
-    footer: 'draft',
+    body: isProcedure ? procedureDraftHtml(draft) : draft.body,
+    document: isProcedure,
+    footer: isProcedure ? 'procedureDraft' : 'draft',
   });
 }
 
@@ -13360,6 +14134,36 @@ function syncLogsThreadTitle() {
   const heading = document.getElementById('clThreadTitle');
   const selected = document.querySelector('#page-monitor-logs .cl-row-card.is-selected .cl-row-title');
   if (heading && selected) heading.textContent = selected.textContent;
+}
+
+/* Performance reads per channel as well as in aggregate — the volume splits add up to the
+   'all' figure, and the time-based metrics diverge sharply because email answers overnight
+   while voice answers in the call. */
+const OVERVIEW_CHANNEL_METRICS = {
+  all:       { label: 'All channels', volume: '6,853', excluded: '0', categorized: '6,853', fcr: '75.2%', frt: '25.5 hrs', fullres: '31.7 hrs', sentiment: '41.4%', reply: '11.3 hrs' },
+  messaging: { label: 'Messaging',    volume: '3,912', excluded: '0', categorized: '3,912', fcr: '81.4%', frt: '9.8 hrs',  fullres: '14.3 hrs', sentiment: '46.8%', reply: '2.4 hrs' },
+  email:     { label: 'Email',        volume: '2,146', excluded: '0', categorized: '2,146', fcr: '68.9%', frt: '41.2 hrs', fullres: '48.9 hrs', sentiment: '33.5%', reply: '19.6 hrs' },
+  voice:     { label: 'Voice',        volume: '795',   excluded: '0', categorized: '795',   fcr: '72.6%', frt: '4.6 hrs',  fullres: '7.2 hrs',  sentiment: '44.1%', reply: '0.6 hrs' },
+};
+
+function selectOverviewChannel(channel) {
+  const page = document.getElementById('page-monitor-overview');
+  if (!page) return;
+  const data = OVERVIEW_CHANNEL_METRICS[channel] || OVERVIEW_CHANNEL_METRICS.all;
+  const grid = page.querySelector('.card-grid--metrics');
+  Object.keys(data).forEach(function (key) {
+    if (key === 'label') return;
+    const value = page.querySelector('[data-metric="' + key + '"] .stat-value');
+    if (!value) return;
+    value.textContent = data[key];
+    /* animateCountUps remembers its first target, so clear it or the card counts back
+       up to the previous channel's number. */
+    delete value.dataset.countFrom;
+  });
+  if (grid) animateCountUps(grid);
+
+  const caption = document.getElementById('overviewChartCaption');
+  if (caption) caption.textContent = data.label;
 }
 
 function monitorLogsResetContextPanel() {
@@ -13879,6 +14683,8 @@ function toggleSubnav() {
   else if (NAV[currentNav] && NAV[currentNav].groups && NAV[currentNav].groups.length > 0) { openSubnav(currentNav); }
 }
 
+const EXTERNAL_LINK_ICON = '<svg class="btn__ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3"/><path d="M9.5 3.5h3v3M12.5 3.5L7 9"/></svg>';
+
 /* ─── Sticky Header Configuration ─── */
 const PAGE_HEADER_CONFIG = {
   'home': { title: 'Good morning, Caroline', showBrand: true, subtitle: 'View and manage all of your Agentic teams or ask copilot for insights', quickPrompts: true },
@@ -13908,7 +14714,8 @@ const PAGE_HEADER_CONFIG = {
   'deploy-channels': { title: 'Channels', showBrand: true },
   'deploy-settings': { title: 'Channel behavior', showBrand: true, cta: { label: 'Preview', primary: true, onclick: 'toggleWidgetPreviewPanel()' } },
   'deploy-changelog': { title: 'Change Log', showBrand: true },
-  'deploy-connect-channels': { title: 'Zendesk Messaging', showBrand: true, cta: { label: 'Edit', primary: false } },
+  /* Widget styling lives in the Zendesk admin rather than here, so the CTA leaves */
+  'deploy-connect-channels': { title: 'Zendesk Messaging', showBrand: true, cta: { label: 'Manage widget styling', primary: false, external: true } },
   'deploy-email': { title: 'Zendesk Email', showBrand: true },
   'deploy-voice': { title: 'Zendesk Voice', showBrand: true },
   'deploy-integrations': { title: 'Platform connections', showBrand: true },
@@ -13986,7 +14793,10 @@ function updateStickyHeader(pageId) {
     const buttons = [].concat(config.secondaryCta || [], config.cta || []);
     ctaEl.innerHTML = buttons.map(cta => {
       const onclick = cta.onclick ? ` onclick="${cta.onclick}"` : '';
-      return `<button class="btn ${cta.primary ? 'btn-primary' : 'btn-outline'}"${onclick}>${cta.label}</button>`;
+      /* external marks a CTA that hands off to another product — the glyph is the only
+         warning the user gets before they leave the page */
+      const icon = cta.external ? EXTERNAL_LINK_ICON : '';
+      return `<button class="btn ${cta.primary ? 'btn-primary' : 'btn-outline'}"${onclick}>${cta.label}${icon}</button>`;
     }).join('');
   }
 }
@@ -14077,6 +14887,8 @@ function showPage(id) {
   if (id !== 'deploy-settings') {
     closeWidgetPreviewPanel();
   }
+  /* Edits belong to the page they were made on — leaving abandons them */
+  hideSaveBar(true);
   document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.classList.remove('is-entering'); });
   const el = document.getElementById('page-' + id);
   if (el) {
@@ -15026,9 +15838,9 @@ function renderProcedureSegmentTagsHtml(segmentIds) {
 }
 
 const PROCEDURE_CHANNELS = {
-  messaging: { label: 'Messaging', icon: '../assets/Messaging channel.svg', size: 14 },
-  voice: { label: 'Voice', icon: '../assets/voice channel.svg', size: 14 },
-  email: { label: 'Email', icon: '../assets/Email channel.svg', size: 14 },
+  messaging: { label: 'Messaging', icon: '../assets/Messaging channel.svg' },
+  voice: { label: 'Voice', icon: '../assets/voice channel.svg' },
+  email: { label: 'Email', icon: '../assets/Email channel.svg' },
 };
 
 function renderProcedureChannelsHtml(channels) {
@@ -15036,8 +15848,10 @@ function renderProcedureChannelsHtml(channels) {
   if (!keys.length) return '<div class="proc-cell-channels" role="cell">—</div>';
   const discs = keys.map(function(key) {
     const cfg = PROCEDURE_CHANNELS[key];
-    return '<span class="proc-channel proc-channel--' + key + '" title="' + cfg.label + '">'
-      + '<img src="' + cfg.icon + '" width="' + cfg.size + '" height="' + cfg.size + '" alt="' + cfg.label + '">'
+    /* Masked rather than drawn, so the one glyph asset can come out white on the disc
+       here and keep its own colour wherever else it's used. */
+    return '<span class="proc-channel proc-channel--' + key + '" role="img" title="' + cfg.label + '" aria-label="' + cfg.label + '">'
+      + '<span class="proc-channel__glyph" style="--glyph:url(\'' + cfg.icon + '\')"></span>'
       + '</span>';
   });
   return '<div class="proc-cell-channels" role="cell">' + discs.join('') + '</div>';
@@ -15544,6 +16358,66 @@ function dismissToasts() {
   });
 }
 
+/* ─── Save bar ───
+   The channel pages are settings forms: a change to one field isn't worth a round trip on
+   its own, so edits collect at the foot of the page and commit together. Pages opt in —
+   anywhere that acts on a click straight away has no use for it. */
+const SAVE_BAR_PAGES = new Set(['deploy-connect-channels', 'deploy-email', 'deploy-voice']);
+/* The custom controls are divs and buttons rather than form elements, so they never fire
+   change and have to be caught on click instead. */
+const SAVE_BAR_CONTROLS = '.toggle, .fsel__option, .ctc-status__option, .chb-stepper-btn, .ctc-checkbox, .hd-chip button, .hd-chip-add';
+
+function showSaveBar() {
+  const bar = document.getElementById('saveBar');
+  if (!bar || !bar.hidden) return;
+  bar.classList.remove('is-leaving');
+  bar.hidden = false;
+  document.body.classList.add('has-savebar');
+}
+
+function hideSaveBar(instant) {
+  const bar = document.getElementById('saveBar');
+  if (!bar || bar.hidden) return;
+  document.body.classList.remove('has-savebar');
+  if (instant) {
+    bar.hidden = true;
+    bar.classList.remove('is-leaving');
+    return;
+  }
+  bar.classList.add('is-leaving');
+  setTimeout(function () {
+    bar.hidden = true;
+    bar.classList.remove('is-leaving');
+  }, 220);
+}
+
+function markPageDirty(target) {
+  const page = document.querySelector('.page.active');
+  if (!page || !SAVE_BAR_PAGES.has(page.id.replace(/^page-/, ''))) return;
+  /* Menus and modals render outside the page, so check the edit actually came from it */
+  if (target && target.closest && !target.closest('#' + page.id)) return;
+  showSaveBar();
+}
+
+function discardPageChanges() {
+  hideSaveBar();
+}
+
+function savePageChanges(btn) {
+  runButtonCommit(btn, function () {
+    hideSaveBar();
+    showToast('Changes saved');
+  });
+}
+
+['input', 'change'].forEach(function (type) {
+  document.addEventListener(type, function (e) { markPageDirty(e.target); });
+});
+document.addEventListener('click', function (e) {
+  const control = e.target.closest && e.target.closest(SAVE_BAR_CONTROLS);
+  if (control) markPageDirty(control);
+});
+
 /* ─── Committing buttons ───
    A button that stands for saved work shouldn't sit there doing nothing. Buttons with no
    wired-up behaviour and a saving verb in their label run a short spinner, land on a tick
@@ -15763,7 +16637,7 @@ renderActionLibrary();
    credential fields describe. */
 const INTEGRATIONS = {
   zendesk: {
-    name: 'Zendesk', cta: 'Connect to Zendesk',
+    name: 'Zendesk', cta: 'View details', ctaConnected: 'View details',
     logo: '../assets/Logo zendesk.svg', tint: '#000', glyph: 20, invert: true,
     tagline: 'The instance this AI agent runs on, including its knowledge, tickets and channels',
     setupTitle: 'Instance access',
@@ -15845,6 +16719,10 @@ const INTEGRATIONS = {
 };
 
 const INT_EDITED_BY = 'caroline.murphy@uber.com';
+/* Same check as the Zendesk card's status tag, so every connected tag reads alike */
+const TPI_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"'
+  + ' stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<circle cx="8" cy="8" r="6"/><path d="M5.4 8.2l1.9 1.9 3.4-3.7"/></svg>';
 const INT_SYNC_ICON = '<svg class="int-sync__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"'
   + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M16.4 7A7 7 0 0 0 4 8.2"/><path d="M3.6 13A7 7 0 0 0 16 11.8"/>'
@@ -15911,7 +16789,7 @@ function renderIntegrationDrawer() {
     + '<div class="int-note">'
     + '<p class="int-note__title">' + rec.setupTitle + '</p>'
     + '<p class="int-note__text">' + rec.setupText + '</p>'
-    + '<a class="int-link" role="button" tabindex="0">View full setup instructions</a>'
+    + '<a class="link-text" role="button" tabindex="0">View full setup instructions</a>'
     + '</div>'
     + '<button type="button" class="btn btn-sm int-cert-btn">' + rec.certLabel + '</button>'
     + '</section>'
@@ -16000,23 +16878,18 @@ function disconnectIntegration(btn) {
   });
 }
 
-/* Zendesk is the instance the agent runs on, so its card confirms rather than re-renders */
-function disconnectIntegrationFromCard(key, btn) {
-  runButtonCommit(btn, function () {
-    showToast(INTEGRATIONS[key].name + ' disconnected');
-  });
-}
-
 function syncIntegrationCard(key) {
   const rec = INTEGRATIONS[key];
   const card = document.querySelector('.tpi-card[data-integration="' + key + '"]');
   if (!rec || !card) return;
   const cta = card.querySelector('.tpi-card__cta');
-  if (cta) cta.textContent = rec.connected ? 'Manage' : rec.cta;
+  if (cta) cta.textContent = rec.connected ? (rec.ctaConnected || 'Manage') : rec.cta;
   const ident = card.querySelector('.tpi-card__ident');
-  let tag = ident.querySelector('.tag');
+  /* Scoped to the status tag — Zendesk carries a Recommended tag alongside it */
+  const tag = ident.querySelector('.tpi-card__status');
   if (rec.connected && !tag) {
-    ident.insertAdjacentHTML('beforeend', '<span class="tag tag-green">Connected</span>');
+    ident.insertAdjacentHTML('beforeend',
+      '<span class="tag tag-green tpi-card__tag-check tpi-card__status">Connected' + TPI_CHECK + '</span>');
   } else if (!rec.connected && tag) {
     tag.remove();
   }
@@ -16066,171 +16939,6 @@ function initProcedureSegmentPicker() {
   renderProcedureSegmentMenu();
   renderProcedureSegmentChips();
 }
-
-/* Channels that share one version of the procedure are drawn as a single tab. Messaging
-   and email start linked, voice keeps its own version; hovering a tab offers to detach a
-   linked set or attach a lone channel to the set next to it. */
-const PD_CHANNELS = {
-  messaging: { label: 'Messaging', icon: '../assets/Bubble.svg' },
-  email: { label: 'Email', icon: '../assets/Email.svg' },
-  voice: { label: 'Voice', icon: '../assets/Product%20voice.svg' },
-};
-const PD_CHANNEL_ORDER = ['messaging', 'email', 'voice'];
-const PD_CHAIN_ICON = '../assets/Chain.svg';
-const PD_CHAIN_BROKEN_ICON = '../assets/Chain%20broken.svg';
-let pdChannelGroups = [['messaging', 'email'], ['voice']];
-let pdActiveChannel = 'messaging';
-/* Set by the hover menu below so a rebuild can re-point it at whatever is under the cursor */
-let pdChannelMenuRefresh = function() {};
-
-function pdGroupKey(group) { return group.join('-'); }
-
-function pdSortGroups(groups) {
-  return groups
-    .map(g => PD_CHANNEL_ORDER.filter(c => g.indexOf(c) !== -1))
-    .sort((a, b) => PD_CHANNEL_ORDER.indexOf(a[0]) - PD_CHANNEL_ORDER.indexOf(b[0]));
-}
-
-function pdGroupLabel(group) {
-  const names = group.map(function(c, i) {
-    const label = PD_CHANNELS[c].label;
-    return i === 0 ? label : label.toLowerCase();
-  });
-  if (names.length === 1) return names[0];
-  const last = names.pop();
-  return names.join(', ') + ' &amp; ' + last;
-}
-
-function pdGroupFor(channel) {
-  return pdChannelGroups.find(g => g.indexOf(channel) !== -1) || pdChannelGroups[0];
-}
-
-function renderPdChannelTabs() {
-  const sw = document.querySelector('.pd-channel-tabs .tab-switch');
-  if (!sw) return;
-  const activeKey = pdGroupKey(pdGroupFor(pdActiveChannel));
-  sw.innerHTML = '<span class="tab-switch__thumb" aria-hidden="true"></span>'
-    + pdChannelGroups.map(function(group) {
-      const key = pdGroupKey(group);
-      const on = key === activeKey;
-      const linked = group.length > 1;
-      const tip = linked
-        ? 'One version shared across ' + group.map(c => PD_CHANNELS[c].label.toLowerCase()).join(' and ')
-        : PD_CHANNELS[group[0]].label + ' has its own version';
-      return '<button type="button" class="tab-switch__btn' + (on ? ' active' : '') + '"'
-        + ' role="tab" aria-selected="' + (on ? 'true' : 'false') + '"'
-        + ' data-view="' + key + '" onclick="selectPdChannelGroup(\'' + key + '\')">'
-        + group.map(c => '<img src="' + PD_CHANNELS[c].icon + '" alt="" aria-hidden="true">').join('')
-        + pdGroupLabel(group)
-        + '<img class="pd-channel-tabs__link" src="' + (linked ? PD_CHAIN_ICON : PD_CHAIN_BROKEN_ICON) + '"'
-        + ' alt="" title="' + tip + '">'
-        + '</button>';
-    }).join('');
-  syncTabSwitchThumbs(sw);
-  pdChannelMenuRefresh();
-}
-
-function selectPdChannelGroup(key) {
-  pdActiveChannel = key.split('-')[0];
-  showViewTab('pd-channel', key);
-}
-
-function detachPdChannelGroup(group) {
-  const rest = pdChannelGroups.filter(g => pdGroupKey(g) !== pdGroupKey(group));
-  pdChannelGroups = pdSortGroups(rest.concat(group.map(c => [c])));
-  renderPdChannelTabs();
-}
-
-/* A lone channel joins the set that already shares a version; when nothing is linked yet
-   it pairs with its neighbour instead. */
-function attachPdChannelGroup(group) {
-  const key = pdGroupKey(group);
-  const others = pdChannelGroups.filter(g => pdGroupKey(g) !== key);
-  if (!others.length) return;
-  let target = others.reduce((best, g) => (g.length > best.length ? g : best), others[0]);
-  if (target.length === 1) {
-    const at = pdChannelGroups.findIndex(g => pdGroupKey(g) === key);
-    target = pdChannelGroups[at - 1] || pdChannelGroups[at + 1];
-  }
-  const targetKey = pdGroupKey(target);
-  pdChannelGroups = pdSortGroups(
-    pdChannelGroups
-      .filter(g => pdGroupKey(g) !== key && pdGroupKey(g) !== targetKey)
-      .concat([target.concat(group)])
-  );
-  renderPdChannelTabs();
-}
-
-(function initPdChannelMenu() {
-  const host = document.querySelector('.pd-channel-tabs');
-  if (!host) return;
-  let menu = null;
-  let hideTimer = null;
-
-  function hide() { if (menu) menu.hidden = true; }
-  function scheduleHide() { clearTimeout(hideTimer); hideTimer = setTimeout(hide, 180); }
-
-  function ensureMenu() {
-    if (menu) return menu;
-    menu = document.createElement('div');
-    menu.className = 'pd-channel-menu';
-    menu.setAttribute('role', 'menu');
-    menu.hidden = true;
-    host.appendChild(menu);
-    return menu;
-  }
-
-  /* Anchored on the chain glyph rather than the tab, since that is what has to be
-     hovered to get here. */
-  function show(link) {
-    const btn = link.closest('.tab-switch__btn');
-    if (!btn) return;
-    const group = btn.dataset.view.split('-');
-    const detach = group.length > 1;
-    if (!detach && pdChannelGroups.length < 2) return;
-    const el = ensureMenu();
-    el.innerHTML = '<button type="button" class="pd-channel-menu__item" role="menuitem">'
-      + '<img src="' + (detach ? PD_CHAIN_BROKEN_ICON : PD_CHAIN_ICON) + '" alt="" aria-hidden="true">'
-      + (detach ? 'Detach' : 'Attach') + '</button>';
-    el.querySelector('.pd-channel-menu__item').addEventListener('click', function() {
-      hide();
-      if (detach) detachPdChannelGroup(group); else attachPdChannelGroup(group);
-    });
-    el.hidden = false;
-    const hostRect = host.getBoundingClientRect();
-    const linkRect = link.getBoundingClientRect();
-    const centred = linkRect.left - hostRect.left + linkRect.width / 2 - el.offsetWidth / 2;
-    el.style.left = Math.max(0, Math.round(centred)) + 'px';
-  }
-
-  let pointer = null;
-  host.addEventListener('mouseover', function(e) {
-    pointer = { x: e.clientX, y: e.clientY };
-    const link = e.target.closest('.pd-channel-tabs__link');
-    if (link) {
-      clearTimeout(hideTimer);
-      show(link);
-      return;
-    }
-    /* Staying open while the pointer is inside the menu is what makes it clickable */
-    if (e.target.closest('.pd-channel-menu')) {
-      clearTimeout(hideTimer);
-      return;
-    }
-    scheduleHide();
-  });
-  host.addEventListener('mouseleave', scheduleHide);
-  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') hide(); });
-
-  pdChannelMenuRefresh = function() {
-    if (!pointer || !menu || menu.hidden) return;
-    const under = document.elementFromPoint(pointer.x, pointer.y);
-    const link = under && under.closest('.pd-channel-tabs__link');
-    if (link && host.contains(link)) show(link); else hide();
-  };
-})();
-
-renderPdChannelTabs();
 
 function openProcedureDetail(procedureId) {
   const proc = PROCEDURES_DEMO_BY_ID[procedureId];
@@ -17864,6 +18572,16 @@ function resetVoiceCall() {
   renderVoiceStatus();
 }
 
+function toggleVoiceTranscript(btn) {
+  var panel = document.getElementById('mtVoiceTranscript');
+  if (!panel) return;
+  var open = panel.hasAttribute('hidden');
+  if (open) panel.removeAttribute('hidden');
+  else panel.setAttribute('hidden', '');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.textContent = open ? 'Hide transcript' : 'View transcript';
+}
+
 function endVoiceCall() {
   const spoken = mtVoiceClock(mtVoiceSeconds);
   const wasLive = Boolean(mtVoiceTimer);
@@ -18219,6 +18937,7 @@ document.addEventListener('click', function(e) {
 
 <script>
 var __copilotFootnoteTimer = null;
+var __copilotResetTimer = null;
 var COPILOT_FOOTNOTE_HOLD_MS = 5000;
 
 function setCopilotPanelView(name) {
@@ -18228,6 +18947,7 @@ function setCopilotPanelView(name) {
     view.hidden = view.getAttribute('data-copilot-view') !== name;
   });
   document.body.classList.remove('copilot-mission');
+  if (name !== 'onboarding') document.body.classList.remove('copilot-onboarding');
   if (name === 'default') {
     var headerTitle = document.getElementById('copilotMissionTitle');
     if (headerTitle) headerTitle.textContent = 'Copilot';
@@ -18247,6 +18967,10 @@ function armCopilotFootnoteFade() {
 
 function openCopilotPanel() {
   var panel = document.getElementById('copilotPanel');
+  if (__copilotResetTimer) {
+    clearTimeout(__copilotResetTimer);
+    __copilotResetTimer = null;
+  }
   if (typeof closeRecommendationsPanel === 'function') {
     closeRecommendationsPanel();
   }
@@ -18271,6 +18995,13 @@ function closeCopilotPanel() {
   document.body.classList.remove('copilot-full');
   document.body.classList.remove('copilot-subpanel-open');
   document.body.classList.remove('copilot-mission');
+  document.body.classList.remove('copilot-onboarding');
+  if (typeof obClearTimers === 'function') obClearTimers();
+  var copilotInput = document.querySelector('.copilot-input');
+  if (copilotInput) {
+    copilotInput.placeholder = 'Ask AI agent copilot';
+    copilotInput.setAttribute('aria-label', 'Ask AI agent copilot');
+  }
   updateCopilotExpandLabel();
   if (panel) panel.setAttribute('aria-hidden', 'true');
   if (__copilotFootnoteTimer) {
@@ -18279,7 +19010,9 @@ function closeCopilotPanel() {
   }
   var footnote = document.querySelector('.copilot-panel__footnote');
   if (footnote) footnote.classList.remove('is-faded');
-  setTimeout(function () {
+  /* Reset once the panel has slid away, unless it's been reopened in the meantime */
+  __copilotResetTimer = setTimeout(function () {
+    __copilotResetTimer = null;
     setCopilotPanelView('default');
     setCopilotSubpanelView('conversations');
   }, 500);
@@ -18302,19 +19035,19 @@ function toggleCopilotSubpanel() {
   document.body.classList.toggle('copilot-subpanel-open');
 }
 
+/* Views are laid out left-to-right in this order, so anything before the active view
+   slides off to the left and anything after it waits off to the right. */
+var COPILOT_SUBPANEL_ORDER = ['conversations', 'agent', 'onboarding'];
+
 function setCopilotSubpanelView(name) {
   var subpanel = document.getElementById('copilotSubpanel');
   if (!subpanel) return;
-  var conversations = subpanel.querySelector('[data-subpanel-view="conversations"]');
-  var agent = subpanel.querySelector('[data-subpanel-view="agent"]');
-  if (!conversations || !agent) return;
-  if (name === 'agent') {
-    conversations.setAttribute('data-state', 'left');
-    agent.setAttribute('data-state', 'active');
-  } else {
-    agent.setAttribute('data-state', 'right');
-    conversations.setAttribute('data-state', 'active');
-  }
+  var target = COPILOT_SUBPANEL_ORDER.indexOf(name);
+  if (target < 0) return;
+  subpanel.querySelectorAll('.copilot-subpanel__view').forEach(function (view) {
+    var index = COPILOT_SUBPANEL_ORDER.indexOf(view.getAttribute('data-subpanel-view'));
+    view.setAttribute('data-state', index === target ? 'active' : (index < target ? 'left' : 'right'));
+  });
 }
 
 function openAgentInSubpanel(el, agentName) {
@@ -18337,6 +19070,525 @@ function openAgentInSubpanel(el, agentName) {
 
 function backToConversationsSubpanel() {
   setCopilotSubpanelView('conversations');
+}
+
+/* ══════ Hire a new AI agent — guided onboarding (Figma CX-agent 2171:12430) ══════
+   Runs inside the full-width copilot: the sub-panel shows the build stepper and the
+   chat column walks through one decision at a time. */
+var OB_ICONS = {
+  /* Same two-bubble glyph the procedures table uses for the messaging channel */
+  messaging: '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">' +
+    '<path fill-rule="evenodd" clip-rule="evenodd" d="M9.50117 1.5C10.3295 1.5 11.0011 2.17159 11.0012 3V6C11.0012 6.82846 10.3295 7.5 9.50117 7.5H9.00137V7.9998C9.00137 8.8282 8.32965 9.4997 7.50137 9.49981H5.38027L3.24395 10.6869C3.08918 10.7728 2.90026 10.7707 2.74766 10.6811C2.59512 10.5912 2.50098 10.4269 2.50098 10.2498V9.49981C1.67271 9.49962 1.00098 8.82814 1.00098 7.9998V4.9998C1.00112 4.17161 1.6728 3.49999 2.50098 3.4998H3.00137V3C3.00141 2.17165 3.67303 1.50008 4.50137 1.5H9.50117ZM2.50098 4.5C2.22508 4.50018 2.00132 4.7239 2.00117 4.9998V7.9998C2.00117 8.27584 2.22499 8.50001 2.50098 8.5002H3.00137C3.2774 8.5003 3.50113 8.72396 3.50117 9V9.4002L5.0082 8.56289L5.06563 8.53535C5.12438 8.51189 5.18771 8.50022 5.25137 8.5002H7.50137C7.7774 8.50009 8.00117 8.27588 8.00117 7.9998V7.02012C8.00091 7.01353 8 7.00685 8 7.0002C8.00001 6.99321 8.00089 6.98602 8.00117 6.9791V4.9998C8.00103 4.72386 7.77731 4.50011 7.50137 4.5H2.50098ZM4.50137 2.5002C4.22532 2.50027 4.00102 2.72394 4.00098 3V3.4998H7.50137C8.32957 3.49991 9.00122 4.17155 9.00137 4.9998V6.4998H9.50117C9.7773 6.4998 10.001 6.27614 10.001 6V3C10.0009 2.7239 9.77727 2.5002 9.50117 2.5002H4.50137Z"/></svg>',
+  group: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><g transform="translate(0.615 3.077)">' +
+    '<path fill-rule="evenodd" clip-rule="evenodd" d="M14.1481 9.27508C14.1986 9.57662 13.9365 9.84615 13.6078 9.84615H9.98322C9.89544 9.84882 9.81108 9.81203 9.75329 9.74591C9.6955 9.67978 9.67036 9.59125 9.68476 9.50462C9.70865 9.36121 9.70886 9.21486 9.68537 9.07139C9.5514 8.25208 9.20562 7.48201 8.6823 6.83754C8.55307 6.68 8.61891 6.45723 8.81953 6.38769C9.26778 6.23228 9.73895 6.15323 10.2134 6.15385C12.2023 6.15385 13.8528 7.504 14.1481 9.27508ZM12.3081 3.38462C12.3081 4.57415 11.3438 5.53846 10.1543 5.53846C8.96476 5.53846 8.00045 4.57415 8.00045 3.38462C8.00045 2.19508 8.96476 1.23077 10.1543 1.23077C11.3438 1.23077 12.3081 2.19508 12.3081 3.38462ZM4.30814 4.92308C2.94867 4.92308 1.8466 3.82101 1.8466 2.46154C1.8466 1.10207 2.94867 0 4.30814 0C5.66761 0 6.76968 1.10207 6.76968 2.46154C6.76968 3.82101 5.66761 4.92308 4.30814 4.92308ZM0.597374 9.89108C0.238605 9.89108 -0.047549 9.57231 0.00660481 9.21846C0.337779 7.09944 2.16339 5.53761 4.30814 5.53846C6.45266 5.53791 8.27793 7.09967 8.60907 9.21846C8.66445 9.57231 8.37768 9.89108 8.01953 9.89108H0.597374Z"/></g></svg>'
+};
+/* Sparkle alt — a large four-point star with a smaller one trailing off its corner */
+var OB_SPARKLE = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">' +
+  '<path transform="translate(-0.6 5.4) scale(1.05)" d="M12.617 3.927c-.106-.353-.43-.594-.798-.594s-.692.241-.798.594c-.6 2-1.377 3.422-2.448 4.493-1.07 1.07-2.495 1.848-4.493 2.448-.353.106-.594.43-.594.798s.241.692.594.798c2 .6 3.422 1.377 4.493 2.448 1.07 1.07 1.848 2.495 2.448 4.493.106.353.43.594.798.594s.692-.241.798-.594c.6-1.999 1.377-3.423 2.448-4.493 1.07-1.07 2.495-1.848 4.493-2.448.353-.106.594-.43.594-.798s-.241-.692-.594-.798c-1.999-.6-3.423-1.377-4.493-2.448-1.07-1.07-1.848-2.495-2.448-4.493z"/>' +
+  '<path transform="translate(18.1 3.1) scale(0.45)" d="M12.617 3.927c-.106-.353-.43-.594-.798-.594s-.692.241-.798.594c-.6 2-1.377 3.422-2.448 4.493-1.07 1.07-2.495 1.848-4.493 2.448-.353.106-.594.43-.594.798s.241.692.594.798c2 .6 3.422 1.377 4.493 2.448 1.07 1.07 1.848 2.495 2.448 4.493.106.353.43.594.798.594s.692-.241.798-.594c.6-1.999 1.377-3.423 2.448-4.493 1.07-1.07 2.495-1.848 4.493-2.448.353-.106.594-.43.594-.798s-.241-.692-.594-.798c-1.999-.6-3.423-1.377-4.493-2.448-1.07-1.07-1.848-2.495-2.448-4.493z"/>' +
+'</svg>';
+var OB_THUMB = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.7 14V6.8l3-5a1.5 1.5 0 0 1 2.2 1.9L9 6.1h3.4a1.5 1.5 0 0 1 1.46 1.85l-1.07 4.5A1.5 1.5 0 0 1 11.33 14H4.7Z"/><path d="M4.7 6.8H2.9a.9.9 0 0 0-.9.9v5.4c0 .5.4.9.9.9h1.8"/></svg>';
+var OB_COPY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.8" y="5.8" width="8" height="8" rx="1.6"/><path d="M10.2 3.5a1.6 1.6 0 0 0-1.6-1.3H3.8A1.6 1.6 0 0 0 2.2 3.8v4.8c0 .8.56 1.45 1.3 1.6"/></svg>';
+var OB_BACK_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>';
+
+var OB_FLOW = [
+  {
+    id: 'type',
+    substep: 'connect',
+    intro: {
+      title: 'Let\u2019s start building your next AI agent',
+      sub: 'Each AI agent uses your knowledge and business context to deliver helpful, accurate support.'
+    },
+    lines: function () {
+      return ['What kind of agent do you want to hire?'];
+    },
+    options: [
+      {
+        id: 'cx', icon: 'messaging',
+        title: 'CX agent',
+        desc: 'Resolve customer questions across messaging, email and voice with a ready-made service agent.',
+        label: 'CX agent'
+      },
+      {
+        id: 'employee', icon: 'group',
+        title: 'Employee support agent',
+        desc: 'Answer all of your employee questions with an employee service agent.',
+        label: 'employee support agent'
+      }
+    ]
+  },
+  {
+    id: 'platform',
+    substep: 'connect',
+    layout: 'list',
+    lines: function (state) {
+      return [
+        'Nice \u2014 a ' + state.type.label + ' it is.',
+        'Where does that work happen today? Connect the platform holding your tickets and help centre and I\u2019ll bring them across.'
+      ];
+    },
+    options: [
+      {
+        id: 'zendesk', title: 'Zendesk', tag: 'Recommended',
+        logo: '../assets/Logo zendesk.svg', dark: true, glyph: '20px',
+        desc: 'Zendesk\u2019s CX AI Agent can resolve customer queries across cases, emails and messages on your Zendesk instance. It connects seamlessly to your instance and picks up your existing knowledge and ticket data automatically.',
+        cta: 'Get started', label: 'Zendesk'
+      },
+      {
+        id: 'fin', title: 'Fin (Intercom)', compact: true,
+        logo: '../assets/systems/fin.png', tint: 'rgba(233,233,233,0.57)', multiply: true,
+        label: 'Fin',
+        /* Intercom hands its data over through an OAuth consent screen rather than a
+           key, so this one stops for authorisation before the flow can carry on. */
+        authorize: {
+          heading: 'Connect to Fin (Intercom)',
+          title: 'Authorize Zendesk',
+          sub: 'Zendesk wants to access your Intercom workspace',
+          logo: '../assets/systems/fin.png', multiply: true,
+          account: { initials: 'CM', name: 'caroline.murphy@uber.com', sub: 'uber-support.intercom.com' },
+          scopes: [
+            { icon: 'search', label: 'View conversations', access: 'Read' },
+            { icon: 'pencil', label: 'Reply to conversations', access: 'Write' },
+            { icon: 'book', label: 'View help centre articles', access: 'Read' },
+            { icon: 'person', label: 'Update contact records', access: 'Write' }
+          ]
+        }
+      },
+      {
+        id: 'freshdesk', title: 'Freshdesk', compact: true,
+        logo: '../assets/systems/freshdesk.png', tint: 'rgba(35,183,105,0.23)',
+        label: 'Freshdesk'
+      },
+      {
+        id: 'kustomer', title: 'Kustomer', compact: true,
+        logo: '../assets/systems/kustomer.png', tint: 'rgba(242,81,77,0.13)',
+        label: 'Kustomer'
+      },
+      {
+        id: 'salesforce', title: 'Salesforce', compact: true,
+        logo: '../assets/systems/salesforce.svg', tint: 'rgba(185,225,241,0.57)', glyph: '20px',
+        label: 'Salesforce'
+      }
+    ]
+  }
+];
+
+/* stepNodes holds the message each question was asked in, so going back knows how much
+   of the thread was a consequence of the answer being changed. */
+var obState = { step: 0, choices: {}, timers: [], stepNodes: [] };
+
+function obClearTimers() {
+  obState.timers.forEach(clearTimeout);
+  obState.timers = [];
+}
+
+function obDefer(fn, delay) {
+  if (prefersReducedMotion()) { fn(); return; }
+  obState.timers.push(setTimeout(fn, delay));
+}
+
+function obScrollToEnd() {
+  var body = document.getElementById('copilotPanelBody');
+  if (!body) return;
+  body.scrollTo({ top: body.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
+function obAppend(html) {
+  var thread = document.getElementById('obThread');
+  if (!thread) return null;
+  var wrap = document.createElement('div');
+  wrap.innerHTML = html;
+  var node = wrap.firstElementChild;
+  node.classList.add('is-entering');
+  thread.appendChild(node);
+  obScrollToEnd();
+  return node;
+}
+
+/* Same shape as the platform rows below — icon and name on one line, the pitch under it */
+function obOptionHtml(stepIndex, option) {
+  return '<button type="button" class="ob-card"' +
+    ' data-option="' + option.id + '" onclick="obChoose(' + stepIndex + ',\'' + option.id + '\')">' +
+    '<span class="ob-card__ident">' +
+      '<span class="ob-card__icon">' + OB_ICONS[option.icon] + '</span>' +
+      '<span class="ob-card__title">' + option.title + '</span>' +
+    '</span>' +
+    '<span class="ob-card__desc">' + option.desc + '</span>' +
+  '</button>';
+}
+
+/* Systems reuse the Platform connections card, so the logo, name and pitch read the
+   same here as they do on that page. */
+function obListOptionHtml(stepIndex, option) {
+  var style = [];
+  if (option.tint) style.push('--tint:' + option.tint);
+  if (option.glyph) style.push('--glyph:' + option.glyph);
+  var size = parseInt(option.glyph, 10) || 18;
+  var ident =
+    '<span class="tpi-card__logo' + (option.dark ? ' tpi-card__logo--dark' : '') + '"' +
+      (style.length ? ' style="' + style.join(';') + '"' : '') + '>' +
+      '<img' + (option.dark ? ' class="tpi-card__glyph--invert"' : (option.multiply ? ' class="tpi-card__glyph--multiply"' : '')) +
+      ' src="' + option.logo + '" width="' + size + '" height="' + size + '" alt="" decoding="async">' +
+    '</span>' +
+    '<h3 class="tpi-card__name">' + option.title + '</h3>' +
+    (option.tag ? '<span class="tag tag-blue">' + option.tag + '</span>' : '');
+  /* Only the recommended system leads with a filled button; the third-party rows are
+     alternatives, so they stay secondary. */
+  var foot =
+    '<div class="tpi-card__foot">' +
+      '<button type="button" class="btn btn-sm ' + (option.compact ? 'btn-outline' : 'btn-primary') + '"' +
+        ' onclick="obChoose(' + stepIndex + ',\'' + option.id + '\')">' +
+        (option.cta || 'Connect') + '</button>' +
+    '</div>';
+  /* Everything but the current instance is a name and a way in — the pitch only earns
+     its space on the one card being recommended. */
+  if (option.compact) {
+    return '<article class="tpi-card tpi-card--compact" data-option="' + option.id + '">' +
+      '<div class="tpi-card__ident">' + ident + foot + '</div>' +
+    '</article>';
+  }
+  return '<article class="tpi-card" data-option="' + option.id + '">' +
+    '<div class="tpi-card__ident">' + ident + '</div>' +
+    '<p class="tpi-card__desc">' + option.desc + '</p>' +
+    foot +
+  '</article>';
+}
+
+function obCardsHtml(index) {
+  var step = OB_FLOW[index];
+  var list = step.layout === 'list';
+  return step.options.map(function (option) {
+    return list ? obListOptionHtml(index, option) : obOptionHtml(index, option);
+  }).join('');
+}
+
+function obAskStep(index) {
+  var step = OB_FLOW[index];
+  if (!step) return;
+  obState.step = index;
+  obSetSubstep(step.substep);
+
+  var render = function () {
+    var list = step.layout === 'list';
+    var lines = step.lines(obState.choices).map(function (line) { return '<p>' + line + '</p>'; }).join('');
+    var intro = step.intro
+      ? '<div class="ob-intro">' +
+          '<span class="ob-intro__icon">' + OB_SPARKLE + '</span>' +
+          '<h2 class="ob-intro__title">' + step.intro.title + '</h2>' +
+          '<p class="ob-intro__sub">' + step.intro.sub + '</p>' +
+        '</div>'
+      : '';
+    var node = obAppend(
+      '<div class="ob-msg ob-msg--ai' + (step.intro ? ' ob-msg--intro' : '') + '">' +
+        '<div class="ob-msg__body">' + intro +
+          '<div class="ob-msg__text">' + lines + '</div>' +
+          '<div class="' + (list ? 'ob-list' : 'ob-cards') + '" data-step="' + index + '">' + obCardsHtml(index) + '</div>' +
+        '</div>' +
+        '<div class="ob-msg__actions">' +
+          '<button type="button" class="ob-action" aria-label="Good response" onclick="obRate(this)">' + OB_THUMB + '</button>' +
+          '<button type="button" class="ob-action ob-action--down" aria-label="Bad response" onclick="obRate(this)" style="transform:rotate(180deg)">' + OB_THUMB + '</button>' +
+          '<button type="button" class="ob-action" aria-label="Copy response">' + OB_COPY + '</button>' +
+        '</div>' +
+      '</div>'
+    );
+    obState.stepNodes[index] = node;
+    /* The opening message runs its own staggered reveal, so the container shouldn't
+       also slide in underneath it */
+    if (node && step.intro) node.classList.remove('is-entering');
+  };
+
+  /* Nothing has been asked yet at the top of the flow, so there's nothing to think about */
+  if (step.intro) { render(); return; }
+  var typing = obAppend('<div class="ob-msg ob-msg--ai"><span class="copilot-typing"><span class="copilot-typing__text">Thinking</span><span class="copilot-typing__dots"><span></span><span></span><span></span></span></span></div>');
+  obDefer(function () {
+    if (typing) typing.remove();
+    render();
+  }, 900);
+}
+
+function obChoose(stepIndex, optionId) {
+  var step = OB_FLOW[stepIndex];
+  if (!step) return;
+  var option = step.options.filter(function (o) { return o.id === optionId; })[0];
+  if (!option) return;
+  /* Answering clears the alternatives away — only the choice and a way back to the
+     others are worth the room once the thread has moved on. */
+  var cards = document.querySelector('#obThread [data-step="' + stepIndex + '"]');
+  if (cards) {
+    cards.classList.add('is-resolved');
+    cards.querySelectorAll('[data-option]').forEach(function (card) {
+      if (card.dataset.option === optionId) card.classList.add('is-chosen');
+      else card.remove();
+    });
+    cards.insertAdjacentHTML('beforeend',
+      '<div class="ob-back">' +
+        '<button type="button" class="btn btn-outline btn-sm" data-commit="off"' +
+          ' onclick="obBack(' + stepIndex + ')">' + OB_BACK_ICON + 'Go back</button>' +
+      '</div>');
+  }
+  obState.choices[step.id] = option;
+  /* The chosen card stays highlighted in place, so echoing it back as a user message
+     would just say the same thing twice */
+  obDefer(function () {
+    if (option.authorize) {
+      obAskAuthorization(stepIndex, option);
+    } else if (OB_FLOW[stepIndex + 1]) {
+      obAskStep(stepIndex + 1);
+    } else {
+      obFinishConnect(option);
+    }
+  }, 500);
+}
+
+/* Reopens a question. Everything below it in the thread followed from the answer being
+   changed, so it goes with it — including any consent screen left open. */
+function obBack(stepIndex) {
+  var thread = document.getElementById('obThread');
+  var anchor = obState.stepNodes[stepIndex];
+  if (!thread || !anchor) return;
+  obClearTimers();
+  closeAuthzModal();
+
+  while (anchor.nextSibling) thread.removeChild(anchor.nextSibling);
+  OB_FLOW.slice(stepIndex).forEach(function (s) { delete obState.choices[s.id]; });
+  obState.stepNodes.length = stepIndex + 1;
+  obState.step = stepIndex;
+  obSetSubstep(OB_FLOW[stepIndex].substep);
+
+  var cards = anchor.querySelector('[data-step="' + stepIndex + '"]');
+  if (cards) {
+    cards.classList.remove('is-resolved');
+    cards.innerHTML = obCardsHtml(stepIndex);
+  }
+  obScrollToEnd();
+}
+
+/* Platforms that gate their data behind a consent screen get one more beat: the agent
+   asks for authorisation and hands over a way to open it. */
+function obAskAuthorization(stepIndex, option) {
+  var typing = obAppend('<div class="ob-msg ob-msg--ai"><span class="copilot-typing"><span class="copilot-typing__text">Thinking</span><span class="copilot-typing__dots"><span></span><span></span><span></span></span></span></div>');
+  obDefer(function () {
+    if (typing) typing.remove();
+    obAppend(
+      '<div class="ob-msg ob-msg--ai" id="obAuthzMsg"><div class="ob-msg__body">' +
+        '<div class="ob-msg__text">' +
+          '<p>Great \u2014 I need your authorization to connect.</p>' +
+          '<p>' + option.label + ' will ask you to confirm what I can read and write on your behalf. Nothing moves until you approve it.</p>' +
+        '</div>' +
+        '<div class="ob-authz-cta">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-commit="off"' +
+            ' onclick="openAuthzModal(' + stepIndex + ',\'' + option.id + '\')">Open authorization</button>' +
+        '</div>' +
+      '</div></div>'
+    );
+  }, 900);
+}
+
+/* ─── Authorisation modal ───
+   The consent screen the third-party platform would show. It's rendered from the option's
+   authorize block so a second platform only needs data, not markup. */
+const AUTHZ_SCOPE_ICONS = {
+  search: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.1" cy="5.1" r="3.6"/><path d="M7.8 7.8l2.7 2.7"/></svg>',
+  pencil: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 1.3l2.5 2.5-6.4 6.4-3 .5.5-3z"/></svg>',
+  book: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.2 1.9h3.3A1.5 1.5 0 016 3.4v6.7a1.5 1.5 0 00-1.5-1.5H1.2z"/><path d="M10.8 1.9H7.5A1.5 1.5 0 006 3.4v6.7a1.5 1.5 0 011.5-1.5h3.3z"/></svg>',
+  person: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="3.6" r="2.2"/><path d="M1.9 10.6a4.1 4.1 0 018.2 0"/></svg>'
+};
+const AUTHZ_CYCLE_ICON = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 5.2h8.4L8.4 3.4M12.2 8.8H3.8l1.8 1.8"/></svg>';
+
+/* Which choice the flow resumes with once the consent screen is approved */
+var authzPending = null;
+
+function authzScopeHtml(scope) {
+  return '<div class="authz-scope">' +
+    '<span class="authz-scope__icon" aria-hidden="true">' + (AUTHZ_SCOPE_ICONS[scope.icon] || '') + '</span>' +
+    '<span class="authz-scope__label">' + scope.label + '</span>' +
+    '<span class="authz-scope__tag' + (scope.access === 'Write' ? ' authz-scope__tag--write' : '') + '">' + scope.access + '</span>' +
+  '</div>';
+}
+
+function openAuthzModal(stepIndex, optionId) {
+  var step = OB_FLOW[stepIndex];
+  var option = step && step.options.filter(function (o) { return o.id === optionId; })[0];
+  if (!option || !option.authorize) return;
+  const rec = option.authorize;
+  authzPending = option;
+
+  document.getElementById('authzTitle').textContent = rec.heading;
+  document.getElementById('authzBody').innerHTML =
+    '<div class="authz-lede">' +
+      '<p class="authz-lede__title">' + rec.title + '</p>' +
+      '<p class="authz-lede__sub">' + rec.sub + '</p>' +
+    '</div>' +
+    '<div class="authz-flow">' +
+      '<span class="authz-flow__disc"><img src="../assets/Logo zendesk.svg" width="32" height="32" alt="Zendesk" decoding="async"></span>' +
+      '<span class="authz-flow__line" aria-hidden="true"></span>' +
+      '<span class="authz-flow__disc authz-flow__disc--sm" aria-hidden="true">' + AUTHZ_CYCLE_ICON + '</span>' +
+      '<span class="authz-flow__line" aria-hidden="true"></span>' +
+      '<span class="authz-flow__disc"><img' + (rec.multiply ? ' class="authz-flow__glyph--multiply"' : '') +
+        ' src="' + rec.logo + '" width="32" height="32" alt="' + option.label + '" decoding="async"></span>' +
+    '</div>' +
+    '<div class="authz-rule" role="separator"></div>' +
+    '<div class="authz-account">' +
+      '<span class="authz-account__avatar" aria-hidden="true">' + rec.account.initials + '</span>' +
+      '<span class="authz-account__text">' +
+        '<span class="authz-account__name">' + rec.account.name + '</span>' +
+        '<span class="authz-account__sub">' + rec.account.sub + '</span>' +
+      '</span>' +
+    '</div>' +
+    '<div class="authz-scopes">' +
+      '<p class="authz-scopes__title">Zendesk is requesting access to:</p>' +
+      '<div class="authz-scopes__list">' + rec.scopes.map(authzScopeHtml).join('') + '</div>' +
+    '</div>' +
+    '<div class="authz-rule" role="separator"></div>' +
+    '<p class="authz-legal">By authorizing, you agree to Zendesk\u2019s <a href="#" onclick="return false">Terms of service</a> and <a href="#" onclick="return false">Privacy policy</a></p>';
+
+  document.getElementById('authzBackdrop').hidden = false;
+  document.getElementById('authzDialog').focus();
+}
+
+function closeAuthzModal() {
+  const backdrop = document.getElementById('authzBackdrop');
+  if (!backdrop || backdrop.hidden) return;
+  backdrop.hidden = true;
+  authzPending = null;
+}
+
+function authzConnect(btn) {
+  const option = authzPending;
+  if (!option) return;
+  runButtonCommit(btn, function () {
+    closeAuthzModal();
+    /* The prompt has been answered, so retire the button rather than leave a dead CTA */
+    const cta = document.querySelector('#obAuthzMsg .ob-authz-cta');
+    if (cta) cta.remove();
+    obFinishConnect(option);
+  });
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeAuthzModal();
+});
+
+/* End of the scripted stretch — the stepper ticks Connect off and hands over to the composer. */
+function obFinishConnect(option) {
+  obSetSubstep('goals');
+  var typing = obAppend('<div class="ob-msg ob-msg--ai"><span class="copilot-typing"><span class="copilot-typing__text">Connecting</span><span class="copilot-typing__dots"><span></span><span></span><span></span></span></span></div>');
+  obDefer(function () {
+    if (typing) typing.remove();
+    obAppend(
+      '<div class="ob-msg ob-msg--ai"><div class="ob-msg__body"><div class="ob-msg__text">' +
+        '<p>' + option.label + ' is connected. I\u2019m indexing your help centre and the last 90 days of conversations now.</p>' +
+        '<p>Next up: goals. Tell me what you want this agent to take off your team\u2019s plate, or just say &ldquo;pick some for me&rdquo;.</p>' +
+      '</div></div></div>'
+    );
+  }, 1400);
+}
+
+function obRate(btn) {
+  var row = btn.closest('.ob-msg__actions');
+  if (row) row.querySelectorAll('.ob-action').forEach(function (b) { b.classList.remove('is-on'); });
+  btn.classList.add('is-on');
+}
+
+function obSetSubstep(id) {
+  var stepper = document.getElementById('obStepper');
+  if (!stepper) return;
+  var substeps = Array.prototype.slice.call(stepper.querySelectorAll('.ob-substep'));
+  var target = substeps.map(function (el) { return el.getAttribute('data-substep'); }).indexOf(id);
+  if (target < 0) return;
+  substeps.forEach(function (el, i) {
+    el.classList.toggle('is-done', i < target);
+    el.classList.toggle('is-current', i === target);
+  });
+}
+
+function obResetStepper() {
+  var stepper = document.getElementById('obStepper');
+  if (!stepper) return;
+  stepper.querySelectorAll('.ob-step').forEach(function (step, i) {
+    step.classList.toggle('is-current', i === 0);
+    step.classList.remove('is-done');
+  });
+  obSetSubstep('connect');
+}
+
+/* Puts the copilot into its onboarding chrome without touching the thread, so backing
+   out and coming back picks the build up where it was left. */
+function obShowOnboarding(scrollToTop) {
+  document.body.classList.add('copilot-onboarding', 'copilot-full', 'copilot-subpanel-open');
+  document.body.classList.remove('copilot-mission');
+  setCopilotSubpanelView('onboarding');
+  var body = document.getElementById('copilotPanelBody');
+  if (body) {
+    body.querySelectorAll('.copilot-panel__view').forEach(function (view) {
+      view.hidden = view.getAttribute('data-copilot-view') !== 'onboarding';
+    });
+    if (scrollToTop) body.scrollTop = 0;
+    else obScrollToEnd();
+  }
+  var title = document.getElementById('copilotMissionTitle');
+  if (title) title.textContent = 'New AI Agent';
+  var input = document.querySelector('.copilot-input');
+  if (input) {
+    input.placeholder = 'Ask admin copilot';
+    input.setAttribute('aria-label', 'Ask admin copilot');
+  }
+  updateCopilotExpandLabel();
+  openCopilotPanel();
+}
+
+/* The build in progress needs somewhere to live once you leave it, so it gets a draft
+   row alongside the agents you already have. */
+function obEnsureDraftAgentItem() {
+  if (document.getElementById('obDraftAgentItem')) return;
+  var divider = document.getElementById('copilotAgentsDivider');
+  if (!divider || !divider.parentNode) return;
+  var item = document.createElement('button');
+  item.type = 'button';
+  item.id = 'obDraftAgentItem';
+  item.className = 'copilot-subpanel__item';
+  item.setAttribute('onclick', 'resumeAgentOnboarding()');
+  item.innerHTML = '<span class="copilot-subpanel__item-label">New AI agent</span>' +
+    '<span class="copilot-subpanel__item-tag">Draft</span>';
+  divider.parentNode.insertBefore(item, divider);
+}
+
+function startAgentOnboarding() {
+  obClearTimers();
+  obState = { step: 0, choices: {}, timers: [], stepNodes: [] };
+  var thread = document.getElementById('obThread');
+  if (thread) thread.innerHTML = '';
+  obResetStepper();
+  obEnsureDraftAgentItem();
+  obShowOnboarding(true);
+  obAskStep(0);
+}
+
+/* Throws the build away and asks the first question again. The draft agent stays in the
+   subpanel — it's still an unfinished build, just an empty one now. */
+function obStartOver() {
+  closeAuthzModal();
+  startAgentOnboarding();
+}
+
+function resumeAgentOnboarding() {
+  var thread = document.getElementById('obThread');
+  if (!thread || !thread.children.length) { startAgentOnboarding(); return; }
+  obShowOnboarding(false);
+}
+
+function exitAgentOnboarding() {
+  obClearTimers();
+  document.body.classList.remove('copilot-onboarding');
+  var input = document.querySelector('.copilot-input');
+  if (input) {
+    input.placeholder = 'Ask AI agent copilot';
+    input.setAttribute('aria-label', 'Ask AI agent copilot');
+  }
+  var title = document.getElementById('copilotMissionTitle');
+  if (title) title.textContent = 'Copilot';
+  setCopilotSubpanelView('conversations');
+  setCopilotPanelView('default');
 }
 
 function toggleCopilotAttachMenu(btn) {
