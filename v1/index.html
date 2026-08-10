@@ -6006,7 +6006,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .feedback-widget {
   position:fixed; bottom:24px; right:24px; z-index:9999;
 }
-.feedback-btn {
+.feedback-btn { display:none !important; }
+.feedback-btn-UNUSED {
   display:flex; align-items:center; gap:6px;
   padding:8px 14px; height:36px;
   background:#111; border:1px solid #111;
@@ -6080,6 +6081,436 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   text-align:left; padding:12px 0 4px;
   font-size:13px; color:var(--fg-default, #2f3941);
 }
+
+/* ─── Instructions Page v2 ─── */
+
+
+/* Warning banner (amber) */
+.inst-warning-banner {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:14px 16px; margin-bottom:16px;
+  border-radius:12px; border-left:4px solid #e57800;
+  background:#fff8f0; box-sizing:border-box;
+}
+.inst-warning-banner__icon {
+  flex-shrink:0; width:20px; height:20px; color:#e57800; margin-top:1px;
+}
+.inst-warning-banner__body { flex:1; min-width:0; }
+.inst-warning-banner__title {
+  font-size:14px; font-weight:600; line-height:20px; color:var(--fg-default); margin:0 0 2px;
+}
+.inst-warning-banner__desc {
+  font-size:13px; line-height:18px; color:var(--fg-subtle); margin:0;
+}
+.inst-warning-banner__close {
+  flex-shrink:0; width:28px; height:28px; display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; cursor:pointer; border-radius:6px; color:#68737d;
+  transition:background 0.12s;
+}
+.inst-warning-banner__close:hover { background:rgba(0,0,0,0.06); }
+
+/* Status dot */
+.inst-status-dot {
+  display:inline-block; width:8px; height:8px; border-radius:50%; flex-shrink:0;
+}
+.inst-status-dot--active { background:#037f52; }
+.inst-status-dot--inactive { background:#848f99; }
+.inst-status-dot--warning { background:#e57800; }
+
+/* Badge variants for instructions table */
+.inst-badge {
+  display:inline-flex; align-items:center; padding:2px 8px;
+  border-radius:20px; font-size:11px; font-weight:500;
+  line-height:16px; white-space:nowrap;
+}
+.inst-badge--blue { background:#e6f0f8; color:#1f73b7; }
+.inst-badge--red { background:#fce4e5; color:#cc3340; }
+.inst-badge--dark { background:#49545c; color:#fff; }
+.inst-badge--grey { background:#e9ebed; color:#49545c; }
+
+/* Badge inline with name */
+.inst-badge { margin-left:8px; vertical-align:middle; }
+
+/* Inline expand (detail panel) */
+.inst-v2-detail-row { display:none; }
+.inst-v2-detail-row.is-open { display:table-row; }
+.inst-v2-detail-row td {
+  padding:0 !important; border-bottom:1px solid var(--table-divider);
+  background:#fafbfc;
+}
+.inst-v2-detail-panel {
+  display:flex; gap:24px; padding:20px 20px 20px 48px;
+}
+.inst-v2-detail-form { flex:1; min-width:0; }
+.inst-v2-detail-form .form-group { margin-bottom:16px; }
+.inst-v2-detail-form .form-group:last-child { margin-bottom:0; }
+.inst-v2-detail-aside {
+  width:240px; flex-shrink:0;
+}
+.inst-v2-detail-tip {
+  background:#f5f7fa; border:1px solid var(--border-subtle);
+  border-radius:12px; padding:16px; font-size:13px; line-height:18px; color:var(--fg-subtle);
+}
+.inst-v2-detail-tip strong { color:var(--fg-default); display:block; margin-bottom:6px; font-size:14px; }
+.inst-v2-detail-tip .inst-test-link {
+  display:inline-flex; align-items:center; gap:6px; margin-top:12px;
+  font-size:13px; color:var(--fg-primary); text-decoration:none; font-weight:500;
+}
+.inst-v2-detail-tip .inst-test-link:hover { text-decoration:underline; }
+.inst-v2-detail-footer {
+  display:flex; align-items:center; justify-content:flex-end;
+  gap:12px; padding:12px 20px 16px 48px; border-top:1px solid var(--border-subtle);
+  background:#fafbfc;
+}
+
+/* ─── Create Instructions Modal + Use Case Modal ─── */
+#instCreateBackdrop[hidden], #useCaseBackdrop[hidden] { display:none !important; }
+#instCreateBackdrop.l-backdrop, #useCaseBackdrop.l-backdrop {
+  display:flex; position:fixed; inset:0; z-index:500;
+  background-color:rgba(47,57,65,0.85); overflow:auto; -webkit-overflow-scrolling:touch;
+  align-items:center; justify-content:center; padding:24px;
+  box-sizing:border-box;
+}
+#instCreateBackdrop.l-backdrop.is-visible, #useCaseBackdrop.l-backdrop.is-visible {
+  animation:zd-knowledge-backdrop-in 0.15s ease-in forwards;
+}
+#instCreateBackdrop .c-dialog, #useCaseBackdrop .c-dialog {
+  position:relative; display:flex; flex-direction:column;
+  width:100%; max-width:544px; min-height:60px; margin:0;
+  border:1px solid #d8dcde; border-radius:24px; box-sizing:border-box;
+  box-shadow:0 20px 28px rgba(47,57,65,0.35);
+  background:#fff; overflow:hidden;
+}
+#instCreateBackdrop .c-dialog.is-open, #useCaseBackdrop .c-dialog.is-open {
+  animation:zd-knowledge-dialog-in 0.3s ease-in forwards;
+}
+#instCreateBackdrop .c-dialog__header, #useCaseBackdrop .c-dialog__header {
+  margin:0; padding:20px 56px 20px 32px; border-bottom:1px solid #e9ebed;
+  font-size:16px; font-weight:600; line-height:1.42857; color:#2f3941;
+}
+#instCreateBackdrop .c-dialog__close, #useCaseBackdrop .c-dialog__close {
+  position:absolute; top:10px; right:16px;
+  display:flex; align-items:center; justify-content:center;
+  width:40px; height:40px; padding:0; border:none; border-radius:50%;
+  background:transparent; cursor:pointer; color:#68737d;
+  transition:background-color 0.1s ease-in-out, color 0.1s;
+}
+#instCreateBackdrop .c-dialog__close:hover, #useCaseBackdrop .c-dialog__close:hover {
+  background:rgba(104,115,125,0.15); color:#2f3941;
+}
+#instCreateBackdrop .c-dialog__body, #useCaseBackdrop .c-dialog__body {
+  margin:0; padding:24px 32px;
+  font-size:14px; line-height:1.42857; color:#2f3941;
+  overflow-y:auto; max-height:60vh;
+}
+#instCreateBackdrop .c-dialog__footer, #useCaseBackdrop .c-dialog__footer {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+  gap:12px; padding:16px 32px 24px;
+  border-top:1px solid #e9ebed;
+}
+#instCreateBackdrop .c-dialog__footer .btn, #useCaseBackdrop .c-dialog__footer .btn { margin:0; }
+#instCreateBackdrop .form-hint, #useCaseBackdrop .form-hint {
+  font-size:12px; line-height:16px; color:var(--fg-subtle); margin:4px 0 8px;
+}
+#instCreateBackdrop .form-group, #useCaseBackdrop .form-group { margin-bottom:20px; }
+#instCreateBackdrop .form-group:last-child, #useCaseBackdrop .form-group:last-child { margin-bottom:0; }
+
+/* Match persona page input style */
+#instCreateBackdrop .form-input,
+#useCaseBackdrop .form-input,
+.inst-v2-detail-form .form-input {
+  padding:10px 20px; border:1px solid #e8eaec;
+  border-radius:12px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  font-family:var(--font); color:var(--fg-default); background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,0.04); box-sizing:border-box;
+}
+#instCreateBackdrop .form-input:focus,
+#useCaseBackdrop .form-input:focus,
+.inst-v2-detail-form .form-input:focus {
+  outline:none; border-color:var(--border-primary);
+  box-shadow:0 2px 6px rgba(0,0,0,0.04);
+}
+#instCreateBackdrop .form-textarea,
+#useCaseBackdrop .form-textarea,
+.inst-v2-detail-form .form-textarea {
+  min-height:120px; padding:16px 20px; border:1px solid #e8eaec;
+  border-radius:12px; font-size:14px; line-height:20px; letter-spacing:-0.154px;
+  font-family:var(--font); color:var(--fg-default); background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,0.04); resize:vertical; box-sizing:border-box;
+}
+#instCreateBackdrop .form-textarea:focus,
+#useCaseBackdrop .form-textarea:focus,
+.inst-v2-detail-form .form-textarea:focus {
+  outline:none; border-color:var(--border-primary);
+  box-shadow:0 2px 6px rgba(0,0,0,0.04);
+}
+#instCreateBackdrop .form-select,
+#useCaseBackdrop .form-select,
+.inst-v2-detail-form .form-select {
+  padding:10px 32px 10px 28px; border:1px solid #e8eaec;
+  border-radius:12px; font-size:14px; line-height:20px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.04);
+}
+
+/* Status select with dot */
+.inst-status-select-wrap {
+  position:relative; display:inline-flex; align-items:center;
+}
+.inst-status-select-wrap .inst-status-dot {
+  position:absolute; left:12px; top:50%; transform:translateY(-50%); pointer-events:none;
+}
+.inst-status-select-wrap select {
+  padding-left:28px;
+}
+
+/* Progress / validating state */
+.inst-progress-section {
+  padding:16px 0 8px; display:none;
+}
+.inst-progress-section.is-visible { display:block; }
+.inst-progress-title {
+  font-size:14px; font-weight:600; line-height:20px; color:var(--fg-default); margin:0 0 4px;
+}
+.inst-progress-desc {
+  font-size:13px; line-height:18px; color:var(--fg-subtle); margin:0 0 12px;
+}
+.inst-progress-bar {
+  width:100%; height:6px; border-radius:3px; background:#e9ebed; overflow:hidden;
+}
+.inst-progress-bar__fill {
+  height:100%; border-radius:3px;
+  background:linear-gradient(90deg, #1f73b7, #5452D5);
+  width:0%; transition:width 0.4s ease;
+}
+@keyframes inst-progress-indeterminate {
+  0% { transform:translateX(-100%); }
+  100% { transform:translateX(200%); }
+}
+.inst-progress-bar--indeterminate .inst-progress-bar__fill {
+  width:40%; animation:inst-progress-indeterminate 1.5s ease-in-out infinite;
+}
+
+/* Feedback banners inside modal */
+.inst-feedback-banner {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:12px 14px; border-radius:10px; margin-bottom:16px;
+}
+.inst-feedback-banner--warning {
+  background:#fff8f0; border:1px solid #fbd7a8;
+}
+.inst-feedback-banner--success {
+  background:#eef8f4; border:1px solid #b4dfcd;
+}
+.inst-feedback-banner--info {
+  background:#f5f9fd; border:1px solid #cce3f5;
+}
+
+/* Toast notification */
+.inst-toast {
+  position:fixed; top:24px; right:24px; z-index:600;
+  display:flex; align-items:flex-start; gap:12px;
+  width:320px; padding:20px; background:#fff;
+  border:1px solid #e9ebed; border-radius:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.12);
+  opacity:0; transform:translateY(-12px) scale(0.96);
+  transition:opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1);
+  pointer-events:none;
+}
+.inst-toast.is-visible {
+  opacity:1; transform:translateY(0) scale(1); pointer-events:auto;
+}
+.inst-toast.is-leaving {
+  opacity:0; transform:translateY(-8px) scale(0.97);
+  transition:opacity 0.25s ease, transform 0.25s ease;
+}
+.inst-toast__icon {
+  flex-shrink:0; width:24px; height:24px;
+}
+.inst-toast__body { flex:1; min-width:0; }
+.inst-toast__title {
+  font-size:14px; font-weight:600; line-height:20px; color:#037f52; margin:0 0 4px;
+}
+.inst-toast__desc {
+  font-size:13px; line-height:18px; color:var(--fg-subtle); margin:0 0 10px;
+}
+.inst-toast__link {
+  font-size:13px; font-weight:500; color:var(--fg-primary); text-decoration:underline;
+  cursor:pointer;
+}
+.inst-toast__link:hover { text-decoration:none; }
+.inst-toast__close {
+  position:absolute; top:12px; right:12px;
+  width:24px; height:24px; display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; cursor:pointer; border-radius:4px; color:#68737d;
+}
+.inst-toast__close:hover { background:rgba(0,0,0,0.05); }
+.inst-feedback-banner__icon { flex-shrink:0; width:18px; height:18px; margin-top:1px; }
+.inst-feedback-banner__icon--warning { color:#e57800; }
+.inst-feedback-banner__icon--success { color:#037f52; }
+.inst-feedback-banner__body { flex:1; min-width:0; }
+.inst-feedback-banner__title { font-size:13px; font-weight:600; line-height:18px; color:var(--fg-default); margin:0 0 2px; }
+.inst-feedback-banner__desc { font-size:12px; line-height:16px; color:var(--fg-subtle); margin:0; }
+.inst-feedback-banner__desc a { color:var(--fg-primary); text-decoration:none; }
+.inst-feedback-banner__desc a:hover { text-decoration:underline; }
+
+/* Spinner for validating button */
+.inst-spinner {
+  display:inline-block; width:14px; height:14px;
+  border:2px solid rgba(255,255,255,0.3); border-top-color:#fff;
+  border-radius:50%; animation:inst-spin 0.6s linear infinite;
+}
+@keyframes inst-spin {
+  to { transform:rotate(360deg); }
+}
+
+/* ─── Hire AI Agent Page ─── */
+.hire-agent-page {
+  display:flex; flex-direction:column; height:100vh; background:#fff;
+  position:fixed; top:0; left:0; right:0; bottom:0; z-index:1000;
+  font-family:var(--font);
+}
+.hire-agent-page.hidden { display:none; }
+
+.hire-agent-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 16px; border-bottom:1px solid #e9ebed;
+  background:#fff; flex-shrink:0; height:48px; box-sizing:border-box;
+}
+.hire-agent-header__left { display:flex; align-items:center; gap:10px; }
+.hire-agent-header__logo {
+  width:24px; height:24px; display:flex; align-items:center; justify-content:center;
+}
+.hire-agent-header__title { font-size:14px; font-weight:500; color:var(--fg-default); }
+.hire-agent-header__right { display:flex; align-items:center; gap:2px; }
+.hire-agent-header__btn {
+  width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+  border:none; background:transparent; border-radius:6px; cursor:pointer;
+  color:#68737d; transition:background 0.12s;
+}
+.hire-agent-header__btn:hover { background:rgba(0,0,0,0.05); }
+
+.hire-agent-body { display:flex; flex:1; min-height:0; overflow:hidden; }
+
+.hire-agent-sidebar {
+  width:220px; flex-shrink:0; background:#fff;
+  border-right:1px solid #e9ebed;
+  display:flex; flex-direction:column; padding:20px 16px;
+  overflow-y:auto;
+}
+.hire-agent-sidebar__top {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:24px;
+}
+.hire-agent-sidebar__back {
+  display:flex; align-items:center; gap:4px;
+  font-size:13px; color:var(--fg-default); font-weight:600;
+  text-decoration:none; cursor:pointer;
+}
+.hire-agent-sidebar__back svg { width:12px; height:12px; }
+.hire-agent-sidebar__back:hover { color:var(--fg-primary); }
+.hire-agent-sidebar__hire-link {
+  font-size:12px; color:var(--fg-primary); font-weight:400;
+  text-decoration:underline; cursor:pointer;
+}
+
+.hire-agent-stepper { display:flex; flex-direction:column; gap:0; }
+.hire-agent-stepper__section {
+  display:flex; align-items:center; gap:6px;
+  font-size:11px; font-weight:500; color:var(--fg-subtle);
+  margin-bottom:12px; padding-left:2px;
+}
+.hire-agent-stepper__section-icon { width:14px; height:14px; display:flex; align-items:center; justify-content:center; }
+.hire-agent-stepper__section-icon svg { width:14px; height:14px; }
+
+.hire-agent-stepper__step {
+  display:flex; align-items:center; gap:10px;
+  padding:6px 0; font-size:13px; color:var(--fg-default);
+}
+.hire-agent-stepper__circle {
+  width:22px; height:22px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:600; flex-shrink:0;
+}
+.hire-agent-stepper__circle--active { background:#6f5ed3; color:#fff; }
+.hire-agent-stepper__circle--inactive { background:#e9ebed; color:#5c6970; }
+.hire-agent-stepper__label { font-weight:500; font-size:13px; }
+.hire-agent-stepper__label--active { color:var(--fg-default); font-weight:600; }
+
+.hire-agent-stepper__subitems { padding-left:32px; margin:2px 0 6px; }
+.hire-agent-stepper__subitem { font-size:13px; color:var(--fg-subtle); padding:4px 0; font-weight:400; }
+
+.hire-agent-main {
+  flex:1; display:flex; flex-direction:column; justify-content:center;
+  overflow-y:auto; padding:0 60px;
+  min-width:0;
+}
+.hire-agent-main__heading {
+  font-size:20px; font-weight:600; color:var(--fg-default);
+  margin:0 0 6px; letter-spacing:-0.2px;
+}
+.hire-agent-main__subheading {
+  font-size:14px; color:var(--fg-subtle); font-weight:400;
+  margin:0 0 28px;
+}
+
+.hire-agent-cards { display:flex; gap:16px; flex-wrap:wrap; }
+.hire-agent-card {
+  flex:1; min-width:180px; max-width:240px;
+  border:1.5px dashed #c8cfd4;
+  border-radius:14px; padding:20px;
+  background:#fff; cursor:pointer;
+  transition:border-color 0.15s, border-style 0.15s, box-shadow 0.15s;
+}
+.hire-agent-card:hover,
+.hire-agent-card.is-selected {
+  border-color:#6f5ed3;
+  border-style:solid;
+  box-shadow:0 0 0 1.5px #6f5ed3;
+}
+.hire-agent-card__icon {
+  width:36px; height:36px; border-radius:10px;
+  background:#293239; display:flex; align-items:center; justify-content:center;
+  margin-bottom:14px;
+}
+.hire-agent-card__icon svg { width:18px; height:18px; fill:#fff; stroke:none; }
+.hire-agent-card__title {
+  font-size:13px; font-weight:600; color:var(--fg-default);
+  margin:0 0 6px; line-height:18px;
+}
+.hire-agent-card__desc {
+  font-size:12px; line-height:17px; color:var(--fg-subtle); margin:0;
+}
+
+.hire-agent-feedback { display:flex; gap:6px; margin-top:20px; }
+.hire-agent-feedback__btn {
+  width:28px; height:28px; border-radius:6px;
+  border:none; background:transparent;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:#87929d; transition:background 0.12s;
+}
+.hire-agent-feedback__btn:hover { background:rgba(0,0,0,0.05); }
+.hire-agent-feedback__btn svg { width:15px; height:15px; }
+
+.hire-agent-input-bar {
+  padding:12px 20px; border-top:1px solid #e9ebed;
+  background:#fff; flex-shrink:0; display:flex; align-items:center; gap:10px;
+}
+.hire-agent-input-bar__field {
+  flex:1; height:42px; border:1px solid #d8dcde;
+  border-radius:21px; padding:0 16px;
+  font-size:13px; font-family:var(--font);
+  color:var(--fg-default); outline:none; background:#fff;
+}
+.hire-agent-input-bar__field::placeholder { color:#87929d; }
+.hire-agent-input-bar__field:focus { border-color:#6f5ed3; }
+.hire-agent-input-bar__send {
+  width:36px; height:36px; border-radius:50%; border:none;
+  background:#293239;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0;
+}
+.hire-agent-input-bar__send:hover { background:#1a1c1b; }
+.hire-agent-input-bar__send svg { width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 </style>
 </head>
 <body>
@@ -6110,7 +6541,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
       </div>
     </div>
     <div class="header-right">
-      <button class="header-create-btn">
+      <button class="header-create-btn" onclick="showHireAgentPage()">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         Hire new AI agent
       </button>
@@ -8427,12 +8858,13 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="page-header-row">
       <div>
         <h1 class="page-title">Instructions</h1>
-        <p class="page-desc">Use instructions to customise AI responses beyond tone and formality. For example, specify reply formatting, phrases to use or avoid, and product-specific guidance.</p>
+        <p class="page-desc">Use instructions to customise AI responses beyond tone and formality. For example, specify reply formatting, phrases to use or avoid, and product-specific guidance. You can create up to <strong>40 instructions</strong> per AI agent.</p>
       </div>
-      <button type="button" class="btn btn-primary">Create instruction</button>
+      <button type="button" class="btn btn-primary" onclick="openInstCreateModal()">Create instruction</button>
     </div>
   </div>
-  <div class="inst-tip-banner">
+  <!-- Single banner: review instructions warning -->
+  <div class="inst-tip-banner" id="instTipBanner">
     <div class="ui-promo-banner__lead">
       <div class="inst-tip-illu" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -8441,41 +8873,221 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
         </svg>
       </div>
       <div class="inst-tip-body">
-        <div class="inst-tip-title">Follow best practices for optimal results</div>
-        <p class="inst-tip-desc">Keep your instructions clear, straightforward, and focused on a single topic. Avoid ambiguity.</p>
+        <div class="inst-tip-title">Review existing instructions</div>
+        <p class="inst-tip-desc">We've identified instructions that no longer work. Update or delete these soon to avoid service interruptions.</p>
       </div>
     </div>
-    <button type="button" class="btn btn-primary btn-sm">Learn more</button>
+    <a href="#" style="font-size:14px;font-weight:400;color:var(--fg-primary);text-decoration:none;white-space:nowrap">See more</a>
+  </div>
+
+  <div class="knowledge-metrics">
+    <div class="knowledge-metric-card">
+      <div class="knowledge-metric-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M4 5.5v7M12 3.5v9" stroke="#2f3941" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <p class="knowledge-metric-title">Instruction adherence</p>
+      <div class="knowledge-metric-stats">
+        <div class="knowledge-metric-numbers">
+          <span class="knowledge-metric-value">78%</span>
+          <span class="knowledge-metric-label">followed in responses</span>
+        </div>
+        <div class="knowledge-metric-bar"><div class="knowledge-metric-bar-fill" style="width:78%"></div></div>
+      </div>
+    </div>
+    <div class="knowledge-metric-card">
+      <div class="knowledge-metric-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#2f3941" stroke-width="1.6"/><path d="M8 4.5v3.5l2.5 1.5" stroke="#2f3941" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="knowledge-metric-title">Instruction freshness</p>
+      <div class="knowledge-metric-stats">
+        <div class="knowledge-metric-numbers">
+          <span class="knowledge-metric-value">54%</span>
+          <span class="knowledge-metric-label">reviewed in the last 90 days</span>
+        </div>
+        <div class="knowledge-metric-bar"><div class="knowledge-metric-bar-fill" style="width:54%"></div></div>
+      </div>
+    </div>
+    <div class="knowledge-metric-card">
+      <div class="knowledge-metric-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.5l3.5-3.5 2.5 2.5L13.5 5" stroke="#2f3941" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="knowledge-metric-title">Response quality</p>
+      <div class="knowledge-metric-stats">
+        <div class="knowledge-metric-numbers">
+          <span class="knowledge-metric-value">91%</span>
+          <span class="knowledge-metric-label">accuracy with active instructions</span>
+        </div>
+        <div class="knowledge-metric-bar"><div class="knowledge-metric-bar-fill" style="width:91%"></div></div>
+      </div>
+    </div>
   </div>
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Name</th><th style="width:140px">Last updated</th><th style="width:160px;text-align:right"></th></tr>
+        <tr><th>Name</th><th style="width:160px">Last updated</th><th style="width:160px;text-align:right"></th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td><span class="sd-topic-main">Address formatting</span><span class="sd-topic-sub">How to format a customer&rsquo;s address</span></td>
-          <td>12 mins ago</td>
+        <tr class="inst-row" data-inst-id="1" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Answering pricing questions</span> <span class="inst-badge inst-badge--blue">Use case suggested</span><span class="sd-topic-sub">When customer ask about pricing, direct them to here: https://garden.zendesk.com/patterns/filters</span></td>
+          <td>27 March 2025, 09:00:00</td>
           <td class="instructions-actions-cell"><span class="instructions-actions-inner">
-            <button type="button" class="btn btn-basic btn-sm" onclick="return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
-            <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
           </span></td>
         </tr>
-        <tr>
-          <td><span class="sd-topic-main">Use the phrase &ldquo;our pack&rdquo; for our customers</span><span class="sd-topic-sub">Pack terms</span></td>
-          <td>2 days ago</td>
+        <tr class="inst-v2-detail-row" data-inst-detail="1">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Answering pricing questions"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">When customer ask about pricing, direct them to here: https://garden.zendesk.com/patterns/filters</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--inactive"></span><select class="form-input form-select"><option value="inactive" selected>Inactive</option><option value="active">Active</option></select></div></div>
+                <div class="inst-feedback-banner inst-feedback-banner--warning" style="margin-top:12px"><svg class="inst-feedback-banner__icon inst-feedback-banner__icon--warning" viewBox="0 0 20 20" fill="none"><path d="M10 2L1 18h18L10 2z" fill="#e57800"/><path d="M10 8v4M10 14h.01" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg><div class="inst-feedback-banner__body"><p class="inst-feedback-banner__title">Turn this instruction into a use case</p><p class="inst-feedback-banner__desc">The AI recognizes visitor topics more accurately when instructions include names and request reasons. To improve your results, convert this to a use case.</p><a href="#" onclick="event.preventDefault();openUseCaseModal('Answering pricing questions','When customer ask about pricing, direct them to here: https://garden.zendesk.com/patterns/filters')" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:400;color:var(--fg-primary);text-decoration:underline;cursor:pointer">Convert to use case</a></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
+        </tr>
+        <tr class="inst-row" data-inst-id="2" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Handle refund request</span> <span class="inst-badge inst-badge--red">Update required</span><span class="sd-topic-sub">Process refund requests by verifying the order and initiating the return workflow</span></td>
+          <td>27 March 2025, 09:00:00</td>
           <td class="instructions-actions-cell"><span class="instructions-actions-inner">
-            <button type="button" class="btn btn-basic btn-sm" onclick="return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
-            <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
           </span></td>
         </tr>
-        <tr>
-          <td><span class="sd-topic-main">Use puns</span><span class="sd-topic-sub">Use dog puns whenever possible or reasonable</span></td>
-          <td>1 month ago</td>
+        <tr class="inst-v2-detail-row" data-inst-detail="2">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Handle refund request"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">Process refund requests by verifying the order and initiating the return workflow</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--inactive"></span><select class="form-input form-select"><option value="inactive" selected>Inactive</option><option value="active">Active</option></select></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
+        </tr>
+        <tr class="inst-row" data-inst-id="3" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Handle refund request</span> <span class="inst-badge inst-badge--dark">Review language</span><span class="sd-topic-sub">Process refund requests by verifying the order and initiating the return workflow</span></td>
+          <td>27 March 2025, 09:00:00</td>
           <td class="instructions-actions-cell"><span class="instructions-actions-inner">
-            <button type="button" class="btn btn-basic btn-sm" onclick="return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
-            <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
           </span></td>
+        </tr>
+        <tr class="inst-v2-detail-row" data-inst-detail="3">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Handle refund request"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">Process refund requests by verifying the order and initiating the return workflow</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--inactive"></span><select class="form-input form-select"><option value="inactive" selected>Inactive</option><option value="active">Active</option></select></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
+        </tr>
+        <tr class="inst-row" data-inst-id="4" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Greeting customers</span><span class="sd-topic-sub">Welcome new customers with a personalized message and offer a guided tour</span></td>
+          <td>27 March 2025, 09:00:00</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr class="inst-v2-detail-row" data-inst-detail="4">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Greeting customers"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">Welcome new customers with a personalized message and offer a guided tour</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--active"></span><select class="form-input form-select"><option value="active" selected>Active</option><option value="inactive">Inactive</option></select></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
+        </tr>
+        <tr class="inst-row" data-inst-id="5" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Handle refund request</span> <span class="inst-badge inst-badge--red">Update required</span><span class="sd-topic-sub">Process refund requests by verifying the order and initiating the return workflow</span></td>
+          <td>27 March 2025, 09:00:00</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr class="inst-v2-detail-row" data-inst-detail="5">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Handle refund request"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">Process refund requests by verifying the order and initiating the return workflow</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--inactive"></span><select class="form-input form-select"><option value="inactive" selected>Inactive</option><option value="active">Active</option></select></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
+        </tr>
+        <tr class="inst-row" data-inst-id="6" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Answering pricing questions</span> <span class="inst-badge inst-badge--blue">Use case suggested</span><span class="sd-topic-sub">When customer ask about pricing, direct them to here: https://garden.zendesk.com/patterns/filters</span></td>
+          <td>27 March 2025, 09:00:00</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr class="inst-v2-detail-row" data-inst-detail="6">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Answering pricing questions"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">When customer ask about pricing, direct them to here: https://garden.zendesk.com/patterns/filters</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--inactive"></span><select class="form-input form-select"><option value="inactive" selected>Inactive</option><option value="active">Active</option></select></div></div>
+                <div class="inst-feedback-banner inst-feedback-banner--warning" style="margin-top:12px"><svg class="inst-feedback-banner__icon inst-feedback-banner__icon--warning" viewBox="0 0 20 20" fill="none"><path d="M10 2L1 18h18L10 2z" fill="#e57800"/><path d="M10 8v4M10 14h.01" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg><div class="inst-feedback-banner__body"><p class="inst-feedback-banner__title">Turn this instruction into a use case</p><p class="inst-feedback-banner__desc">The AI recognizes visitor topics more accurately when instructions include names and request reasons. To improve your results, convert this to a use case.</p><a href="#" onclick="event.preventDefault();openUseCaseModal('Answering pricing questions','When customer ask about pricing, direct them to here: https://garden.zendesk.com/patterns/filters')" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:400;color:var(--fg-primary);text-decoration:underline;cursor:pointer">Convert to use case</a></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
+        </tr>
+        <tr class="inst-row" data-inst-id="7" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Greeting customers</span><span class="sd-topic-sub">Welcome new customers with a personalized message and offer a guided tour</span></td>
+          <td>27 March 2025, 09:00:00</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr class="inst-v2-detail-row" data-inst-detail="7">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Greeting customers"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">Welcome new customers with a personalized message and offer a guided tour</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--active"></span><select class="form-input form-select"><option value="active" selected>Active</option><option value="inactive">Inactive</option></select></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
+        </tr>
+        <tr class="inst-row" data-inst-id="8" onclick="toggleInstDetail(this)">
+          <td><span class="sd-topic-main">Handle refund request</span> <span class="inst-badge inst-badge--red">Update required</span><span class="sd-topic-sub">Process refund requests by verifying the order and initiating the return workflow</span></td>
+          <td>27 March 2025, 09:00:00</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-basic btn-sm" onclick="event.stopPropagation();return false;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" onclick="event.stopPropagation()" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr class="inst-v2-detail-row" data-inst-detail="8">
+          <td colspan="3">
+            <div class="inst-v2-detail-panel">
+              <div class="inst-v2-detail-form">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" value="Handle refund request"></div>
+                <div class="form-group"><label class="form-label">Instruction</label><textarea class="form-input form-textarea" rows="3">Process refund requests by verifying the order and initiating the return workflow</textarea></div>
+                <div class="form-group"><label class="form-label">Status</label><div class="inst-status-select-wrap"><span class="inst-status-dot inst-status-dot--inactive"></span><select class="form-input form-select"><option value="inactive" selected>Inactive</option><option value="active">Active</option></select></div></div>
+              </div>
+            </div>
+            <div class="inst-v2-detail-footer"><button type="button" class="btn btn-basic" onclick="closeInstDetail(this)">Cancel</button><button type="button" class="btn btn-primary">Save changes</button></div>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -8829,6 +9441,115 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   </div>
 </div>
 
+<!-- ─── Create Instructions Modal ─── -->
+<div id="instCreateBackdrop" class="l-backdrop" hidden>
+  <div class="c-dialog" id="instCreateDialog" role="dialog" aria-labelledby="instCreateHeading" aria-modal="true">
+    <button type="button" class="c-dialog__close" onclick="closeInstCreateModal()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <h2 id="instCreateHeading" class="c-dialog__header">Create instruction</h2>
+    <div class="c-dialog__body" id="instCreateBody">
+      <div class="form-group">
+        <label class="form-label" for="instCreateName">Name</label>
+        <p class="form-hint">Give this instruction a clear name. It's for your own organization and isn't visible to customers.</p>
+        <input type="text" class="form-input" id="instCreateName" placeholder="e.g. Greeting customers">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="instCreateInstruction">Instruction</label>
+        <p class="form-hint">Write your instruction in English. Be clear and direct. Use capitalization for emphasis, like "ALWAYS include a link".</p>
+        <textarea class="form-input form-textarea" id="instCreateInstruction" placeholder="e.g. When a visitor says hello, welcome them and offer a guided tour." rows="4"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="instCreateStatus">Status</label>
+        <p class="form-hint">Inactive instructions won't be used by the AI agent until you activate them.</p>
+        <div class="inst-status-select-wrap">
+          <span class="inst-status-dot inst-status-dot--inactive" id="instCreateStatusDot"></span>
+          <select class="form-input form-select" id="instCreateStatus" onchange="updateInstCreateStatusDot()">
+            <option value="inactive" selected>Inactive</option>
+            <option value="active">Active</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progress section (hidden by default) -->
+      <div class="inst-progress-section" id="instCreateProgress">
+        <p class="inst-progress-title">Analysing instruction</p>
+        <p class="inst-progress-desc">AI is reviewing your instruction for clarity and effectiveness.</p>
+        <div class="inst-progress-bar inst-progress-bar--indeterminate">
+          <div class="inst-progress-bar__fill"></div>
+        </div>
+      </div>
+
+      <!-- Feedback banner area — appears below the validation bar -->
+      <div id="instCreateFeedback" style="display:none"></div>
+    </div>
+    <div class="c-dialog__footer">
+      <button type="button" class="btn btn-basic" onclick="closeInstCreateModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="instCreateSubmitBtn" onclick="handleInstCreateValidate()">Validate</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Use Case Modal (triggered from "Convert to use case") ─── -->
+<div id="useCaseBackdrop" class="l-backdrop" hidden>
+  <div class="c-dialog" id="useCaseDialog" role="dialog" aria-labelledby="useCaseHeading" aria-modal="true">
+    <button type="button" class="c-dialog__close" onclick="closeUseCaseModal()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <h2 id="useCaseHeading" class="c-dialog__header">Use case</h2>
+    <div class="c-dialog__body">
+      <div class="inst-feedback-banner inst-feedback-banner--info" style="margin-bottom:20px">
+        <svg class="inst-feedback-banner__icon" viewBox="0 0 20 20" fill="none" style="width:20px;height:20px;flex-shrink:0">
+          <circle cx="10" cy="10" r="9" stroke="#1f73b7" stroke-width="1.5" fill="none"/>
+          <path d="M10 9v4M10 7h.01" stroke="#1f73b7" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="inst-feedback-banner__body">
+          <p class="inst-feedback-banner__title">Creating well-defined use cases</p>
+          <p class="inst-feedback-banner__desc">Names and request reasons are what the AI uses to recognize topics from visitors. Therefore, it's crucial to provide clear and meaningful names and reasons for each use case. <a href="#">Learn how to create well structured use cases.</a></p>
+        </div>
+        <button type="button" class="inst-warning-banner__close" onclick="this.closest('.inst-feedback-banner').style.display='none'" aria-label="Dismiss">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><label class="form-label" for="useCaseName">Name <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;margin-left:2px"><circle cx="8" cy="8" r="7" stroke="#b0b8be" stroke-width="1.3"/><path d="M8 7v4M8 5h.01" stroke="#b0b8be" stroke-width="1.3" stroke-linecap="round"/></svg></label><span style="font-size:12px;color:var(--fg-subtle)">0/60</span></div>
+        <input type="text" class="form-input" id="useCaseName" placeholder="e.g. Order status">
+      </div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><label class="form-label" for="useCaseReason">Customer request reason <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;margin-left:2px"><circle cx="8" cy="8" r="7" stroke="#b0b8be" stroke-width="1.3"/><path d="M8 7v4M8 5h.01" stroke="#b0b8be" stroke-width="1.3" stroke-linecap="round"/></svg></label><span style="font-size:12px;color:var(--fg-subtle)">0/300</span></div>
+        <textarea class="form-input form-textarea" id="useCaseReason" placeholder="e.g. Where is my order?" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="useCaseCategory">Category <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;margin-left:2px"><circle cx="8" cy="8" r="7" stroke="#b0b8be" stroke-width="1.3"/><path d="M8 7v4M8 5h.01" stroke="#b0b8be" stroke-width="1.3" stroke-linecap="round"/></svg></label>
+        <div class="inst-status-select-wrap">
+          <select class="form-input form-select" id="useCaseCategory">
+            <option value="" selected>Select a category</option>
+            <option value="orders">Orders</option>
+            <option value="billing">Billing</option>
+            <option value="account">Account</option>
+            <option value="product">Product</option>
+            <option value="shipping">Shipping</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="useCaseStatus">Status <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;margin-left:2px"><circle cx="8" cy="8" r="7" stroke="#b0b8be" stroke-width="1.3"/><path d="M8 7v4M8 5h.01" stroke="#b0b8be" stroke-width="1.3" stroke-linecap="round"/></svg></label>
+        <div class="inst-status-select-wrap">
+          <span class="inst-status-dot inst-status-dot--inactive" id="useCaseStatusDot"></span>
+          <select class="form-input form-select" id="useCaseStatus" onchange="var d=document.getElementById('useCaseStatusDot');d.className='inst-status-dot inst-status-dot--'+(this.value==='active'?'active':'inactive')">
+            <option value="inactive" selected>Inactive</option>
+            <option value="active">Active</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="c-dialog__footer">
+      <button type="button" class="btn btn-basic" onclick="closeUseCaseModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="submitUseCaseModal()">Create</button>
+    </div>
+  </div>
+</div>
+
 <template id="tpl-zero-state-illu">
   <div class="zero-state-illu" aria-hidden="true">
     <div class="zero-state-illu__disc"></div>
@@ -8842,6 +9563,22 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
     <div class="zero-state-illu__glass"><img src="assets/empty-state/magnifier.svg" width="55" height="46" alt="" decoding="async" /></div>
   </div>
 </template>
+
+<!-- Toast notification for use case creation -->
+<div class="inst-toast" id="instToast">
+  <svg class="inst-toast__icon" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="11" fill="none" stroke="#037f52" stroke-width="1.8"/>
+    <path d="M7 12l3.5 3.5L17 9" stroke="#037f52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="inst-toast__body">
+    <p class="inst-toast__title">Use case created</p>
+    <p class="inst-toast__desc">Use case created as inactive. Visit the use case page to review conflicts and activate.</p>
+    <a class="inst-toast__link" href="#" onclick="event.preventDefault()">See use case</a>
+  </div>
+  <button type="button" class="inst-toast__close" onclick="hideInstToast()" aria-label="Dismiss">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </button>
+</div>
 
 <script src="js/data-table.js"></script>
 <script>
@@ -9394,7 +10131,7 @@ const PAGE_HEADER_CONFIG = {
   'agentbuilder-tone': { title: 'Tone of Voice', showBrand: true },
   'agentbuilder-languages': { title: 'Languages', showBrand: true },
   'agentbuilder-hours': { title: 'Operating Hours', showBrand: true },
-  'agentbuilder-instructions': { title: 'Instructions', showBrand: true },
+  'agentbuilder-instructions': { title: 'Instructions', showBrand: true, cta: { label: '+ Create instruction', primary: true, onclick: 'openInstCreateModal()' } },
   'skills-actions': { title: 'Configured actions', showBrand: true, cta: { label: 'Action flows <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.25 10.5V7.875C11.25 7.66789 11.0821 7.5 10.875 7.5C10.6679 7.5 10.5 7.66789 10.5 7.875V10.5H1.5V1.5H4.125C4.33211 1.5 4.5 1.33211 4.5 1.125C4.5 0.917893 4.33211 0.75 4.125 0.75H1.5C1.06789 0.75 0.75 1.06789 0.75 1.5V10.5C0.75 10.9321 1.06789 11.25 1.5 11.25H10.5C10.9321 11.25 11.25 10.9321 11.25 10.5Z" fill="currentColor"/><path d="M5.73484 5.73484C5.58839 5.88128 5.58839 6.11872 5.73484 6.26516C5.88128 6.41161 6.11872 6.41161 6.26516 6.26516L10.5 2.03033V5.625C10.5 5.83211 10.6679 6 10.875 6C11.0821 6 11.25 5.83211 11.25 5.625V1.12537C11.25 1.12462 11.25 1.1235 11.25 1.12275C11.2497 1.07272 11.2396 1.02502 11.2215 0.981457C11.2032 0.937227 11.1761 0.895789 11.1402 0.859835C11.1042 0.823881 11.0628 0.796754 11.0185 0.778454C10.9743 0.760119 10.9258 0.75 10.875 0.75H6.375C6.16789 0.75 6 0.917893 6 1.125C6 1.33211 6.16789 1.5 6.375 1.5H9.96967L5.73484 5.73484Z" fill="currentColor"/></svg>', primary: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
   'skills-search': { title: 'Search rules', showBrand: true },
@@ -9492,9 +10229,23 @@ function initStickyPromptGlow() {
 // Initialize sticky header scroll behavior on load
 document.addEventListener('DOMContentLoaded', function() {
   initStickyHeaderScroll();
-  updateStickyHeader('home');
   initStickyPromptGlow();
   initCopilotSuggestionGlow();
+
+  // Hash-based deep-link: #instructions, #procedures, etc.
+  var hash = window.location.hash.replace('#', '');
+  if (hash === 'hire-agent') {
+    showHireAgentPage();
+  } else if (hash === 'instructions') {
+    selectNav('agentbuilder', 'agentbuilder-instructions');
+  } else if (hash) {
+    // Try matching page id directly
+    var el = document.getElementById('page-' + hash);
+    if (el) selectNav('agentbuilder', hash);
+    else updateStickyHeader('home');
+  } else {
+    updateStickyHeader('home');
+  }
   
   // Initialize Expert mode state for Connect to channels page
   var expertSwitch = document.getElementById('gsExpertSwitch');
@@ -9514,6 +10265,16 @@ document.addEventListener('DOMContentLoaded', function() {
         if (expertOffText) expertOffText.style.display = 'none';
       }
     }
+  }
+});
+
+// Listen for hash changes to open/close hire-agent page
+window.addEventListener('hashchange', function() {
+  var hash = window.location.hash.replace('#', '');
+  if (hash === 'hire-agent') {
+    showHireAgentPage();
+  } else {
+    hideHireAgentPage();
   }
 });
 
@@ -9556,6 +10317,21 @@ function showPage(id) {
     closeSubnav();
   } else if (id.startsWith('agentbuilder-') && !subnavOpen) {
     openSubnav('agentbuilder');
+  }
+}
+
+/* ─── Hire AI Agent Page ─── */
+function showHireAgentPage() {
+  var page = document.getElementById('hireAgentPage');
+  if (page) page.classList.remove('hidden');
+}
+
+function hideHireAgentPage() {
+  var page = document.getElementById('hireAgentPage');
+  if (page) page.classList.add('hidden');
+  // Clear hash if it was hire-agent
+  if (window.location.hash === '#hire-agent') {
+    history.replaceState(null, '', window.location.pathname);
   }
 }
 
@@ -10357,6 +11133,346 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') closeCopilotAttachMenu();
 });
 
+/* ─── Instructions v2: Modal + Detail Toggle ─── */
+function openInstCreateModal() {
+  var backdrop = document.getElementById('instCreateBackdrop');
+  var dialog = document.getElementById('instCreateDialog');
+  if (!backdrop || !dialog) return;
+  // Reset state
+  resetInstCreateModal();
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  document.getElementById('instCreateName').focus();
+}
+
+function closeInstCreateModal() {
+  var backdrop = document.getElementById('instCreateBackdrop');
+  var dialog = document.getElementById('instCreateDialog');
+  if (!backdrop) return;
+  backdrop.setAttribute('hidden', '');
+  backdrop.classList.remove('is-visible');
+  if (dialog) dialog.classList.remove('is-open');
+  resetInstCreateModal();
+}
+
+function resetInstCreateModal() {
+  document.getElementById('instCreateName').value = '';
+  document.getElementById('instCreateInstruction').value = '';
+  document.getElementById('instCreateStatus').value = 'inactive';
+  updateInstCreateStatusDot();
+  var progress = document.getElementById('instCreateProgress');
+  progress.classList.remove('is-visible');
+  var feedback = document.getElementById('instCreateFeedback');
+  feedback.style.display = 'none';
+  feedback.innerHTML = '';
+  var btn = document.getElementById('instCreateSubmitBtn');
+  btn.textContent = 'Validate';
+  btn.disabled = false;
+  btn.className = 'btn btn-primary';
+  instCreateState = 'idle';
+}
+
+function updateInstCreateStatusDot() {
+  var sel = document.getElementById('instCreateStatus');
+  var dot = document.getElementById('instCreateStatusDot');
+  if (!sel || !dot) return;
+  if (sel.value === 'active') {
+    dot.className = 'inst-status-dot inst-status-dot--active';
+  } else {
+    dot.className = 'inst-status-dot inst-status-dot--inactive';
+  }
+}
+
+var instCreateState = 'idle'; // idle | validating | feedback-usecase | feedback-success
+
+function handleInstCreateValidate() {
+  if (instCreateState === 'validating') return;
+
+  var nameVal = document.getElementById('instCreateName').value.trim();
+  var instrVal = document.getElementById('instCreateInstruction').value.trim();
+
+  if (!nameVal || !instrVal) {
+    // Highlight empty fields
+    if (!nameVal) document.getElementById('instCreateName').style.borderColor = '#cc3340';
+    if (!instrVal) document.getElementById('instCreateInstruction').style.borderColor = '#cc3340';
+    setTimeout(function() {
+      document.getElementById('instCreateName').style.borderColor = '';
+      document.getElementById('instCreateInstruction').style.borderColor = '';
+    }, 2000);
+    return;
+  }
+
+  if (instCreateState === 'feedback-usecase') {
+    // Save as inactive
+    closeInstCreateModal();
+    return;
+  }
+  if (instCreateState === 'feedback-success') {
+    // Save
+    closeInstCreateModal();
+    return;
+  }
+
+  // Start validating
+  instCreateState = 'validating';
+  var btn = document.getElementById('instCreateSubmitBtn');
+  btn.innerHTML = '<span class="inst-spinner"></span> Validating';
+  btn.disabled = true;
+  btn.className = 'btn btn-primary';
+
+  var progress = document.getElementById('instCreateProgress');
+  progress.classList.add('is-visible');
+
+  // Simulate validation (2.5s)
+  setTimeout(function() {
+    progress.classList.remove('is-visible');
+    // Randomly pick feedback type for demo (use case suggestion OR success)
+    var isUseCase = nameVal.toLowerCase().indexOf('order status') !== -1 || instrVal.toLowerCase().indexOf('hello') !== -1 || instrVal.toLowerCase().indexOf('greet') !== -1;
+    if (isUseCase) {
+      showInstCreateFeedbackUseCase();
+    } else {
+      showInstCreateFeedbackSuccess();
+    }
+  }, 2500);
+}
+
+function showInstCreateFeedbackUseCase() {
+  instCreateState = 'feedback-usecase';
+  var feedback = document.getElementById('instCreateFeedback');
+  feedback.style.display = 'block';
+  feedback.innerHTML = '<div class="inst-feedback-banner inst-feedback-banner--warning">' +
+    '<svg class="inst-feedback-banner__icon inst-feedback-banner__icon--warning" viewBox="0 0 20 20" fill="none">' +
+    '<path d="M10 2L1 18h18L10 2z" fill="#e57800"/><path d="M10 8v4M10 14h.01" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>' +
+    '</svg>' +
+    '<div class="inst-feedback-banner__body">' +
+    '<p class="inst-feedback-banner__title">Turn this instruction into a use case</p>' +
+    '<p class="inst-feedback-banner__desc">The AI recognizes visitor topics more accurately when instructions include names and request reasons. To improve your results, convert this to a use case.</p>' +
+    '<a href="#" onclick="event.preventDefault();openUseCaseFromInstruction()" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:400;color:var(--fg-primary);text-decoration:underline;cursor:pointer">Convert to use case</a>' +
+    '</div></div>';
+
+  var btn = document.getElementById('instCreateSubmitBtn');
+  btn.innerHTML = 'Save as inactive';
+  btn.disabled = false;
+  btn.className = 'btn btn-primary';
+}
+
+function openUseCaseFromInstruction() {
+  var name = document.getElementById('instCreateName').value;
+  var instr = document.getElementById('instCreateInstruction').value;
+  var instDialog = document.getElementById('instCreateDialog');
+  var instBackdrop = document.getElementById('instCreateBackdrop');
+  var useCaseBackdrop = document.getElementById('useCaseBackdrop');
+  var useCaseDialog = document.getElementById('useCaseDialog');
+
+  // Animate instruction dialog out while keeping backdrop visible
+  instDialog.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+  instDialog.style.opacity = '0';
+  instDialog.style.transform = 'scale(0.95) translateY(8px)';
+
+  setTimeout(function() {
+    // Hide instruction modal
+    instBackdrop.setAttribute('hidden', '');
+    instBackdrop.classList.remove('is-visible');
+    instDialog.classList.remove('is-open');
+    instDialog.style.transition = '';
+    instDialog.style.opacity = '';
+    instDialog.style.transform = '';
+    resetInstCreateModal();
+
+    // Show use case modal with entrance animation
+    useCaseBackdrop.removeAttribute('hidden');
+    useCaseBackdrop.classList.add('is-visible');
+    useCaseDialog.classList.add('is-open');
+    useCaseDialog.style.opacity = '0';
+    useCaseDialog.style.transform = 'scale(0.95) translateY(8px)';
+
+    // Force reflow then animate in
+    void useCaseDialog.offsetWidth;
+    useCaseDialog.style.transition = 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1)';
+    useCaseDialog.style.opacity = '1';
+    useCaseDialog.style.transform = 'scale(1) translateY(0)';
+
+    if (name) document.getElementById('useCaseName').value = name;
+    if (instr) document.getElementById('useCaseReason').value = instr;
+
+    // Clean up inline styles after animation
+    setTimeout(function() {
+      useCaseDialog.style.transition = '';
+      useCaseDialog.style.opacity = '';
+      useCaseDialog.style.transform = '';
+    }, 320);
+  }, 260);
+}
+
+function openUseCaseModal(prefillName, prefillReason) {
+  var backdrop = document.getElementById('useCaseBackdrop');
+  var dialog = document.getElementById('useCaseDialog');
+  if (!backdrop || !dialog) return;
+  backdrop.removeAttribute('hidden');
+  backdrop.classList.add('is-visible');
+  dialog.classList.add('is-open');
+  if (prefillName) document.getElementById('useCaseName').value = prefillName;
+  if (prefillReason) document.getElementById('useCaseReason').value = prefillReason;
+}
+
+function closeUseCaseModal() {
+  var backdrop = document.getElementById('useCaseBackdrop');
+  var dialog = document.getElementById('useCaseDialog');
+  if (!backdrop) return;
+  backdrop.setAttribute('hidden', '');
+  backdrop.classList.remove('is-visible');
+  if (dialog) dialog.classList.remove('is-open');
+  document.getElementById('useCaseName').value = '';
+  document.getElementById('useCaseReason').value = '';
+  document.getElementById('useCaseCategory').value = '';
+  document.getElementById('useCaseStatus').value = 'inactive';
+  var dot = document.getElementById('useCaseStatusDot');
+  if (dot) dot.className = 'inst-status-dot inst-status-dot--inactive';
+}
+
+function submitUseCaseModal() {
+  var backdrop = document.getElementById('useCaseBackdrop');
+  var dialog = document.getElementById('useCaseDialog');
+  if (!backdrop) return;
+  // Animate dialog out
+  if (dialog) {
+    dialog.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+    dialog.style.opacity = '0';
+    dialog.style.transform = 'scale(0.96)';
+  }
+  setTimeout(function() {
+    backdrop.setAttribute('hidden', '');
+    backdrop.classList.remove('is-visible');
+    if (dialog) {
+      dialog.classList.remove('is-open');
+      dialog.style.transition = '';
+      dialog.style.opacity = '';
+      dialog.style.transform = '';
+    }
+    document.getElementById('useCaseName').value = '';
+    document.getElementById('useCaseReason').value = '';
+    document.getElementById('useCaseCategory').value = '';
+    document.getElementById('useCaseStatus').value = 'inactive';
+    var dot = document.getElementById('useCaseStatusDot');
+    if (dot) dot.className = 'inst-status-dot inst-status-dot--inactive';
+    // Show toast after a brief pause
+    setTimeout(showInstToast, 200);
+  }, 220);
+}
+
+var instToastTimer = null;
+function showInstToast() {
+  var toast = document.getElementById('instToast');
+  if (!toast) return;
+  toast.classList.remove('is-leaving');
+  toast.classList.add('is-visible');
+  // Auto-dismiss after 6s
+  if (instToastTimer) clearTimeout(instToastTimer);
+  instToastTimer = setTimeout(hideInstToast, 6000);
+}
+
+function hideInstToast() {
+  var toast = document.getElementById('instToast');
+  if (!toast) return;
+  if (instToastTimer) { clearTimeout(instToastTimer); instToastTimer = null; }
+  toast.classList.add('is-leaving');
+  setTimeout(function() {
+    toast.classList.remove('is-visible', 'is-leaving');
+  }, 280);
+}
+
+document.addEventListener('click', function(e) {
+  var backdrop = document.getElementById('useCaseBackdrop');
+  if (e.target === backdrop) closeUseCaseModal();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var backdrop = document.getElementById('useCaseBackdrop');
+    if (backdrop && !backdrop.hasAttribute('hidden')) closeUseCaseModal();
+  }
+});
+
+function showInstCreateFeedbackSuccess() {
+  instCreateState = 'feedback-success';
+  var feedback = document.getElementById('instCreateFeedback');
+  feedback.style.display = 'block';
+  feedback.innerHTML = '<div class="inst-feedback-banner inst-feedback-banner--success">' +
+    '<svg class="inst-feedback-banner__icon inst-feedback-banner__icon--success" viewBox="0 0 20 20" fill="none">' +
+    '<circle cx="10" cy="10" r="9" fill="#037f52"/>' +
+    '<path d="M6 10l3 3 5-5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>' +
+    '<div class="inst-feedback-banner__body">' +
+    '<p class="inst-feedback-banner__title">Instruction verified</p>' +
+    '<p class="inst-feedback-banner__desc">This instruction is active and will be used by the AI agent.</p>' +
+    '</div></div>';
+
+  // Change status to active
+  document.getElementById('instCreateStatus').value = 'active';
+  updateInstCreateStatusDot();
+
+  var btn = document.getElementById('instCreateSubmitBtn');
+  btn.innerHTML = 'Save';
+  btn.disabled = false;
+  btn.className = 'btn btn-primary';
+}
+
+// Close modal on backdrop click
+document.addEventListener('click', function(e) {
+  var backdrop = document.getElementById('instCreateBackdrop');
+  if (e.target === backdrop) closeInstCreateModal();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var backdrop = document.getElementById('instCreateBackdrop');
+    if (backdrop && !backdrop.hasAttribute('hidden')) closeInstCreateModal();
+  }
+});
+
+/* ─── Instructions v2: Inline Detail Toggle ─── */
+function toggleInstDetail(rowEl) {
+  var id = rowEl.getAttribute('data-inst-id');
+  if (!id) return;
+  var detailRow = document.querySelector('[data-inst-detail="' + id + '"]');
+  if (!detailRow) return;
+
+  // Close all other open details
+  document.querySelectorAll('.inst-v2-detail-row.is-open').forEach(function(r) {
+    if (r !== detailRow) r.classList.remove('is-open');
+  });
+  document.querySelectorAll('.inst-row.is-expanded').forEach(function(r) {
+    if (r !== rowEl) r.classList.remove('is-expanded');
+  });
+
+  // Toggle this one
+  detailRow.classList.toggle('is-open');
+  rowEl.classList.toggle('is-expanded');
+}
+
+function closeInstDetail(btnEl) {
+  var detailRow = btnEl.closest('.inst-v2-detail-row');
+  if (detailRow) {
+    detailRow.classList.remove('is-open');
+    // Also un-expand the parent row
+    var id = detailRow.getAttribute('data-inst-detail');
+    var parentRow = document.querySelector('.inst-row[data-inst-id="' + id + '"]');
+    if (parentRow) parentRow.classList.remove('is-expanded');
+  }
+}
+
+// Select all checkbox
+(function() {
+  var selectAll = document.getElementById('instSelectAll');
+  if (selectAll) {
+    selectAll.addEventListener('change', function() {
+      var checked = this.checked;
+      document.querySelectorAll('#instTable tbody .inst-checkbox').forEach(function(cb) {
+        cb.checked = checked;
+      });
+    });
+  }
+})();
+
 function initCopilotSuggestionGlow() {
   document.querySelectorAll('.copilot-suggestion').forEach(function (chip) {
     chip.addEventListener('mousemove', function (e) {
@@ -10367,5 +11483,114 @@ function initCopilotSuggestionGlow() {
   });
 }
 </script>
+
+<!-- ═══ HIRE AI AGENT PAGE (Full-page overlay) ═══ -->
+<div class="hire-agent-page hidden" id="hireAgentPage">
+  <div class="hire-agent-header">
+    <div class="hire-agent-header__left">
+      <div class="hire-agent-header__logo">
+        <svg width="20" height="20" viewBox="0 0 26 26" fill="none"><path d="M6.508 20.8h3.476c.157-2.078 1.234-3.9 2.893-5.005a5.79 5.79 0 01-1.252-3.593c0-3.222 2.617-5.835 5.844-5.835a5.83 5.83 0 015.843 5.835 5.79 5.79 0 01-1.252 3.593c1.66 1.105 2.736 2.927 2.893 5.005h.677A1.37 1.37 0 0027 19.432V1.368A1.37 1.37 0 0025.63 0H1.37A1.37 1.37 0 000 1.368V19.43a1.37 1.37 0 001.37 1.369h5.138z" fill="#293239"/></svg>
+      </div>
+      <span class="hire-agent-header__title">Hire AI Agent</span>
+    </div>
+    <div class="hire-agent-header__right">
+      <button class="hire-agent-header__btn" aria-label="History">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </button>
+      <button class="hire-agent-header__btn" aria-label="Expand">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </button>
+      <button class="hire-agent-header__btn" aria-label="Close" onclick="hideHireAgentPage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="hire-agent-body">
+    <div class="hire-agent-sidebar">
+      <div class="hire-agent-sidebar__top">
+        <a class="hire-agent-sidebar__back" onclick="hideHireAgentPage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Create AI Agent
+        </a>
+        <span class="hire-agent-sidebar__hire-link">Hire a new AI agent</span>
+      </div>
+
+      <div class="hire-agent-stepper">
+        <div class="hire-agent-stepper__section">
+          <span class="hire-agent-stepper__section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+          Build your agent
+        </div>
+
+        <div class="hire-agent-stepper__step">
+          <span class="hire-agent-stepper__circle hire-agent-stepper__circle--active">1</span>
+          <span class="hire-agent-stepper__label hire-agent-stepper__label--active">Build</span>
+        </div>
+        <div class="hire-agent-stepper__subitems">
+          <div class="hire-agent-stepper__subitem">Connect</div>
+          <div class="hire-agent-stepper__subitem">Goals</div>
+          <div class="hire-agent-stepper__subitem">Personalise</div>
+          <div class="hire-agent-stepper__subitem">Build</div>
+          <div class="hire-agent-stepper__subitem">Test</div>
+        </div>
+
+        <div class="hire-agent-stepper__step">
+          <span class="hire-agent-stepper__circle hire-agent-stepper__circle--inactive">2</span>
+          <span class="hire-agent-stepper__label">Preview</span>
+        </div>
+
+        <div class="hire-agent-stepper__step">
+          <span class="hire-agent-stepper__circle hire-agent-stepper__circle--inactive">3</span>
+          <span class="hire-agent-stepper__label">Launch</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hire-agent-main">
+      <h1 class="hire-agent-main__heading">Let's dive in.</h1>
+      <p class="hire-agent-main__subheading">What kind of agent do you want to hire?</p>
+
+      <div class="hire-agent-cards">
+        <div class="hire-agent-card is-selected">
+          <div class="hire-agent-card__icon">
+            <svg viewBox="0 0 20 20"><path d="M10 1.5a2.5 2.5 0 00-2.5 2.5v1H6a2 2 0 00-2 2v9a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-1.5V4A2.5 2.5 0 0010 1.5zM8.5 4a1.5 1.5 0 013 0v1h-3V4zm-1 6a1 1 0 112 0 1 1 0 01-2 0zm4 0a1 1 0 112 0 1 1 0 01-2 0z" fill="#fff"/></svg>
+          </div>
+          <h3 class="hire-agent-card__title">Build a custom agent</h3>
+          <p class="hire-agent-card__desc">Build your own specialized custom agent from scratch using knowledge and procedures.</p>
+        </div>
+
+        <div class="hire-agent-card">
+          <div class="hire-agent-card__icon">
+            <svg viewBox="0 0 20 20"><path d="M7 9a3 3 0 100-6 3 3 0 000 6zm6 0a3 3 0 100-6 3 3 0 000 6zM3 15a4 4 0 014-4h0a4 4 0 014 4v2H3v-2zm10 0a4 4 0 00-1.5-3.12A3.98 3.98 0 0114 11a4 4 0 014 4v2h-5v-2z" fill="#fff"/></svg>
+          </div>
+          <h3 class="hire-agent-card__title">CX agent</h3>
+          <p class="hire-agent-card__desc">Answer all of your employee questions with an employee service agent.</p>
+        </div>
+
+        <div class="hire-agent-card">
+          <div class="hire-agent-card__icon">
+            <svg viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm3 1a1 1 0 000 2h6a1 1 0 100-2H7zm0 4a1 1 0 000 2h6a1 1 0 100-2H7zm0 4a1 1 0 000 2h3a1 1 0 100-2H7z" fill="#fff"/></svg>
+          </div>
+          <h3 class="hire-agent-card__title">Employee support agent</h3>
+          <p class="hire-agent-card__desc">Answer all of your employee questions with an employee service agent.</p>
+        </div>
+      </div>
+
+      <div class="hire-agent-feedback">
+        <button class="hire-agent-feedback__btn" aria-label="Thumbs up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg></button>
+        <button class="hire-agent-feedback__btn" aria-label="Heart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+        <button class="hire-agent-feedback__btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hire-agent-input-bar">
+    <input type="text" class="hire-agent-input-bar__field" placeholder="Ask admin copilot" />
+    <button class="hire-agent-input-bar__send" aria-label="Send">
+      <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </button>
+  </div>
+</div>
+
 </body>
 </html>

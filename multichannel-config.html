@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-channel Configuration — Full Changes</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fg: #2f3941;
+  --fg-subtle: #68737d;
+  --fg-muted: #87929d;
+  --bg: #f7f7f7;
+  --card: #ffffff;
+  --border: #e9ebed;
+  --border-subtle: #f1f3f4;
+  --green-700: #038153;
+  --green-100: #edf8f4;
+  --blue-700: #1f73b7;
+  --purple-600: #6f5ed3;
+  --purple-100: #f3f0ff;
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Layout */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.topbar {
+  height: 48px;
+  background: #f6f5f4;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  flex-shrink: 0;
+}
+.topbar-logo { width: 24px; height: 24px; background: #1f73b7; border-radius: 4px; }
+.topbar-title { font-size: 14px; font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.topbar-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  background: white;
+  cursor: pointer;
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Stepper sidebar */
+.stepper-sidebar {
+  width: 72px;
+  background: white;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0;
+  gap: 4px;
+}
+.step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.step-dot.done { background: var(--green-100); color: var(--green-700); }
+.step-dot.active { background: var(--purple-600); color: white; }
+.step-dot.pending { background: #f1f1f1; color: var(--fg-muted); }
+.step-connector { width: 2px; height: 16px; background: var(--border); }
+
+/* Content area */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 48px;
+}
+
+/* Page header */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.page-header h1 { font-size: 20px; font-weight: 600; }
+.channel-indicator {
+  display: flex;
+  gap: 6px;
+  margin-left: 16px;
+}
+.ch-pill {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.ch-pill.messaging { background: #dbeafe; color: #1d4ed8; }
+.ch-pill.email { background: #fce7f3; color: #be185d; }
+.ch-pill.voice { background: #d1fae5; color: #065f46; }
+.ch-pill.sf { background: #e8f4fd; color: #0369a1; }
+.ch-pill.intercom { background: #f0f0ff; color: #4338ca; }
+
+/* Sections */
+.section {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.section-desc { font-size: 14px; color: var(--fg-subtle); margin-bottom: 24px; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.card-desc { font-size: 13px; color: var(--fg-subtle); }
+
+/* Channel config grid */
+.channel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.channel-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.channel-card:hover { border-color: #ccc; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.channel-card.enabled { border-color: var(--green-700); background: #fafffe; }
+.channel-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.channel-card-icon {
+  width: 40px; height: 40px; border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; font-size: 18px;
+}
+.channel-card-icon.msg { background: #dbeafe; }
+.channel-card-icon.eml { background: #fce7f3; }
+.channel-card-icon.voc { background: #d1fae5; }
+.channel-card-icon.sf { background: #e8f4fd; }
+.channel-card-icon.ic { background: #f0f0ff; }
+.channel-card-icon.fd { background: #fef3c7; }
+.channel-card-name { font-size: 14px; font-weight: 600; }
+.channel-card-type { font-size: 12px; color: var(--fg-muted); }
+.channel-card-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: #e0e0e0;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.channel-card-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+.channel-card.enabled .channel-card-toggle { background: var(--green-700); }
+.channel-card.enabled .channel-card-toggle::after { transform: translateX(18px); }
+.channel-card-status {
+  font-size: 12px;
+  color: var(--fg-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.channel-card.enabled .channel-card-status { color: var(--green-700); }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot.green { background: var(--green-700); }
+.dot.grey { background: #ccc; }
+
+/* Recommendation rows */
+.rec-table { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.rec-header {
+  display: grid;
+  grid-template-columns: 1fr 100px 80px 160px 100px;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #fafbfc;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.rec-row {
+  display: grid;
+  grid-template-columns: 1fr 100px 80px 160px 100px;
+  gap: 8px;
+  padding: 14px 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+.rec-row:last-child { border-bottom: none; }
+.rec-name { font-weight: 500; }
+.rec-type {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+  display: inline-block;
+}
+.rec-type.article { background: #dbeafe; color: #1d4ed8; }
+.rec-type.procedure { background: #f3e8ff; color: #7c3aed; }
+.rec-impact { font-weight: 600; color: var(--green-700); }
+.rec-channels { display: flex; gap: 4px; }
+.rec-ch {
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s;
+}
+.rec-ch.on { opacity: 1; }
+.rec-ch.off { opacity: 0.3; }
+.rec-ch.msg { background: #dbeafe; color: #1d4ed8; }
+.rec-ch.eml { background: #fce7f3; color: #be185d; }
+.rec-ch.voc { background: #d1fae5; color: #065f46; }
+.rec-actions { display: flex; gap: 6px; }
+.rec-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: white;
+  transition: all 0.15s;
+}
+.rec-btn:hover { background: #f5f5f5; }
+.rec-btn.approve { border-color: var(--green-700); color: var(--green-700); }
+.rec-btn.approve:hover { background: var(--green-100); }
+
+/* Channel switcher (testing) */
+.channel-switcher {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 20px;
+}
+.channel-tab {
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-subtle);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.15s;
+}
+.channel-tab:hover { color: var(--fg); }
+.channel-tab.active { color: var(--purple-600); border-bottom-color: var(--purple-600); font-weight: 600; }
+
+/* Test preview */
+.test-preview {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+}
+.test-conversation {
+  background: #fafbfc;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  min-height: 300px;
+}
+.test-msg {
+  margin-bottom: 12px;
+  max-width: 80%;
+}
+.test-msg.user { margin-left: auto; }
+.test-msg-bubble {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.test-msg.bot .test-msg-bubble { background: white; border: 1px solid var(--border); }
+.test-msg.user .test-msg-bubble { background: var(--purple-600); color: white; }
+.test-msg-label { font-size: 11px; color: var(--fg-muted); margin-bottom: 4px; }
+.test-buttons { display: flex; gap: 6px; margin-top: 8px; }
+.test-btn-chip {
+  padding: 6px 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.test-email-format {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: 13px;
+}
+.test-email-format .subject { font-weight: 600; margin-bottom: 8px; }
+.test-email-format .body { color: var(--fg-subtle); line-height: 1.6; }
+.test-voice-format {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.test-voice-format .waveform { height: 40px; display: flex; align-items: center; justify-content: center; gap: 3px; margin: 16px 0; }
+.test-voice-format .waveform span { width: 3px; border-radius: 2px; background: var(--purple-600); animation: wave 1s ease-in-out infinite; }
+.test-voice-format .waveform span:nth-child(1) { height: 12px; animation-delay: 0s; }
+.test-voice-format .waveform span:nth-child(2) { height: 20px; animation-delay: 0.1s; }
+.test-voice-format .waveform span:nth-child(3) { height: 28px; animation-delay: 0.2s; }
+.test-voice-format .waveform span:nth-child(4) { height: 16px; animation-delay: 0.3s; }
+.test-voice-format .waveform span:nth-child(5) { height: 24px; animation-delay: 0.4s; }
+.test-voice-format .waveform span:nth-child(6) { height: 10px; animation-delay: 0.5s; }
+@keyframes wave { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.5); } }
+.test-voice-format .transcript { font-size: 13px; color: var(--fg-subtle); text-align: left; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+
+.test-results {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.test-result-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+.test-result-item:last-child { border-bottom: none; }
+.test-pass { color: var(--green-700); font-weight: 600; }
+.test-fail { color: #dc2626; font-weight: 600; }
+
+/* Deploy section */
+.deploy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.deploy-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--fg-muted);
+  margin-bottom: 12px;
+  padding-left: 4px;
+}
+.deploy-channel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.deploy-channel:hover { border-color: #ccc; }
+.deploy-channel.selected { border-color: var(--green-700); background: #fafffe; }
+.deploy-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.deploy-channel.selected .deploy-check { background: var(--green-700); border-color: var(--green-700); color: white; font-size: 12px; }
+.deploy-channel-info { flex: 1; }
+.deploy-channel-name { font-size: 14px; font-weight: 500; }
+.deploy-channel-desc { font-size: 12px; color: var(--fg-muted); }
+.deploy-badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.deploy-badge.recommended { background: var(--purple-100); color: var(--purple-600); }
+.deploy-badge.later { background: #f3f4f6; color: var(--fg-muted); }
+
+/* Connector distinction */
+.connector-section {
+  margin-bottom: 24px;
+}
+.connector-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.connector-section-title .badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.badge.channel { background: #dbeafe; color: #1d4ed8; }
+.badge.action { background: #fef3c7; color: #92400e; }
+
+/* Footer */
+.footer {
+  display: flex;
+  align-items: center;
+  padding: 16px 48px;
+  border-top: 1px solid var(--border);
+  background: white;
+}
+.footer-left { display: flex; gap: 8px; }
+.footer-right { margin-left: auto; display: flex; gap: 8px; }
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+.btn-ghost { background: none; color: var(--fg-subtle); border: 1px solid var(--border); }
+.btn-ghost:hover { background: #f5f5f5; }
+.btn-primary { background: var(--purple-600); color: white; }
+.btn-primary:hover { background: #5a4bc0; }
+
+/* Annotations */
+.annotation {
+  position: relative;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #92400e;
+  line-height: 1.5;
+}
+.annotation::before {
+  content: "NEW";
+  font-size: 9px;
+  font-weight: 700;
+  background: #f59e0b;
+  color: white;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+.change-highlight {
+  outline: 2px dashed #f59e0b;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="topbar-logo"></div>
+    <span class="topbar-title">AI agents</span>
+    <span style="color:var(--fg-muted);font-size:13px;">Create AI agent</span>
+    <div class="channel-indicator change-highlight">
+      <span class="ch-pill messaging">Messaging</span>
+      <span class="ch-pill email">Email</span>
+      <span class="ch-pill voice">Voice</span>
+      <span class="ch-pill sf">Salesforce</span>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn">Save and close ✕</button>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div class="stepper-sidebar">
+      <div class="step-dot active" onclick="showStep(1)">1</div>
+      <div class="step-connector"></div>
+      <div class="step-dot pending" onclick="showStep(2)">2</div>
+      <div class="step-connector"></div>
+      <div class="step-dot pending" onclick="showStep(3)">3</div>
+      <div class="step-connector"></div>
+      <div class="step-dot pending" onclick="showStep(4)">4</div>
+      <div class="step-connector"></div>
+      <div class="step-dot pending" onclick="showStep(5)">5</div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- STEP 1: Channel Configuration -->
+      <div class="section active" id="step1">
+        <div class="page-header">
+          <h1>Configure channels</h1>
+        </div>
+        <div class="section-desc">Your agent is omnichannel by default. Enable the channels you want to support. You can adjust this later.</div>
+
+        <div class="annotation">Replaces single-channel selection. Agent supports multiple channels from the start. On-platform and off-platform channels shown together.</div>
+
+        <div style="margin-top:20px;">
+          <div class="connector-section">
+            <div class="connector-section-title">On-platform <span class="badge channel">Channels</span></div>
+            <div class="channel-grid">
+              <div class="channel-card enabled" onclick="this.classList.toggle('enabled')">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon msg">💬</div>
+                  <div>
+                    <div class="channel-card-name">Messaging</div>
+                    <div class="channel-card-type">Web Widget, iOS SDK, Android SDK</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot green"></span> Enabled</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+              <div class="channel-card enabled" onclick="this.classList.toggle('enabled')">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon eml">✉️</div>
+                  <div>
+                    <div class="channel-card-name">Email</div>
+                    <div class="channel-card-type">support@joescoffee.com</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot green"></span> Enabled</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+              <div class="channel-card enabled" onclick="this.classList.toggle('enabled')">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon voc">🎙️</div>
+                  <div>
+                    <div class="channel-card-name">Voice</div>
+                    <div class="channel-card-type">+1 (555) 012-3456</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot green"></span> Enabled</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector-section">
+            <div class="connector-section-title">Off-platform <span class="badge channel">Channels</span></div>
+            <div class="channel-grid">
+              <div class="channel-card enabled" onclick="this.classList.toggle('enabled')">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon sf">☁️</div>
+                  <div>
+                    <div class="channel-card-name">Salesforce Chat</div>
+                    <div class="channel-card-type">Connected via JWT</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot green"></span> Connected</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+              <div class="channel-card" onclick="this.classList.toggle('enabled')">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon ic">💜</div>
+                  <div>
+                    <div class="channel-card-name">Intercom</div>
+                    <div class="channel-card-type">Not connected</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot grey"></span> Disabled</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+              <div class="channel-card" onclick="this.classList.toggle('enabled')">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon fd">🟡</div>
+                  <div>
+                    <div class="channel-card-name">Freshdesk</div>
+                    <div class="channel-card-type">Not connected</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot grey"></span> Disabled</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector-section">
+            <div class="connector-section-title">Action connectors <span class="badge action">Actions</span></div>
+            <div class="section-desc" style="margin-bottom:12px;">Tools your procedures need to execute (order lookups, payment processing). Different from deployment channels.</div>
+            <div class="channel-grid">
+              <div class="channel-card enabled">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon" style="background:#f0fdf4;">🛒</div>
+                  <div>
+                    <div class="channel-card-name">Shopify</div>
+                    <div class="channel-card-type">Lookup orders, process cancellations</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot green"></span> Connected</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+              <div class="channel-card enabled">
+                <div class="channel-card-header">
+                  <div class="channel-card-icon" style="background:#f5f3ff;">💳</div>
+                  <div>
+                    <div class="channel-card-name">Stripe</div>
+                    <div class="channel-card-type">Process payments, refunds</div>
+                  </div>
+                </div>
+                <div class="channel-card-status"><span class="dot green"></span> Connected</div>
+                <div class="channel-card-toggle"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Identity / Personalize -->
+      <div class="section" id="step2">
+        <div class="page-header">
+          <h1>Create your AI agent profile</h1>
+        </div>
+        <div class="section-desc">Define your agent's identity. Shared settings apply to all channels. Switch tabs to configure channel-specific overrides.</div>
+
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;">
+          <div>
+            <div class="channel-switcher change-highlight" id="identitySwitcher">
+              <div class="channel-tab active" onclick="switchIdentityTab('shared')">✦ Shared</div>
+              <div class="channel-tab" onclick="switchIdentityTab('messaging')">💬 Messaging</div>
+              <div class="channel-tab" onclick="switchIdentityTab('email')">✉️ Email</div>
+              <div class="channel-tab" onclick="switchIdentityTab('voice')">🎙️ Voice</div>
+            </div>
+
+            <!-- Shared tab -->
+            <div class="identity-tab-content" id="identityShared">
+              <div class="card">
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Name*</label>
+                  <div style="font-size:12px;color:var(--fg-muted);margin-bottom:6px;">This will appear in conversations across all channels</div>
+                  <input type="text" value="Joe's Coffee Bot" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;" />
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Business profile*</label>
+                  <div style="font-size:12px;color:var(--fg-muted);margin-bottom:6px;">Describe what you do to shape your agent's behavior</div>
+                  <textarea style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;height:80px;resize:vertical;">We are a specialty coffee roaster and retailer. We sell beans, equipment, and subscriptions online and in 12 locations.</textarea>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Tone of voice</label>
+                  <select style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:white;">
+                    <option>Friendly and professional</option>
+                    <option>Formal and authoritative</option>
+                    <option>Casual and conversational</option>
+                  </select>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Answer length</label>
+                  <select style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:white;">
+                    <option>Concise</option>
+                    <option>Moderate</option>
+                    <option>Detailed</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Avatar</label>
+                  <div style="padding:24px;border:2px dashed var(--border);border-radius:8px;text-align:center;color:var(--fg-muted);font-size:13px;">Choose a file or drag and drop here</div>
+                </div>
+              </div>
+              <div style="margin-top:12px;padding:10px 14px;background:#f3f0ff;border-radius:8px;border-left:3px solid var(--purple-600);font-size:12px;color:#4a3d8f;">These settings apply to all channels. Use the channel tabs to add overrides where each channel needs something different.</div>
+            </div>
+
+            <!-- Messaging tab -->
+            <div class="identity-tab-content" id="identityMessaging" style="display:none;">
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+                  <span class="ch-pill messaging" style="font-size:12px;">Messaging</span>
+                  <span style="font-size:13px;color:var(--fg-subtle);">Overrides for Web Widget, iOS SDK, Android SDK</span>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Widget display name</label>
+                  <div style="font-size:12px;color:var(--fg-muted);margin-bottom:6px;">Shown in the chat widget header</div>
+                  <input type="text" value="Joe's Coffee Bot" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;" />
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Welcome message</label>
+                  <textarea style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;height:60px;resize:vertical;">Hi there! How can I help you today?</textarea>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Widget color</label>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="width:32px;height:32px;border-radius:6px;background:#1f73b7;border:1px solid var(--border);"></div>
+                    <input type="text" value="#1F73B7" style="width:100px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;" />
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Quick reply suggestions</label>
+                  <div style="font-size:12px;color:var(--fg-muted);margin-bottom:6px;">Shown as chips below the welcome message</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span style="padding:6px 12px;background:#f3f4f6;border-radius:20px;font-size:12px;">Track my order ✕</span>
+                    <span style="padding:6px 12px;background:#f3f4f6;border-radius:20px;font-size:12px;">Return an item ✕</span>
+                    <span style="padding:6px 12px;background:#f3f4f6;border-radius:20px;font-size:12px;">Talk to a human ✕</span>
+                    <span style="padding:6px 12px;background:white;border:1px dashed var(--border);border-radius:20px;font-size:12px;color:var(--fg-muted);cursor:pointer;">+ Add</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Email tab -->
+            <div class="identity-tab-content" id="identityEmail" style="display:none;">
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+                  <span class="ch-pill email" style="font-size:12px;">Email</span>
+                  <span style="font-size:13px;color:var(--fg-subtle);">Overrides for email responses</span>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Sender name</label>
+                  <input type="text" value="Joe's Coffee Support" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;" />
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Reply-to address</label>
+                  <input type="text" value="support@joescoffee.com" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;" />
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Email signature</label>
+                  <textarea style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;height:80px;resize:vertical;">Best,
+Joe's Coffee Support Team
+www.joescoffee.com</textarea>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Response format</label>
+                  <select style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:white;">
+                    <option>Structured (numbered steps)</option>
+                    <option>Conversational (paragraph form)</option>
+                    <option>Bullet points</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Voice tab -->
+            <div class="identity-tab-content" id="identityVoice" style="display:none;">
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+                  <span class="ch-pill voice" style="font-size:12px;">Voice</span>
+                  <span style="font-size:13px;color:var(--fg-subtle);">Overrides for voice conversations</span>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Voice selection</label>
+                  <div style="font-size:12px;color:var(--fg-muted);margin-bottom:6px;">The audio voice your agent uses when speaking</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div style="padding:12px;border:2px solid var(--purple-600);border-radius:8px;background:var(--purple-100);cursor:pointer;text-align:center;">
+                      <div style="font-size:13px;font-weight:500;">Alloy</div>
+                      <div style="font-size:11px;color:var(--fg-muted);">Female, neutral</div>
+                    </div>
+                    <div style="padding:12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;">
+                      <div style="font-size:13px;font-weight:500;">Nova</div>
+                      <div style="font-size:11px;color:var(--fg-muted);">Female, warm</div>
+                    </div>
+                    <div style="padding:12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;">
+                      <div style="font-size:13px;font-weight:500;">Echo</div>
+                      <div style="font-size:11px;color:var(--fg-muted);">Male, neutral</div>
+                    </div>
+                    <div style="padding:12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;">
+                      <div style="font-size:13px;font-weight:500;">Onyx</div>
+                      <div style="font-size:11px;color:var(--fg-muted);">Male, deep</div>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Speaking pace</label>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:12px;color:var(--fg-muted);">Slow</span>
+                    <input type="range" min="1" max="5" value="3" style="flex:1;" />
+                    <span style="font-size:12px;color:var(--fg-muted);">Fast</span>
+                  </div>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Greeting</label>
+                  <textarea style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;height:60px;resize:vertical;">Hello, thanks for calling Joe's Coffee. How can I help you today?</textarea>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:500;margin-bottom:4px;">Max questions before escalation</label>
+                  <div style="font-size:12px;color:var(--fg-muted);margin-bottom:6px;">If the agent can't resolve within this many turns, escalate to human</div>
+                  <input type="number" value="5" style="width:80px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Test panel (right side) -->
+          <div>
+            <div style="background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;height:100%;">
+              <div style="font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px;">Test your AI agent <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+              <div style="text-align:center;padding:40px 0;color:var(--fg-muted);">
+                <div style="font-size:28px;margin-bottom:8px;">💬</div>
+                <div style="font-size:14px;font-weight:500;">Start a test conversation</div>
+                <div style="font-size:12px;">Start writing to see the conversation here</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:16px;">
+                <span style="padding:8px 12px;background:#f3f0ff;border-radius:20px;font-size:12px;color:var(--purple-600);cursor:pointer;text-align:center;">What are your opening hours?</span>
+                <span style="padding:8px 12px;background:#f3f0ff;border-radius:20px;font-size:12px;color:var(--purple-600);cursor:pointer;text-align:center;">Can you help me track my package?</span>
+                <span style="padding:8px 12px;background:#f3f0ff;border-radius:20px;font-size:12px;color:var(--purple-600);cursor:pointer;text-align:center;">How do I reset my password?</span>
+              </div>
+              <div style="margin-top:16px;padding:10px 14px;border:1px solid var(--border);border-radius:24px;display:flex;align-items:center;gap:8px;">
+                <span style="flex:1;font-size:13px;color:var(--fg-muted);">Type a message</span>
+                <span style="font-size:16px;cursor:pointer;">▶</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Recommendations with channel assignment -->
+      <div class="section" id="step3">
+        <div class="page-header">
+          <h1>Automate top support topics</h1>
+        </div>
+        <div class="section-desc">Your past support conversations were analyzed to identify topics with the greatest potential for automation.</div>
+
+        <div class="annotation">Each recommendation now has per-topic channel tags. Admin controls which channels each procedure applies to. Off-platform channels appear alongside on-platform.</div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;">
+          <div class="card" style="text-align:center;"><div style="font-size:24px;font-weight:700;color:var(--purple-600);">62%</div><div style="font-size:12px;color:var(--fg-muted);">Automation potential</div></div>
+          <div class="card" style="text-align:center;"><div style="font-size:24px;font-weight:700;color:var(--purple-600);">26,280</div><div style="font-size:12px;color:var(--fg-muted);">Covered by knowledge</div></div>
+          <div class="card" style="text-align:center;"><div style="font-size:24px;font-weight:700;color:var(--purple-600);">36,478</div><div style="font-size:12px;color:var(--fg-muted);">Knowledge gaps</div></div>
+        </div>
+
+        <div class="rec-table change-highlight">
+          <div class="rec-header">
+            <span>Recommendation</span>
+            <span>Type</span>
+            <span>Impact</span>
+            <span>Channels</span>
+            <span>Action</span>
+          </div>
+          <div class="rec-row">
+            <div class="rec-name">Returns &amp; refunds procedure</div>
+            <div><span class="rec-type procedure">Procedure</span></div>
+            <div class="rec-impact">+4%</div>
+            <div class="rec-channels">
+              <span class="rec-ch msg on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Msg ✓</span>
+              <span class="rec-ch eml on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Email ✓</span>
+              <span class="rec-ch voc on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Voice ✓</span>
+            </div>
+            <div class="rec-actions"><button class="rec-btn approve">Approve</button></div>
+          </div>
+          <div class="rec-row">
+            <div class="rec-name">Shipping status article</div>
+            <div><span class="rec-type article">Article</span></div>
+            <div class="rec-impact">+3%</div>
+            <div class="rec-channels">
+              <span class="rec-ch msg on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Msg ✓</span>
+              <span class="rec-ch eml on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Email ✓</span>
+              <span class="rec-ch voc off" onclick="this.classList.toggle('on');this.classList.toggle('off')">Voice</span>
+            </div>
+            <div class="rec-actions"><button class="rec-btn approve">Approve</button></div>
+          </div>
+          <div class="rec-row">
+            <div class="rec-name">Account access procedure</div>
+            <div><span class="rec-type procedure">Procedure</span></div>
+            <div class="rec-impact">+2%</div>
+            <div class="rec-channels">
+              <span class="rec-ch msg on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Msg ✓</span>
+              <span class="rec-ch eml off" onclick="this.classList.toggle('on');this.classList.toggle('off')">Email</span>
+              <span class="rec-ch voc off" onclick="this.classList.toggle('on');this.classList.toggle('off')">Voice</span>
+            </div>
+            <div class="rec-actions"><button class="rec-btn approve">Approve</button></div>
+          </div>
+          <div class="rec-row">
+            <div class="rec-name">Order cancellation procedure</div>
+            <div><span class="rec-type procedure">Procedure</span></div>
+            <div class="rec-impact">+2%</div>
+            <div class="rec-channels">
+              <span class="rec-ch msg on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Msg ✓</span>
+              <span class="rec-ch eml on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Email ✓</span>
+              <span class="rec-ch voc off" onclick="this.classList.toggle('on');this.classList.toggle('off')">Voice</span>
+            </div>
+            <div class="rec-actions"><button class="rec-btn" style="color:#92400e;border-color:#fde68a;">Needs Shopify</button></div>
+          </div>
+          <div class="rec-row">
+            <div class="rec-name">Schedule callback</div>
+            <div><span class="rec-type procedure">Procedure</span></div>
+            <div class="rec-impact">+1%</div>
+            <div class="rec-channels">
+              <span class="rec-ch msg off" onclick="this.classList.toggle('on');this.classList.toggle('off')">Msg</span>
+              <span class="rec-ch eml off" onclick="this.classList.toggle('on');this.classList.toggle('off')">Email</span>
+              <span class="rec-ch voc on" onclick="this.classList.toggle('on');this.classList.toggle('off')">Voice ✓</span>
+            </div>
+            <div class="rec-actions"><button class="rec-btn approve">Approve</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Testing with channel switcher -->
+      <div class="section" id="step4">
+        <div class="page-header">
+          <h1>Test your AI agent</h1>
+        </div>
+        <div class="section-desc">Preview how procedures behave across different channels. Switch between channels to validate each variant.</div>
+
+        <div class="annotation">Channel switcher added. Admin tests one channel at a time because each renders the procedure completely differently.</div>
+
+        <div class="channel-switcher change-highlight" id="testSwitcher">
+          <div class="channel-tab active" onclick="switchTestChannel('messaging')">💬 Messaging</div>
+          <div class="channel-tab" onclick="switchTestChannel('email')">✉️ Email</div>
+          <div class="channel-tab" onclick="switchTestChannel('voice')">🎙️ Voice</div>
+        </div>
+
+        <!-- Messaging preview -->
+        <div class="test-preview" id="testMessaging">
+          <div class="test-conversation">
+            <div class="test-msg user">
+              <div class="test-msg-label">Customer</div>
+              <div class="test-msg-bubble">I want to return my order #12345</div>
+            </div>
+            <div class="test-msg bot">
+              <div class="test-msg-label">AI Agent</div>
+              <div class="test-msg-bubble">I can help you with that return. Let me pull up your order details.
+                <div class="test-buttons">
+                  <span class="test-btn-chip">View order</span>
+                  <span class="test-btn-chip">Start return</span>
+                  <span class="test-btn-chip">Track refund</span>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">Channel-specific: buttons, cards, quick replies rendered inline</div>
+          </div>
+          <div class="test-results">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;">Test runs — Messaging</div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Returns flow</span></div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Shipping status</span></div>
+            <div class="test-result-item"><span class="test-fail">● Failed</span><span style="margin-left:8px;">Account access</span></div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Schedule callback</span></div>
+          </div>
+        </div>
+
+        <!-- Email preview -->
+        <div class="test-preview" id="testEmail" style="display:none;">
+          <div class="test-conversation">
+            <div class="test-email-format">
+              <div class="subject">RE: Return request for Order #12345</div>
+              <div class="body">
+                Hi Sarah,<br><br>
+                Thank you for reaching out about your return. I've located your order #12345 and can confirm it's eligible for a return within our 30-day policy.<br><br>
+                <strong>Next steps:</strong><br>
+                1. I've initiated the return process<br>
+                2. You'll receive a prepaid shipping label at this email within 24 hours<br>
+                3. Once we receive the item, your refund will process in 3-5 business days<br><br>
+                Is there anything else I can help you with?<br><br>
+                Best,<br>
+                Joe's Coffee Support
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">Channel-specific: structured text, no buttons. Longer-form response with clear formatting.</div>
+          </div>
+          <div class="test-results">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;">Test runs — Email</div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Returns flow</span></div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Shipping status</span></div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Account access</span></div>
+          </div>
+        </div>
+
+        <!-- Voice preview -->
+        <div class="test-preview" id="testVoice" style="display:none;">
+          <div class="test-conversation">
+            <div class="test-voice-format">
+              <div style="font-size:14px;font-weight:600;">Voice conversation simulation</div>
+              <div class="waveform">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div style="font-size:12px;color:var(--fg-muted);">Sequential flow — one question at a time</div>
+              <div class="transcript">
+                <strong>Agent:</strong> "I can help you with that return. Can you confirm the order number?"<br><br>
+                <strong>Customer:</strong> "Yes, it's 12345"<br><br>
+                <strong>Agent:</strong> "Got it. I see order 12345 for a coffee grinder. I'll start the return now. You'll get an email with the shipping label. Is there anything else?"
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">Channel-specific: audio pacing, one question at a time, no visual elements. Latency-aware flow.</div>
+          </div>
+          <div class="test-results">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;">Test runs — Voice</div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Returns flow</span></div>
+            <div class="test-result-item"><span class="test-pass">● Passed</span><span style="margin-left:8px;">Schedule callback</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Deploy (phased, multi-channel) -->
+      <div class="section" id="step5">
+        <div class="page-header">
+          <h1>Deploy to channels</h1>
+        </div>
+        <div class="section-desc">Choose which channels to go live on now. Phased rollout recommended: start with one or two, expand as confidence grows.</div>
+
+        <div class="annotation">Replaces single-channel activation. Multi-select with phased rollout. On-platform and off-platform channels deployed separately but from the same screen.</div>
+
+        <div class="deploy-grid change-highlight" style="margin-top:20px;">
+          <div>
+            <div class="deploy-group-title">On-platform channels</div>
+            <div class="deploy-channel selected" onclick="this.classList.toggle('selected')">
+              <div class="deploy-check">✓</div>
+              <div class="deploy-channel-info">
+                <div class="deploy-channel-name">Messaging — Web Widget</div>
+                <div class="deploy-channel-desc">joescoffee.com</div>
+              </div>
+              <span class="deploy-badge recommended">Recommended first</span>
+            </div>
+            <div class="deploy-channel" onclick="this.classList.toggle('selected')">
+              <div class="deploy-check"></div>
+              <div class="deploy-channel-info">
+                <div class="deploy-channel-name">Email</div>
+                <div class="deploy-channel-desc">support@joescoffee.com</div>
+              </div>
+              <span class="deploy-badge later">Week 2</span>
+            </div>
+            <div class="deploy-channel" onclick="this.classList.toggle('selected')">
+              <div class="deploy-check"></div>
+              <div class="deploy-channel-info">
+                <div class="deploy-channel-name">Voice</div>
+                <div class="deploy-channel-desc">+1 (555) 012-3456</div>
+              </div>
+              <span class="deploy-badge later">Week 3</span>
+            </div>
+          </div>
+          <div>
+            <div class="deploy-group-title">Off-platform channels</div>
+            <div class="deploy-channel selected" onclick="this.classList.toggle('selected')">
+              <div class="deploy-check">✓</div>
+              <div class="deploy-channel-info">
+                <div class="deploy-channel-name">Salesforce Chat</div>
+                <div class="deploy-channel-desc">Connected via JWT</div>
+              </div>
+              <span class="deploy-badge recommended">Recommended first</span>
+            </div>
+            <div class="deploy-channel" onclick="this.classList.toggle('selected')">
+              <div class="deploy-check"></div>
+              <div class="deploy-channel-info">
+                <div class="deploy-channel-name">Intercom Messenger</div>
+                <div class="deploy-channel-desc">Not connected — requires setup</div>
+              </div>
+              <span class="deploy-badge later">Later</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:24px;background:#fafbfc;">
+          <div class="card-title">Phased rollout strategy</div>
+          <div class="card-desc" style="line-height:1.8;">
+            <strong>Week 1:</strong> Messaging + Salesforce Chat (lowest risk, fastest feedback loop)<br>
+            <strong>Week 2:</strong> Add Email (monitor AR, adjust procedures if needed)<br>
+            <strong>Week 3:</strong> Expand to Voice (requires audio pacing validation)
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">
+      <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+    </div>
+    <div class="footer-right">
+      <button class="btn btn-ghost">Skip this step</button>
+      <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var currentStep = 1;
+var steps = [1,2,3,4,5];
+var stepIndex = 0;
+
+function showStep(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  var el = document.getElementById('step' + n);
+  if (el) el.classList.add('active');
+  currentStep = n;
+
+  // Update stepper
+  var dots = document.querySelectorAll('.step-dot');
+  var stepNums = [1,2,3,4,5];
+  dots.forEach(function(dot, i) {
+    dot.className = 'step-dot';
+    if (stepNums[i] < n) dot.classList.add('done');
+    else if (stepNums[i] === n) dot.classList.add('active');
+    else dot.classList.add('pending');
+  });
+}
+
+function nextStep() {
+  stepIndex = Math.min(stepIndex + 1, steps.length - 1);
+  showStep(steps[stepIndex]);
+}
+
+function prevStep() {
+  stepIndex = Math.max(stepIndex - 1, 0);
+  showStep(steps[stepIndex]);
+}
+
+function switchIdentityTab(tab) {
+  document.querySelectorAll('#identitySwitcher .channel-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.identity-tab-content').forEach(p => p.style.display = 'none');
+
+  var tabMap = { shared: 0, messaging: 1, email: 2, voice: 3 };
+  document.querySelectorAll('#identitySwitcher .channel-tab')[tabMap[tab]].classList.add('active');
+  var ids = { shared: 'identityShared', messaging: 'identityMessaging', email: 'identityEmail', voice: 'identityVoice' };
+  document.getElementById(ids[tab]).style.display = 'block';
+}
+
+function switchTestChannel(channel) {
+  document.querySelectorAll('.channel-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#testMessaging, #testEmail, #testVoice').forEach(p => p.style.display = 'none');
+
+  if (channel === 'messaging') {
+    document.querySelector('.channel-tab:nth-child(1)').classList.add('active');
+    document.getElementById('testMessaging').style.display = 'grid';
+  } else if (channel === 'email') {
+    document.querySelector('.channel-tab:nth-child(2)').classList.add('active');
+    document.getElementById('testEmail').style.display = 'grid';
+  } else {
+    document.querySelector('.channel-tab:nth-child(3)').classList.add('active');
+    document.getElementById('testVoice').style.display = 'grid';
+  }
+}
+</script>
+
+</body>
+</html>
