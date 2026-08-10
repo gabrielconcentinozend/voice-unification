@@ -210,10 +210,10 @@ a, a:visited { color: #42433E; }
 }
 /* Off the dashboard there is nothing to pick — the brand is whichever one the open
    agent belongs to — so the trigger reads as a label and only the agent stays live. */
-/* As a label it keeps a little room after the pipe it follows, and none before the
-   one it runs into — the separator supplies that side's space itself. */
-.header-brand-wrap.is-static .header-brand-selector { pointer-events:none; cursor:default; padding-left:8px; padding-right:0; }
-.header-brand-wrap.is-static .header-brand-chevron { display:none; }
+/* Off the dashboard there is nothing to pick — the brand is whichever one the open
+   agent belongs to — so it stops being a control and rides along as a tag on the
+   agent picker instead. */
+.header-brand-wrap.is-hidden { display:none; }
 .header-brand-selector {
   display:flex; align-items:center; gap:8px;
   height:32px; box-sizing:border-box;
@@ -272,8 +272,15 @@ a, a:visited { color: #42433E; }
   position:relative; display:none;
 }
 .header-agent-wrap.is-visible { display:block; }
-/* Uniform padding keeps the 24px agent icon evenly inset within the shared 32px height. */
-.header-agent-wrap .header-brand-selector { padding:4px; }
+.header-agent-wrap .header-brand-selector { border-radius:var(--radius-btn); }
+/* The brand the open agent belongs to, carried on the picker rather than standing
+   beside it as a control that can't be used. */
+.header-agent-tag {
+  display:inline-flex; align-items:center; flex-shrink:0;
+  height:20px; padding:0 8px; border-radius:999px;
+  background:#252525; color:#fff;
+  font-size:12px; font-weight:600; line-height:16px; letter-spacing:-0.0004px;
+}
 .header-agent-wrap.open .header-brand-selector svg.header-brand-chevron { transform: rotate(180deg); }
 .header-agent-menu {
   display:none;
@@ -9393,11 +9400,10 @@ body.has-savebar .feedback-widget { display:none; }
         <button type="button" class="header-brand-option" data-brand="uber-fleet" onclick="selectHeaderBrand('uber-fleet', event)">Uber Fleet</button>
       </div>
     </div>
-    <span class="header-separator header-separator--agent" id="headerAgentSeparator" hidden>|</span>
     <div class="header-agent-wrap" id="headerAgentWrap">
       <button type="button" class="header-brand-selector" id="headerAgentSelector" onclick="toggleHeaderAgentMenu(event)" aria-haspopup="listbox" aria-expanded="false">
-        <span class="header-brand-icon" id="headerAgentIcon" aria-hidden="true"></span>
         <span id="headerAgentText">Uber agent</span>
+        <span class="header-agent-tag" id="headerAgentBrandTag">Uber</span>
         <svg class="header-brand-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="header-agent-menu" id="headerAgentMenu" role="listbox" aria-label="Select agent"></div>
@@ -15132,10 +15138,12 @@ function applyKnowledgeInsights(profile) {
 function updateHeaderAgentDisplay() {
   const agent = AGENT_PICKER_OPTIONS.find(a => a.id === selectedAgentId) || AGENT_PICKER_OPTIONS[0];
   const agentText = document.getElementById('headerAgentText');
-  const agentIcon = document.getElementById('headerAgentIcon');
+  const brandTag = document.getElementById('headerAgentBrandTag');
   if (agentText) agentText.textContent = agent.label;
-  if (agentIcon && agent.iconSrc) {
-    agentIcon.innerHTML = `<img src="${agent.iconSrc}" alt="" />`;
+  if (brandTag) {
+    const brand = BRAND_OPTIONS.find(b => b.id === agent.brand);
+    brandTag.textContent = brand ? brand.label : '';
+    brandTag.hidden = !brand;
   }
 }
 
@@ -15647,11 +15655,7 @@ function updateHeaderBrandSelector(pageId) {
      brand is whatever that agent belongs to. */
   const allOption = wrap.querySelector('.header-brand-option[data-brand="all"]');
   if (allOption) allOption.hidden = !isHome;
-  wrap.classList.toggle('is-static', !isHome);
-  trigger.setAttribute('aria-haspopup', isHome ? 'listbox' : 'false');
-  trigger.disabled = !isHome;
-  const agentSeparator = document.getElementById('headerAgentSeparator');
-  if (agentSeparator) agentSeparator.hidden = isHome;
+  wrap.classList.toggle('is-hidden', !isHome);
 
   if (agentWrap) agentWrap.classList.toggle('is-visible', !isHome);
   if (agentWrap) agentWrap.classList.remove('open');
