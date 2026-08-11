@@ -937,88 +937,87 @@
     }
 
     /* ── Brand 2.0 ─────────────────────────────────────────────────────────────
-       Copy on the left, product shot on the right. The shot's background is keyed out,
-       so the panels float on the slide and carry their own shadow rather than sitting
-       in a frame. */
-    .slide--brand .slide-body { max-width: 88rem; }
-    .slide--brand .slide-title { font-size: clamp(1.9rem, 3vw, 2.45rem); margin-bottom: 0.35rem; }
-    .slide--brand .slide-title::after { margin-top: 0.7rem; }
-    .slide--brand .slide-lead { max-width: none; margin-bottom: 1.9rem; }
-
-    .brand2 {
-      display: grid;
-      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
-      gap: 0 4rem;
-      align-items: center;
-    }
-
-    .brand2__points {
-      display: flex;
-      flex-direction: column;
-      gap: 1.35rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .brand2__point {
-      padding-left: 1.15rem;
-      border-left: 2px solid rgba(124, 92, 224, 0.5);
-      opacity: 0;
-      transform: translateX(-14px);
-      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
-    }
-
-    .slide.active .brand2__point { opacity: 1; transform: translateX(0); }
-    .slide.active .brand2__point:nth-child(1) { transition-delay: 0.16s; }
-    .slide.active .brand2__point:nth-child(2) { transition-delay: 0.28s; }
-    .slide.active .brand2__point:nth-child(3) { transition-delay: 0.4s; }
-
-    .brand2__point strong {
-      display: block;
-      font-family: var(--font-serif);
-      font-size: 1.3rem;
-      font-weight: 400;
-      color: var(--purple-soft);
+       Title and claim, then the product shot beneath them taking all the height the
+       other two don't need. Its background is keyed out, so it floats on the slide and
+       carries its own shadow rather than sitting in a frame. */
+    .slide--brand .slide-body { max-width: 92rem; }
+    .slide--brand .slide-title {
+      font-size: clamp(1.9rem, 3vw, 2.45rem);
+      text-align: center;
       margin-bottom: 0.35rem;
     }
-
-    .brand2__point p {
-      margin: 0;
-      font-size: 0.9rem;
-      line-height: 1.65;
-      color: var(--text-muted);
+    .slide--brand .slide-title::after {
+      margin-inline: auto;
+      margin-top: 0.7rem;
+      background: linear-gradient(90deg, transparent, var(--purple-500), transparent);
+    }
+    .slide--brand .slide-lead {
+      max-width: 56rem;
+      margin: 0 auto;
+      text-align: center;
     }
 
+    .brand2 {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      min-height: 0;
+    }
+
+    /* Height-led rather than width-led: the figure takes the leftover row and the stack
+       fits inside it, so the slide can never push its own footer off a short screen. */
     .brand2__figure {
-      margin: 0;
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.6s var(--slide-ease), transform 0.6s var(--slide-ease);
-      transition-delay: 0.22s;
-    }
-
-    .slide.active .brand2__figure { opacity: 1; transform: translateY(0); }
-
-    .brand2__figure img {
-      display: block;
+      display: flex;
+      flex: 1 1 0;
+      justify-content: center;
+      min-height: 0;
       width: 100%;
-      height: auto;
-      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.55));
+      margin: 1.6rem 0 0.6rem;
     }
 
-    @media (max-width: 1100px) {
-      .brand2 {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-      }
+    /* The console and the two extra themed widgets are separate exports, stacked back
+       into the cascade with percentage offsets so each one stays pixel-sharp. */
+    .brand2__stack {
+      position: relative;
+      aspect-ratio: 1695 / 1149;
+      height: 100%;
+      max-width: 100%;
     }
+
+    .brand2__stack img {
+      position: absolute;
+      display: block;
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.985);
+      transition: opacity 0.7s var(--slide-ease), transform 0.7s var(--slide-ease);
+    }
+
+    .slide.active .brand2__stack img { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+    .brand2__panel {
+      left: 0;
+      top: 0;
+      width: 71.5%;
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.5));
+      transition-delay: 0.2s;
+    }
+
+    .brand2__widget {
+      width: 22.42%;
+      filter: drop-shadow(-12px 20px 44px rgba(0, 0, 0, 0.42));
+    }
+
+    .brand2__widget--customer { left: 61.33%; top: 21.23%; transition-delay: 0.38s; }
+    .brand2__widget--partner  { left: 77.58%; top: 32.09%; transition-delay: 0.54s; }
 
     @media (max-height: 820px) {
-      .slide--brand .slide-lead { margin-bottom: 1.3rem; }
-      .brand2__points { gap: 1rem; }
-      .brand2__point strong { font-size: 1.15rem; }
-      .brand2__point p { font-size: 0.84rem; line-height: 1.55; }
+      .brand2__figure { margin: 1.1rem 0 0.4rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand2__stack img { transition: opacity 0.3s linear; transform: none; }
+      .slide.active .brand2__stack img { transform: none; }
     }
 
     /* Channels */
@@ -1030,7 +1029,7 @@
        a station interrupts a line. */
     /* This slide has no lead paragraph, so the title carries it alone and is centred over
        the ring — which means the rule under it has to be centred and symmetric too. */
-    .slide--cycle .slide-title { text-align: center; }
+    .slide--cycle .slide-title { text-align: center; font-size: clamp(1.9rem, 3.2vw, 2.7rem); }
     .slide--cycle .slide-title::after {
       margin-inline: auto;
       background: linear-gradient(90deg, transparent, var(--purple-500), transparent);
@@ -1504,17 +1503,9 @@
       background-clip: text;
     }
 
-    .closing .subtitle {
-      font-weight: 300;
-      color: var(--text-muted);
-      max-width: 32rem;
-      margin-top: 1rem;
-      line-height: 1.65;
-    }
-
     .closing-link {
       font-size: clamp(1rem, 1.6vw, 1.25rem);
-      margin-top: 1.5rem;
+      margin-top: 2rem;
     }
 
     .closing-link a {
@@ -1631,8 +1622,107 @@
       </footer>
     </section>
 
-    <!-- 2 · Information architecture -->
-    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="2">
+    <!-- 2 · Lifecycle -->
+    <section class="slide slide--content slide--wide slide--flow slide--cycle" data-slide="2">
+      <header class="slide-header">
+        <span class="slide-tag">Scaling with ease</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">Discover turns every conversation into the next automation</h2>
+        <div class="cycle">
+          <!-- Build and Optimize on the left, Validate and Launch on the right, each pair
+               sitting in the quadrant its stage occupies on the ring. -->
+          <ol class="cycle__legend cycle__legend--start">
+            <li class="cycle__item">
+              <span class="cycle__item-num">01</span>
+              <h3 class="cycle__item-name">Build</h3>
+              <p class="cycle__item-desc">Procedures, knowledge sources, actions and persona — everything the agent knows and how it sounds.</p>
+            </li>
+            <li class="cycle__item">
+              <span class="cycle__item-num">04</span>
+              <h3 class="cycle__item-name">Optimize</h3>
+              <p class="cycle__item-desc">Continuously improve your AI agent with Discover insights, helping the admin identify the AR opportunity across procedure and knowledge gaps.</p>
+            </li>
+          </ol>
+
+          <div class="cycle__ring" role="img" aria-label="A continuous clockwise circuit through the four sections of the console: Build, Validate, Launch, Optimize, and back to Build">
+            <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <!-- Both tracks are drawn as paths rather than circles so the markers have
+                     something to follow: animateMotion can only reference a path. Each is a
+                     full circle in two clockwise half-arcs from twelve o'clock. -->
+                <path id="cycleTrack" d="M 200 50 A 150 150 0 0 1 200 350 A 150 150 0 0 1 200 50"/>
+                <path id="cycleTrackInner" d="M 200 88 A 112 112 0 0 1 200 312 A 112 112 0 0 1 200 88"/>
+
+                <!-- The uil_arrow glyph, redrawn as vector so it stays sharp at any ring size
+                     and inherits its colour. Shaft and 45° head in the asset's proportions,
+                     pointing +x and centred on the origin, so each one is placed by translate
+                     and aimed by rotate. -->
+                <path id="cycleArrow" d="M -4 0 L 4 0 M 0.2 -3.6 L 4 0 L 0.2 3.6"/>
+              </defs>
+
+              <circle class="cycle__bound" cx="200" cy="200" r="180"/>
+
+              <use class="cycle__track" href="#cycleTrack" xlink:href="#cycleTrack"/>
+              <use class="cycle__track cycle__track--inner" href="#cycleTrackInner" xlink:href="#cycleTrackInner"/>
+
+              <!-- Direction of travel, set on the outer track midway between each pair of
+                   labels so nothing collides. -->
+              <g class="cycle__arrows">
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(306.066 93.934) rotate(45)"/>
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(306.066 306.066) rotate(135)"/>
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(93.934 306.066) rotate(225)"/>
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(93.934 93.934) rotate(315)"/>
+              </g>
+
+              <!-- Unequal periods, so the two never line up and the figure never repeats. -->
+              <circle class="cycle__marker cycle__marker--live" r="3.2">
+                <animateMotion dur="34s" repeatCount="indefinite">
+                  <mpath href="#cycleTrack" xlink:href="#cycleTrack"/>
+                </animateMotion>
+              </circle>
+              <circle class="cycle__marker cycle__marker--quiet" r="2.6">
+                <animateMotion dur="53s" repeatCount="indefinite">
+                  <mpath href="#cycleTrackInner" xlink:href="#cycleTrackInner"/>
+                </animateMotion>
+              </circle>
+
+              <!-- Baselines set so the two lines sit optically centred on 200 rather than
+                   hanging off a single anchor. -->
+              <text class="cycle__hub-title" x="200" y="197">CX Agent</text>
+              <text class="cycle__hub-sub" x="200" y="221">Lifecycle</text>
+            </svg>
+
+            <!-- In the order the track travels them, clockwise from twelve o'clock. -->
+            <span class="cycle__stage cycle__stage--build">Build</span>
+            <span class="cycle__stage cycle__stage--validate">Validate</span>
+            <span class="cycle__stage cycle__stage--launch">Launch</span>
+            <span class="cycle__stage cycle__stage--optimize">Optimize</span>
+          </div>
+
+          <ol class="cycle__legend cycle__legend--end">
+            <li class="cycle__item">
+              <span class="cycle__item-num">02</span>
+              <h3 class="cycle__item-name">Validate</h3>
+              <p class="cycle__item-desc">Manual testing, A/B tests and simulations prove the change against real conversations before anyone sees it.</p>
+            </li>
+            <li class="cycle__item">
+              <span class="cycle__item-num">03</span>
+              <h3 class="cycle__item-name">Launch</h3>
+              <p class="cycle__item-desc">Deploy to one or all channels across Zendesk and other platforms.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 3 · Information architecture -->
+    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="3">
       <header class="slide-header">
         <span class="slide-tag">IA — Phase 1</span>
         <span class="slide-num"></span>
@@ -1750,8 +1840,8 @@
       </footer>
     </section>
 
-    <!-- 3 · Information architecture, phase 2 -->
-    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="3">
+    <!-- 4 · Information architecture, phase 2 -->
+    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="4">
       <header class="slide-header">
         <span class="slide-tag">IA — Phase 2</span>
         <span class="slide-num"></span>
@@ -1876,134 +1966,23 @@
       </footer>
     </section>
 
-    <!-- 4 · Brand 2.0 -->
-    <section class="slide slide--content slide--wide slide--flow slide--brand" data-slide="4">
+    <!-- 5 · Brand 2.0 -->
+    <section class="slide slide--content slide--wide slide--flow slide--brand" data-slide="5">
       <header class="slide-header">
         <span class="slide-tag">Brand 2.0</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
         <div class="brand2">
-          <div class="brand2__copy">
-            <h2 class="slide-title">Brand 2.0</h2>
-            <p class="slide-lead">By improving our brand settings, customers can configure once and deploy everywhere. That flexibility lets a business carry a different theme and persona for each user segment.</p>
-            <ul class="brand2__points">
-              <li class="brand2__point">
-                <strong>Configure once</strong>
-                <p>Theme, persona and scope are set on the brand in Admin Center and inherited by every agent beneath it.</p>
-              </li>
-              <li class="brand2__point">
-                <strong>Deploy everywhere</strong>
-                <p>That configuration follows the agent onto every channel and platform it runs on — nothing is set up twice.</p>
-              </li>
-              <li class="brand2__point">
-                <strong>Differ by segment</strong>
-                <p>Within a brand each segment can carry its own theme and persona, so customer support and driver support read as two products.</p>
-              </li>
-            </ul>
-          </div>
+          <h2 class="slide-title">Brand 2.0</h2>
+          <p class="slide-lead">By improving our brand settings, customers can configure once and deploy everywhere. That flexibility lets a business carry a different theme and persona for each user segment.</p>
           <figure class="brand2__figure">
-            <img src="assets/brand-theming.png" alt="Admin Center brands list beside two messaging widgets, each themed for a different Uber Eats brand.">
+            <div class="brand2__stack">
+              <img class="brand2__panel" src="assets/brand-panel.png" alt="Web Widget styling with a separate theme per segment, previewing the Uber Eats driver support widget.">
+              <img class="brand2__widget brand2__widget--customer" src="assets/brand-widget-customer.png" alt="The same widget themed for Uber Eats customer support.">
+              <img class="brand2__widget brand2__widget--partner" src="assets/brand-widget-partner.png" alt="The same widget themed for Uber Eats partner support.">
+            </div>
           </figure>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <a class="deck__home" href="/">← Home</a>
-        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
-      </footer>
-    </section>
-
-    <!-- 5 · Lifecycle -->
-    <section class="slide slide--content slide--wide slide--flow slide--cycle" data-slide="5">
-      <header class="slide-header">
-        <span class="slide-tag">Lifecycle</span>
-        <span class="slide-num"></span>
-      </header>
-      <div class="slide-body">
-        <h2 class="slide-title">Discover closes the loop</h2>
-        <div class="cycle">
-          <!-- Build and Optimize on the left, Validate and Launch on the right, each pair
-               sitting in the quadrant its stage occupies on the ring. -->
-          <ol class="cycle__legend cycle__legend--start">
-            <li class="cycle__item">
-              <span class="cycle__item-num">01</span>
-              <h3 class="cycle__item-name">Build</h3>
-              <p class="cycle__item-desc">Procedures, knowledge sources, actions and persona — everything the agent knows and how it sounds.</p>
-            </li>
-            <li class="cycle__item">
-              <span class="cycle__item-num">04</span>
-              <h3 class="cycle__item-name">Optimize</h3>
-              <p class="cycle__item-desc">Continuously improve your AI agent with Discover insights, helping the admin identify the AR opportunity across procedure and knowledge gaps.</p>
-            </li>
-          </ol>
-
-          <div class="cycle__ring" role="img" aria-label="A continuous clockwise circuit through the four sections of the console: Build, Validate, Launch, Optimize, and back to Build">
-            <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-              <defs>
-                <!-- Both tracks are drawn as paths rather than circles so the markers have
-                     something to follow: animateMotion can only reference a path. Each is a
-                     full circle in two clockwise half-arcs from twelve o'clock. -->
-                <path id="cycleTrack" d="M 200 50 A 150 150 0 0 1 200 350 A 150 150 0 0 1 200 50"/>
-                <path id="cycleTrackInner" d="M 200 88 A 112 112 0 0 1 200 312 A 112 112 0 0 1 200 88"/>
-
-                <!-- The uil_arrow glyph, redrawn as vector so it stays sharp at any ring size
-                     and inherits its colour. Shaft and 45° head in the asset's proportions,
-                     pointing +x and centred on the origin, so each one is placed by translate
-                     and aimed by rotate. -->
-                <path id="cycleArrow" d="M -4 0 L 4 0 M 0.2 -3.6 L 4 0 L 0.2 3.6"/>
-              </defs>
-
-              <circle class="cycle__bound" cx="200" cy="200" r="180"/>
-
-              <use class="cycle__track" href="#cycleTrack" xlink:href="#cycleTrack"/>
-              <use class="cycle__track cycle__track--inner" href="#cycleTrackInner" xlink:href="#cycleTrackInner"/>
-
-              <!-- Direction of travel, set on the outer track midway between each pair of
-                   labels so nothing collides. -->
-              <g class="cycle__arrows">
-                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(306.066 93.934) rotate(45)"/>
-                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(306.066 306.066) rotate(135)"/>
-                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(93.934 306.066) rotate(225)"/>
-                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(93.934 93.934) rotate(315)"/>
-              </g>
-
-              <!-- Unequal periods, so the two never line up and the figure never repeats. -->
-              <circle class="cycle__marker cycle__marker--live" r="3.2">
-                <animateMotion dur="34s" repeatCount="indefinite">
-                  <mpath href="#cycleTrack" xlink:href="#cycleTrack"/>
-                </animateMotion>
-              </circle>
-              <circle class="cycle__marker cycle__marker--quiet" r="2.6">
-                <animateMotion dur="53s" repeatCount="indefinite">
-                  <mpath href="#cycleTrackInner" xlink:href="#cycleTrackInner"/>
-                </animateMotion>
-              </circle>
-
-              <!-- Baselines set so the two lines sit optically centred on 200 rather than
-                   hanging off a single anchor. -->
-              <text class="cycle__hub-title" x="200" y="197">CX Agent</text>
-              <text class="cycle__hub-sub" x="200" y="221">Lifecycle</text>
-            </svg>
-
-            <!-- In the order the track travels them, clockwise from twelve o'clock. -->
-            <span class="cycle__stage cycle__stage--build">Build</span>
-            <span class="cycle__stage cycle__stage--validate">Validate</span>
-            <span class="cycle__stage cycle__stage--launch">Launch</span>
-            <span class="cycle__stage cycle__stage--optimize">Optimize</span>
-          </div>
-
-          <ol class="cycle__legend cycle__legend--end">
-            <li class="cycle__item">
-              <span class="cycle__item-num">02</span>
-              <h3 class="cycle__item-name">Validate</h3>
-              <p class="cycle__item-desc">Manual testing, A/B tests and simulations prove the change against real conversations before anyone sees it.</p>
-            </li>
-            <li class="cycle__item">
-              <span class="cycle__item-num">03</span>
-              <h3 class="cycle__item-name">Launch</h3>
-              <p class="cycle__item-desc">Deploy to one or all channels across Zendesk and other platforms.</p>
-            </li>
-          </ol>
         </div>
       </div>
       <footer class="slide-footer">
@@ -2020,8 +1999,7 @@
       </header>
       <div class="slide-body">
         <h2>Any questions?</h2>
-        <p class="subtitle">Explore the interactive prototype or reach out to the FT Unify team.</p>
-        <p class="closing-link"><a href="/prototype/">View the prototype →</a></p>
+        <p class="closing-link"><a href="/prototype/">View prototype →</a></p>
       </div>
       <footer class="slide-footer">
         <a class="deck__home" href="/">← Home</a>
