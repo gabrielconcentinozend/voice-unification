@@ -387,104 +387,360 @@
     .slide--wide .slide-lead { max-width: none; }
     .slide--flow .slide-body { max-width: 78rem; }
 
-    /* IA map */
+    /* The widest figure in the deck, and the one that most rewards width — every rem here
+       goes into the four section columns. The title gives up some of its scale so the map
+       gets the height instead. */
+    .slide--ia .slide-body { max-width: 92rem; }
+    .slide--ia .slide-title { font-size: clamp(1.9rem, 3vw, 2.45rem); margin-bottom: 0.35rem; }
+    .slide--ia .slide-title::after { margin-top: 0.7rem; }
+    .slide--ia .slide-lead { margin-bottom: 0.7rem; }
+
+    /* ── IA map ───────────────────────────────────────────────────────────────
+       A conventional sitemap: three top-level nodes across the top, hairline tee
+       connectors down into their children, and one card per section holding its pages
+       as a list. The card finish is the stage card's — same radius, hairline
+       edge, lit top rule, serif title — but twenty-one page names cannot each be a card
+       that size, so the card idiom stops at the section and pages become rows inside it.
+
+       Type is a closed scale of four sizes, and case carries meaning rather than
+       emphasis: serif sentence case is somewhere you can navigate to, sans sentence case
+       is a page inside one of those places, and uppercase micro-type is reserved for the
+       things that are not destinations at all — the scope chain and the label on the
+       cross-link. Among the navigable levels a heading is always larger than what it
+       governs, which is the invariant the old four-size mix broke. */
     .ia-map {
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-      margin-top: 1.4rem;
+      --ia-root: 0.98rem;
+      --ia-section: 1.15rem;
+      --ia-page: 0.85rem;
+      --ia-marker: 0.7rem;
+
+      --ia-gap: 0.6rem;
+      --ia-line: rgba(236, 230, 245, 0.26);
+      --ia-rule: rgba(236, 230, 245, 0.09);
+      --ia-cross: rgba(155, 122, 237, 0.38);
+
+      margin-top: 0.85rem;
     }
 
-    .ia-map__row {
+    /* Subgrid, so the connector runs and the children of all three branches stay on the
+       same two lines however tall the dashboard's scope chain grows. */
+    .ia-map__split {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      gap: var(--ia-gap);
+    }
+
+    .ia-branch {
+      display: grid;
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+      min-width: 0;
+    }
+
+    /* The stage card, shortened to a banner: same gradient, hairline and lit top
+       rule, same serif title, without the number and description a top-level node has
+       nothing to put in. */
+    .ia-node {
+      padding: 0.62rem 1rem 0.7rem;
+      border: 1px solid var(--border);
+      border-top: 3px solid rgba(124, 92, 224, 0.55);
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(18, 18, 28, 0.95), rgba(26, 26, 40, 0.6));
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+    }
+
+    .slide.active .ia-node { opacity: 1; transform: translateY(0); }
+
+    .slide.active .ia-branch:nth-child(1) .ia-node { transition-delay: 0.05s; }
+    .slide.active .ia-branch:nth-child(2) .ia-node { transition-delay: 0.11s; }
+    .slide.active .ia-branch:nth-child(3) .ia-node { transition-delay: 0.17s; }
+
+    /* The branch the rest of the deck is about, so it takes the lit wash the scope slides
+       give an owned level. The other two stay neutral. */
+    .ia-node--lit {
+      border-color: rgba(155, 122, 237, 0.26);
+      border-top-color: rgba(155, 122, 237, 0.66);
+      background: linear-gradient(90deg, rgba(103, 67, 217, 0.26), rgba(155, 122, 237, 0.03) 72%);
+    }
+
+    .ia-node__name {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: var(--ia-root);
+      line-height: 1.2;
+      color: var(--purple-soft);
+    }
+
+    .ia-trunk {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ia-trunk__line {
+      flex: 1;
+      width: 1px;
+      min-height: 0.5rem;
+      background: var(--ia-line);
+      opacity: 0;
+      transition: opacity 0.5s var(--slide-ease);
+    }
+
+    /* The run between the two scope markers, which reads as one link in the chain rather
+       than the joins to the node above and the bus below, so it gets the longer gap. The
+       last run has the fan-out to clear, so it is longer again. */
+    .ia-trunk__line:nth-child(3) { min-height: 1rem; }
+    .ia-trunk__line:nth-child(5) { min-height: 1.5rem; }
+
+    /* Brand and CX agent are not pages — they scope everything underneath — so they ride
+       the trunk as markers instead of sitting in the tree as nodes. That is also what
+       keeps them out of the size hierarchy: uppercase micro-type reads as an annotation
+       on an edge, not as a heading governing the sections below it. */
+    .ia-scope {
+      padding: 0.34rem 0.95rem;
+      border: 1px solid rgba(155, 122, 237, 0.2);
+      border-radius: 999px;
+      background: rgba(155, 122, 237, 0.05);
+      font-size: var(--ia-marker);
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+    }
+
+    .slide.active .ia-scope { opacity: 1; transform: translateY(0); transition-delay: 0.24s; }
+
+    /* The tee into the four sections, drawn on a grid mirroring the section row so each
+       riser lands on a card centre at any width. The two end runs are clipped back to
+       their column centres so the bus starts and stops on a card, not in a gutter. */
+    .ia-bus {
+      align-self: stretch;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.55rem;
+      gap: var(--ia-gap);
+      height: 0.8rem;
+      opacity: 0;
+      transition: opacity 0.5s var(--slide-ease);
+    }
+
+    .ia-bus i { position: relative; }
+
+    .ia-bus i::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 1px solid var(--ia-line);
+    }
+
+    .ia-bus i::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: calc(var(--ia-gap) / -2);
+      right: calc(var(--ia-gap) / -2);
+      border-top: 1px solid var(--ia-line);
+    }
+
+    .ia-bus i:first-child::after { left: 50%; }
+    .ia-bus i:last-child::after { right: 50%; }
+
+    .slide.active .ia-trunk__line,
+    .slide.active .ia-bus { opacity: 1; transition-delay: 0.32s; }
+
+    .ia-kids {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top-aligned: a sitemap column ends where its list ends, so Build being nine deep and
+       Validate three is the shape of the IA rather than a ragged bottom to be evened up. */
+    .ia-kids--sections {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--ia-gap);
       align-items: start;
     }
 
-    .ia-map__top {
-      background: linear-gradient(135deg, var(--purple-glow), var(--purple-400));
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      text-align: center;
-      padding: 0.6rem 0.4rem;
-      border-radius: 7px;
-      box-shadow: 0 4px 16px rgba(184, 158, 245, 0.3);
+    .ia-sec {
+      min-width: 0;
+      padding: 0.7rem 0.85rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(16, 16, 26, 0.72);
       opacity: 0;
       transform: translateY(10px);
       transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
     }
 
-    .slide.active .ia-map__top {
-      opacity: 1;
-      transform: translateY(0);
+    .slide.active .ia-sec { opacity: 1; transform: translateY(0); }
+
+    .slide.active .ia-kids--sections .ia-sec:nth-child(1) { transition-delay: 0.4s; }
+    .slide.active .ia-kids--sections .ia-sec:nth-child(2) { transition-delay: 0.46s; }
+    .slide.active .ia-kids--sections .ia-sec:nth-child(3) { transition-delay: 0.52s; }
+    .slide.active .ia-kids--sections .ia-sec:nth-child(4) { transition-delay: 0.58s; }
+    .slide.active .ia-branch:nth-child(2) .ia-sec { transition-delay: 0.52s; }
+    .slide.active .ia-branch:nth-child(3) .ia-sec { transition-delay: 0.58s; }
+
+    /* Admin Center is the one branch that carries more than one group, so its cards need a
+       gap the single-card columns never asked for. */
+    .ia-sec + .ia-sec { margin-top: var(--ia-gap); }
+
+    .ia-sec--new {
+      border-color: rgba(155, 122, 237, 0.28);
+      background: linear-gradient(135deg, rgba(103, 67, 217, 0.16), rgba(16, 16, 26, 0.72) 68%);
     }
 
-    .ia-col {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+    .ia-sec__title {
+      margin-bottom: 0.42rem;
+      padding-bottom: 0.38rem;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--ia-section);
+      line-height: 1.2;
+      color: var(--purple-soft);
     }
 
-    .slide.active .ia-col {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .ia-pages { list-style: none; }
 
-    .slide.active .ia-col:nth-child(1) { transition-delay: 0.05s; }
-    .slide.active .ia-col:nth-child(2) { transition-delay: 0.1s; }
-    .slide.active .ia-col:nth-child(3) { transition-delay: 0.15s; }
-    .slide.active .ia-col:nth-child(4) { transition-delay: 0.2s; }
-
-    .ia-map__row--agent .ia-col:nth-child(1) { transition-delay: 0.25s; }
-    .ia-map__row--agent .ia-col:nth-child(2) { transition-delay: 0.3s; }
-    .ia-map__row--agent .ia-col:nth-child(3) { transition-delay: 0.35s; }
-    .ia-map__row--agent .ia-col:nth-child(4) { transition-delay: 0.4s; }
-
-    .ia-col__head {
-      background: linear-gradient(135deg, var(--purple-600), var(--purple-500));
-      color: #fff;
-      font-size: 0.74rem;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      text-align: center;
-      padding: 0.55rem 0.4rem;
-      border-radius: 7px;
-      line-height: 1.25;
-      box-shadow: 0 4px 14px rgba(103, 67, 217, 0.25);
-    }
-
-    .ia-col__item {
-      background: rgba(124, 92, 224, 0.1);
-      border: 1px solid rgba(155, 122, 237, 0.2);
-      border-radius: 6px;
-      padding: 0.42rem 0.45rem;
-      font-size: 0.7rem;
+    .ia-page {
+      padding: 0.33rem 0;
+      font-size: var(--ia-page);
+      line-height: 1.35;
       color: var(--text-muted);
-      line-height: 1.3;
+    }
+
+    .ia-page + .ia-page { border-top: 1px solid var(--ia-rule); }
+
+    /* ── Copilot → Build ──────────────────────────────────────────────────────
+       The one edge in the figure that isn't containment: what the copilot drafts lands in
+       Build. Dashed and purple against the tree's solid neutral hairlines so it reads as a
+       different kind of relationship, and labelled on its own run so the figure explains
+       it without a caption. Both ends are placed by grids mirroring the ones above — the
+       drop centred in the copilot column, the rise offset to the centre of the second of
+       four section columns — so they stay on their column at any width. */
+
+    /* Carries the copilot column down to the baseline the run leaves from, whatever height
+       the nine-deep Build column has given the row. */
+    .ia-spine {
+      position: relative;
+      flex: 1;
+      min-height: 0.8rem;
+    }
+
+    .ia-spine::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 1px dashed var(--ia-cross);
+    }
+
+    .ia-feed {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--ia-gap);
+      height: 1.85rem;
+    }
+
+    .ia-feed__agent,
+    .ia-feed__copilot { position: relative; }
+
+    /* Left half of the copilot column: down its centre, then the corner turning back
+       across the map. Overhangs its left edge to bridge the grid gap. */
+    .ia-feed__copilot::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 50%;
+      bottom: 0;
+      left: calc(-1 * var(--ia-gap) - 1px);
+      border-right: 1px dashed var(--ia-cross);
+      border-bottom: 1px dashed var(--ia-cross);
+      border-bottom-right-radius: 9px;
+    }
+
+    /* Four columns with one gutter between each put the Build column's centre at one and a
+       half column widths plus one gutter. */
+    .ia-feed__agent::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: calc(1.5 * (100% - 3 * var(--ia-gap)) / 4 + var(--ia-gap));
+      border-left: 1px dashed var(--ia-cross);
+      border-bottom: 1px dashed var(--ia-cross);
+      border-bottom-left-radius: 9px;
+    }
+
+    .ia-feed__agent::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: calc(1.5 * (100% - 3 * var(--ia-gap)) / 4 + var(--ia-gap));
+      width: 10px;
+      height: 10px;
+      border-top: 1px solid var(--ia-cross);
+      border-left: 1px solid var(--ia-cross);
+      transform: translate(-50%, 2px) rotate(45deg);
+    }
+
+    .ia-feed__label {
+      position: absolute;
+      right: 0;
+      bottom: 0.32rem;
+      left: calc(1.5 * (100% - 3 * var(--ia-gap)) / 4 + var(--ia-gap));
       text-align: center;
-    }
-
-    .ia-col__item--ghost {
-      background: transparent;
-      border-style: dashed;
-      color: var(--text-dim);
-    }
-
-    .ia-map__note {
-      margin-top: 0.9rem;
-      font-size: 0.7rem;
-      color: var(--text-dim);
-    }
-
-    .ia-map__note strong {
-      color: var(--purple-400);
+      font-size: var(--ia-marker);
       font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--purple-400);
+    }
+
+    .ia-feed,
+    .ia-spine {
+      opacity: 0;
+      transition: opacity 0.5s var(--slide-ease);
+    }
+
+    .slide.active .ia-feed,
+    .slide.active .ia-spine { opacity: 1; transition-delay: 0.72s; }
+
+    /* The Build column is nine pages deep, so on a short screen the map runs into the
+       footer. Padding and gaps give first; the scale then steps down as a whole, in one
+       place, so the hierarchy the map is built on survives the reduction. */
+    @media (max-height: 880px) {
+      .ia-map {
+        --ia-root: 0.84rem;
+        --ia-section: 1rem;
+        --ia-page: 0.78rem;
+        --ia-marker: 0.64rem;
+        --ia-gap: 0.5rem;
+        margin-top: 0.35rem;
+      }
+      .ia-node { padding: 0.45rem 1rem 0.52rem; }
+      .ia-scope { padding: 0.26rem 0.8rem; }
+      .ia-trunk__line { min-height: 0.35rem; }
+      .ia-trunk__line:nth-child(3) { min-height: 0.7rem; }
+      .ia-trunk__line:nth-child(5) { min-height: 1.05rem; }
+      .ia-bus { height: 0.6rem; }
+      .ia-sec { padding: 0.5rem 0.7rem 0.4rem; }
+      .ia-sec__title { margin-bottom: 0.3rem; padding-bottom: 0.28rem; }
+      .ia-page { padding: 0.24rem 0; }
+      .ia-feed { height: 1.6rem; }
+      .slide--ia .slide-lead { margin-bottom: 0.5rem; }
     }
 
     .slide--context .slide-header {
@@ -680,75 +936,397 @@
       }
     }
 
-    .journey-flow {
+    /* ── Brand 2.0 ─────────────────────────────────────────────────────────────
+       Copy on the left, product shot on the right. The shot's background is keyed out,
+       so the panels float on the slide and carry their own shadow rather than sitting
+       in a frame. */
+    .slide--brand .slide-body { max-width: 88rem; }
+    .slide--brand .slide-title { font-size: clamp(1.9rem, 3vw, 2.45rem); margin-bottom: 0.35rem; }
+    .slide--brand .slide-title::after { margin-top: 0.7rem; }
+    .slide--brand .slide-lead { max-width: none; margin-bottom: 1.9rem; }
+
+    .brand2 {
+      display: grid;
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+      gap: 0 4rem;
+      align-items: center;
+    }
+
+    .brand2__points {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .brand2__point {
+      padding-left: 1.15rem;
+      border-left: 2px solid rgba(124, 92, 224, 0.5);
+      opacity: 0;
+      transform: translateX(-14px);
+      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+    }
+
+    .slide.active .brand2__point { opacity: 1; transform: translateX(0); }
+    .slide.active .brand2__point:nth-child(1) { transition-delay: 0.16s; }
+    .slide.active .brand2__point:nth-child(2) { transition-delay: 0.28s; }
+    .slide.active .brand2__point:nth-child(3) { transition-delay: 0.4s; }
+
+    .brand2__point strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--purple-soft);
+      margin-bottom: 0.35rem;
+    }
+
+    .brand2__point p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .brand2__figure {
+      margin: 0;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.6s var(--slide-ease), transform 0.6s var(--slide-ease);
+      transition-delay: 0.22s;
+    }
+
+    .slide.active .brand2__figure { opacity: 1; transform: translateY(0); }
+
+    .brand2__figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.55));
+    }
+
+    @media (max-width: 1100px) {
+      .brand2 {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+    }
+
+    @media (max-height: 820px) {
+      .slide--brand .slide-lead { margin-bottom: 1.3rem; }
+      .brand2__points { gap: 1rem; }
+      .brand2__point strong { font-size: 1.15rem; }
+      .brand2__point p { font-size: 0.84rem; line-height: 1.55; }
+    }
+
+    /* Channels */
+    /* ── Lifecycle ring ────────────────────────────────────────────
+       A circuit drawn in hairlines rather than filled wedges: the point of the slide is
+       that the four sections have no end, and a plotted track carries that with far less
+       ink than a coloured donut. Two markers crawl the two tracks at unequal speeds so it
+       reads as running rather than drawn, and the labels interrupt the outer track the way
+       a station interrupts a line. */
+    /* This slide has no lead paragraph, so the title carries it alone and is centred over
+       the ring — which means the rule under it has to be centred and symmetric too. */
+    .slide--cycle .slide-title { text-align: center; }
+    .slide--cycle .slide-title::after {
+      margin-inline: auto;
+      background: linear-gradient(90deg, transparent, var(--purple-500), transparent);
+    }
+
+    /* Ring in the middle, two sections written out either side. The columns stretch to the
+       ring's height so their entries can sit at the top and bottom corners, framing it. */
+    .cycle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: stretch;
+      justify-content: center;
+      gap: 2.5rem;
+      margin-top: 1.25rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s var(--slide-ease), transform 0.6s var(--slide-ease);
+    }
+
+    .slide.active .cycle { opacity: 1; transform: translateY(0); }
+
+    /* Sized off the viewport height so the ring stays round and never letterboxes. */
+    .cycle__ring {
+      position: relative;
+      width: min(48vh, 500px);
+      aspect-ratio: 1;
+    }
+
+    /* The four sections in words. Numbered rather than joined to the ring by leader lines:
+       the order is the point, and four lines crossing the plotting grid would cost more
+       than they explain. Each column's pair is placed to match the quadrant its stage sits
+       in, so the written order sweeps clockwise the same way the track does. */
+    .cycle__legend {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+      margin: 0;
+      padding: 1.25rem 0;
+      list-style: none;
+    }
+
+    .cycle__legend--start { align-items: flex-end; text-align: right; }
+    .cycle__legend--end { align-items: flex-start; text-align: left; }
+
+    .cycle__item {
+      max-width: 17rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s var(--slide-ease), transform 0.6s var(--slide-ease);
+    }
+
+    .slide.active .cycle__item { opacity: 1; transform: translateY(0); }
+
+    /* Staggered in travel order — Build, Validate, Launch, Optimize — not column order. */
+    .slide.active .cycle__legend--start .cycle__item:nth-child(1) { transition-delay: 0.24s; }
+    .slide.active .cycle__legend--end .cycle__item:nth-child(1) { transition-delay: 0.36s; }
+    .slide.active .cycle__legend--end .cycle__item:nth-child(2) { transition-delay: 0.48s; }
+    .slide.active .cycle__legend--start .cycle__item:nth-child(2) { transition-delay: 0.6s; }
+
+    .cycle__item-num {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 0.64rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      color: var(--purple-400);
+    }
+
+    .cycle__item-name {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .cycle__item-desc {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* The plotting grid the track is laid out on. Its own layer, so the fade at the edges
+       is applied to the grid alone rather than eating into the track. */
+    .cycle__ring::before {
+      content: '';
+      position: absolute;
+      inset: -18%;
+      background-image:
+        linear-gradient(rgba(155, 122, 237, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155, 122, 237, 0.1) 1px, transparent 1px);
+      background-size: 46px 46px;
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 25%, transparent 78%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 25%, transparent 78%);
+      pointer-events: none;
+    }
+
+    .cycle__ring svg {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* The boundary the whole figure sits inside. Turning imperceptibly slowly — a couple of
+       degrees a slide — so the figure is never quite static. */
+    .cycle__bound {
+      fill: none;
+      stroke: rgba(168, 163, 184, 0.26);
+      stroke-width: 1;
+      stroke-dasharray: 7 9;
+      transform-origin: 200px 200px;
+      animation: cycleBoundSpin 150s linear infinite;
+    }
+
+    @keyframes cycleBoundSpin { to { transform: rotate(360deg); } }
+
+    .cycle__track {
+      fill: none;
+      stroke: rgba(236, 230, 245, 0.34);
+      stroke-width: 1;
+    }
+
+    .cycle__track--inner { stroke: rgba(236, 230, 245, 0.16); }
+
+    /* Small enough to read as a tick on the line rather than a symbol sitting on top of it.
+       The shaft doubles as a short brightening of the track itself. */
+    .cycle__arrows use {
+      fill: none;
+      stroke: rgba(236, 230, 245, 0.5);
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cycle__marker--live {
+      fill: #ff5b2e;
+      filter: drop-shadow(0 0 7px rgba(255, 91, 46, 0.7));
+    }
+
+    .cycle__marker--quiet { fill: rgba(168, 163, 184, 0.75); }
+
+    .cycle__hub-title {
+      fill: var(--text);
+      font-family: var(--font-serif);
+      font-size: 30px;
+      text-anchor: middle;
+    }
+
+    .cycle__hub-sub {
+      fill: var(--text-dim);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-anchor: middle;
+    }
+
+    /* Labels are HTML so they inherit the deck's type, and are set on the outer track at
+       the quarter points. The fill is opaque so each one breaks the line it sits on. */
+    .cycle__stage {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0.5rem 0.95rem;
+      border: 1px solid rgba(236, 230, 245, 0.14);
+      border-radius: 999px;
+      background: rgba(16, 16, 26, 0.94);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* The outer track runs at radius 150 in a 400 box, so the quarter points land at
+       12.5% and 87.5% across and down. */
+    .cycle__stage--build    { left: 50%;   top: 12.5%; }
+    .cycle__stage--validate { left: 87.5%; top: 50%; }
+    .cycle__stage--launch   { left: 50%;   top: 87.5%; }
+    .cycle__stage--optimize { left: 12.5%; top: 50%; }
+
+    /* Too narrow for three columns: the ring takes a row of its own and the four sections
+       fall underneath it as a pair of columns, still in travel order. */
+    @media (max-width: 1100px) {
+      .cycle {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.75rem 2rem;
+        justify-items: center;
+      }
+      .cycle__ring { grid-column: 1 / -1; order: -1; width: min(40vh, 340px); }
+      .cycle__legend { justify-content: flex-start; gap: 1.5rem; padding: 0; }
+      .cycle__legend--start { align-items: flex-start; text-align: left; }
+      .cycle__stage { padding: 0.4rem 0.7rem; font-size: 0.58rem; letter-spacing: 0.14em; }
+    }
+
+    /* The travelling markers are SMIL, which CSS can't pause, so hide them outright. */
+    @media (prefers-reduced-motion: reduce) {
+      .cycle__bound { animation: none; }
+      .cycle__marker { display: none; }
+    }
+
+    /* The lifecycle admins describe, drawn with the journey slide's step cards so the deck
+       has one idiom for a sequence, and a brace under each pair naming the part of the IA
+       that pair becomes. The research the stages came from closes the slide. */
+    /* The heading travels with the cards rather than sitting at the top of the slide, so the
+       whole block — title, lead, cards, caption — is centred as one. */
+    /* Wider than the deck's other flow slides: five cards across need the extra rem or the
+       stage descriptions run to five lines each. */
+    .slide--jtbd .slide-body { max-width: 88rem; }
+    .slide--jtbd .slide-title { font-size: clamp(1.9rem, 3vw, 2.45rem); margin-top: auto; margin-bottom: 0.35rem; }
+    .slide--jtbd .slide-title::after { margin-top: 0.7rem; }
+    .slide--jtbd .slide-lead { max-width: none; margin-bottom: 0; }
+
+    .jtbd-flow {
       display: grid;
       grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
       align-items: stretch;
-      gap: 0;
-      margin-top: 2rem;
+      margin-top: 2.2rem;
     }
 
-    .journey-step {
+    .jtbd-stage {
       min-width: 0;
-      padding: 2.25rem 1.75rem 2rem;
-      background: linear-gradient(135deg, rgba(18, 18, 28, 0.95), rgba(26, 26, 40, 0.6));
+      min-height: 15rem;
+      padding: 2.2rem 1.9rem 2.2rem;
       border: 1px solid var(--border);
-      border-radius: 16px;
       border-top: 3px solid rgba(124, 92, 224, 0.55);
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(18, 18, 28, 0.95), rgba(26, 26, 40, 0.6));
       opacity: 0;
       transform: translateY(10px);
       transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
     }
 
-    .slide.active .journey-step {
-      opacity: 1;
-      transform: translateY(0);
+    .slide.active .jtbd-stage { opacity: 1; transform: translateY(0); }
+    .slide.active .jtbd-stage:nth-child(1) { transition-delay: 0.08s; }
+    .slide.active .jtbd-stage:nth-child(3) { transition-delay: 0.16s; }
+    .slide.active .jtbd-stage:nth-child(5) { transition-delay: 0.24s; }
+    .slide.active .jtbd-stage:nth-child(7) { transition-delay: 0.32s; }
+    .slide.active .jtbd-stage:nth-child(9) { transition-delay: 0.4s; }
+
+    /* The section number with the admin's own word for that stage beside it, so the card is
+       labelled with the name in the product and the name in the interview at once. */
+    /* A floor rather than the natural height, so the longest eyebrow — "Monitor & improve" —
+       wrapping at a narrow width cannot drop that card's title out of line with the row. */
+    .jtbd-stage__meta {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      min-height: 2rem;
+      margin: 0 0 0.7rem;
     }
 
-    .slide.active .journey-step:nth-child(1) { transition-delay: 0.08s; }
-    .slide.active .journey-step:nth-child(3) { transition-delay: 0.16s; }
-    .slide.active .journey-step:nth-child(5) { transition-delay: 0.24s; }
-    .slide.active .journey-step:nth-child(7) { transition-delay: 0.32s; }
-    .slide.active .journey-step:nth-child(9) { transition-delay: 0.4s; }
-
-    .journey-step__num {
-      display: block;
+    .jtbd-stage__num {
       font-family: var(--font-serif);
-      font-size: 1.4rem;
-      font-weight: 400;
-      color: var(--purple-400);
+      font-size: 1.35rem;
       letter-spacing: 0.04em;
-      margin-bottom: 1.1rem;
+      color: var(--purple-400);
     }
 
-    .journey-step__title {
-      font-family: var(--font-serif);
-      font-size: 1.75rem;
-      font-weight: 400;
-      color: var(--purple-soft);
-      margin: 0 0 0.75rem;
+    .jtbd-stage__job {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1.35;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .jtbd-stage__title {
+      margin: 0 0 0.7rem;
+      font-size: 1.7rem;
       line-height: 1.2;
+      color: var(--purple-soft);
     }
 
-    .journey-step__desc {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      line-height: 1.6;
+    .jtbd-stage__desc {
       margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text-muted);
     }
 
-    .journey-arrow {
-      align-self: center;
-      width: 1.75rem;
-      height: 1px;
-      margin-top: 4.6rem;
-      background: linear-gradient(90deg, rgba(155, 122, 237, 0.5), rgba(155, 122, 237, 0.15));
+    .jtbd-arrow {
       position: relative;
+      align-self: center;
+      width: 1.6rem;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(155, 122, 237, 0.5), rgba(155, 122, 237, 0.15));
       opacity: 0;
       transition: opacity 0.5s var(--slide-ease);
     }
 
-    .journey-arrow::after {
+    .jtbd-arrow::after {
       content: '';
       position: absolute;
       right: 0;
@@ -761,142 +1339,50 @@
       transform: translateY(-50%);
     }
 
-    .slide.active .journey-arrow {
-      opacity: 1;
-      transition-delay: 0.3s;
-    }
+    .slide.active .jtbd-arrow { opacity: 1; transition-delay: 0.3s; }
 
-    @media (max-width: 1100px) {
-      .journey-flow {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-
-      .journey-arrow {
-        display: none;
-      }
-    }
-
-    .journey-note {
-      margin-top: 1.1rem;
-      font-size: 0.7rem;
+    /* A footnote: last thing in the body, pushed to sit just above the footer rule and set
+       small enough that it reads as a citation rather than a fourth line of copy. */
+    .jtbd-workflow {
+      margin-top: auto;
+      margin-bottom: 1.4rem;
+      padding-top: 1.4rem;
+      text-align: right;
+      font-size: 0.78rem;
+      line-height: 1.6;
       color: var(--text-dim);
     }
 
-    .journey-note strong {
+    /* The only outbound link in the deck, so it is underlined rather than left to read as
+       body copy that happens to be purple. */
+    .jtbd-workflow__link {
       color: var(--purple-400);
-      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 0.28em;
+      text-decoration-color: rgba(155, 122, 237, 0.4);
+      transition: text-decoration-color 0.2s var(--slide-ease), color 0.2s var(--slide-ease);
     }
 
-    /* Channels */
-    /* ── Lifecycle loop ──────────────────────────────────────────────────────
-       A figure-eight rather than a row of arrows: the point of the slide is that the
-       four sections have no end, so the diagram deliberately has no arrowhead and
-       no start. Markers crawl the two tracks at unequal speeds so the figure reads
-       as running rather than drawn. */
-    .loop {
-      position: relative;
-      margin-top: 1.25rem;
-      aspect-ratio: 1000 / 460;
-      /* Sized off the viewport height rather than capped by it, so the figure keeps
-         its proportions instead of letterboxing inside a wider box. */
-      width: min(100%, 112vh);
-      margin-inline: auto;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.6s var(--slide-ease), transform 0.6s var(--slide-ease);
-    }
-
-    /* The plotting grid the tracks are laid out on. It lives on its own layer so the
-       fade at the edges is applied to the grid alone — masking the whole figure would
-       eat the ends of the dashed boundary. */
-    .loop::before {
-      content: '';
-      position: absolute;
-      inset: -12% -8%;
-      background-image:
-        linear-gradient(rgba(155, 122, 237, 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(155, 122, 237, 0.1) 1px, transparent 1px);
-      background-size: 46px 46px;
-      -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 25%, transparent 100%);
-      mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 25%, transparent 100%);
-      pointer-events: none;
-    }
-
-    .slide.active .loop { opacity: 1; transform: translateY(0); }
-
-    .loop__svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .loop__bound {
-      fill: none;
-      stroke: rgba(168, 163, 184, 0.28);
-      stroke-width: 1;
-      stroke-dasharray: 7 9;
-    }
-
-    .loop__track {
-      fill: none;
-      stroke: rgba(236, 230, 245, 0.4);
-      stroke-width: 1.25;
-    }
-
-    .loop__track--inner { stroke: rgba(236, 230, 245, 0.22); }
-
-    .loop__core {
-      fill: none;
-      stroke: rgba(168, 163, 184, 0.3);
-      stroke-width: 1;
-      stroke-dasharray: 5 7;
-      transform-origin: 500px 230px;
-      animation: loopCoreSpin 90s linear infinite;
-    }
-
-    @keyframes loopCoreSpin { to { transform: rotate(360deg); } }
-
-    .loop__marker--live {
-      fill: #ff5b2e;
-      filter: drop-shadow(0 0 7px rgba(255, 91, 46, 0.6));
-    }
-
-    .loop__marker--quiet { fill: rgba(168, 163, 184, 0.75); }
-
-    /* Positioned where the pills meet the outer track: the lobe crowns at 275/1000
-       and 725/1000 across, 75/460 and 385/460 down. */
-    .loop__stage {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      padding: 0.5rem 1.15rem 0.55rem;
-      border-radius: 999px;
-      background: var(--bg-elevated);
-      border: 1px solid rgba(155, 122, 237, 0.3);
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+    .jtbd-workflow__link:hover {
       color: var(--purple-soft);
-      white-space: nowrap;
+      text-decoration-color: var(--purple-soft);
     }
-
-    /* Making it sits on the left lobe, running it on the right, in the order the
-       marker travels them. */
-    .loop__stage--build    { left: 27.5%; top: 16.3%; }
-    .loop__stage--validate { left: 27.5%; top: 83.7%; }
-    .loop__stage--launch   { left: 72.5%; top: 16.3%; }
-    .loop__stage--optimize { left: 72.5%; top: 83.7%; }
 
     @media (max-width: 1100px) {
-      .loop { max-height: none; }
-      .loop__stage { font-size: 0.62rem; padding: 0.4rem 0.85rem; letter-spacing: 0.12em; }
+      .jtbd-flow { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+      .jtbd-arrow { display: none; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .loop__core { animation: none; }
+    /* Only the shortest screens need this: at 900 the slide still has room to breathe, and
+       shrinking it there was costing legibility for nothing. */
+    @media (max-height: 820px) {
+      .slide--jtbd .slide-lead { line-height: 1.6; }
+      .jtbd-stage { min-height: 13rem; padding: 1.4rem 1.3rem 1.45rem; }
+      .jtbd-stage__meta { margin-bottom: 0.55rem; }
+      .jtbd-stage__num { font-size: 1.1rem; }
+      .jtbd-stage__title { font-size: 1.35rem; margin-bottom: 0.45rem; }
+      .jtbd-stage__desc { font-size: 0.82rem; line-height: 1.55; }
+      .jtbd-workflow { padding-top: 0.85rem; font-size: 0.74rem; }
     }
 
     h2.slide-title {
@@ -1087,7 +1573,7 @@
         <p class="kicker">Zendesk CX Agent</p>
         <h1>Unified CX<br>Agent <em>Experience</em></h1>
         <p class="subtitle">One CX Agent. All channels. Any platform.</p>
-        <p class="meta">Caroline Murphy, Graham Sysko, Magnus Jonsson, Sonny Kong</p>
+        <p class="meta">Caroline Murphy, Graham Sysko, Magnus Jonsson, Sonny Kong, Ryan McGrew, Ian Cresta, Burcak Okcu</p>
       </div>
       <footer class="slide-footer">
         <a class="deck__home" href="/">← Home</a>
@@ -1095,74 +1581,50 @@
       </footer>
     </section>
 
-    <!-- 1 · Context -->
-    <section class="slide slide--content slide--wide slide--context" data-slide="1">
+    <!-- 1 · Jobs to be done -->
+    <section class="slide slide--content slide--wide slide--flow slide--jtbd" data-slide="1">
       <header class="slide-header">
-        <span class="slide-tag">Eco system</span>
+        <span class="slide-tag">The JTBD approach</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <div class="context-intro">
-          <p class="context-kicker">Data architecture</p>
-          <h2 class="slide-title">Building for the Zendesk ecosystem</h2>
-          <p class="slide-lead">How the CX Agent will map to the Zendesk ecosystem — the same account and brand model Support admins use today.</p>
-        </div>
+        <h2 class="slide-title">A JTBD-focused IA, structured around how admins actually work</h2>
+        <p class="slide-lead">Admins describe managing AI agents the same way they manage human agents — a paradigm now reflected across the industry and familiar wherever they have worked. The IA maps directly to that lifecycle.</p>
 
-        <div class="nest-layout" role="img" aria-label="Zendesk hierarchy: Account contains Brand, Segment, AI Agent, and Channels">
-          <div class="nest-visual">
-            <svg class="nest-svg" viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg">
-              <g class="nest-ring-group nest-ring-group--1">
-                <circle class="nest-ring nest-ring--1" cx="160" cy="170" r="150"/>
-                <text class="nest-ring-label" x="160" y="44">Nestlé</text>
-              </g>
-              <g class="nest-ring-group nest-ring-group--2">
-                <circle class="nest-ring nest-ring--2" cx="160" cy="198" r="122"/>
-                <text class="nest-ring-label" x="160" y="100">Häagen-Dazs</text>
-              </g>
-              <g class="nest-ring-group nest-ring-group--3">
-                <circle class="nest-ring nest-ring--3" cx="160" cy="224" r="96"/>
-                <text class="nest-ring-label" x="160" y="152">Consumer / Retail</text>
-              </g>
-              <g class="nest-ring-group nest-ring-group--4">
-                <circle class="nest-ring nest-ring--4" cx="160" cy="248" r="72"/>
-                <text class="nest-ring-label" x="160" y="200">Creami AI Agent</text>
-              </g>
-              <g class="nest-ring-group nest-ring-group--5">
-                <circle class="nest-ring nest-ring--5" cx="160" cy="268" r="52"/>
-                <text class="nest-ring-label" x="160" y="240">Messaging - Voice</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="nest-labels">
-            <article class="nest-row nest-row--1">
-              <span class="nest-row__level">Account</span>
-              <h3 class="nest-row__title">Nestlé</h3>
-              <p class="nest-row__desc">One customer org — users, billing, roles, and global settings.</p>
-            </article>
-            <article class="nest-row nest-row--2">
-              <span class="nest-row__level">Brand</span>
-              <h3 class="nest-row__title">Häagen-Dazs</h3>
-              <p class="nest-row__desc">One of Nestlé's business units — its own help center, routing, and identity.</p>
-            </article>
-            <article class="nest-row nest-row--3">
-              <span class="nest-row__level">Segment</span>
-              <h3 class="nest-row__title">Consumer, Retail</h3>
-              <p class="nest-row__desc">Business segments within Häagen-Dazs, each with their own routing and identity.</p>
-            </article>
-            <article class="nest-row nest-row--4">
-              <span class="nest-row__level">AI Agent</span>
-              <h3 class="nest-row__title">Creami AI Agent</h3>
-              <p class="nest-row__desc">The CX Agent for Häagen-Dazs — knowledge, procedures, testing, and deploy.</p>
-            </article>
-            <article class="nest-row nest-row--5">
-              <span class="nest-row__level">Channels</span>
-              <h3 class="nest-row__title">Messaging, Voice, Email…</h3>
-              <p class="nest-row__desc">Where Häagen-Dazs customers reach the Creami AI Agent.</p>
-            </article>
-          </div>
+        <div class="jtbd-flow">
+          <article class="jtbd-stage">
+            <p class="jtbd-stage__meta"><span class="jtbd-stage__num">01</span><span class="jtbd-stage__job">Get set up</span></p>
+            <h3 class="jtbd-stage__title">Onboard</h3>
+            <p class="jtbd-stage__desc">A unified self-serve onboarding experience that sets customers up for success — an agent live in a few steps.</p>
+          </article>
+          <div class="jtbd-arrow" aria-hidden="true"></div>
+          <article class="jtbd-stage">
+            <p class="jtbd-stage__meta"><span class="jtbd-stage__num">02</span><span class="jtbd-stage__job">Hire &amp; train</span></p>
+            <h3 class="jtbd-stage__title">Build</h3>
+            <p class="jtbd-stage__desc">Knowledge, procedures, actions and persona — everything the agent knows and can do.</p>
+          </article>
+          <div class="jtbd-arrow" aria-hidden="true"></div>
+          <article class="jtbd-stage">
+            <p class="jtbd-stage__meta"><span class="jtbd-stage__num">03</span><span class="jtbd-stage__job">Trial run</span></p>
+            <h3 class="jtbd-stage__title">Validate</h3>
+            <p class="jtbd-stage__desc">Manual testing, A/B tests and simulations before anything reaches a customer.</p>
+          </article>
+          <div class="jtbd-arrow" aria-hidden="true"></div>
+          <article class="jtbd-stage">
+            <p class="jtbd-stage__meta"><span class="jtbd-stage__num">04</span><span class="jtbd-stage__job">Go live</span></p>
+            <h3 class="jtbd-stage__title">Launch</h3>
+            <p class="jtbd-stage__desc">Deploy to messaging, email and voice, on Zendesk or another platform.</p>
+          </article>
+          <div class="jtbd-arrow" aria-hidden="true"></div>
+          <article class="jtbd-stage">
+            <p class="jtbd-stage__meta"><span class="jtbd-stage__num">05</span><span class="jtbd-stage__job">Monitor &amp; improve</span></p>
+            <h3 class="jtbd-stage__title">Optimize</h3>
+            <p class="jtbd-stage__desc">Performance, conversation logs and the gaps worth closing next.</p>
+          </article>
         </div>
+        <p class="jtbd-workflow"><a class="jtbd-workflow__link" href="https://redesigned-chainsaw-g47yej1.pages.github.io/" target="_blank" rel="noopener">Validated during user research</a></p>
       </div>
+
       <footer class="slide-footer">
         <a class="deck__home" href="/">← Home</a>
         <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
@@ -1170,48 +1632,115 @@
     </section>
 
     <!-- 2 · Information architecture -->
-    <section class="slide slide--content slide--wide slide--flow" data-slide="2">
+    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="2">
       <header class="slide-header">
-        <span class="slide-tag">Information architecture</span>
+        <span class="slide-tag">IA — Phase 1</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">The IA map</h2>
-        <p class="slide-lead">Simplifying the complexity behind the scenes and presenting features in a simple, intuitive, jobs-focused information architecture that we know resonates with our users.</p>
+        <h2 class="slide-title">Phase 1 IA map</h2>
+        <p class="slide-lead">Phase 1 simplifies the complexity behind the scenes, presenting features in a simple, intuitive, jobs-focused information architecture that we know resonates with our users.</p>
+        <!-- Three peers at the top: the console, the copilot, and Admin Center. -->
         <div class="ia-map">
-          <div class="ia-map__top">Dashboard</div>
-          <div class="ia-map__row ia-map__row--agent">
-            <div class="ia-col">
-              <span class="ia-col__head">Optimize</span>
-              <span class="ia-col__item">Agent overview &amp; recommendations</span>
-              <span class="ia-col__item">Agent performance</span>
-              <span class="ia-col__item">Automation opportunities</span>
-              <span class="ia-col__item">Convo logs</span>
-              <span class="ia-col__item">Topics</span>
+          <div class="ia-map__split">
+            <div class="ia-branch">
+              <div class="ia-node ia-node--lit">
+                <span class="ia-node__name">Agent Dashboard</span>
+              </div>
+              <div class="ia-trunk">
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+                <!-- Everything below is scoped by these two before a section is reached. -->
+                <span class="ia-scope">Brand</span>
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+                <span class="ia-scope">CX agent</span>
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+                <div class="ia-bus" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <!-- Section and page names exactly as they read in the prototype's nav. -->
+              <div class="ia-kids ia-kids--sections">
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Optimize</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Agent overview</li>
+                    <li class="ia-page">Opportunities</li>
+                    <li class="ia-page">Topics</li>
+                    <li class="ia-page">Performance</li>
+                    <li class="ia-page">Conversation logs</li>
+                  </ul>
+                </section>
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Build</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Procedures</li>
+                    <li class="ia-page">Knowledge sources</li>
+                    <li class="ia-page">Guidance</li>
+                    <li class="ia-page">Actions</li>
+                    <li class="ia-page">Persona</li>
+                    <li class="ia-page">Languages</li>
+                    <li class="ia-page">Segments</li>
+                    <li class="ia-page">Entities</li>
+                    <li class="ia-page">Search rules</li>
+                  </ul>
+                </section>
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Validate</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Manual testing</li>
+                    <li class="ia-page">A/B testing</li>
+                    <li class="ia-page">Simulation tests</li>
+                  </ul>
+                </section>
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Launch</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Zendesk Messaging</li>
+                    <li class="ia-page">Zendesk Email</li>
+                    <li class="ia-page">Zendesk Voice</li>
+                    <li class="ia-page">Platform connections</li>
+                  </ul>
+                </section>
+              </div>
             </div>
-            <div class="ia-col">
-              <span class="ia-col__head">Build</span>
-              <span class="ia-col__item">Knowledge connections</span>
-              <span class="ia-col__item">Procedures</span>
-              <span class="ia-col__item">Scripted replies</span>
-              <span class="ia-col__item">Instructions / guidance</span>
-              <span class="ia-col__item">Actions</span>
-              <span class="ia-col__item">Persona / TOV / identity</span>
-              <span class="ia-col__item">Languages</span>
+            <div class="ia-branch">
+              <div class="ia-node">
+                <span class="ia-node__name">Admin copilot</span>
+              </div>
+              <div class="ia-trunk">
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+              </div>
+              <div class="ia-kids">
+                <section class="ia-sec">
+                  <ul class="ia-pages">
+                    <li class="ia-page">Build AI agent</li>
+                    <li class="ia-page">Recommendations &amp; insights</li>
+                  </ul>
+                </section>
+                <span class="ia-spine" aria-hidden="true"></span>
+              </div>
             </div>
-            <div class="ia-col">
-              <span class="ia-col__head">Validate</span>
-              <span class="ia-col__item">Manual testing</span>
-              <span class="ia-col__item">A/B testing</span>
-              <span class="ia-col__item">Simulation tests</span>
+            <div class="ia-branch">
+              <div class="ia-node">
+                <span class="ia-node__name">Admin center</span>
+              </div>
+              <div class="ia-trunk">
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+              </div>
+              <div class="ia-kids">
+                <section class="ia-sec">
+                  <ul class="ia-pages">
+                    <li class="ia-page">Logs</li>
+                    <li class="ia-page">SSO</li>
+                    <li class="ia-page">User permissions</li>
+                  </ul>
+                </section>
+              </div>
             </div>
-            <div class="ia-col">
-              <span class="ia-col__head">Launch</span>
-              <span class="ia-col__item">Messaging channels</span>
-              <span class="ia-col__item">Email</span>
-              <span class="ia-col__item">Voice channels</span>
-              <span class="ia-col__item">Escalation rules</span>
-            </div>
+          </div>
+          <!-- Drops out of the copilot column and rises back into Build. -->
+          <div class="ia-feed">
+            <div class="ia-feed__agent"><span class="ia-feed__label">Creates</span></div>
+            <div class="ia-feed__copilot"></div>
+            <div></div>
           </div>
         </div>
       </div>
@@ -1221,46 +1750,124 @@
       </footer>
     </section>
 
-    <!-- 3 · User journey -->
-    <section class="slide slide--content slide--wide slide--flow" data-slide="3">
+    <!-- 3 · Information architecture, phase 2 -->
+    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="3">
       <header class="slide-header">
-        <span class="slide-tag">User journey</span>
+        <span class="slide-tag">IA — Phase 2</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">From sign-up to scale</h2>
-        <p class="slide-lead">One admin path through CX Agents — the same five stages whether you're a net-new customer or migrating from legacy AI Agents.</p>
-        <p class="journey-note"><strong>Assumption:</strong> the admin already has a Zendesk account with a default brand configured.</p>
-        <div class="journey-flow">
-          <article class="journey-step">
-            <span class="journey-step__num">01</span>
-            <h3 class="journey-step__title">Onboard</h3>
-            <p class="journey-step__desc">Land in CX Agents directly — no Forethought or legacy admin detour.</p>
-          </article>
-          <div class="journey-arrow" aria-hidden="true"></div>
-          <article class="journey-step">
-            <span class="journey-step__num">02</span>
-            <h3 class="journey-step__title">Configure</h3>
-            <p class="journey-step__desc">Add knowledge, procedures, and persona for your agent.</p>
-          </article>
-          <div class="journey-arrow" aria-hidden="true"></div>
-          <article class="journey-step">
-            <span class="journey-step__num">03</span>
-            <h3 class="journey-step__title">Test</h3>
-            <p class="journey-step__desc">Simulate conversations and validate before anything goes live.</p>
-          </article>
-          <div class="journey-arrow" aria-hidden="true"></div>
-          <article class="journey-step">
-            <span class="journey-step__num">04</span>
-            <h3 class="journey-step__title">Launch</h3>
-            <p class="journey-step__desc">Deploy to messaging, email, voice, and webform channels.</p>
-          </article>
-          <div class="journey-arrow" aria-hidden="true"></div>
-          <article class="journey-step">
-            <span class="journey-step__num">05</span>
-            <h3 class="journey-step__title">Optimize</h3>
-            <p class="journey-step__desc">Review performance and automation opportunities, then iterate.</p>
-          </article>
+        <h2 class="slide-title">Phase 2 IA map</h2>
+        <p class="slide-lead">Phase 2 lifts segments and their theming out of the agent and up to the brand, where they are configured once in Admin Center and inherited by every agent underneath.</p>
+        <!-- Three peers at the top: the console, the copilot, and Admin Center. -->
+        <div class="ia-map">
+          <div class="ia-map__split">
+            <div class="ia-branch">
+              <div class="ia-node ia-node--lit">
+                <span class="ia-node__name">Agent Dashboard</span>
+              </div>
+              <div class="ia-trunk">
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+                <!-- Everything below is scoped by these two before a section is reached. -->
+                <span class="ia-scope">Brand</span>
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+                <span class="ia-scope">CX agent</span>
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+                <div class="ia-bus" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <!-- Section and page names exactly as they read in the prototype's nav. -->
+              <div class="ia-kids ia-kids--sections">
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Optimize</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Agent overview</li>
+                    <li class="ia-page">Opportunities</li>
+                    <li class="ia-page">Topics</li>
+                    <li class="ia-page">Performance</li>
+                    <li class="ia-page">Conversation logs</li>
+                  </ul>
+                </section>
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Build</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Procedures</li>
+                    <li class="ia-page">Knowledge sources</li>
+                    <li class="ia-page">Guidance</li>
+                    <li class="ia-page">Actions</li>
+                    <li class="ia-page">Persona</li>
+                    <li class="ia-page">Languages</li>
+                  </ul>
+                </section>
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Validate</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Manual testing</li>
+                    <li class="ia-page">A/B testing</li>
+                    <li class="ia-page">Simulation tests</li>
+                  </ul>
+                </section>
+                <section class="ia-sec">
+                  <h3 class="ia-sec__title">Launch</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Zendesk Messaging</li>
+                    <li class="ia-page">Zendesk Email</li>
+                    <li class="ia-page">Zendesk Voice</li>
+                    <li class="ia-page">Platform connections</li>
+                  </ul>
+                </section>
+              </div>
+            </div>
+            <div class="ia-branch">
+              <div class="ia-node">
+                <span class="ia-node__name">Admin copilot</span>
+              </div>
+              <div class="ia-trunk">
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+              </div>
+              <div class="ia-kids">
+                <section class="ia-sec">
+                  <ul class="ia-pages">
+                    <li class="ia-page">Build AI agent</li>
+                    <li class="ia-page">Recommendations &amp; insights</li>
+                  </ul>
+                </section>
+                <span class="ia-spine" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="ia-branch">
+              <div class="ia-node">
+                <span class="ia-node__name">Admin center</span>
+              </div>
+              <div class="ia-trunk">
+                <span class="ia-trunk__line" aria-hidden="true"></span>
+              </div>
+              <div class="ia-kids">
+                <section class="ia-sec">
+                  <ul class="ia-pages">
+                    <li class="ia-page">Logs</li>
+                    <li class="ia-page">SSO</li>
+                    <li class="ia-page">User permissions</li>
+                  </ul>
+                </section>
+                <!-- What Build gives up in phase 2, lit because it is the only thing on this
+                     slide that was not on the last one. -->
+                <section class="ia-sec ia-sec--new">
+                  <h3 class="ia-sec__title">Brand 2.0</h3>
+                  <ul class="ia-pages">
+                    <li class="ia-page">Brand segments</li>
+                    <li class="ia-page">Brand persona</li>
+                    <li class="ia-page">Segment theming</li>
+                  </ul>
+                </section>
+              </div>
+            </div>
+          </div>
+          <!-- Drops out of the copilot column and rises back into Build. -->
+          <div class="ia-feed">
+            <div class="ia-feed__agent"><span class="ia-feed__label">Creates</span></div>
+            <div class="ia-feed__copilot"></div>
+            <div></div>
+          </div>
         </div>
       </div>
       <footer class="slide-footer">
@@ -1269,47 +1876,134 @@
       </footer>
     </section>
 
-    <!-- 4 · Lifecycle -->
-    <section class="slide slide--content slide--wide slide--flow slide--loop" data-slide="4">
+    <!-- 4 · Brand 2.0 -->
+    <section class="slide slide--content slide--wide slide--flow slide--brand" data-slide="4">
+      <header class="slide-header">
+        <span class="slide-tag">Brand 2.0</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <div class="brand2">
+          <div class="brand2__copy">
+            <h2 class="slide-title">Brand 2.0</h2>
+            <p class="slide-lead">By improving our brand settings, customers can configure once and deploy everywhere. That flexibility lets a business carry a different theme and persona for each user segment.</p>
+            <ul class="brand2__points">
+              <li class="brand2__point">
+                <strong>Configure once</strong>
+                <p>Theme, persona and scope are set on the brand in Admin Center and inherited by every agent beneath it.</p>
+              </li>
+              <li class="brand2__point">
+                <strong>Deploy everywhere</strong>
+                <p>That configuration follows the agent onto every channel and platform it runs on — nothing is set up twice.</p>
+              </li>
+              <li class="brand2__point">
+                <strong>Differ by segment</strong>
+                <p>Within a brand each segment can carry its own theme and persona, so customer support and driver support read as two products.</p>
+              </li>
+            </ul>
+          </div>
+          <figure class="brand2__figure">
+            <img src="assets/brand-theming.png" alt="Admin Center brands list beside two messaging widgets, each themed for a different Uber Eats brand.">
+          </figure>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 5 · Lifecycle -->
+    <section class="slide slide--content slide--wide slide--flow slide--cycle" data-slide="5">
       <header class="slide-header">
         <span class="slide-tag">Lifecycle</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">A loop, not a launch</h2>
-        <p class="slide-lead">The four sections of the console are one continuous cycle. What Optimize surfaces becomes the next thing you build — so the navigation <strong>is</strong> the workflow.</p>
-        <div class="loop" role="img" aria-label="A figure-eight cycle: Build and Validate on one lobe, Launch and Optimize on the other, crossing in the middle and returning to Build">
-          <svg class="loop__svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <!-- Every path is a lemniscate drawn as eight cubics, four per lobe. The two
-                 segments meeting at 500,230 share a tangent, so the waist is a clean X
-                 rather than a kink. -->
-            <!-- Outermost dashed boundary: the product edge the cycle runs inside -->
-            <path class="loop__bound" d="M 500 230 C 452 135 380 40 270 40 C 155 40 22 122 22 230 C 22 338 155 420 270 420 C 380 420 452 325 500 230 C 548 135 620 40 730 40 C 845 40 978 122 978 230 C 978 338 845 420 730 420 C 620 420 548 325 500 230 Z"/>
-            <!-- The cycle itself. The four stage pills sit on this line. -->
-            <path id="loopTrack" class="loop__track" d="M 500 230 C 458 152 383 75 275 75 C 167 75 55 144 55 230 C 55 316 167 385 275 385 C 383 385 458 308 500 230 C 542 152 617 75 725 75 C 833 75 945 144 945 230 C 945 316 833 385 725 385 C 617 385 542 308 500 230 Z"/>
-            <!-- A second, tighter pass — the iteration that happens without a full lap -->
-            <path id="loopTrackInner" class="loop__track loop__track--inner" d="M 500 230 C 468 178 408 135 330 135 C 252 135 175 178 175 230 C 175 282 252 325 330 325 C 408 325 468 282 500 230 C 532 178 592 135 670 135 C 748 135 825 178 825 230 C 825 282 748 325 670 325 C 592 325 532 282 500 230 Z"/>
-            <!-- The waist, where making it becomes running it and back again -->
-            <circle class="loop__core" cx="500" cy="230" r="38"/>
+        <h2 class="slide-title">Discover closes the loop</h2>
+        <div class="cycle">
+          <!-- Build and Optimize on the left, Validate and Launch on the right, each pair
+               sitting in the quadrant its stage occupies on the ring. -->
+          <ol class="cycle__legend cycle__legend--start">
+            <li class="cycle__item">
+              <span class="cycle__item-num">01</span>
+              <h3 class="cycle__item-name">Build</h3>
+              <p class="cycle__item-desc">Procedures, knowledge sources, actions and persona — everything the agent knows and how it sounds.</p>
+            </li>
+            <li class="cycle__item">
+              <span class="cycle__item-num">04</span>
+              <h3 class="cycle__item-name">Optimize</h3>
+              <p class="cycle__item-desc">Continuously improve your AI agent with Discover insights, helping the admin identify the AR opportunity across procedure and knowledge gaps.</p>
+            </li>
+          </ol>
 
-            <circle class="loop__marker loop__marker--live" r="5">
-              <animateMotion dur="34s" repeatCount="indefinite" rotate="auto">
-                <mpath href="#loopTrack" xlink:href="#loopTrack"/>
-              </animateMotion>
-            </circle>
-            <circle class="loop__marker loop__marker--quiet" r="3.5">
-              <animateMotion dur="53s" repeatCount="indefinite" rotate="auto">
-                <mpath href="#loopTrackInner" xlink:href="#loopTrackInner"/>
-              </animateMotion>
-            </circle>
-          </svg>
+          <div class="cycle__ring" role="img" aria-label="A continuous clockwise circuit through the four sections of the console: Build, Validate, Launch, Optimize, and back to Build">
+            <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <!-- Both tracks are drawn as paths rather than circles so the markers have
+                     something to follow: animateMotion can only reference a path. Each is a
+                     full circle in two clockwise half-arcs from twelve o'clock. -->
+                <path id="cycleTrack" d="M 200 50 A 150 150 0 0 1 200 350 A 150 150 0 0 1 200 50"/>
+                <path id="cycleTrackInner" d="M 200 88 A 112 112 0 0 1 200 312 A 112 112 0 0 1 200 88"/>
 
-          <!-- Labels are HTML so they inherit the deck's type; they occlude the track
-               beneath them the way a station sits on a line. -->
-          <span class="loop__stage loop__stage--build">Build</span>
-          <span class="loop__stage loop__stage--validate">Validate</span>
-          <span class="loop__stage loop__stage--launch">Launch</span>
-          <span class="loop__stage loop__stage--optimize">Optimize</span>
+                <!-- The uil_arrow glyph, redrawn as vector so it stays sharp at any ring size
+                     and inherits its colour. Shaft and 45° head in the asset's proportions,
+                     pointing +x and centred on the origin, so each one is placed by translate
+                     and aimed by rotate. -->
+                <path id="cycleArrow" d="M -4 0 L 4 0 M 0.2 -3.6 L 4 0 L 0.2 3.6"/>
+              </defs>
+
+              <circle class="cycle__bound" cx="200" cy="200" r="180"/>
+
+              <use class="cycle__track" href="#cycleTrack" xlink:href="#cycleTrack"/>
+              <use class="cycle__track cycle__track--inner" href="#cycleTrackInner" xlink:href="#cycleTrackInner"/>
+
+              <!-- Direction of travel, set on the outer track midway between each pair of
+                   labels so nothing collides. -->
+              <g class="cycle__arrows">
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(306.066 93.934) rotate(45)"/>
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(306.066 306.066) rotate(135)"/>
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(93.934 306.066) rotate(225)"/>
+                <use href="#cycleArrow" xlink:href="#cycleArrow" transform="translate(93.934 93.934) rotate(315)"/>
+              </g>
+
+              <!-- Unequal periods, so the two never line up and the figure never repeats. -->
+              <circle class="cycle__marker cycle__marker--live" r="3.2">
+                <animateMotion dur="34s" repeatCount="indefinite">
+                  <mpath href="#cycleTrack" xlink:href="#cycleTrack"/>
+                </animateMotion>
+              </circle>
+              <circle class="cycle__marker cycle__marker--quiet" r="2.6">
+                <animateMotion dur="53s" repeatCount="indefinite">
+                  <mpath href="#cycleTrackInner" xlink:href="#cycleTrackInner"/>
+                </animateMotion>
+              </circle>
+
+              <!-- Baselines set so the two lines sit optically centred on 200 rather than
+                   hanging off a single anchor. -->
+              <text class="cycle__hub-title" x="200" y="197">CX Agent</text>
+              <text class="cycle__hub-sub" x="200" y="221">Lifecycle</text>
+            </svg>
+
+            <!-- In the order the track travels them, clockwise from twelve o'clock. -->
+            <span class="cycle__stage cycle__stage--build">Build</span>
+            <span class="cycle__stage cycle__stage--validate">Validate</span>
+            <span class="cycle__stage cycle__stage--launch">Launch</span>
+            <span class="cycle__stage cycle__stage--optimize">Optimize</span>
+          </div>
+
+          <ol class="cycle__legend cycle__legend--end">
+            <li class="cycle__item">
+              <span class="cycle__item-num">02</span>
+              <h3 class="cycle__item-name">Validate</h3>
+              <p class="cycle__item-desc">Manual testing, A/B tests and simulations prove the change against real conversations before anyone sees it.</p>
+            </li>
+            <li class="cycle__item">
+              <span class="cycle__item-num">03</span>
+              <h3 class="cycle__item-name">Launch</h3>
+              <p class="cycle__item-desc">Deploy to one or all channels across Zendesk and other platforms.</p>
+            </li>
+          </ol>
         </div>
       </div>
       <footer class="slide-footer">
@@ -1318,8 +2012,8 @@
       </footer>
     </section>
 
-    <!-- 5 · Close -->
-    <section class="slide closing slide--content" data-slide="5">
+    <!-- 6 · Close -->
+    <section class="slide closing slide--content" data-slide="6">
       <header class="slide-header">
         <span class="slide-tag">Q&amp;A</span>
         <span class="slide-num"></span>

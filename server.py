@@ -119,6 +119,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     port = 3000
-    server = http.server.HTTPServer(('', port), Handler)
+    # Threaded: browsers hold keep-alive connections open, and a single-threaded server
+    # stops answering anyone else while one is parked.
+    server = http.server.ThreadingHTTPServer(('', port), Handler)
     print(f'Serving on http://localhost:{port}')
     server.serve_forever()

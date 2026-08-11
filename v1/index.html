@@ -205,14 +205,13 @@ a, a:visited { color: #42433E; }
   font-size:18px; font-weight:400; color:var(--border-default);
   line-height:24px; letter-spacing:-0.45px;
 }
+.header-separator.is-hidden { display:none; }
 .header-brand-wrap {
   position: relative;
 }
 /* Off the dashboard there is nothing to pick — the brand is whichever one the open
-   agent belongs to — so the trigger reads as a label and only the agent stays live. */
-/* Off the dashboard there is nothing to pick — the brand is whichever one the open
    agent belongs to — so it stops being a control and rides along as a tag on the
-   agent picker instead. */
+   agent picker instead. On the dashboard the agent list carries its own brand filter. */
 .header-brand-wrap.is-hidden { display:none; }
 .header-brand-selector {
   display:flex; align-items:center; gap:8px;
@@ -1409,6 +1408,8 @@ body:not(.subnav-visible) .nav {
   background: transparent;
 }
 .nav-items { display:flex; flex-direction:column; align-items:center; gap:0; width:100%; }
+/* Dashboard is account-level; everything below it is scoped to a single agent. */
+.nav-rule { width:24px; height:1px; margin:5px 0; background:var(--border-default); }
 .nav-item {
   width:56px; height:48px; display:flex; align-items:center; justify-content:center;
   cursor:pointer; position:relative;
@@ -2040,6 +2041,11 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .btn-view:hover {
   background:#eae9e8;
   color:#2f3130;
+}
+/* The sparkle marks the action as AI-written; the pill is the standard View pill */
+.btn-generate { gap:6px; }
+.btn-generate svg {
+  width:14px; height:14px; color:var(--purple-600, #6743d9); flex-shrink:0;
 }
 .btn-lg {
   min-height:48px;
@@ -3944,6 +3950,7 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
      back from full saturation — at this size the numbers should carry the card and
      the ink should only describe the shape. */
   --mc-accent:#8a76a3;
+  --mc-accent-faint:#ddd5e8;
   --mc-neutral:#c2bcb3;
   --mc-track:#efeeec;
   --mc-up:#5f7d6b;
@@ -4018,6 +4025,10 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .mchart-row__dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
 .mchart-row__dot--pos { background:var(--mc-accent); }
 .mchart-row__dot--neg { background:var(--mc-neutral); }
+/* Deflections splits one measure in two, so both halves stay in the accent family and
+   the pale tint carries the remainder. The legend dot tracks the segment it keys. */
+[data-mchart="deflections"] .mchart-bar__seg--neg,
+[data-mchart="deflections"] .mchart-row__dot--neg { background:var(--mc-accent-faint); }
 .mchart-row__label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mchart-row__count { color:var(--fg-subtle); font-variant-numeric:tabular-nums; }
 .mchart-row__share { width:44px; text-align:right; font-variant-numeric:tabular-nums; }
@@ -4795,21 +4806,29 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 /* Radio group — Flora 🌸 Radio, in the same shell as the rail's other fields. The native
    input stays in the DOM but hidden, so the group keeps arrow-key navigation and form
    semantics for free and only the disc is drawn by hand. */
-.pd-radio-group {
+.pd-radio-group, .pd-check-group {
   display:flex; flex-direction:column; overflow:hidden;
   border:1px solid var(--field-border); border-radius:var(--field-radius);
   background:var(--bg-default); box-shadow:var(--field-shadow);
 }
-.pd-radio {
+.pd-radio, .pd-check {
   position:relative; display:flex; align-items:center; gap:10px;
   padding:10px 14px; cursor:pointer;
   border-top:1px solid var(--border-subtle);
   font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--fg-default);
   transition:background var(--dur-fast) var(--ease-soft);
 }
-.pd-radio:first-child { border-top:none; }
-.pd-radio:hover { background:var(--opacity-neutral-100); }
-.pd-radio input { position:absolute; width:0; height:0; opacity:0; }
+.pd-radio:first-child, .pd-check:first-child { border-top:none; }
+/* Select-all governs the rows under it rather than sitting alongside them, so it's given
+   a tinted well and a full-strength rule instead of the hairline between siblings. */
+.pd-check--all {
+  font-weight:600; background:var(--opacity-neutral-100);
+  border-bottom:1px solid var(--border-default);
+}
+.pd-check--all + .pd-check { border-top:none; }
+.pd-radio:hover, .pd-check:hover { background:var(--opacity-neutral-100); }
+.pd-check--all:hover { background:var(--opacity-neutral-200); }
+.pd-radio input, .pd-check input { position:absolute; width:0; height:0; opacity:0; }
 /* Reads like the Flora checkbox: hairline control border when empty, filled with the dark
    neutral and a white centre once chosen. */
 .pd-radio__mark {
@@ -4828,6 +4847,37 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 }
 .pd-radio input:checked + .pd-radio__mark::after { transform:scale(1); }
 .pd-radio input:focus-visible + .pd-radio__mark {
+  border-color:var(--flora-blue); box-shadow:0 0 0 3px var(--menu-item-hover);
+}
+/* Checkbox control — the radio's twin, squared off. ::after is the tick, ::before the dash
+   used for the mixed state when only some channels are on. */
+.pd-check__mark {
+  width:16px; height:16px; flex-shrink:0; box-sizing:border-box; position:relative;
+  border:1px solid var(--flora-border-input); border-radius:4px;
+  background:var(--bg-default);
+  transition:border-color var(--dur-fast) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+}
+.pd-check__mark::after {
+  content:''; position:absolute; left:4.5px; top:2px;
+  width:5px; height:8.5px; box-sizing:border-box;
+  border:solid #fff; border-width:0 1.6px 1.6px 0;
+  transform:rotate(45deg) scale(0);
+  transition:transform var(--dur-fast) var(--ease-soft);
+}
+.pd-check__mark::before {
+  content:''; position:absolute; left:3px; right:3px; top:50%;
+  height:1.6px; border-radius:1px; background:#fff;
+  transform:translateY(-50%) scaleX(0);
+  transition:transform var(--dur-fast) var(--ease-soft);
+}
+.pd-check input:checked + .pd-check__mark,
+.pd-check input:indeterminate + .pd-check__mark {
+  border-color:var(--flora-fg); background:var(--flora-fg);
+}
+.pd-check input:checked + .pd-check__mark::after { transform:rotate(45deg) scale(1); }
+.pd-check input:indeterminate + .pd-check__mark::after { transform:rotate(45deg) scale(0); }
+.pd-check input:indeterminate + .pd-check__mark::before { transform:translateY(-50%) scaleX(1); }
+.pd-check input:focus-visible + .pd-check__mark {
   border-color:var(--flora-blue); box-shadow:0 0 0 3px var(--menu-item-hover);
 }
 .pd-drag-list { display:flex; flex-direction:column; gap:8px; }
@@ -5056,11 +5106,6 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 }
 /* Warm grey at the row's inherited regular weight — a quiet divider, not a heading */
 #page-monitor-automation .ap-opp-group-name { color:var(--flora-fg-subtle); }
-/* The sparkle marks the action as AI-written; the pill is the standard View pill */
-#page-monitor-automation .ap-opp-generate { gap:6px; }
-#page-monitor-automation .ap-opp-generate svg {
-  width:14px; height:14px; color:var(--purple-600, #6743d9); flex-shrink:0;
-}
 #page-monitor-automation .ap-opp-impact {
   display:inline-flex; align-items:center; gap:8px; white-space:nowrap;
 }
@@ -5168,7 +5213,8 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .tp-actions { display:flex; align-items:center; justify-content:flex-end; gap:24px; min-width:0; }
 /* Below ~1400px the column can't hold the full pill, so let the label ellipsis
    rather than get cut off against the cell edge. */
-.tp-actions .btn-view { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.tp-actions .btn-view { min-width:0; }
+.tp-actions .btn-view .btn__label { overflow:hidden; text-overflow:ellipsis; }
 /* Matches the shared .more-btn kebab so every table reads the same. */
 .tp-kebab {
   display:inline-flex; align-items:center; justify-content:center;
@@ -7646,6 +7692,15 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 .inst-tip-desc {
   font-size:14px; line-height:20px; letter-spacing:-0.154px; color:var(--grey-700); margin:0;
 }
+/* Channel discs sit in a real <td> here rather than a grid cell, so they need their own
+   flex box and their own hover-ring rule — the shared one is scoped to .proc-table-row. */
+#page-agentbuilder-instructions .inst-channels { display:inline-flex; align-items:center; }
+#page-agentbuilder-instructions tbody tr:hover .proc-channel { border-color:var(--table-row-hover-bg); }
+.inst-empty {
+  margin:0; padding:24px 16px; text-align:center;
+  font-size:14px; line-height:20px; color:var(--fg-subtle);
+}
+
 /* Matches the standard row action cell: 32px pill, 16px gap, 32px kebab, 24px inset */
 .instructions-actions-cell {
   text-align:right; vertical-align:middle; white-space:nowrap; padding-right:24px;
@@ -8423,10 +8478,23 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
 }
 .ctc-overflow-btn:hover { background:var(--opacity-neutral-200); }
 .ctc-checkbox {
-  width:16px; height:16px; border-radius:4px; background:var(--flora-fg);
+  width:16px; height:16px; border-radius:4px;
+  background:var(--flora-surface); border:1px solid var(--flora-border);
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
+.ctc-checkbox.is-checked { background:var(--flora-fg); border-color:var(--flora-fg); }
 .ctc-checkbox svg { width:10px; height:8px; color:#fff; }
+.ctc-checkbox:not(.is-checked) svg { visibility:hidden; }
+/* A switched-off surface keeps its row but loses the green — the name greys back so
+   the list reads as mostly-on at a glance. */
+.ctc-tag-inactive {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:2px 8px; height:20px; min-width:24px; border-radius:999px;
+  background:var(--flora-neutral-surface); color:var(--flora-fg-subtle);
+  font-size:12px; font-weight:600; line-height:16px;
+}
+.ctc-channel-row.is-inactive .ctc-channel-name { color:var(--flora-fg-subtle); }
+.ctc-channel-row.is-inactive .ctc-channel-icon { opacity:0.55; }
 /* Channel status — select-shaped trigger so it sits in the form row, but custom
    markup because the state reads as a tag with a pulsing dot inside it. */
 .ctc-status { position:relative; }
@@ -9386,7 +9454,7 @@ body.has-savebar .feedback-widget { display:none; }
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
     </div>
-    <span class="header-separator">|</span>
+    <span class="header-separator" id="headerSeparator">|</span>
     <div class="header-brand-wrap" id="headerBrandWrap">
       <button type="button" class="header-brand-selector" id="headerBrandSelector" onclick="toggleHeaderBrandMenu(event)" aria-haspopup="listbox" aria-expanded="false">
         <span id="headerBrandText">All brands</span>
@@ -9411,7 +9479,7 @@ body.has-savebar .feedback-widget { display:none; }
     <div class="header-right">
       <button class="header-create-btn" type="button" onclick="startAgentOnboarding()">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Hire new AI agent
+        Build AI Agent
       </button>
       <button class="header-copilot-trigger" type="button" aria-label="Open Copilot" onclick="toggleCopilotPanel()">
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -9441,6 +9509,7 @@ body.has-savebar .feedback-widget { display:none; }
           </div>
           <span class="tooltip">Dashboard</span>
         </div>
+        <span class="nav-rule" aria-hidden="true"></span>
         <div class="nav-item" data-nav="analyse" onclick="selectNav('analyse')">
           <div class="nav-item-inner">
             <span class="nav-icon" aria-hidden="true"></span>
@@ -9467,7 +9536,9 @@ body.has-savebar .feedback-widget { display:none; }
         </div>
       </div>
       <div class="nav-bottom">
-        <div class="nav-item" data-nav="settings" onclick="selectNav('settings')">
+        <!-- Settings live in Admin Center, which is a different product — this is here
+             to show where the door is, not to open anything inside the prototype. -->
+        <div class="nav-item" data-nav="settings">
           <div class="nav-item-inner">
             <span class="nav-icon" aria-hidden="true"></span>
           </div>
@@ -9610,10 +9681,15 @@ body.has-savebar .feedback-widget { display:none; }
   </div>
 
   <div class="section-row">
-    <span class="section-title">All AI agents</span>
+    <span class="section-title">AI agents</span>
     <div class="toolbar" style="margin-bottom:0">
+      <!-- Second trigger for the same brand selection as the header pill; options are
+           written by renderHomeBrandFilterMenu() so the two can't drift apart. -->
+      <div class="filter-dropdown">
+        <button type="button" class="filter-btn" id="homeBrandFilterBtn" aria-haspopup="true" aria-expanded="false" aria-controls="homeBrandFilterMenu" onclick="toggleHomeBrandFilterMenu(event)"><span id="homeBrandFilterLabel">All brands</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="filter-menu" id="homeBrandFilterMenu" role="menu" aria-label="Filter agents by brand" hidden></div>
+      </div>
       <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search"></div>
-      <button class="filter-btn">Filter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
     </div>
   </div>
 
@@ -9648,7 +9724,7 @@ body.has-savebar .feedback-widget { display:none; }
       <div style="font-size:14px;font-weight:400;margin-top:4px">01/01/2024 – 30/01/2024 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" style="vertical-align:middle;opacity:0.5" aria-hidden="true"><path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
-  <div class="filter-bar"><div class="filter-chip">Reply type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
+  <div class="filter-bar"><div class="filter-chip">Topics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Segment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Language <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><div class="filter-chip">Label <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><button class="export-btn">Export</button></div>
   <div style="font-size:14px;font-weight:400;margin:20px 0 10px;display:flex;align-items:center;gap:6px">Key metrics <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5C8.05228 5 8.5 4.55228 8.5 4C8.5 3.44772 8.05228 3 7.5 3C6.94772 3 6.5 3.44772 6.5 4C6.5 4.55228 6.94772 5 7.5 5ZM7.5 12C7.77614 12 8 11.7761 8 11.5V7C8 6.72386 7.77614 6.5 7.5 6.5C7.22386 6.5 7 6.72386 7 7V11.5C7 11.7761 7.22386 12 7.5 12ZM7.5 15C3.35786 15 0 11.6421 0 7.5C0 3.35786 3.35786 0 7.5 0C11.6421 0 15 3.35786 15 7.5C15 11.6421 11.6421 15 7.5 15ZM7.5 14C11.0899 14 14 11.0899 14 7.5C14 3.91015 11.0899 1 7.5 1C3.91015 1 1 3.91015 1 7.5C1 11.0899 3.91015 14 7.5 14Z" fill="#68737D"/></svg></div>
   <div class="card-grid card-grid--metrics" style="margin-bottom:12px">
     <div class="card" data-metric="volume">
@@ -10493,18 +10569,20 @@ body.has-savebar .feedback-widget { display:none; }
   </div>
 
   <div id="knowledgePanelSources" role="tabpanel" aria-labelledby="knowledgeTabSources" hidden>
+    <!-- Mirrors AGENT_PROFILES.default.knowledge.sections; renderKnowledgeSources
+         replaces this wholesale once an agent is switched. -->
     <section class="knowledge-section" aria-labelledby="knowledge-zd-heading">
-      <h2 class="knowledge-section-title" id="knowledge-zd-heading">Internal</h2>
+      <h2 class="knowledge-section-title" id="knowledge-zd-heading">Zendesk knowledge base</h2>
       <div class="knowledge-section-cards">
         <div class="knowledge-card">
-          <div class="knowledge-icon-box" aria-hidden="true"><img src="assets/book-open.svg" width="20" height="20" alt="" decoding="async" /></div>
+          <div class="knowledge-icon-box" aria-hidden="true"><img src="../assets/systems/zendesk.svg" alt="" decoding="async" /></div>
           <div class="knowledge-card-body">
-            <div class="knowledge-card-title">Uber agent</div>
+            <div class="knowledge-card-title">Uber knowledge base<span class="tag knowledge-card-tag">Internal</span></div>
             <div class="knowledge-card-meta">52 articles connected</div>
           </div>
           <div class="knowledge-card-aside">
             <button type="button" class="btn btn-outline btn-sm">Edit</button>
-            <div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Enable Uber knowledge source"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
+            <div class="toggle on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" aria-label="Enable Uber knowledge base"><span class="toggle-label toggle-no">Off</span><span class="toggle-label toggle-yes">On</span></div>
           </div>
         </div>
       </div>
@@ -10635,8 +10713,8 @@ body.has-savebar .feedback-widget { display:none; }
   <div class="view-toolbar-row" data-view-group="procedures">
     <div class="tab-switch" role="tablist" aria-label="Procedure type">
       <span class="tab-switch__thumb" aria-hidden="true"></span>
-      <button type="button" class="tab-switch__btn active" id="proceduresTabAuto" role="tab" aria-selected="true" aria-controls="proceduresPanelAuto" data-view="auto" data-search-placeholder="Search procedures" onclick="showViewTab('procedures','auto')">Automated</button>
-      <button type="button" class="tab-switch__btn" id="proceduresTabScripted" role="tab" aria-selected="false" aria-controls="proceduresPanelScripted" data-view="scripted" data-search-placeholder="Search scripted replies" onclick="showViewTab('procedures','scripted')">Scripted</button>
+      <button type="button" class="tab-switch__btn active" id="proceduresTabAuto" role="tab" aria-selected="true" aria-controls="proceduresPanelAuto" data-view="auto" data-search-placeholder="Search procedures" onclick="showViewTab('procedures','auto')">Procedures</button>
+      <button type="button" class="tab-switch__btn" id="proceduresTabScripted" role="tab" aria-selected="false" aria-controls="proceduresPanelScripted" data-view="scripted" data-search-placeholder="Search scripted replies" onclick="showViewTab('procedures','scripted')">Scripted replies</button>
     </div>
     <div class="toolbar">
       <div class="search-field"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm-.82 4.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 11-1.06 1.06l-3.04-3.04z" clip-rule="evenodd"/></svg><input placeholder="Search procedures"></div>
@@ -11061,12 +11139,13 @@ body.has-savebar .feedback-widget { display:none; }
           </div>
         </div>
         <div class="pd-field">
-          <span class="pd-field__label" id="procInheritLabel">Inherit from</span>
-          <p class="pd-field__hint">Reuse another channel's steps and wording here, or write this channel's own.</p>
-          <div class="pd-radio-group" role="radiogroup" aria-labelledby="procInheritLabel">
-            <label class="pd-radio"><input type="radio" name="procInheritFrom" value="email"><span class="pd-radio__mark" aria-hidden="true"></span>Email</label>
-            <label class="pd-radio"><input type="radio" name="procInheritFrom" value="voice"><span class="pd-radio__mark" aria-hidden="true"></span>Voice</label>
-            <label class="pd-radio"><input type="radio" name="procInheritFrom" value="none" checked><span class="pd-radio__mark" aria-hidden="true"></span>None</label>
+          <span class="pd-field__label" id="procChannelsLabel">Channels</span>
+          <p class="pd-field__hint">Choose the channels this procedure runs on.</p>
+          <div class="pd-check-group" role="group" aria-labelledby="procChannelsLabel">
+            <label class="pd-check pd-check--all"><input type="checkbox" id="procChannelAll" onchange="toggleProcChannelAll(this)"><span class="pd-check__mark" aria-hidden="true"></span>All</label>
+            <label class="pd-check"><input type="checkbox" class="pd-channel-option" value="messaging" checked onchange="syncProcChannelAll()"><span class="pd-check__mark" aria-hidden="true"></span>Messaging</label>
+            <label class="pd-check"><input type="checkbox" class="pd-channel-option" value="email" checked onchange="syncProcChannelAll()"><span class="pd-check__mark" aria-hidden="true"></span>Email</label>
+            <label class="pd-check"><input type="checkbox" class="pd-channel-option" value="voice" onchange="syncProcChannelAll()"><span class="pd-check__mark" aria-hidden="true"></span>Voice</label>
           </div>
         </div>
       </div>
@@ -11445,7 +11524,7 @@ body.has-savebar .feedback-widget { display:none; }
 <div class="page" id="page-agentbuilder-identity">
   <div class="page-header">
     <div class="page-header-content">
-      <h1 class="page-title">Persona</h1>
+      <h1 class="page-title">Agent persona</h1>
       <p class="page-desc">Personalize your AI agent to match your business</p>
     </div>
     <button class="btn btn-primary"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>Edit</button>
@@ -12058,28 +12137,64 @@ body.has-savebar .feedback-widget { display:none; }
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th style="width:46%">Name</th><th style="width:24%">Last updated</th><th style="width:160px;text-align:right"></th></tr>
+        <tr><th style="width:34%">Name</th><th style="width:132px">Channel</th><th style="width:22%">Segment</th><th style="width:18%">Last updated</th><th style="width:160px;text-align:right"><span class="visually-hidden">Actions</span></th></tr>
       </thead>
       <tbody>
-        <tr>
+        <tr data-channels="messaging email voice">
           <td><span class="sd-topic-main">Address formatting</span><span class="sd-topic-sub">How to format a customer&rsquo;s address</span></td>
+          <td><span class="inst-channels"><span class="proc-channel proc-channel--messaging" role="img" title="Messaging" aria-label="Messaging"><span class="proc-channel__glyph" style="--glyph:url('../assets/Messaging channel.svg')"></span></span><span class="proc-channel proc-channel--email" role="img" title="Email" aria-label="Email"><span class="proc-channel__glyph" style="--glyph:url('../assets/Email channel.svg')"></span></span><span class="proc-channel proc-channel--voice" role="img" title="Voice" aria-label="Voice"><span class="proc-channel__glyph" style="--glyph:url('../assets/voice channel.svg')"></span></span></span></td>
+          <td><div class="proc-table-segments"><span class="proc-table-segment-tag" title="Everyone">Everyone</span></div></td>
           <td>12 mins ago</td>
           <td class="instructions-actions-cell"><span class="instructions-actions-inner">
             <button type="button" class="btn btn-sm btn-view" onclick="return false;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
             <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
           </span></td>
         </tr>
-        <tr>
-          <td><span class="sd-topic-main">Use the phrase &ldquo;our pack&rdquo; for our customers</span><span class="sd-topic-sub">Pack terms</span></td>
+        <tr data-channels="messaging email voice">
+          <td><span class="sd-topic-main">Say &ldquo;trip&rdquo;, never &ldquo;ride&rdquo;</span><span class="sd-topic-sub">Product terminology to use in every reply</span></td>
+          <td><span class="inst-channels"><span class="proc-channel proc-channel--messaging" role="img" title="Messaging" aria-label="Messaging"><span class="proc-channel__glyph" style="--glyph:url('../assets/Messaging channel.svg')"></span></span><span class="proc-channel proc-channel--email" role="img" title="Email" aria-label="Email"><span class="proc-channel__glyph" style="--glyph:url('../assets/Email channel.svg')"></span></span><span class="proc-channel proc-channel--voice" role="img" title="Voice" aria-label="Voice"><span class="proc-channel__glyph" style="--glyph:url('../assets/voice channel.svg')"></span></span></span></td>
+          <td><div class="proc-table-segments"><span class="proc-table-segment-tag" title="Everyone">Everyone</span></div></td>
           <td>2 days ago</td>
           <td class="instructions-actions-cell"><span class="instructions-actions-inner">
             <button type="button" class="btn btn-sm btn-view" onclick="return false;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
             <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
           </span></td>
         </tr>
-        <tr>
-          <td><span class="sd-topic-main">Use puns</span><span class="sd-topic-sub">Use dog puns whenever possible or reasonable</span></td>
+        <tr data-channels="messaging">
+          <td><span class="sd-topic-main">Keep replies to three sentences</span><span class="sd-topic-sub">Short answers first, detail only when asked</span></td>
+          <td><span class="inst-channels"><span class="proc-channel proc-channel--messaging" role="img" title="Messaging" aria-label="Messaging"><span class="proc-channel__glyph" style="--glyph:url('../assets/Messaging channel.svg')"></span></span></span></td>
+          <td><div class="proc-table-segments"><span class="proc-table-segment-tag" title="Everyone">Everyone</span></div></td>
           <td>1 month ago</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-sm btn-view" onclick="return false;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr data-channels="messaging email">
+          <td><span class="sd-topic-main">Quote fares in local currency</span><span class="sd-topic-sub">Never convert to USD when the trip was billed locally</span></td>
+          <td><span class="inst-channels"><span class="proc-channel proc-channel--messaging" role="img" title="Messaging" aria-label="Messaging"><span class="proc-channel__glyph" style="--glyph:url('../assets/Messaging channel.svg')"></span></span><span class="proc-channel proc-channel--email" role="img" title="Email" aria-label="Email"><span class="proc-channel__glyph" style="--glyph:url('../assets/Email channel.svg')"></span></span></span></td>
+          <td><div class="proc-table-segments"><span class="proc-table-segment-tag" title="LATAM Spanish speakers">LATAM Spanish speakers</span></div></td>
+          <td>3 days ago</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-sm btn-view" onclick="return false;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr data-channels="voice">
+          <td><span class="sd-topic-main">Confirm pickup address aloud</span><span class="sd-topic-sub">Read the address back before dispatching a driver</span></td>
+          <td><span class="inst-channels"><span class="proc-channel proc-channel--voice" role="img" title="Voice" aria-label="Voice"><span class="proc-channel__glyph" style="--glyph:url('../assets/voice channel.svg')"></span></span></span></td>
+          <td><div class="proc-table-segments"><span class="proc-table-segment-tag" title="Signed-in US riders">Signed-in US riders</span></div></td>
+          <td>1 week ago</td>
+          <td class="instructions-actions-cell"><span class="instructions-actions-inner">
+            <button type="button" class="btn btn-sm btn-view" onclick="return false;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
+            <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+          </span></td>
+        </tr>
+        <tr data-channels="email">
+          <td><span class="sd-topic-main">Sign off with the support team name</span><span class="sd-topic-sub">Closing line for every emailed reply</span></td>
+          <td><span class="inst-channels"><span class="proc-channel proc-channel--email" role="img" title="Email" aria-label="Email"><span class="proc-channel__glyph" style="--glyph:url('../assets/Email channel.svg')"></span></span></span></td>
+          <td><div class="proc-table-segments"><span class="proc-table-segment-tag" title="Everyone">Everyone</span><span class="proc-table-segment-tag" title="California residents">California residents</span></div></td>
+          <td>5 days ago</td>
           <td class="instructions-actions-cell"><span class="instructions-actions-inner">
             <button type="button" class="btn btn-sm btn-view" onclick="return false;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>Test</button>
             <button type="button" class="more-btn" aria-label="Row actions"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM8 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
@@ -12087,6 +12202,7 @@ body.has-savebar .feedback-widget { display:none; }
         </tr>
       </tbody>
     </table>
+    <p class="inst-empty" id="instructionsEmpty" hidden>No guidance for this channel yet.</p>
   </div>
 </div>
 
@@ -13159,7 +13275,10 @@ function setPdPanel(name) {
       btn.setAttribute('aria-pressed', String(open));
     }
   });
-  if (name === 'details') initProcedureSegmentPicker();
+  if (name === 'details') {
+    initProcedureSegmentPicker();
+    syncProcChannelAll();
+  }
 }
 
 function togglePdPanel(name) {
@@ -13628,9 +13747,10 @@ function procedureDraftHtml(draft) {
   return '<div class="pd-doc pd-doc--preview">' + procedureDraftBodyHtml(draft) + '</div>';
 }
 
-/* Opportunities table — the article or procedure the agent would write for each gap.
-   Nothing here exists in knowledge yet, so the modal previews it as a draft. */
-const AP_DRAFT_PREVIEWS = {
+/* What the agent would write for a row that asks for it — keyed by the row's own
+   name, so Opportunities and Topics both preview from the one registry. Nothing
+   here exists yet, so the modal shows it as a draft. */
+const DRAFT_PREVIEWS = {
   'Temporary password requests': {
     kind: 'article',
     title: 'Signing in with a temporary password',
@@ -13940,6 +14060,602 @@ const AP_DRAFT_PREVIEWS = {
       note: 'Don&rsquo;t connect a call before the driver has confirmed the item &mdash; the report is the record both sides rely on.',
     },
   },
+
+  /* Topics table — one per row, keyed by the topic's own name. A topic is what the
+     agent already handles, so these read as the procedure it would write to handle
+     the volume it's seeing rather than as a gap in coverage. */
+  'New Fraudulent Charge Claims': {
+    kind: 'procedure', topic: 'Disputes',
+    title: 'Handle a claim of an unauthorised charge',
+    intro: [
+      'Use this when a rider reports a charge they don&rsquo;t recognise on a card held on their account. Treat the account as compromised until every trip is accounted for.',
+    ],
+    sections: [
+      {
+        title: 'Secure the account',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ' before reading back any charge detail.',
+          'Use ' + pdAction('Trip lookup') + ' to list every trip billed to the card in the last 30 days.',
+          'Sign the rider out of all devices and send a password reset to the email on file.',
+        ],
+      },
+      {
+        title: 'Account for the charges',
+        note: 'A trip from the rider&rsquo;s usual pickup area on their own device is far more often a family member than fraud.',
+        steps: [
+          'Read ' + pdVar('charge_status') + ' on each disputed charge and set aside anything still pending.',
+          'Compare the pickup points and devices against the rider&rsquo;s own trip history.',
+          'Refund the settled charges the rider doesn&rsquo;t recognise with ' + pdAction('Issue refund') + ', then remove the card.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Use ' + pdReply('Escalation reply') + ' when more than three trips are disputed, or when the card has already been reported to the bank.',
+    },
+  },
+  'Incoming Call Details Inquiry Or Confirmation': {
+    kind: 'procedure', topic: 'Communications',
+    title: 'Confirm the details of an inbound call',
+    intro: [
+      'Use this when someone asks what an earlier call to them was about, or whether it came from Uber at all.',
+    ],
+    sections: [
+      {
+        title: 'Find the call',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ' &mdash; asking about contact history is a common impersonation route.',
+          'Take the time of the call and the number it came from, then match them with ' + pdAction('Call lookup') + '.',
+          'Read ' + pdVar('call_reason') + ' on the matched record.',
+        ],
+      },
+      {
+        title: 'Confirm it, or warn about it',
+        note: 'Uber never asks for a password, a full card number or a verification code by phone.',
+        steps: [
+          'Where the call matches a record, read back the reason and who placed it.',
+          'Where nothing matches, say it wasn&rsquo;t from Uber and that anything it asked for should be ignored.',
+          'Log the calling number so repeat reports of the same number group together.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Never confirm trip or payment detail to an inbound caller who hasn&rsquo;t passed authentication, even where the detail is already in the record.',
+    },
+  },
+  'Suspended User Uploaded Verification Documents': {
+    kind: 'procedure', topic: 'Identity verification',
+    title: 'Review documents from a suspended account',
+    intro: [
+      'Use this when a suspended account has uploaded the documents it was asked for and is waiting on a decision.',
+    ],
+    sections: [
+      {
+        title: 'Check what was asked for',
+        steps: [
+          'Open the suspension and read ' + pdVar('suspension_reason') + ' to see which document was requested.',
+          'Use ' + pdAction('Document review') + ' to open what was uploaded.',
+          'Confirm the name on the document matches the name on the account.',
+        ],
+      },
+      {
+        title: 'Decide',
+        note: 'A blurred or cropped document is a re-upload request, not a rejection &mdash; say which part was unreadable.',
+        steps: [
+          'Where the document clears the reason for suspension, lift it with ' + pdAction('Account reinstate') + '.',
+          'Where it doesn&rsquo;t, tell the account holder exactly what to send instead.',
+          'Record the decision against the suspension so the next agent sees it.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Anything where the document looks altered goes to the risk team rather than being rejected in the reply.',
+    },
+  },
+  'Provide Documentation To Unlock Checking Account': {
+    kind: 'procedure', topic: 'Identity verification',
+    title: 'Unlock a driver&rsquo;s Uber Pro Card account after a document check',
+    intro: [
+      'Use this when a driver&rsquo;s Uber Pro Card account is locked pending proof of identity and the documents have arrived.',
+    ],
+    sections: [
+      {
+        title: 'Check the hold',
+        steps: [
+          'Use ' + pdRef('Driver authentication') + ' before discussing the balance.',
+          'Read ' + pdVar('hold_reason') + ' to see whether the lock came from us or from the banking partner.',
+          'Use ' + pdAction('Document review') + ' to check the identity document and the proof of address together.',
+        ],
+      },
+      {
+        title: 'Release the account',
+        note: 'Earnings keep landing while an account is locked &mdash; the money is held, not stopped.',
+        steps: [
+          'Where both documents clear, use ' + pdAction('Account reinstate') + ' and say when the card works again.',
+          'Confirm the balance is untouched and when the next payout runs.',
+          'Where the lock sits with the banking partner, open a case with them and give the driver the reference.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Don&rsquo;t promise a same-day release on a partner-side lock &mdash; those clear on the partner&rsquo;s own review.',
+    },
+  },
+  'Assistance Needed For Account Verification': {
+    kind: 'procedure', topic: 'Identity verification',
+    title: 'Walk someone through account verification',
+    intro: [
+      'Use this when someone is stuck part way through verifying their account and hasn&rsquo;t been suspended.',
+    ],
+    sections: [
+      {
+        title: 'Find where they stopped',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ', then read ' + pdVar('verification_step') + ' to see what&rsquo;s outstanding.',
+          'Check whether the step is a document upload, a selfie check or a phone confirmation.',
+          'Confirm the email and number on the account are ones they can still reach.',
+        ],
+      },
+      {
+        title: 'Get them through it',
+        note: 'Most failed selfie checks are lighting or a case over the lens rather than a mismatch.',
+        steps: [
+          'Talk them through the outstanding step in the app rather than sending a link.',
+          'Where a check has failed twice, use ' + pdAction('Reset verification') + ' so they get a fresh attempt.',
+          'Confirm the account is verified before closing the conversation.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Three failed selfie checks lock the account &mdash; those go to identity review instead of another reset.',
+    },
+  },
+  'Amazon Connect Call Details Or Attributes': {
+    kind: 'procedure', topic: 'Communications',
+    title: 'Look up the routing detail behind a support call',
+    intro: [
+      'Use this when the queue, wait and transfer history of a call is needed to explain how a contact was handled.',
+    ],
+    sections: [
+      {
+        title: 'Pull the record',
+        steps: [
+          'Take the contact id from the conversation, or the caller&rsquo;s number and the time of the call.',
+          'Use ' + pdAction('Call lookup') + ' to open the record.',
+          'Read ' + pdVar('queue_name') + ', ' + pdVar('wait_time') + ' and ' + pdVar('transfer_count') + '.',
+        ],
+      },
+      {
+        title: 'Explain what happened',
+        steps: [
+          'Where the call was transferred, name each queue it passed through in order.',
+          'Where it was abandoned, give the wait at the point the caller hung up.',
+          'Attach the record to the conversation so nobody looks it up twice.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Recordings aren&rsquo;t shared from this procedure &mdash; requests for one go to the privacy team.',
+    },
+  },
+  'General Unlock Request': {
+    kind: 'procedure', topic: 'Account access',
+    title: 'Restore access to a locked account',
+    intro: [
+      'Use this when an account has locked after failed sign-in attempts rather than for a policy or risk reason.',
+    ],
+    sections: [
+      {
+        title: 'Confirm why it locked',
+        steps: [
+          'Read ' + pdVar('lock_reason') + ' before anything else &mdash; a risk or policy lock isn&rsquo;t unlocked here.',
+          'Use ' + pdRef('Rider authentication') + ' against the contact details already on the account.',
+          'Check when the lock was applied and how many attempts triggered it.',
+        ],
+      },
+      {
+        title: 'Unlock',
+        steps: [
+          'Where the lock came from failed attempts, clear it with ' + pdAction('Account unlock') + '.',
+          'Send a password reset to the email on file rather than reading anything back.',
+          'Mention that the lock clears on its own after an hour if they&rsquo;d rather wait.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Locks with a risk or policy reason go to the trust team &mdash; clearing one here removes the reason it was applied.',
+    },
+  },
+  'Freeze Lost Or Stolen Card': {
+    kind: 'procedure', topic: 'Account management',
+    title: 'Freeze a lost or stolen Uber Pro Card',
+    intro: [
+      'Use this when a driver reports their Uber Pro Card lost or stolen. Freeze the card first, then work out what was spent.',
+    ],
+    sections: [
+      {
+        title: 'Freeze the card',
+        steps: [
+          'Use ' + pdAction('Freeze card') + ' as soon as the driver says the card is gone.',
+          'Use ' + pdRef('Driver authentication') + ' before discussing the balance or the transactions.',
+          'Confirm that a freeze doesn&rsquo;t stop earnings landing in the account.',
+        ],
+      },
+      {
+        title: 'Replace it and review the spend',
+        note: 'A freeze is reversible; ordering a replacement isn&rsquo;t &mdash; the old card stops for good.',
+        steps: [
+          'Read the last few transactions back and note any the driver doesn&rsquo;t recognise.',
+          'Raise each unrecognised transaction with ' + pdAction('Raise dispute') + '.',
+          'Use ' + pdAction('Order replacement card') + ' and give the delivery window.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Never read a card number back over the phone, even to confirm which card is being frozen.',
+    },
+  },
+  'Cannot Log In': {
+    kind: 'procedure', topic: 'Account access',
+    title: 'Get a rider back into an account they can&rsquo;t sign in to',
+    intro: [
+      'Use this when sign-in is failing but the account is neither locked nor suspended.',
+    ],
+    sections: [
+      {
+        title: 'Narrow it down',
+        steps: [
+          'Ask whether the code arrives, and to which number or email.',
+          'Read ' + pdVar('login_method') + ' &mdash; accounts created with Apple or Google have no password to reset.',
+          'Check the number on the account is still one the rider can reach.',
+        ],
+      },
+      {
+        title: 'Get them in',
+        note: 'Two accounts on the same email is the usual cause; the trips sit on whichever one was used to book.',
+        steps: [
+          'Where the code doesn&rsquo;t arrive, use ' + pdAction('Send verification code') + ' to the other contact method on file.',
+          'Where the number is out of use, verify with ' + pdRef('Rider authentication') + ' then change it with ' + pdAction('Update contact detail') + '.',
+          'Confirm the rider is signed in before closing the conversation.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'A rider who has lost both contact methods goes to identity review &mdash; don&rsquo;t change a number on trip history alone.',
+    },
+  },
+  'Callback Or Return Call Request': {
+    kind: 'procedure', topic: 'Communications',
+    title: 'Arrange a callback',
+    intro: [
+      'Use this when someone asks to be called back rather than wait, or is returning a missed call from us.',
+    ],
+    sections: [
+      {
+        title: 'Take the details',
+        steps: [
+          'Confirm the number to call on and read it back.',
+          'Note the reason and what has already been tried, so the callback doesn&rsquo;t start over.',
+          'Use ' + pdAction('Schedule callback') + ' with the window the caller picked.',
+        ],
+      },
+      {
+        title: 'Set expectations',
+        note: 'Callbacks come from a masked number, so warn the caller to expect one they won&rsquo;t recognise.',
+        steps: [
+          'Give the window rather than a time, and say how many attempts will be made.',
+          'Where the queue is short, offer to stay on the line instead.',
+          'Leave the conversation open until the callback has been made.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Two failed attempts closes the callback with an email &mdash; don&rsquo;t schedule a third without asking.',
+    },
+  },
+  'Order Late Or Not Yet Delivered': {
+    kind: 'procedure', topic: 'Delivery',
+    title: 'Handle an order that hasn&rsquo;t arrived',
+    intro: [
+      'Use this when the delivery estimate has passed and the order still isn&rsquo;t with the customer.',
+    ],
+    sections: [
+      {
+        title: 'Find the order',
+        steps: [
+          'Use ' + pdAction('Order lookup') + ' to read ' + pdVar('order_status') + ' and where the courier is now.',
+          'Check whether the restaurant has handed the order over &mdash; a delay before pickup is the restaurant&rsquo;s, after it the courier&rsquo;s.',
+          'Compare the current estimate with the one given at checkout.',
+        ],
+      },
+      {
+        title: 'Put it right',
+        note: 'An order still moving towards the address doesn&rsquo;t need a refund; it needs a fresh estimate.',
+        steps: [
+          'Where the courier is on the way, give the new estimate and stay in the conversation.',
+          'Where the order hasn&rsquo;t been picked up 20 minutes past the estimate, use ' + pdAction('Cancel order') + ' and refund in full.',
+          'Where the courier has stopped moving, use ' + pdAction('Reassign courier') + ' before offering anything back.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Use ' + pdReply('Escalation reply') + ' when the same address has had three late orders in a week &mdash; that&rsquo;s a zone or merchant problem, not a one-off.',
+    },
+  },
+  'Missing Items From Delivered Order': {
+    kind: 'procedure', topic: 'Order accuracy',
+    title: 'Resolve items missing from a delivered order',
+    intro: [
+      'Use this when part of an order arrived and part of it didn&rsquo;t.',
+    ],
+    sections: [
+      {
+        title: 'Confirm what&rsquo;s missing',
+        steps: [
+          'Use ' + pdAction('Order lookup') + ' and read the basket back item by item.',
+          'Check ' + pdVar('bag_count') + ' against what the courier handed over &mdash; a whole missing bag is a different fix.',
+          'Ask whether the sealed packaging was intact.',
+        ],
+      },
+      {
+        title: 'Refund the difference',
+        steps: [
+          'Refund only the missing items with ' + pdAction('Issue refund') + ', at the price paid including tax.',
+          'Where a whole bag is missing, refund the bag and raise it with ' + pdAction('Report merchant issue') + '.',
+          'Say when the refund lands and which payment method it goes back to.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'The delivery fee isn&rsquo;t refunded for a missing item &mdash; the delivery still happened. A missing bag is the exception.',
+    },
+  },
+  'Refund Request For Cold Or Spilled Food': {
+    kind: 'procedure', topic: 'Food quality',
+    title: 'Refund an order that arrived cold or spilled',
+    intro: [
+      'Use this when the food arrived but isn&rsquo;t in a state the customer can eat.',
+    ],
+    sections: [
+      {
+        title: 'Establish what arrived',
+        steps: [
+          'Use ' + pdAction('Order lookup') + ' to compare the handover time with the delivery time.',
+          'Ask for a photo where the order is spilled or damaged &mdash; it decides who this sits with.',
+          'Read ' + pdVar('delivery_duration') + '; well over the estimate explains cold food on its own.',
+        ],
+      },
+      {
+        title: 'Refund and attribute it',
+        steps: [
+          'Refund the affected items with ' + pdAction('Issue refund') + '.',
+          'Where the bag was carried flat or the packaging failed, use ' + pdAction('Report delivery issue') + '.',
+          'Where the food left the restaurant cold, use ' + pdAction('Report merchant issue') + ' instead.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Attribution decides who carries the cost, so don&rsquo;t leave it off &mdash; an unattributed refund lands on neither party.',
+    },
+  },
+  'Cancel Order After Restaurant Accepted': {
+    kind: 'procedure', topic: 'Cancellations',
+    title: 'Cancel an order the restaurant has already accepted',
+    intro: [
+      'Use this when a customer asks to cancel after the restaurant has taken the order on.',
+    ],
+    sections: [
+      {
+        title: 'Check what&rsquo;s been made',
+        steps: [
+          'Use ' + pdAction('Order lookup') + ' and read ' + pdVar('prep_status') + '.',
+          'Where preparation hasn&rsquo;t started, cancel with a full refund.',
+          'Where it has, say what is and isn&rsquo;t refundable before cancelling anything.',
+        ],
+      },
+      {
+        title: 'Cancel it',
+        steps: [
+          'Use ' + pdAction('Cancel order') + ' with the reason that matches what happened.',
+          'Where a courier is already at the restaurant, the delivery fee stands &mdash; say so first.',
+          'Confirm the refund amount and when it lands.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'A customer cancelling because the estimate moved twice is refunded in full, whatever the prep status says.',
+    },
+  },
+  'Courier Cannot Find The Address': {
+    kind: 'procedure', topic: 'Delivery',
+    title: 'Help a courier who can&rsquo;t find the address',
+    intro: [
+      'Use this while the courier is at or near the address and the order hasn&rsquo;t been handed over.',
+    ],
+    sections: [
+      {
+        title: 'Get the two talking',
+        steps: [
+          'Use ' + pdAction('Masked call') + ' to connect the courier and the customer.',
+          'Read ' + pdVar('delivery_note') + ' back to the courier &mdash; the entrance or door code is usually already there.',
+          'Where the pin is wrong, take the correction and apply it with ' + pdAction('Update delivery address') + '.',
+        ],
+      },
+      {
+        title: 'If the handover fails',
+        note: 'A courier waits eight minutes at the address before an order can be closed as undeliverable.',
+        steps: [
+          'Where the customer doesn&rsquo;t answer, the order is left only if the delivery note says to.',
+          'Where it can&rsquo;t be left, close it with ' + pdAction('Mark undeliverable') + ' and explain the refund position.',
+          'Save the corrected address so the next order goes to the right place.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'A delivery only moves a short distance from the original pin &mdash; anything further is a new order.',
+    },
+  },
+  'Wrong Restaurant Charged To Card': {
+    kind: 'procedure', topic: 'Payments',
+    title: 'Correct a charge from the wrong restaurant',
+    intro: [
+      'Use this when the name or the amount on a customer&rsquo;s statement doesn&rsquo;t match the order they placed.',
+    ],
+    sections: [
+      {
+        title: 'Match the charge',
+        steps: [
+          'Use ' + pdRef('Rider authentication') + ', then take the amount and date from the statement.',
+          'Use ' + pdAction('Order lookup') + ' to list every order billed in that window.',
+          'Read ' + pdVar('merchant_descriptor') + ' &mdash; restaurants often bill under a parent company name.',
+        ],
+      },
+      {
+        title: 'Resolve it',
+        steps: [
+          'Where the descriptor explains the charge, say which order it belongs to and what the name means.',
+          'Where no order matches, refund it with ' + pdAction('Issue refund') + ' and treat the card as compromised.',
+          'Remove the card from the account and ask the customer to add a new one.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Use ' + pdReply('Escalation reply') + ' when the charge is on a card that was never on the account.',
+    },
+  },
+  'Promo Code Not Applied At Checkout': {
+    kind: 'procedure', topic: 'Promotions',
+    title: 'Check why a promo code didn&rsquo;t apply',
+    intro: [
+      'Use this when a customer expected an offer to come off the basket and it didn&rsquo;t.',
+    ],
+    sections: [
+      {
+        title: 'Read the offer&rsquo;s terms',
+        steps: [
+          'Take the code and open it with ' + pdAction('Promotion lookup') + '.',
+          'Check ' + pdVar('minimum_basket') + ', the eligible restaurants and the expiry.',
+          'Compare each against the order the customer actually placed.',
+        ],
+      },
+      {
+        title: 'Put it right',
+        note: 'One offer applies per order, so a membership discount can quietly take the place of a code.',
+        steps: [
+          'Where the order qualified, apply the offer after the fact with ' + pdAction('Issue refund') + ' for the discount amount.',
+          'Where it didn&rsquo;t, say which condition wasn&rsquo;t met and whether the code can still be used.',
+          'Where the code expired before it was used, explain that it can&rsquo;t be reinstated.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Goodwill credit isn&rsquo;t used to cover an offer the order didn&rsquo;t qualify for.',
+    },
+  },
+  'Uber One Delivery Fee Still Charged': {
+    kind: 'procedure', topic: 'Uber One',
+    title: 'Explain a delivery fee charged to an Uber One member',
+    intro: [
+      'Use this when a member sees a delivery fee they expected the membership to cover.',
+    ],
+    sections: [
+      {
+        title: 'Check the order against the benefit',
+        steps: [
+          'Use ' + pdAction('Order lookup') + ' and read ' + pdVar('basket_total') + ' and ' + pdVar('merchant_eligible') + '.',
+          'Confirm the membership was active when the order was placed, not just now.',
+          'Check the basket cleared the minimum the benefit needs.',
+        ],
+      },
+      {
+        title: 'Resolve it',
+        steps: [
+          'Where the order qualified, refund the fee with ' + pdAction('Issue refund') + '.',
+          'Where the basket was under the minimum, give the minimum and explain that the fee stands.',
+          'Where the restaurant isn&rsquo;t part of Uber One, point out the badge shown on eligible restaurants.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'A service fee isn&rsquo;t a delivery fee &mdash; Uber One doesn&rsquo;t remove it, and refunding it is the most common error on this topic.',
+    },
+  },
+  'Restaurant Closed On Arrival': {
+    kind: 'procedure', topic: 'Merchants',
+    title: 'Handle an order from a restaurant that was closed',
+    intro: [
+      'Use this when the courier arrives to find the restaurant shut.',
+    ],
+    sections: [
+      {
+        title: 'Confirm and cancel',
+        steps: [
+          'Confirm with the courier before cancelling &mdash; a side entrance or a queue can look like a closure.',
+          'Use ' + pdAction('Cancel order') + ' with the merchant-closed reason so the customer isn&rsquo;t charged.',
+          'Refund in full, delivery fee included.',
+        ],
+      },
+      {
+        title: 'Stop it happening again',
+        steps: [
+          'Use ' + pdAction('Report merchant issue') + ' so the store is taken offline while it&rsquo;s checked.',
+          'Tell the customer the restaurant is being marked closed and suggest reordering elsewhere.',
+          'Make sure the courier is paid for the trip they made.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Rules',
+      note: 'Don&rsquo;t take a store offline on a single unconfirmed report inside its posted hours.',
+    },
+  },
+  'Allergy Or Dietary Request Ignored': {
+    kind: 'procedure', topic: 'Order accuracy',
+    title: 'Handle an allergy request the restaurant didn&rsquo;t follow',
+    intro: [
+      'Use this when an order arrives containing something the customer asked to be left out. Anything described as an allergy is handled as urgent.',
+    ],
+    sections: [
+      {
+        title: 'Check for harm first',
+        note: 'Where the customer has eaten the food and feels unwell, tell them to seek medical help before anything else is dealt with.',
+        steps: [
+          'Ask whether the food has been eaten and whether anyone is unwell.',
+          'Use ' + pdAction('Order lookup') + ' and read ' + pdVar('special_instructions') + ' as the restaurant received them.',
+          'Confirm the request was on the order itself and not only in a chat message.',
+        ],
+      },
+      {
+        title: 'Resolve it',
+        steps: [
+          'Refund the affected items with ' + pdAction('Issue refund') + ', or the whole order where the allergen was in a shared container.',
+          'Use ' + pdAction('Report merchant issue') + ' and mark it as an allergy failure.',
+          'Tell the customer the restaurant is being reviewed.',
+        ],
+      },
+    ],
+    closing: {
+      title: 'Hand off',
+      note: 'Every allergy report where someone became unwell goes to the safety team the same day, whatever the refund outcome.',
+    },
+  },
 };
 
 let articlePreviewReturnFocusEl = null;
@@ -14013,14 +14729,14 @@ function openArticlePreview(trigger) {
 /* The draft doesn't exist until it's asked for, so the button spends a moment writing it
    before the preview opens. */
 function generateDraft(btn, name) {
-  if (!AP_DRAFT_PREVIEWS[name]) return;
+  if (!DRAFT_PREVIEWS[name]) return;
   if (prefersReducedMotion()) { openDraftPreview(name); return; }
   runButtonCommit(btn, function () { openDraftPreview(name); }, 1050);
 }
 
 /* Opportunities table — what the agent would write for a gap, before it exists */
 function openDraftPreview(name) {
-  const draft = AP_DRAFT_PREVIEWS[name];
+  const draft = DRAFT_PREVIEWS[name];
   if (!draft) return;
   const isProcedure = draft.kind === 'procedure';
   articlePreviewDraftName = name;
@@ -14048,7 +14764,7 @@ function stripHtml(html) {
    carrying the document the agent just wrote. */
 function buildProcedureFromDraft() {
   const name = articlePreviewDraftName;
-  const draft = name && AP_DRAFT_PREVIEWS[name];
+  const draft = name && DRAFT_PREVIEWS[name];
   closeArticlePreview();
   if (!draft || draft.kind !== 'procedure') return;
   const id = draftProcedureId(name);
@@ -14115,11 +14831,13 @@ const NAV = {
   analyse: { label: 'Optimize', groups: [
     { label: null, pages: [
       { id: 'agentbuilder-overview',      label: 'Agent overview' },
-      { id: 'monitor-automation',         label: 'Automation opportunities' },
+    ]},
+    { label: 'Discover', pages: [
+      { id: 'monitor-automation',    label: 'Opportunities' },
+      { id: 'monitor-topics',        label: 'Topics' },
     ]},
     { label: 'Analyze', pages: [
       { id: 'monitor-overview',      label: 'Performance' },
-      { id: 'monitor-topics',        label: 'Topics' },
     ]},
     { label: 'Monitor', pages: [
       { id: 'monitor-logs',          label: 'Conversation logs' },
@@ -14135,7 +14853,7 @@ const NAV = {
       { id: 'skills-actions',             label: 'Actions' },
     ]},
     { label: 'Personalise', pages: [
-      { id: 'agentbuilder-identity',      label: 'Persona' },
+      { id: 'agentbuilder-identity',      label: 'Agent persona' },
       { id: 'agentbuilder-languages',     label: 'Languages' },
     ]},
     { label: 'Filtering', pages: [
@@ -14158,13 +14876,8 @@ const NAV = {
       { id: 'deploy-integrations',        label: 'Platform connections' },
     ]},
   ]},
-  settings: { label: 'Settings', groups: [
-    { label: null, pages: [
-      { id: 'settings-general',     label: 'General' },
-      { id: 'deploy-changelog',     label: 'Change logs' },
-      { id: 'settings-errorlogs',   label: 'Error logs' },
-    ]},
-  ]},
+  /* No settings section: those pages belong to Admin Center, so the nav's cog is a
+     signpost rather than a section and the pages below it stay unreachable. */
 };
 
 function buildPageNavMap() {
@@ -14456,6 +15169,21 @@ function animateOverviewCharts() {
   });
 }
 
+/* Guidance rows are authored, so the channel switch hides them by their data-channels
+   rather than re-rendering the table. */
+function selectGuidanceChannel(channel) {
+  const page = document.getElementById('page-agentbuilder-instructions');
+  if (!page) return;
+  let visible = 0;
+  page.querySelectorAll('tbody tr[data-channels]').forEach(function (row) {
+    const match = channel === 'all' || row.dataset.channels.split(' ').indexOf(channel) !== -1;
+    row.hidden = !match;
+    if (match) visible++;
+  });
+  const empty = document.getElementById('instructionsEmpty');
+  if (empty) empty.hidden = visible > 0;
+}
+
 function selectOverviewChannel(channel) {
   const page = document.getElementById('page-monitor-overview');
   if (!page) return;
@@ -14548,7 +15276,7 @@ const AGENT_PROFILES = {
     knowledge: {
       insights: [42, 67, 81],
       sections: [
-        { title: 'Zendesk', cards: [
+        { title: 'Zendesk knowledge base', cards: [
           { name: 'Uber knowledge base', meta: '52 articles connected', tag: 'Internal', logo: '../assets/systems/zendesk.svg', action: 'Edit' },
         ]},
         { title: 'External', cards: [
@@ -14588,9 +15316,11 @@ const AGENT_PROFILES = {
         { name: 'eats-support@uber.com', kind: 'email' },
       ]},
       { id: 'fin-voice', platform: 'fin', type: 'voice', label: 'Fin Voice' },
-      { id: 'zendesk-messaging', platform: 'zendesk', type: 'messaging', label: 'Zendesk Messaging', status: 'live', surfaces: [
-        { name: 'Uber Eats Merchant portal', kind: 'web' },
-        { name: 'Uber Eats Manager', kind: 'ios' },
+      /* The merchant side is wired up but not switched on yet — Eats is answering on
+         Fin today, and this is the connection waiting to be turned over. */
+      { id: 'zendesk-messaging', platform: 'zendesk', type: 'messaging', label: 'Zendesk Messaging', status: 'paused', surfaces: [
+        { name: 'Uber Eats Merchant portal', kind: 'web', active: false },
+        { name: 'Uber Eats Manager', kind: 'ios', active: false },
       ]},
     ],
     performance: {
@@ -14642,10 +15372,14 @@ const AGENT_PROFILES = {
     knowledge: {
       insights: [58, 74, 69],
       sections: [
-        { title: 'Fin (Intercom)', cards: [
-          { name: 'Uber Eats help centre', meta: '86 articles synced · 8 mins ago', tag: 'Internal', logo: '../assets/systems/fin.png', multiply: true, action: 'Edit' },
+        /* Eats answers on Fin, but the merchant side is still on Zendesk — so the
+           Intercom help centre sits under External here, the way any knowledge
+           living off the Zendesk knowledge base does. */
+        { title: 'Zendesk knowledge base', cards: [
+          { name: 'Uber Eats merchant help centre', meta: '34 articles connected', tag: 'Internal', logo: '../assets/systems/zendesk.svg', action: 'Edit' },
         ]},
         { title: 'External', cards: [
+          { name: 'Intercom Uber Eats help centre', meta: 'External · 86 articles synced · 8 mins ago', logo: '../assets/systems/fin.png', multiply: true, action: 'Refresh' },
           { name: 'Restaurant partner handbook', meta: 'Confluence · Last updated 4 mins ago', logo: 'assets/confluence-icon.png', action: 'Refresh' },
           { name: 'Courier operations wiki', meta: 'External help center · Last updated 21 mins ago', letter: 'C', action: 'Refresh' },
         ]},
@@ -14866,7 +15600,10 @@ function channelSurfaceRowHtml(surface) {
   const icon = cfg.svg
     ? '<div class="ctc-channel-icon ctc-channel-icon--' + surface.kind + '">' + cfg.svg + '</div>'
     : '<div class="ctc-channel-icon ctc-channel-icon--glyph">' + channelGlyphHtml(cfg.glyph, 'ctc-channel-icon__glyph') + '</div>';
-  return '<div class="ctc-channel-row">'
+  /* Connected but switched off is a real state — the surface stays listed so it can be
+     turned back on, it just isn't taking conversations. */
+  const off = surface.active === false;
+  return '<div class="ctc-channel-row' + (off ? ' is-inactive' : '') + '">'
     + '<div class="ctc-channel-left">' + icon
       + '<div class="ctc-channel-info">'
       + '<span class="ctc-channel-name">' + surface.name + '</span>'
@@ -14874,9 +15611,9 @@ function channelSurfaceRowHtml(surface) {
       + '</div>'
     + '</div>'
     + '<div class="ctc-channel-right">'
-      + '<span class="ctc-tag-active">Active</span>'
+      + '<span class="' + (off ? 'ctc-tag-inactive' : 'ctc-tag-active') + '">' + (off ? 'Inactive' : 'Active') + '</span>'
       + '<button class="ctc-overflow-btn" aria-label="More options">' + CTC_KEBAB + '</button>'
-      + '<div class="ctc-checkbox">' + CTC_CHECK + '</div>'
+      + '<div class="ctc-checkbox' + (off ? '' : ' is-checked') + '">' + CTC_CHECK + '</div>'
     + '</div>'
   + '</div>';
 }
@@ -14918,16 +15655,8 @@ function channelSettingsHtml(profileKey, channel) {
       + '</svg></button></div>'
     + '</div>';
   }
-  const brand = agentProfile(profileKey).label || 'Uber agent';
+  const agentName = agentProfile(profileKey).label || 'Uber agent';
   const agentCard = '<div class="ctc-card ctc-card--fields">'
-    + '<div class="ctc-form-row">'
-      + '<div class="ctc-form-group"><label class="ctc-label">AI agent brand</label>'
-      + floraSelectHtml([brand, 'Support Bot', 'Sales Assistant'], brand, 'AI agent brand') + '</div>'
-      + '<div class="ctc-form-group"><label class="ctc-label">AI agent type</label>'
-      + '<div class="ctc-select ctc-select-with-icon"><span class="ctc-select-icon">'
-      + channelGlyphHtml(type.glyph, 'ctc-select-icon__glyph')
-      + '</span><span style="flex:1">' + type.label + '</span></div></div>'
-    + '</div>'
     + '<div class="ctc-form-row">'
       + '<div class="ctc-form-group"><label class="ctc-label">Visibility</label>'
       + floraSelectHtml(['All segments', 'Signed-in US riders', 'Guest riders', 'LATAM Spanish speakers', 'California residents'], 'All segments', 'Visibility')
@@ -14938,8 +15667,8 @@ function channelSettingsHtml(profileKey, channel) {
   const connections = '<div class="ctc-card"><div class="ctc-channel-list">'
     + surfaces.map(channelSurfaceRowHtml).join('') + '</div></div>';
   return '<div class="hd-stack">'
-    + handoffSectionHtml('AI agent', agentCard)
-    + handoffSectionHtml('Connected surfaces', connections)
+    + handoffSectionHtml(agentName, agentCard)
+    + handoffSectionHtml('Connected ' + type.label.toLowerCase() + ' channels', connections)
   + '</div>';
 }
 
@@ -14997,7 +15726,7 @@ function refreshDeployNav(agentId) {
     PAGE_NAV[pageId] = 'launch';
     const header = { title: channel.label, showBrand: true };
     if (channel.type === 'messaging' && (channel.surfaces || []).length) {
-      header.cta = { label: 'Manage widget styling', primary: false, external: true };
+      header.cta = { label: 'Manage widget styling', primary: true, external: true };
     }
     PAGE_HEADER_CONFIG[pageId] = header;
     return { id: pageId, label: channel.label };
@@ -15236,16 +15965,20 @@ function closeHeaderBrandMenu() {
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
 }
 
-function selectHeaderBrand(brandId, event) {
-  event.stopPropagation();
+/* Brand is picked from two places — the header pill and the dashboard toolbar — so the
+   selection lives here and both triggers redraw from it. */
+function setBrandFilter(brandId) {
   selectedBrandId = brandId;
-  const wrap = document.getElementById('headerBrandWrap');
-  const trigger = document.getElementById('headerBrandSelector');
-  if (wrap) wrap.classList.remove('open');
-  if (trigger) trigger.setAttribute('aria-expanded', 'false');
   applyHomeBrandFilter(brandId);
   syncAgentToSelectedBrand();
   updateHeaderBrandDisplay();
+  updateHomeBrandFilterDisplay();
+}
+
+function selectHeaderBrand(brandId, event) {
+  event.stopPropagation();
+  closeHeaderBrandMenu();
+  setBrandFilter(brandId);
 }
 
 function applyHomeBrandFilter(brandId) {
@@ -15253,6 +15986,62 @@ function applyHomeBrandFilter(brandId) {
     row.style.display = (brandId === 'all' || row.dataset.brand === brandId) ? '' : 'none';
   });
 }
+
+/* ── Dashboard brand filter ──────────────────────────────────────────────────
+   The same list as the header menu, in the toolbar's own control, so the agent list
+   can be narrowed without going back up to the chrome. */
+function renderHomeBrandFilterMenu() {
+  const menu = document.getElementById('homeBrandFilterMenu');
+  if (!menu) return;
+  menu.innerHTML = '<p class="filter-menu__label">Brand</p>' + BRAND_OPTIONS.map(function (brand) {
+    return '<button type="button" class="filter-menu__option" role="menuitemradio" aria-checked="false"' +
+      ' data-brand="' + brand.id + '" onclick="selectHomeBrandFilter(\'' + brand.id + '\')">' +
+      '<svg class="filter-menu__check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8.5 6.5 12 13 4"/></svg>' +
+      brand.label + '</button>';
+  }).join('');
+  updateHomeBrandFilterDisplay();
+}
+
+function updateHomeBrandFilterDisplay() {
+  const option = BRAND_OPTIONS.find(b => b.id === selectedBrandId) || BRAND_OPTIONS[0];
+  const label = document.getElementById('homeBrandFilterLabel');
+  if (label) label.textContent = option.label;
+  const btn = document.getElementById('homeBrandFilterBtn');
+  if (btn) btn.classList.toggle('is-active', selectedBrandId !== 'all');
+  document.querySelectorAll('#homeBrandFilterMenu .filter-menu__option').forEach(function (item) {
+    item.setAttribute('aria-checked', item.dataset.brand === selectedBrandId ? 'true' : 'false');
+  });
+}
+
+function toggleHomeBrandFilterMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('homeBrandFilterMenu');
+  const btn = document.getElementById('homeBrandFilterBtn');
+  if (!menu || !btn) return;
+  const open = menu.hasAttribute('hidden');
+  menu.toggleAttribute('hidden', !open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function closeHomeBrandFilterMenu() {
+  const menu = document.getElementById('homeBrandFilterMenu');
+  const btn = document.getElementById('homeBrandFilterBtn');
+  if (menu) menu.setAttribute('hidden', '');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function selectHomeBrandFilter(brandId) {
+  closeHomeBrandFilterMenu();
+  setBrandFilter(brandId);
+}
+
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('#homeBrandFilterMenu, #homeBrandFilterBtn')) return;
+  closeHomeBrandFilterMenu();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeHomeBrandFilterMenu();
+});
 
 document.addEventListener('click', function (e) {
   const wrap = document.getElementById('subnavAgentPickerWrap');
@@ -15529,7 +16318,7 @@ const PAGE_HEADER_CONFIG = {
     ],
   } },
   'monitor-topics': { title: 'Topics', showBrand: true },
-  'monitor-automation': { title: 'Automation opportunities', showBrand: true },
+  'monitor-automation': { title: 'Opportunities', showBrand: true },
   'monitor-logs': { title: 'Conversation logs', showBrand: true, tabs: {
     label: 'Channel', onselect: 'selectLogsChannel',
     items: [{ label: 'All', value: 'all' }, { label: 'Messaging', value: 'messaging' }, { label: 'Email', value: 'email' }, { label: 'Voice', value: 'voice' }]
@@ -15540,11 +16329,16 @@ const PAGE_HEADER_CONFIG = {
   'agentbuilder-overview': { title: 'Uber agent overview', showBrand: false },
   'agentbuilder-knowledge': { title: 'Knowledge sources', showBrand: true, cta: { label: '+ Add source', primary: true } },
   'agentbuilder-procedures': { title: 'Procedures', showBrand: true, secondaryCta: { label: 'View templates', onclick: 'openTemplatesModal()' }, cta: { label: '+ Add procedure', primary: true } },
-  'agentbuilder-identity': { title: 'Persona', showBrand: true, cta: { label: 'Edit', primary: false } },
+  'agentbuilder-identity': { title: 'Agent persona', showBrand: true, cta: { label: 'Edit', primary: false } },
   'agentbuilder-tone': { title: 'Tone of Voice', showBrand: true },
   'agentbuilder-languages': { title: 'Languages', showBrand: true },
   'agentbuilder-hours': { title: 'Operating Hours', showBrand: true },
-  'agentbuilder-instructions': { title: 'Guidance', showBrand: true },
+  /* Guidance reads as one list scoped to a channel, the way Performance and the logs do,
+     so the switch sits beside the title rather than over the table. */
+  'agentbuilder-instructions': { title: 'Guidance', showBrand: true, tabs: {
+    label: 'Channel', onselect: 'selectGuidanceChannel',
+    items: [{ label: 'All', value: 'all' }, { label: 'Messaging', value: 'messaging' }, { label: 'Email', value: 'email' }, { label: 'Voice', value: 'voice' }]
+  } },
   'skills-actions': { title: 'Actions', showBrand: true, cta: { label: 'Go to action builder <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.25 10.5V7.875C11.25 7.66789 11.0821 7.5 10.875 7.5C10.6679 7.5 10.5 7.66789 10.5 7.875V10.5H1.5V1.5H4.125C4.33211 1.5 4.5 1.33211 4.5 1.125C4.5 0.917893 4.33211 0.75 4.125 0.75H1.5C1.06789 0.75 0.75 1.06789 0.75 1.5V10.5C0.75 10.9321 1.06789 11.25 1.5 11.25H10.5C10.9321 11.25 11.25 10.9321 11.25 10.5Z" fill="currentColor"/><path d="M5.73484 5.73484C5.58839 5.88128 5.58839 6.11872 5.73484 6.26516C5.88128 6.41161 6.11872 6.41161 6.26516 6.26516L10.5 2.03033V5.625C10.5 5.83211 10.6679 6 10.875 6C11.0821 6 11.25 5.83211 11.25 5.625V1.12537C11.25 1.12462 11.25 1.1235 11.25 1.12275C11.2497 1.07272 11.2396 1.02502 11.2215 0.981457C11.2032 0.937227 11.1761 0.895789 11.1402 0.859835C11.1042 0.823881 11.0628 0.796754 11.0185 0.778454C10.9743 0.760119 10.9258 0.75 10.875 0.75H6.375C6.16789 0.75 6 0.917893 6 1.125C6 1.33211 6.16789 1.5 6.375 1.5H9.96967L5.73484 5.73484Z" fill="currentColor"/></svg>', primary: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
   'skills-search': { title: 'Search rules', showBrand: true },
@@ -15645,17 +16439,19 @@ function updateHeaderBrandSelector(pageId) {
   const agentWrap = document.getElementById('headerAgentWrap');
   const agentTrigger = document.getElementById('headerAgentSelector');
   const agentMenu = document.getElementById('headerAgentMenu');
+  const separator = document.getElementById('headerSeparator');
   if (!wrap || !trigger || !brandText) return;
 
   const isHome = pageId === 'home';
   wrap.classList.remove('open');
   trigger.setAttribute('aria-expanded', 'false');
   updateHeaderBrandDisplay(pageId);
-  /* 'All brands' only means something on the dashboard list — inside an agent the
-     brand is whatever that agent belongs to. */
-  const allOption = wrap.querySelector('.header-brand-option[data-brand="all"]');
-  if (allOption) allOption.hidden = !isHome;
-  wrap.classList.toggle('is-hidden', !isHome);
+  /* The dashboard picks its brand from the control beside the agent list, and off the
+     dashboard the brand rides along as a tag on the agent picker, so the header
+     trigger has nowhere left to be — and on the dashboard nothing follows it, so the
+     separator goes with it. */
+  wrap.classList.add('is-hidden');
+  if (separator) separator.classList.toggle('is-hidden', isHome);
 
   if (agentWrap) agentWrap.classList.toggle('is-visible', !isHome);
   if (agentWrap) agentWrap.classList.remove('open');
@@ -15711,6 +16507,7 @@ document.addEventListener('DOMContentLoaded', function() {
   initSegmentDrawer();
   initSegmentDeleteModal();
   initProceduresInventory();
+  renderHomeBrandFilterMenu();
   /* Channel pages don't exist in the markup — they're built from the agent profiles,
      and the Launch nav is written from the same list. */
   buildChannelPages();
@@ -17776,6 +18573,28 @@ function getProcedureSegmentRow(segmentId) {
   return SEGMENTS_DEMO_ROWS.find(function(row) { return row.id === segmentId; }) || null;
 }
 
+function procChannelOptions() {
+  return Array.prototype.slice.call(document.querySelectorAll('#pdDetailsRail .pd-channel-option'));
+}
+
+/* "All" is a select-all rather than a fourth channel: ticking it turns every channel on,
+   clearing it turns them all off. */
+function toggleProcChannelAll(input) {
+  procChannelOptions().forEach(function(option) { option.checked = input.checked; });
+  input.indeterminate = false;
+}
+
+/* Pull "All" back into line whenever an individual channel changes, showing the mixed state
+   when the channels disagree. */
+function syncProcChannelAll() {
+  const all = document.getElementById('procChannelAll');
+  if (!all) return;
+  const options = procChannelOptions();
+  const chosen = options.filter(function(option) { return option.checked; }).length;
+  all.checked = options.length > 0 && chosen === options.length;
+  all.indeterminate = chosen > 0 && chosen < options.length;
+}
+
 function initProcedureSegmentPicker() {
   if (procedureSegmentPickerInitialized) return;
   const root = document.getElementById('procSegmentMs');
@@ -18677,6 +19496,20 @@ function updateHomeInsights(period) {
  * user-supplied content into cell values.
  * ─────────────────────────────────────────────────────────────────────────── */
 
+/* Rides in the label of any button that writes something with the agent */
+const SPARKLE_GLYPH =
+  '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
+  '<path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/>' +
+  '<path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>';
+
+/* Every row keys a draft in DRAFT_PREVIEWS, so the button previews what the agent
+   would write for that row before anything is committed. */
+function generateButton(label, name) {
+  return '<button type="button" class="btn btn-sm btn-view btn-generate"'
+    + ' onclick="generateDraft(this, &quot;' + name + '&quot;)">'
+    + SPARKLE_GLYPH + '<span class="btn__label">' + label + '</span></button>';
+}
+
 /* Topics table — baselines in brackets are the previous period, so every row's
  * percentage change reconciles against them. */
 function mountTopicsTable(rows, totalLabel) {
@@ -18689,25 +19522,22 @@ function mountTopicsTable(rows, totalLabel) {
     `<span class="tp-delta ${favourable ? 'tp-delta--good' : 'tp-delta--bad'}">${change}</span>` +
     ` <span class="tp-sub">(${baseline})</span>`;
   const kebab = '<button type="button" class="tp-kebab" aria-label="More actions"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg></button>';
-  const action = link => `<span class="tp-actions">${link}${kebab}</span>`;
-  const viewProcedure = action('<button type="button" class="btn btn-sm btn-view" onclick="showPage(\'procedure-detail\'); return false;">View procedure</button>');
-  const automate = action('<button type="button" class="btn btn-sm btn-view" onclick="return false;">Automate</button>');
-
-  /* The last column is a flag rather than markup, so the data below stays readable:
-     true means the topic already has a procedure to look at. */
-  const actionFor = covered => (covered ? viewProcedure : automate);
+  const action = name =>
+    `<span class="tp-actions">${generateButton('Generate procedure', name)}${kebab}</span>`;
 
   const abbr = (short, full) =>
     `<span class="tp-abbr" tabindex="0">${short}<span class="tp-abbr__tip" role="tooltip">${full}</span></span>`;
 
   DataTable.mount('dt-topics', {
     columns: [
-      { id: 'topic',      label: `Topic <span class="tp-sub">(${totalLabel})</span>`, width: '33.5%' },
+      { id: 'topic',      label: `Topic <span class="tp-sub">(${totalLabel})</span>`, width: '31.5%' },
       { id: 'tickets',    label: 'Tickets', width: '11%', nowrap: true },
       { id: 'ticketsChg', label: '% of tickets', width: '13%', nowrap: true },
       { id: 'frt',        label: abbr('FRT', 'First resolution time (hrs)'), width: '6%', nowrap: true },
       { id: 'frtChg',     label: abbr('% FRT change', '% of first resolution time (hrs) change'), width: '13.5%', nowrap: true },
-      { id: 'actions',    label: '<span class="visually-hidden">Actions</span>', width: '23%', nowrap: true },
+      /* Holds the Generate pill at full width beside the 24px gap and the kebab;
+         the two points it gained come off the topic column. */
+      { id: 'actions',    label: '<span class="visually-hidden">Actions</span>', width: '25%', nowrap: true },
     ],
     rows: rows.map(r => ({
       topic:      topic(r[0], r[1]),
@@ -18715,7 +19545,7 @@ function mountTopicsTable(rows, totalLabel) {
       ticketsChg: delta(r[4], r[5], r[6]),
       frt:        r[7],
       frtChg:     delta(r[8], r[9], r[10]),
-      actions:    actionFor(r[11]),
+      actions:    action(r[0]),
     })),
     options: { caption: 'Topics by ticket volume' },
   });
@@ -18726,10 +19556,6 @@ function mountTopicsTable(rows, totalLabel) {
  * suggestions roll up to, so each group's conversations and potential AR add up
  * to the topic totals shown in the subheading. */
 function mountOpportunityTables(knowledge, procedures) {
-  const sparkle =
-    '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
-    '<path d="M12.6 1.5c-.1-.1-.2-.2-.3-.2s-.2.1-.3.2c-.1.6-.3 1-.6 1.3-.3.3-.7.5-1.3.6-.1 0-.2.1-.2.2s.1.2.2.2c.6.1 1 .3 1.3.6.3.3.5.7.6 1.3 0 .1.1.2.2.2s.2-.1.2-.2c.1-.6.3-1 .6-1.3.3-.3.7-.5 1.3-.6.1 0 .2-.1.2-.2s-.1-.2-.2-.2c-.6-.1-1-.3-1.3-.6-.3-.3-.5-.7-.6-1.3z"/>' +
-    '<path d="M8 3.3c0-.3-.3-.6-.6-.6s-.6.3-.6.6c-.2 1.6-.6 2.7-1.4 3.4-.7.7-1.8 1.2-3.4 1.4-.3 0-.6.3-.6.6s.3.6.6.6c1.6.2 2.7.7 3.4 1.4.7.7 1.2 1.8 1.4 3.4 0 .3.3.6.6.6s.6-.3.6-.6c.1-1.6.6-2.7 1.3-3.5.7-.7 1.8-1.2 3.4-1.3.3 0 .6-.3.6-.6s-.3-.6-.6-.6c-1.6-.1-2.7-.6-3.4-1.4-.7-.7-1.2-1.8-1.3-3.4z"/></svg>';
   const kebab =
     '<button type="button" class="more-btn" aria-label="Row actions">' +
     '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">' +
@@ -18738,9 +19564,7 @@ function mountOpportunityTables(knowledge, procedures) {
      in the button rather than labelling a separate column. */
   const actions = (kind, name) =>
     '<span class="sd-actions-inner">'
-    + '<button type="button" class="btn btn-sm btn-view ap-opp-generate"'
-    + ' onclick="generateDraft(this, &quot;' + name + '&quot;)">'
-    + sparkle + 'Generate ' + kind + '</button>'
+    + generateButton('Generate ' + kind, name)
     + kebab + '</span>';
   const IMPACT_LABELS = { high: 'High', med: 'Medium', low: 'Low' };
 
@@ -18794,7 +19618,8 @@ function mountOpportunityTables(knowledge, procedures) {
    each table, so the two agents can be compared side by side.
 
    Topic rows are [name, path, tickets, share, ticketsChange, ticketsBaseline,
-   favourable, FRT, frtChange, frtBaseline, favourable, hasProcedure]. */
+   favourable, FRT, frtChange, frtBaseline, favourable]. Each name also keys the
+   procedure draft the row's Generate button previews. */
 const AGENT_CONTENT = {
   default: {
     topics: {
@@ -18804,20 +19629,20 @@ const AGENT_CONTENT = {
         fullres: '32 hrs', sentiment: '41.4%', reply: '11.4 hrs', replies: '1.17',
       },
       rows: [
-        ['New Fraudulent Charge Claims', 'Disputes - Unauthorized Activity', '366', '5.18%', '-42.7%', '639', true, '68', '-67.4%', '208.6', true, true],
-        ['Incoming Call Details Inquiry Or Confirmation', 'Communications - Inbound Calls', '357', '5.05%', '-47.8%', '684', true, '9', '-33.1%', '13.5', true, true],
-        ['Suspended User Uploaded Verification Documents', 'Identity Verification - Document Review', '350', '4.95%', '-59.1%', '856', true, '17', '-32.5%', '25.2', true, true],
-        ['Provide Documentation To Unlock Checking Account', 'Identity Verification - Account Unlock', '281', '3.98%', '-44.8%', '509', true, '3', '+41.2%', '2.1', false, true],
-        ['Assistance Needed For Account Verification', 'Identity Verification - General', '239', '3.38%', '-51.6%', '494', true, '27', '-27.7%', '37.4', true, true],
-        ['Amazon Connect Call Details Or Attributes', 'Communications - Call Metadata', '201', '2.84%', '-42.7%', '351', true, '13', '-37.9%', '20.9', true, true],
-        ['General Unlock Request', 'Account Access - Lockout Recovery', '183', '2.59%', '-50.7%', '371', true, '17', '-55.5%', '38.2', true, true],
-        ['Freeze Lost Or Stolen Card', 'Account Management - Card Management', '147', '2.08%', '+1030.8%', '13', false, '15', '+1049.9%', '1.3', false, false],
-        ['Cannot Log In', 'Account Access - Login Issues', '146', '2.07%', '-46.9%', '275', true, '21', '-39%', '34.4', true, true],
-        ['Callback Or Return Call Request', 'Communications - Callbacks', '137', '1.94%', '-44.7%', '248', true, '1', '-22.7%', '1.3', true, true],
+        ['New Fraudulent Charge Claims', 'Disputes - Unauthorized Activity', '366', '5.18%', '-42.7%', '639', true, '68', '-67.4%', '208.6', true],
+        ['Incoming Call Details Inquiry Or Confirmation', 'Communications - Inbound Calls', '357', '5.05%', '-47.8%', '684', true, '9', '-33.1%', '13.5', true],
+        ['Suspended User Uploaded Verification Documents', 'Identity Verification - Document Review', '350', '4.95%', '-59.1%', '856', true, '17', '-32.5%', '25.2', true],
+        ['Provide Documentation To Unlock Checking Account', 'Identity Verification - Account Unlock', '281', '3.98%', '-44.8%', '509', true, '3', '+41.2%', '2.1', false],
+        ['Assistance Needed For Account Verification', 'Identity Verification - General', '239', '3.38%', '-51.6%', '494', true, '27', '-27.7%', '37.4', true],
+        ['Amazon Connect Call Details Or Attributes', 'Communications - Call Metadata', '201', '2.84%', '-42.7%', '351', true, '13', '-37.9%', '20.9', true],
+        ['General Unlock Request', 'Account Access - Lockout Recovery', '183', '2.59%', '-50.7%', '371', true, '17', '-55.5%', '38.2', true],
+        ['Freeze Lost Or Stolen Card', 'Account Management - Card Management', '147', '2.08%', '+1030.8%', '13', false, '15', '+1049.9%', '1.3', false],
+        ['Cannot Log In', 'Account Access - Login Issues', '146', '2.07%', '-46.9%', '275', true, '21', '-39%', '34.4', true],
+        ['Callback Or Return Call Request', 'Communications - Callbacks', '137', '1.94%', '-44.7%', '248', true, '1', '-22.7%', '1.3', true],
       ],
     },
     /* [name, conversations, impact, potential AR] — each name keys a draft in
-       AP_DRAFT_PREVIEWS, which is what the Generate button previews. */
+       DRAFT_PREVIEWS, which is what the Generate button previews. */
     opportunities: {
       knowledge: [
         { topic: 'Password reset', items: [
@@ -18872,16 +19697,16 @@ const AGENT_CONTENT = {
         fullres: '5.1 hrs', sentiment: '47.9%', reply: '1.2 hrs', replies: '1.42',
       },
       rows: [
-        ['Order Late Or Not Yet Delivered', 'Delivery - Order Tracking', '1,412', '11.3%', '+18.4%', '1,193', false, '0.4', '-52.1%', '0.9', true, true],
-        ['Missing Items From Delivered Order', 'Order Accuracy - Missing Items', '1,086', '8.7%', '+9.2%', '994', false, '0.6', '-38.6%', '1.0', true, true],
-        ['Refund Request For Cold Or Spilled Food', 'Order Accuracy - Food Quality', '874', '7.0%', '+22.7%', '712', false, '1.1', '-29.4%', '1.6', true, true],
-        ['Cancel Order After Restaurant Accepted', 'Cancellations - Post Acceptance', '769', '6.2%', '-14.3%', '897', true, '0.5', '-41.2%', '0.9', true, true],
-        ['Courier Cannot Find The Address', 'Delivery - Courier Contact', '648', '5.2%', '+31.8%', '492', false, '0.3', '-25.0%', '0.4', true, true],
-        ['Wrong Restaurant Charged To Card', 'Payments - Billing Errors', '511', '4.1%', '+6.5%', '480', false, '2.4', '-18.9%', '3.0', true, false],
-        ['Promo Code Not Applied At Checkout', 'Payments - Promotions', '463', '3.7%', '-21.4%', '589', true, '1.8', '-33.3%', '2.7', true, true],
-        ['Uber One Delivery Fee Still Charged', 'Memberships - Uber One', '398', '3.2%', '+44.6%', '275', false, '2.1', '+16.7%', '1.8', false, false],
-        ['Restaurant Closed On Arrival', 'Merchants - Store Availability', '344', '2.8%', '-9.7%', '381', true, '0.7', '-30.0%', '1.0', true, true],
-        ['Allergy Or Dietary Request Ignored', 'Order Accuracy - Special Requests', '287', '2.3%', '+12.1%', '256', false, '1.4', '-22.2%', '1.8', true, false],
+        ['Order Late Or Not Yet Delivered', 'Delivery - Order Tracking', '1,412', '11.3%', '+18.4%', '1,193', false, '0.4', '-52.1%', '0.9', true],
+        ['Missing Items From Delivered Order', 'Order Accuracy - Missing Items', '1,086', '8.7%', '+9.2%', '994', false, '0.6', '-38.6%', '1.0', true],
+        ['Refund Request For Cold Or Spilled Food', 'Order Accuracy - Food Quality', '874', '7.0%', '+22.7%', '712', false, '1.1', '-29.4%', '1.6', true],
+        ['Cancel Order After Restaurant Accepted', 'Cancellations - Post Acceptance', '769', '6.2%', '-14.3%', '897', true, '0.5', '-41.2%', '0.9', true],
+        ['Courier Cannot Find The Address', 'Delivery - Courier Contact', '648', '5.2%', '+31.8%', '492', false, '0.3', '-25.0%', '0.4', true],
+        ['Wrong Restaurant Charged To Card', 'Payments - Billing Errors', '511', '4.1%', '+6.5%', '480', false, '2.4', '-18.9%', '3.0', true],
+        ['Promo Code Not Applied At Checkout', 'Payments - Promotions', '463', '3.7%', '-21.4%', '589', true, '1.8', '-33.3%', '2.7', true],
+        ['Uber One Delivery Fee Still Charged', 'Memberships - Uber One', '398', '3.2%', '+44.6%', '275', false, '2.1', '+16.7%', '1.8', false],
+        ['Restaurant Closed On Arrival', 'Merchants - Store Availability', '344', '2.8%', '-9.7%', '381', true, '0.7', '-30.0%', '1.0', true],
+        ['Allergy Or Dietary Request Ignored', 'Order Accuracy - Special Requests', '287', '2.3%', '+12.1%', '256', false, '1.4', '-22.2%', '1.8', true],
       ],
     },
     opportunities: {
@@ -20214,7 +21039,7 @@ var OB_FLOW = [
       sub: 'Each AI agent uses your knowledge and business context to deliver helpful, accurate support.'
     },
     lines: function () {
-      return ['What kind of agent do you want to hire?'];
+      return ['What kind of agent do you want to build?'];
     },
     options: [
       {
