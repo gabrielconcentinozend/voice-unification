@@ -970,6 +970,7 @@
     .brand2__figure {
       display: flex;
       flex: 1 1 0;
+      align-items: center;
       justify-content: center;
       min-height: 0;
       width: 100%;
@@ -981,7 +982,7 @@
     .brand2__stack {
       position: relative;
       aspect-ratio: 1695 / 1149;
-      height: 100%;
+      height: 88%;
       max-width: 100%;
     }
 
@@ -1503,19 +1504,21 @@
       background-clip: text;
     }
 
-    .closing-link {
-      font-size: clamp(1rem, 1.6vw, 1.25rem);
-      margin-top: 2rem;
-    }
-
-    .closing-link a {
-      color: var(--purple-400);
+    .closing h2 a {
+      color: inherit;
       text-decoration: none;
-      border-bottom: 1px solid rgba(155, 122, 237, 0.4);
-      padding-bottom: 2px;
+      transition: filter 0.4s var(--slide-ease);
     }
 
-    .closing-link a:hover { color: var(--purple-glow); }
+    .closing h2 a:hover { filter: brightness(1.18) drop-shadow(0 0 26px rgba(155, 122, 237, 0.35)); }
+
+    .closing h2 .closing-arrow {
+      display: inline-block;
+      margin-left: 0.1em;
+      transition: transform 0.4s var(--slide-ease);
+    }
+
+    .closing h2 a:hover .closing-arrow { transform: translateX(0.12em); }
 
     .progress-track {
       position: fixed;
@@ -1998,8 +2001,7 @@
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2>Any questions?</h2>
-        <p class="closing-link"><a href="/prototype/">View prototype →</a></p>
+        <h2><a href="/prototype/">View prototype <span class="closing-arrow" aria-hidden="true">→</span></a></h2>
       </div>
       <footer class="slide-footer">
         <a class="deck__home" href="/">← Home</a>
