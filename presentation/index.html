@@ -46,149 +46,21 @@
       font-weight: 400;
     }
 
+    /* Near black almost everywhere, lit only at two opposite corners: a violet glow
+       pushing in at the top-left and a cooler, paler one at the bottom-right. Both fade
+       from their centre immediately so neither has an edge, and the base underneath them
+       carries no brightness of its own — the top is dark except where the corner reaches.
+       Radii are in vw and vh so the glows hold their proportions on any screen. */
     .atmosphere {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background: var(--bg-deep);
-    }
-
-    /* Each wash is built from three independent cycles rather than one: the wrapper
-       wanders, and the two colour layers inside it turn, stretch and fade against each
-       other. Because every duration is a different prime the three never resync, so the
-       silhouette and the hue keep arriving somewhere they haven't been — the difference
-       between something drifting and something alive. */
-    .atmosphere__blob {
-      position: absolute;
-      will-change: transform;
-    }
-
-    .atmosphere__blob::before,
-    .atmosphere__blob::after {
-      content: '';
-      position: absolute;
-      border-radius: 50%;
-      will-change: transform, opacity;
-    }
-
-    /* The two layers sit off-centre from one another, so as they cross-fade the bright
-       core of the wash slides around inside the shape instead of just changing colour. */
-    .atmosphere__blob::before { inset: 0; }
-    .atmosphere__blob::after  { inset: 6% -14% -10% 12%; }
-
-    .atmosphere__blob--one {
-      width: 125vw;
-      height: 105vh;
-      top: -32vh;
-      left: -42vw;
-      animation: driftOne 43s ease-in-out infinite;
-    }
-    .atmosphere__blob--one::before {
-      background: radial-gradient(circle at 46% 44%, rgba(103, 67, 217, 0.26) 0%, rgba(103, 67, 217, 0) 62%);
-      animation: swellOne 61s ease-in-out infinite, tintOne 29s ease-in-out infinite;
-    }
-    .atmosphere__blob--one::after {
-      background: radial-gradient(circle at 54% 52%, rgba(155, 122, 237, 0.18) 0%, rgba(155, 122, 237, 0) 60%);
-      animation: swellTwo 47s ease-in-out infinite, tintTwo 37s ease-in-out infinite;
-    }
-
-    .atmosphere__blob--two {
-      width: 100vw;
-      height: 92vh;
-      top: 28vh;
-      left: 33vw;
-      animation: driftTwo 53s ease-in-out infinite;
-    }
-    .atmosphere__blob--two::before {
-      background: radial-gradient(circle at 52% 48%, rgba(179, 68, 150, 0.20) 0%, rgba(179, 68, 150, 0) 60%);
-      animation: swellTwo 59s ease-in-out infinite, tintTwo 31s ease-in-out infinite;
-    }
-    .atmosphere__blob--two::after {
-      background: radial-gradient(circle at 44% 56%, rgba(124, 92, 224, 0.16) 0%, rgba(124, 92, 224, 0) 58%);
-      animation: swellOne 41s ease-in-out infinite, tintOne 23s ease-in-out infinite;
-    }
-
-    .atmosphere__blob--three {
-      width: 85vw;
-      height: 70vh;
-      top: 64vh;
-      left: 6vw;
-      animation: driftThree 67s ease-in-out infinite;
-    }
-    .atmosphere__blob--three::before {
-      background: radial-gradient(circle at 50% 46%, rgba(103, 67, 217, 0.17) 0%, rgba(103, 67, 217, 0) 64%);
-      animation: swellThree 71s ease-in-out infinite, tintOne 43s ease-in-out infinite;
-    }
-    .atmosphere__blob--three::after {
-      background: radial-gradient(circle at 56% 50%, rgba(184, 158, 245, 0.11) 0%, rgba(184, 158, 245, 0) 62%);
-      animation: swellTwo 73s ease-in-out infinite, tintTwo 19s ease-in-out infinite;
-    }
-
-    /* Four-point paths rather than a there-and-back, so the wash never retraces its
-       own line. Travel stays under a tenth of the frame — enough to notice if you look
-       for it, not enough to pull focus off the type. */
-    @keyframes driftOne {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      27%      { transform: translate3d(4.5vw, 3.5vh, 0); }
-      54%      { transform: translate3d(7vw, -2.5vh, 0); }
-      78%      { transform: translate3d(1.5vw, 5vh, 0); }
-    }
-
-    @keyframes driftTwo {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      31%      { transform: translate3d(-5.5vw, -3vh, 0); }
-      58%      { transform: translate3d(-2vw, 4.5vh, 0); }
-      82%      { transform: translate3d(-6.5vw, 1.5vh, 0); }
-    }
-
-    @keyframes driftThree {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      24%      { transform: translate3d(5vw, -3.5vh, 0); }
-      52%      { transform: translate3d(8vw, 2vh, 0); }
-      76%      { transform: translate3d(2.5vw, -1.5vh, 0); }
-    }
-
-    /* Uneven scale plus a few degrees of turn: the wash swells along one axis while it
-       narrows on the other, which reads as breathing rather than zooming. */
-    @keyframes swellOne {
-      0%, 100% { transform: rotate(0deg) scale(1, 1); }
-      34%      { transform: rotate(7deg) scale(1.12, 0.94); }
-      67%      { transform: rotate(-5deg) scale(0.93, 1.09); }
-    }
-
-    @keyframes swellTwo {
-      0%, 100% { transform: rotate(-3deg) scale(1.04, 0.98); }
-      38%      { transform: rotate(6deg) scale(0.91, 1.1); }
-      72%      { transform: rotate(2deg) scale(1.14, 1.02); }
-    }
-
-    @keyframes swellThree {
-      0%, 100% { transform: rotate(4deg) scale(0.97, 1.03); }
-      43%      { transform: rotate(-6deg) scale(1.11, 0.95); }
-      75%      { transform: rotate(1deg) scale(1.02, 1.12); }
-    }
-
-    /* The colour change lives here: the two layers fade against each other on their own
-       clocks, so the mix lands anywhere between the two hues. */
-    @keyframes tintOne {
-      0%, 100% { opacity: 0.9; }
-      36%      { opacity: 0.55; }
-      68%      { opacity: 1; }
-    }
-
-    @keyframes tintTwo {
-      0%, 100% { opacity: 0.6; }
-      42%      { opacity: 1; }
-      74%      { opacity: 0.4; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .atmosphere__blob,
-      .atmosphere__blob::before,
-      .atmosphere__blob::after,
-      .hero-glow { animation: none; }
+      background:
+        radial-gradient(42vw 40vh at -3% -8%, rgba(104, 58, 214, 0.30) 0%, rgba(96, 54, 198, 0.10) 38%, rgba(96, 54, 198, 0) 72%),
+        radial-gradient(44vw 42vh at 103% 106%, rgba(148, 132, 202, 0.13) 0%, rgba(148, 132, 202, 0.05) 40%, rgba(148, 132, 202, 0) 74%),
+        linear-gradient(179deg, #0d0718 0%, #0a0514 26%, #060310 52%, #030108 76%, #000000 100%);
     }
 
     .grain {
@@ -311,32 +183,12 @@
     /* Title slide */
     .title-slide .slide-header { margin-bottom: 0; }
     .title-slide .slide-footer { border-top: none; padding-top: 0; }
-    .title-slide .slide-body {
-      position: relative;
-      justify-content: flex-end;
-      padding-bottom: 3.5rem;
-    }
+    /* Shares the dividers' start line, so the deck opens on the same horizon it keeps
+       returning to. See .slide--section .slide-body for the rule. */
+    .title-slide .slide-body { position: relative; }
 
-    .hero-glow {
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(103, 67, 217, 0.25) 0%, transparent 70%);
-      top: 10%;
-      right: 10%;
-      pointer-events: none;
-      /* Slower than the washes behind it, so the two never beat against each other */
-      animation: pulse 29s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.72; transform: translate3d(0, 0, 0) scale(1); }
-      35%      { opacity: 0.95; transform: translate3d(-1.5vw, 1vh, 0) scale(1.07); }
-      70%      { opacity: 0.82; transform: translate3d(1vw, -1.5vh, 0) scale(0.98); }
-    }
-
-    .title-slide .kicker {
+    .title-slide .kicker,
+    .slide--section .kicker {
       font-size: 0.72rem;
       font-weight: 500;
       letter-spacing: 0.22em;
@@ -347,7 +199,7 @@
     }
 
     .title-slide h1 {
-      font-size: clamp(3.5rem, 7.5vw, 6rem);
+      font-size: clamp(3.8rem, 8vw, 7rem);
       letter-spacing: -0.025em;
       line-height: 1.12;
       padding: 0.06em 0 0.14em;
@@ -364,20 +216,114 @@
       padding-right: 0.04em;
     }
 
+    .title-slide h1 { margin-bottom: 1.75rem; }
+
     .title-slide .subtitle {
       font-size: clamp(1.05rem, 1.8vw, 1.28rem);
       font-weight: 300;
       color: var(--text-muted);
-      max-width: 34rem;
+      max-width: 42rem;
       line-height: 1.75;
-      margin-top: 1.75rem;
+      margin-top: 0;
+      margin-bottom: 1.5rem;
     }
 
+    /* The byline keeps the foot of the slide while the subtitle rides with the headline. */
     .title-slide .meta {
-      margin-top: 3.25rem;
+      margin-top: auto;
       font-size: 0.72rem;
       color: var(--text-dim);
       letter-spacing: 0.04em;
+    }
+
+    /* ── Section dividers ──────────────────────────────────────────────────────
+       The title slide's furniture used as a chapter break: the same kicker and gradient
+       serif, one size down. Behind both is the plotting grid from the lifecycle ring,
+       masked to a soft patch low and left so the type has something to sit against
+       rather than floating on flat black. */
+    /* No tag on a divider, so the slide number keeps to its usual corner. The header still
+       reserves the tag's height, or the body would start higher here than on the title
+       page and the shared start line would not hold. */
+    .slide--section .slide-header {
+      margin-bottom: 0;
+      justify-content: flex-end;
+      min-height: 1.72rem;
+    }
+    .slide--section .slide-footer { border-top: none; padding-top: 0; }
+    /* One start line for the title page and every divider, measured from the top so a
+       heading holds it whatever its line count. It rises on shorter screens, where the
+       title block is nearly as tall as the space left under it. */
+    .title-slide,
+    .slide--section { --start-line: 48vh; }
+    @media (max-height: 1000px) { .title-slide, .slide--section { --start-line: 40vh; } }
+    @media (max-height: 800px)  { .title-slide, .slide--section { --start-line: 30vh; } }
+
+    .title-slide .slide-body,
+    .slide--section .slide-body {
+      position: relative;
+      justify-content: flex-start;
+      padding-top: max(0px, calc(var(--start-line) - 3.8rem));
+      padding-bottom: 2rem;
+    }
+
+    /* Room under the byline, which is pinned to the bottom of the body. */
+    .title-slide .slide-body { padding-bottom: 3.5rem; }
+
+    .section-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(155, 122, 237, 0.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155, 122, 237, 0.075) 1px, transparent 1px);
+      /* Proportional cells, so the patch keeps its density from a laptop to a projector. */
+      background-size: clamp(22px, 2.2vw, 40px) clamp(22px, 2.2vw, 40px);
+      -webkit-mask-image: radial-gradient(48% 52% at 34% 62%, #000 8%, rgba(0, 0, 0, 0.55) 44%, transparent 78%);
+      mask-image: radial-gradient(48% 52% at 34% 62%, #000 8%, rgba(0, 0, 0, 0.55) 44%, transparent 78%);
+      opacity: 0;
+      transition: opacity 1.2s var(--slide-ease);
+    }
+
+    .slide.active .section-grid { opacity: 1; transition-delay: 0.1s; }
+
+    .section-title {
+      font-size: clamp(2.5rem, 5.5vw, 4.6rem);
+      letter-spacing: -0.022em;
+      line-height: 1.14;
+      padding: 0.06em 0 0.14em;
+      max-width: 26ch;
+      background: linear-gradient(148deg, #ffffff 0%, #e8e0f8 38%, var(--purple-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-title em {
+      font-style: italic;
+      -webkit-text-fill-color: inherit;
+      padding-right: 0.04em;
+    }
+
+    .slide--section .kicker,
+    .section-title {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.8s var(--slide-ease), transform 0.8s var(--slide-ease);
+    }
+
+    .slide--section.active .kicker,
+    .slide--section.active .section-title { opacity: 1; transform: translateY(0); }
+    .slide--section.active .kicker { transition-delay: 0.14s; }
+    .slide--section.active .section-title { transition-delay: 0.26s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide--section .kicker,
+      .section-title {
+        transform: none;
+        transition: opacity 0.3s linear;
+      }
+      .slide--section.active .kicker,
+      .slide--section.active .section-title { transform: none; }
     }
 
     /* Content slides */
@@ -391,7 +337,7 @@
        goes into the four section columns. The title gives up some of its scale so the map
        gets the height instead. */
     .slide--ia .slide-body { max-width: 92rem; }
-    .slide--ia .slide-title { font-size: clamp(1.9rem, 3vw, 2.45rem); margin-bottom: 0.35rem; }
+    .slide--ia .slide-title { font-size: clamp(2.2rem, 3.8vw, 3rem); margin-bottom: 0.35rem; }
     .slide--ia .slide-title::after { margin-top: 0.7rem; }
     .slide--ia .slide-lead { margin-bottom: 0.7rem; }
 
@@ -936,6 +882,264 @@
       }
     }
 
+    /* ── Hierarchy ─────────────────────────────────────────────────────────────
+       Five discs nested inside one another, each sharing the bottom edge of the one
+       outside it, against a list on the right that names every level. The discs are the
+       argument: containment reads as ownership, and the widening gap at the top is what
+       gives the stack its depth. */
+    .slide--hier .slide-body { justify-content: center; max-width: none; }
+
+    .hier {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 31.9%);
+      align-items: center;
+      column-gap: 0;
+      width: 100%;
+      margin: auto 0;
+    }
+
+    /* Sized off whichever axis runs out first, so the stack never crowds the footer on a
+       short screen or the list on a narrow one. */
+    .hier__rings {
+      position: relative;
+      justify-self: start;
+      margin-left: 8.5%;
+      width: min(43.6vw, 80vh);
+      aspect-ratio: 1;
+      transform: translateY(0.3vh);
+    }
+
+    .hier-ring {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(163, 132, 236, 0.07);
+      box-shadow: inset 0 1px 0 rgba(236, 230, 245, 0.05);
+      opacity: 0;
+      transition: opacity 0.85s var(--slide-ease), transform 0.85s var(--slide-ease);
+    }
+
+    .hier-ring--1 { width: 100%; }
+    .hier-ring--2 { width: 87.9%; }
+    .hier-ring--3 { width: 76.2%; }
+    .hier-ring--4 { width: 59.2%; }
+    .hier-ring--5 { width: 44.8%; }
+
+    /* Outside in, so the stack builds towards the middle. */
+    .slide.active .hier-ring { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .slide.active .hier-ring--1 { transition-delay: 0.12s; }
+    .slide.active .hier-ring--2 { transition-delay: 0.22s; }
+    .slide.active .hier-ring--3 { transition-delay: 0.32s; }
+    .slide.active .hier-ring--4 { transition-delay: 0.42s; }
+    .slide.active .hier-ring--5 { transition-delay: 0.52s; }
+
+    .hier-ring__label {
+      position: absolute;
+      top: 1.9rem;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(242, 240, 246, 0.72);
+    }
+
+    .hier__col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* A clear step above the row titles it governs, or it reads as another item in the
+       list rather than the heading over them. */
+    .hier__heading {
+      font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      color: #f4f2f8;
+      margin-bottom: clamp(1.2rem, 2.8vh, 2rem);
+      opacity: 0;
+      transform: translateX(12px);
+      transition: opacity 0.7s var(--slide-ease), transform 0.7s var(--slide-ease);
+    }
+
+    .hier__heading em { font-style: italic; padding-right: 0.06em; }
+
+    .hier__heading::after {
+      content: '';
+      display: block;
+      width: 2.5rem;
+      height: 1px;
+      margin-top: 0.7rem;
+      background: linear-gradient(90deg, var(--purple-500), transparent);
+      opacity: 0.7;
+    }
+
+    .slide.active .hier__heading {
+      opacity: 1;
+      transform: translateX(0);
+      transition-delay: 0.2s;
+    }
+
+    /* Equal rows rather than content-sized ones: fr tracks in an auto-height grid all
+       take the height of the tallest, so the titles stay on an even rhythm however long
+       the descriptions run. */
+    .hier__list {
+      display: grid;
+      grid-auto-rows: minmax(0, 1fr);
+      row-gap: clamp(1rem, 2.4vh, 2rem);
+      list-style: none;
+    }
+
+    /* The rule and its arrowhead are hung off the row rather than drawn in the figure, so
+       they stay tied to the text they point from however the descriptions wrap. */
+    .hier-item {
+      position: relative;
+      opacity: 0;
+      transform: translateX(12px);
+      transition: opacity 0.7s var(--slide-ease), transform 0.7s var(--slide-ease);
+    }
+
+    .hier-item::before,
+    .hier-item::after {
+      content: '';
+      position: absolute;
+      top: 0.86rem;
+    }
+
+    /* Each rule runs to its own disc, so the arrowhead lands in the band it names. The
+       length is measured at runtime by layoutHierLeaders() — it depends on where the row
+       falls against the curve of that disc — and the vw value is only the fallback. */
+    .hier-item::before {
+      right: calc(100% + 1.85vw);
+      width: var(--lead, 23.5vw);
+      height: 1px;
+      background: rgba(214, 206, 230, 0.6);
+    }
+
+    .hier-item::after {
+      right: calc(100% + 1.85vw + var(--lead, 23.5vw));
+      width: 0;
+      height: 0;
+      margin-top: -3px;
+      border-top: 3.5px solid transparent;
+      border-bottom: 3.5px solid transparent;
+      border-right: 6px solid rgba(214, 206, 230, 0.6);
+    }
+
+    .slide.active .hier-item { opacity: 1; transform: translateX(0); }
+    .slide.active .hier-item:nth-child(1) { transition-delay: 0.30s; }
+    .slide.active .hier-item:nth-child(2) { transition-delay: 0.40s; }
+    .slide.active .hier-item:nth-child(3) { transition-delay: 0.50s; }
+    .slide.active .hier-item:nth-child(4) { transition-delay: 0.60s; }
+    .slide.active .hier-item:nth-child(5) { transition-delay: 0.70s; }
+
+    .hier-item__name {
+      font-size: clamp(1.15rem, 1.55vw, 1.45rem);
+      line-height: 1.15;
+      margin-bottom: 0.3rem;
+    }
+
+    .hier-item__desc {
+      max-width: 34rem;
+      font-size: clamp(0.82rem, 1.02vw, 0.95rem);
+      font-weight: 300;
+      line-height: 1.45;
+      color: #b1a9b8;
+    }
+
+    /* Phase 2 · the promotion of Segment ───────────────────────────────────────
+       The slide opens holding phase 1's arrangement, then Segment and the AI agent
+       trade places: the change is the point of the slide, so it is played rather
+       than left for the audience to spot between two static pictures. */
+    .slide--hier2.is-morphing .hier-ring--3 { width: 59.2%; }
+    .slide--hier2.is-morphing .hier-ring--4 { width: 76.2%; }
+    .slide--hier2 .hier-ring--3,
+    .slide--hier2 .hier-ring--4 { transition-property: opacity, transform, width; }
+
+    .slide--hier2.is-morphing .hier-item--swap {
+      transform: translateX(12px) translateY(var(--swap, 0px));
+    }
+    .slide--hier2.active.is-morphing .hier-item--swap {
+      transform: translateX(0) translateY(var(--swap, 0px));
+    }
+
+    /* Everything nested inside the accented disc inherits its extra light, which left the
+       agent and channel discs reading brighter than they do in phase 1. This tint takes
+       that back out, measured so both land on the phase 1 tone. It fades in on the same
+       beat as the disc sliding inside the accent, so it is never darkening open space. */
+    .slide--hier2 .hier-ring--4::after,
+    .slide--hier2 .hier-ring--5::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.17);
+      opacity: 0;
+      transition: opacity 0.85s var(--slide-ease);
+    }
+    /* The channel disc is the sum of every fill above it, so it takes a second pass. Far
+       enough past the agent disc's tone to read as its own shape, since matching it left
+       the two with no edge between them. */
+    .slide--hier2 .hier-ring--5::after { background: rgba(0, 0, 0, 0.2); }
+    .slide--hier2:not(.is-morphing) .hier-ring--4::after { opacity: 1; transition-delay: 0.42s; }
+    .slide--hier2:not(.is-morphing) .hier-ring--5::after { opacity: 1; transition-delay: 0.52s; }
+
+    .hier-ring--accent {
+      background: rgba(163, 132, 236, 0.17);
+      box-shadow:
+        inset 0 0 0 1px rgba(178, 150, 245, 0.4),
+        0 0 46px rgba(155, 122, 237, 0.16);
+    }
+    .hier-ring--accent .hier-ring__label { color: #f4f1fa; }
+
+    /* Held back until the discs have finished trading places, so it reads as a label on
+       what has changed rather than part of the arrangement that was already there. */
+    .hier-tag {
+      display: inline-block;
+      margin-left: 0.55rem;
+      padding: 0.16rem 0.44rem 0.12rem;
+      border: 1px solid rgba(178, 150, 245, 0.55);
+      border-radius: 999px;
+      background: rgba(155, 122, 237, 0.2);
+      font-family: var(--font-sans);
+      font-size: 0.55rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #e8dffb;
+      vertical-align: 0.25em;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.5s var(--slide-ease), transform 0.5s var(--slide-ease);
+    }
+    .slide--hier2.active:not(.is-morphing) .hier-tag {
+      opacity: 1;
+      transform: scale(1);
+      transition-delay: 0.75s;
+    }
+
+    .hier-item--accent .hier-item__name { color: #ece4fc; }
+    .hier-item--accent::before { background: rgba(184, 158, 248, 0.8); }
+    .hier-item--accent::after { border-right-color: rgba(184, 158, 248, 0.8); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hier-ring,
+      .hier-item {
+        transition: opacity 0.3s linear;
+        transform: none;
+      }
+      .slide.active .hier-ring { transform: translateX(-50%); }
+      .slide.active .hier-item { transform: none; }
+      .hier__heading { transform: none; transition: opacity 0.3s linear; }
+      .hier-tag { opacity: 1; transform: none; }
+    }
+
     /* ── Brand 2.0 ─────────────────────────────────────────────────────────────
        Title and claim, then the product shot beneath them taking all the height the
        other two don't need. Its background is keyed out, so it floats on the slide and
@@ -1021,6 +1225,138 @@
       .slide.active .brand2__stack img { transform: none; }
     }
 
+    /* ── Agent Studio → Admin copilot ──────────────────────────────────────────
+       The claim holds the left margin and the two screens are dealt like cards on the
+       right: the conversation sits back and high, the build flow lands in front of it and
+       low. Both are cropped to the panel and rounded in the file, so they float on the
+       slide carrying nothing but their own shadow. */
+    .slide--studio .slide-body { max-width: 96rem; justify-content: center; }
+
+    .studio {
+      display: grid;
+      grid-template-columns: minmax(13rem, 26%) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1.5rem, 3.5vw, 3.5rem);
+      flex: 1 1 0;
+      min-height: 0;
+      margin: 0.5rem 0 0.75rem;
+    }
+
+    /* Centred against the figure beside it, so the block sits on the slide's middle
+       whatever the claim runs to. */
+    .studio__lede {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .slide--studio .slide-title {
+      font-size: clamp(1.35rem, 1.75vw, 1.9rem);
+      margin-bottom: 0;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.7s var(--slide-ease), transform 0.7s var(--slide-ease);
+    }
+    .slide--studio.active .slide-title { opacity: 1; transform: translateY(0); transition-delay: 0.14s; }
+
+    .slide--studio .slide-lead {
+      max-width: none;
+      margin-top: 1.15rem;
+      margin-bottom: 0;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.7s var(--slide-ease), transform 0.7s var(--slide-ease);
+    }
+    .slide--studio.active .slide-lead { opacity: 1; transform: translateY(0); transition-delay: 0.22s; }
+
+    /* Purple rather than white, so the arrow reads as the relationship between the two
+       names and not as a third word. */
+    .studio__arrow { color: var(--purple-400); font-style: normal; padding: 0 0.12em; }
+
+    /* Height-led: the stack takes the row it is given and the ratio decides its width, so
+       the pair can never push the footer off a short screen. */
+    .studio__figure {
+      display: flex;
+      align-items: center;
+      /* Held to the right edge, so the room the pair gives up opens between them and the
+         claim rather than at the margin. */
+      justify-content: flex-end;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+    }
+
+    /* The box the two screens overlap inside, at the ratio of their union in the layout. */
+    .studio__stack {
+      position: relative;
+      aspect-ratio: 623 / 480;
+      height: 90%;
+      max-width: 100%;
+    }
+
+    .studio__shot {
+      position: absolute;
+      display: block;
+      opacity: 0;
+      transform: translate3d(0, 20px, 0) scale(0.985);
+      transition: opacity 0.7s var(--slide-ease), transform 0.7s var(--slide-ease);
+    }
+
+    .slide--studio.active .studio__shot { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+
+    .studio__shot--back {
+      left: 14.9%;
+      top: 0;
+      width: 85.1%;
+      filter: drop-shadow(0 26px 52px rgba(0, 0, 0, 0.55));
+      transition-delay: 0.26s;
+    }
+
+    .studio__shot--front {
+      left: 0;
+      top: 35.2%;
+      width: 76.7%;
+      filter: drop-shadow(-14px 26px 54px rgba(0, 0, 0, 0.55));
+      transition-delay: 0.44s;
+    }
+
+    /* One screen rather than two: there is no overlap to hold, so the shot sizes itself
+       against both axes and keeps its own ratio whichever runs out first. */
+    .studio__stack--single {
+      aspect-ratio: auto;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+    }
+    .studio__shot--solo {
+      position: static;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      filter: drop-shadow(0 26px 52px rgba(0, 0, 0, 0.55));
+      transition-delay: 0.26s;
+    }
+
+    @media (max-width: 1100px) {
+      .studio { grid-template-columns: 1fr; gap: 1rem; }
+      .studio__lede { height: auto; }
+      .studio__figure { height: auto; }
+      .studio__stack { height: auto; width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide--studio .slide-title,
+      .slide--studio .slide-lead,
+      .studio__shot { transition: opacity 0.3s linear; transform: none; }
+      .slide--studio.active .studio__shot { transform: none; }
+    }
+
     /* Channels */
     /* ── Lifecycle ring ────────────────────────────────────────────
        A circuit drawn in hairlines rather than filled wedges: the point of the slide is
@@ -1028,12 +1364,31 @@
        ink than a coloured donut. Two markers crawl the two tracks at unequal speeds so it
        reads as running rather than drawn, and the labels interrupt the outer track the way
        a station interrupts a line. */
-    /* This slide has no lead paragraph, so the title carries it alone and is centred over
-       the ring — which means the rule under it has to be centred and symmetric too. */
-    .slide--cycle .slide-title { text-align: center; font-size: clamp(1.9rem, 3.2vw, 2.7rem); }
-    .slide--cycle .slide-title::after {
-      margin-inline: auto;
+    /* This slide has no lead paragraph, so the title and its subtitle carry it alone,
+       centred over the ring — which means the rule under them has to be centred and
+       symmetric too. */
+    .slide--cycle .slide-body { justify-content: flex-start; padding-top: 11rem; }
+    /* Biases the ring above the centre of the space left under the heading. It shrinks
+       away first on short screens, so the ring never runs into the footer. */
+    .slide--cycle .slide-body::after { content: ''; display: block; flex: 0 1 6rem; }
+    .slide--cycle .slide-title {
+      text-align: center;
+      font-size: clamp(2.4rem, 4.4vw, 3.4rem);
+      margin-bottom: 0.9rem;
+    }
+    .slide--cycle .slide-title::after { display: none; }
+    .slide--cycle .slide-subtitle {
+      text-align: center;
+      font-size: clamp(1rem, 1.4vw, 1.25rem);
+    }
+    .slide--cycle .slide-subtitle::after {
+      content: '';
+      display: block;
+      width: 2.5rem;
+      height: 1px;
+      margin: 1rem auto 0;
       background: linear-gradient(90deg, transparent, var(--purple-500), transparent);
+      opacity: 0.7;
     }
 
     /* Ring in the middle, two sections written out either side. The columns stretch to the
@@ -1044,7 +1399,9 @@
       align-items: stretch;
       justify-content: center;
       gap: 2.5rem;
-      margin-top: 1.25rem;
+      /* The heading sits near the top of the body; the ring takes what is left and
+         centres itself in it. */
+      margin: auto 0;
       opacity: 0;
       transform: translateY(10px);
       transition: opacity 0.6s var(--slide-ease), transform 0.6s var(--slide-ease);
@@ -1102,7 +1459,7 @@
 
     .cycle__item-name {
       margin: 0 0 0.4rem;
-      font-size: 1.05rem;
+      font-size: 1.25rem;
       font-weight: 500;
       letter-spacing: 0.01em;
       color: var(--text);
@@ -1243,9 +1600,19 @@
     /* Wider than the deck's other flow slides: five cards across need the extra rem or the
        stage descriptions run to five lines each. */
     .slide--jtbd .slide-body { max-width: 88rem; }
-    .slide--jtbd .slide-title { font-size: clamp(1.9rem, 3vw, 2.45rem); margin-top: auto; margin-bottom: 0.35rem; }
-    .slide--jtbd .slide-title::after { margin-top: 0.7rem; }
-    .slide--jtbd .slide-lead { max-width: none; margin-bottom: 0; }
+    .slide--jtbd .slide-title { font-size: clamp(2.3rem, 4.2vw, 3.2rem); margin-top: auto; margin-bottom: 0.3rem; }
+    /* The rule belongs under the pair, so it moves from the title to the subtitle. */
+    .slide--jtbd .slide-title::after { display: none; }
+    .slide--jtbd .slide-subtitle::after {
+      content: '';
+      display: block;
+      width: 2.5rem;
+      height: 1px;
+      margin-top: 0.9rem;
+      background: linear-gradient(90deg, var(--purple-500), transparent);
+      opacity: 0.7;
+    }
+    .slide--jtbd .slide-lead { max-width: none; margin-top: 0.9rem; margin-bottom: 0; }
 
     .jtbd-flow {
       display: grid;
@@ -1392,6 +1759,10 @@
       margin-bottom: 0.65rem;
     }
 
+    /* Italic leading phrase, with a hair of space so the slanted stroke clears the roman
+       word after it. */
+    h2.slide-title em { font-style: italic; padding-right: 0.06em; }
+
     h2.slide-title::after {
       content: '';
       display: block;
@@ -1400,6 +1771,14 @@
       margin-top: 1rem;
       background: linear-gradient(90deg, var(--purple-500), transparent);
       opacity: 0.7;
+    }
+
+    .slide-subtitle {
+      font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+      font-weight: 300;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      color: var(--purple-soft);
     }
 
     .slide-lead {
@@ -1497,7 +1876,11 @@
       font-size: clamp(2.6rem, 5.2vw, 4.2rem);
       font-style: italic;
       letter-spacing: -0.02em;
-      line-height: 1.05;
+      /* The gradient is clipped to this box, so anything the glyphs do outside it — the
+         italic ascenders, the descender on "prototype" — paints as nothing. The line box
+         has to be tall enough to contain the whole inline box, hence 1.35 rather than the
+         1.05 a single line would otherwise want. */
+      line-height: 1.42;
       background: linear-gradient(135deg, #fff 20%, var(--purple-400) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -1548,17 +1931,13 @@
   </style>
 </head>
 <body>
-  <div class="atmosphere">
-    <span class="atmosphere__blob atmosphere__blob--one"></span>
-    <span class="atmosphere__blob atmosphere__blob--two"></span>
-    <span class="atmosphere__blob atmosphere__blob--three"></span>
-  </div>
+  <div class="atmosphere"></div>
   <div class="grain"></div>
 
   <div class="deck" id="deck">
     <!-- 0 · Title -->
     <section class="slide title-slide active" data-slide="0">
-      <div class="hero-glow"></div>
+      <div class="section-grid" aria-hidden="true"></div>
       <header class="slide-header">
         <span class="slide-tag">AI Agents &amp; Forethought</span>
         <span class="slide-num"></span>
@@ -1566,7 +1945,7 @@
       <div class="slide-body">
         <p class="kicker">Zendesk CX Agent</p>
         <h1>Unified CX<br>Agent <em>Experience</em></h1>
-        <p class="subtitle">One CX Agent. All channels. Any platform.</p>
+        <p class="subtitle">One unified CX Agent workspace, every channel, all platforms.</p>
         <p class="meta">Caroline Murphy, Graham Sysko, Magnus Jonsson, Sonny Kong, Ryan McGrew, Ian Cresta, Burcak Okcu</p>
       </div>
       <footer class="slide-footer">
@@ -1575,27 +1954,44 @@
       </footer>
     </section>
 
-    <!-- 1 · Jobs to be done -->
-    <section class="slide slide--content slide--wide slide--flow slide--jtbd" data-slide="1">
+    <!-- 1 · Section 1 · Reframing the IA -->
+    <section class="slide slide--section" data-slide="1">
+      <div class="section-grid" aria-hidden="true"></div>
       <header class="slide-header">
-        <span class="slide-tag">The JTBD approach</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">A JTBD-focused IA, structured around how admins actually work</h2>
-        <p class="slide-lead">Admins describe managing AI agents the same way they manage human agents — a paradigm now reflected across the industry and familiar wherever they have worked. The IA maps directly to that lifecycle.</p>
+        <p class="kicker">Section 1</p>
+        <h2 class="section-title"><em>Reframing</em> the information architecture</h2>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 2 · Jobs to be done -->
+    <section class="slide slide--content slide--wide slide--flow slide--jtbd" data-slide="2">
+      <header class="slide-header">
+        <span class="slide-tag">Reframing the IA</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title">JTBD focused IA</h2>
+        <p class="slide-subtitle">Structured around how admins actually work</p>
+        <p class="slide-lead">Managing an AI agent mirrors managing a human one, a shift the whole industry is making. Our IA follows the same lifecycle.</p>
 
         <div class="jtbd-flow">
           <article class="jtbd-stage">
             <p class="jtbd-stage__meta"><span class="jtbd-stage__num">01</span><span class="jtbd-stage__job">Get set up</span></p>
             <h3 class="jtbd-stage__title">Onboard</h3>
-            <p class="jtbd-stage__desc">A unified self-serve onboarding experience that sets customers up for success — an agent live in a few steps.</p>
+            <p class="jtbd-stage__desc">A unified self-serve onboarding experience that sets customers up for success, with an agent live in a few steps.</p>
           </article>
           <div class="jtbd-arrow" aria-hidden="true"></div>
           <article class="jtbd-stage">
             <p class="jtbd-stage__meta"><span class="jtbd-stage__num">02</span><span class="jtbd-stage__job">Hire &amp; train</span></p>
             <h3 class="jtbd-stage__title">Build</h3>
-            <p class="jtbd-stage__desc">Knowledge, procedures, actions and persona — everything the agent knows and can do.</p>
+            <p class="jtbd-stage__desc">Knowledge, procedures, actions and persona: everything the agent knows and can do.</p>
           </article>
           <div class="jtbd-arrow" aria-hidden="true"></div>
           <article class="jtbd-stage">
@@ -1625,14 +2021,15 @@
       </footer>
     </section>
 
-    <!-- 2 · Lifecycle -->
-    <section class="slide slide--content slide--wide slide--flow slide--cycle" data-slide="2">
+    <!-- 3 · Lifecycle -->
+    <section class="slide slide--content slide--wide slide--flow slide--cycle" data-slide="3">
       <header class="slide-header">
-        <span class="slide-tag">Scaling with ease</span>
+        <span class="slide-tag">Reframing the IA</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">Discover allowing customers to scale automation with ease</h2>
+        <h2 class="slide-title">Self improving agents</h2>
+        <p class="slide-subtitle">Powered by Discover, CX Agent turns support insights into a continuous improvement loop.</p>
         <div class="cycle">
           <!-- Build and Optimize on the left, Validate and Launch on the right, each pair
                sitting in the quadrant its stage occupies on the ring. -->
@@ -1640,7 +2037,7 @@
             <li class="cycle__item">
               <span class="cycle__item-num">01</span>
               <h3 class="cycle__item-name">Build</h3>
-              <p class="cycle__item-desc">Procedures, knowledge sources, actions and persona — everything the agent knows and how it sounds.</p>
+              <p class="cycle__item-desc">Procedures, knowledge sources, actions and persona: everything the agent knows and how it sounds.</p>
             </li>
             <li class="cycle__item">
               <span class="cycle__item-num">04</span>
@@ -1724,14 +2121,30 @@
       </footer>
     </section>
 
-    <!-- 3 · Information architecture -->
-    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="3">
+    <!-- 4 · Section 2 · Architecture and relationships -->
+    <section class="slide slide--section" data-slide="4">
+      <div class="section-grid" aria-hidden="true"></div>
       <header class="slide-header">
-        <span class="slide-tag">IA — Phase 1</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">Phase 1 IA map</h2>
+        <p class="kicker">Section 2</p>
+        <h2 class="section-title">Architecture and <em>relationships</em></h2>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 5 · Information architecture -->
+    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="5">
+      <header class="slide-header">
+        <span class="slide-tag">Architecture and relationships</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <h2 class="slide-title"><em>Phase 1</em> information architecture</h2>
         <p class="slide-lead">Phase 1 simplifies the complexity behind the scenes, presenting features in a simple, intuitive, jobs-focused information architecture that we know resonates with our users.</p>
         <!-- Three peers at the top: the console, the copilot, and Admin Center. -->
         <div class="ia-map">
@@ -1843,14 +2256,14 @@
       </footer>
     </section>
 
-    <!-- 4 · Information architecture, phase 2 -->
-    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="4">
+    <!-- 6 · Information architecture, phase 2 -->
+    <section class="slide slide--content slide--wide slide--flow slide--ia" data-slide="6">
       <header class="slide-header">
-        <span class="slide-tag">IA — Phase 2</span>
+        <span class="slide-tag">Architecture and relationships</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
-        <h2 class="slide-title">Phase 2 IA map</h2>
+        <h2 class="slide-title"><em>Phase 2</em> information architecture</h2>
         <p class="slide-lead">Phase 2 lifts segments and their theming out of the agent and up to the brand, where they are configured once in Admin Center and inherited by every agent underneath.</p>
         <!-- Three peers at the top: the console, the copilot, and Admin Center. -->
         <div class="ia-map">
@@ -1969,16 +2382,113 @@
       </footer>
     </section>
 
-    <!-- 5 · Brand 2.0 -->
-    <section class="slide slide--content slide--wide slide--flow slide--brand" data-slide="5">
+    <!-- 7 · Hierarchy, phase 1 -->
+    <section class="slide slide--content slide--wide slide--flow slide--hier" data-slide="7">
       <header class="slide-header">
-        <span class="slide-tag">Brand 2.0</span>
+        <span class="slide-tag">Architecture and relationships</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <div class="hier">
+          <!-- The list below names every level, so the discs are decoration to a reader. -->
+          <figure class="hier__rings" aria-hidden="true">
+            <span class="hier-ring hier-ring--1"><span class="hier-ring__label">Account</span></span>
+            <span class="hier-ring hier-ring--2"><span class="hier-ring__label">Brand</span></span>
+            <span class="hier-ring hier-ring--3"><span class="hier-ring__label">AI agent</span></span>
+            <span class="hier-ring hier-ring--4"><span class="hier-ring__label">Segment</span></span>
+            <span class="hier-ring hier-ring--5"><span class="hier-ring__label">Channel</span></span>
+          </figure>
+          <div class="hier__col">
+            <h2 class="hier__heading"><em>Phase 1</em> hierarchy</h2>
+            <ol class="hier__list">
+              <li class="hier-item">
+                <h3 class="hier-item__name">Zendesk Account</h3>
+                <p class="hier-item__desc">An account made of one or many brands</p>
+              </li>
+              <li class="hier-item">
+                <h3 class="hier-item__name">Brand</h3>
+                <p class="hier-item__desc">A separate business operation with its own use cases and business intelligence.</p>
+              </li>
+              <li class="hier-item">
+                <h3 class="hier-item__name">AI Agent</h3>
+                <p class="hier-item__desc">An AI agent is assigned to the brand.</p>
+              </li>
+              <li class="hier-item">
+                <h3 class="hier-item__name">Segment</h3>
+                <p class="hier-item__desc">An audience segment that requires specific content.</p>
+              </li>
+              <li class="hier-item">
+                <h3 class="hier-item__name">Channels</h3>
+                <p class="hier-item__desc">Messaging, Email and Voice channels on the brand.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 8 · Hierarchy, phase 2 · segment moves above the agent -->
+    <section class="slide slide--content slide--wide slide--flow slide--hier slide--hier2" data-slide="8">
+      <header class="slide-header">
+        <span class="slide-tag">Architecture and relationships</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <div class="hier">
+          <figure class="hier__rings" aria-hidden="true">
+            <span class="hier-ring hier-ring--1"><span class="hier-ring__label">Account</span></span>
+            <span class="hier-ring hier-ring--2"><span class="hier-ring__label">Brand 2.0</span></span>
+            <span class="hier-ring hier-ring--3 hier-ring--accent"><span class="hier-ring__label">Segment</span></span>
+            <span class="hier-ring hier-ring--4"><span class="hier-ring__label">AI agent</span></span>
+            <span class="hier-ring hier-ring--5"><span class="hier-ring__label">Channel</span></span>
+          </figure>
+          <div class="hier__col">
+            <h2 class="hier__heading"><em>Phase 2</em> hierarchy</h2>
+            <ol class="hier__list">
+              <li class="hier-item">
+                <h3 class="hier-item__name">Zendesk Account</h3>
+                <p class="hier-item__desc">An account made of one or many brands</p>
+              </li>
+              <li class="hier-item">
+                <h3 class="hier-item__name">Brand 2.0 <span class="hier-tag">New</span></h3>
+                <p class="hier-item__desc">A separate business operation with its own use cases and business intelligence.</p>
+              </li>
+              <li class="hier-item hier-item--accent hier-item--swap">
+                <h3 class="hier-item__name">Segment</h3>
+                <p class="hier-item__desc">An audience segment that requires specific content, and can be assigned its own persona and channel theming.</p>
+              </li>
+              <li class="hier-item hier-item--swap">
+                <h3 class="hier-item__name">AI Agent</h3>
+                <p class="hier-item__desc">An AI agent is assigned to the brand and inherits the segment rules, styling and persona and applies it to channels</p>
+              </li>
+              <li class="hier-item">
+                <h3 class="hier-item__name">Channels</h3>
+                <p class="hier-item__desc">Messaging, Email and Voice channels on the brand. Styled based off the customer segment.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 9 · Brand 2.0 -->
+    <section class="slide slide--content slide--wide slide--flow slide--brand" data-slide="9">
+      <header class="slide-header">
+        <span class="slide-tag">Architecture and relationships</span>
         <span class="slide-num"></span>
       </header>
       <div class="slide-body">
         <div class="brand2">
           <h2 class="slide-title">Brand 2.0</h2>
-          <p class="slide-lead">By improving our brand settings, customers can configure once and deploy everywhere. That flexibility lets a business carry a different theme and persona for each user segment.</p>
+          <p class="slide-lead">Brands are already a core part of the Zendesk platform. Brand 2.0 will couple them tightly to user segments, giving each segment its own theme and persona, with far greater flexibility to tailor the experience for every audience.</p>
           <figure class="brand2__figure">
             <div class="brand2__stack">
               <img class="brand2__panel" src="assets/brand-panel.png" alt="Web Widget styling with a separate theme per segment, previewing the Uber Eats driver support widget.">
@@ -1994,8 +2504,125 @@
       </footer>
     </section>
 
-    <!-- 6 · Close -->
-    <section class="slide closing slide--content" data-slide="6">
+    <!-- 10 · Section 3 · Key concepts -->
+    <section class="slide slide--section" data-slide="10">
+      <div class="section-grid" aria-hidden="true"></div>
+      <header class="slide-header">
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <p class="kicker">Section 3</p>
+        <h2 class="section-title">Key <em>concepts</em></h2>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 11 · Agent Studio → Admin copilot -->
+    <section class="slide slide--content slide--wide slide--flow slide--studio" data-slide="11">
+      <header class="slide-header">
+        <span class="slide-tag">Key concepts</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <div class="studio">
+          <div class="studio__lede">
+            <h2 class="slide-title">Agent Studio <span class="studio__arrow">→</span> Admin copilot</h2>
+            <p class="slide-lead">Admin copilot is where new AI agents get built. It surfaces the work worth automating, takes the admin through standing an agent up, and answers their questions about the metrics and data behind it.</p>
+          </div>
+          <figure class="studio__figure">
+            <div class="studio__stack">
+              <img class="studio__shot studio__shot--back" src="assets/copilot-conversation.png" alt="The admin copilot spotting a spike in pre-purchase product questions and offering a plan to automate them.">
+              <img class="studio__shot studio__shot--front" src="assets/copilot-create-agent.png" alt="Agent Studio's create flow, choosing between a CX agent and an employee support agent.">
+            </div>
+          </figure>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 12 · Unified dashboard -->
+    <section class="slide slide--content slide--wide slide--flow slide--studio" data-slide="12">
+      <header class="slide-header">
+        <span class="slide-tag">Key concepts</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <div class="studio">
+          <div class="studio__lede">
+            <h2 class="slide-title">A unified dashboard becomes an admin's source of truth</h2>
+            <p class="slide-lead">Every agent, its health and its numbers in one place, with the copilot's recommendations alongside — so what to do next sits beside how things are going.</p>
+          </div>
+          <figure class="studio__figure">
+            <div class="studio__stack studio__stack--single">
+              <img class="studio__shot studio__shot--solo" src="assets/copilot-dashboard.png" alt="The AI agents dashboard: account insights, a list of agents with health, automated resolution rate and conversation counts, and a recommendations panel.">
+            </div>
+          </figure>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 13 · Discover -->
+    <section class="slide slide--content slide--wide slide--flow slide--studio slide--discover" data-slide="13">
+      <header class="slide-header">
+        <span class="slide-tag">Key concepts</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <div class="studio">
+          <div class="studio__lede">
+            <h2 class="slide-title">Discover <span class="studio__arrow">→</span> Opportunities</h2>
+            <p class="slide-lead">Discover reads the conversations already coming in and ranks what is worth automating by volume and impact — then generates the procedure or knowledge to handle it.</p>
+          </div>
+          <figure class="studio__figure">
+            <div class="studio__stack studio__stack--single">
+              <img class="studio__shot studio__shot--solo" src="assets/copilot-discover.png" alt="The Discover opportunities view: potential automation overview, and a ranked list of topics with conversation volume, impact and potential automated resolution rate, each with a generate procedure action.">
+            </div>
+          </figure>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 14 · Cross-channel procedures -->
+    <section class="slide slide--content slide--wide slide--flow slide--studio" data-slide="14">
+      <header class="slide-header">
+        <span class="slide-tag">Key concepts</span>
+        <span class="slide-num"></span>
+      </header>
+      <div class="slide-body">
+        <div class="studio">
+          <div class="studio__lede">
+            <h2 class="slide-title">Agents <span class="studio__arrow">→</span> Procedures</h2>
+            <p class="slide-lead">A procedure is written once and runs across messaging, email and voice, with the segments and channels it applies to set on the procedure itself.</p>
+          </div>
+          <figure class="studio__figure">
+            <div class="studio__stack studio__stack--single">
+              <img class="studio__shot studio__shot--solo" src="assets/copilot-procedures.png" alt="A procedure open in the editor, with its steps and conditions, and a details panel setting the segments and the messaging, email and voice channels it runs on.">
+            </div>
+          </figure>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <a class="deck__home" href="/">← Home</a>
+        <span class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> navigate</span>
+      </footer>
+    </section>
+
+    <!-- 15 · Close -->
+    <section class="slide closing slide--content" data-slide="15">
       <header class="slide-header">
         <span class="slide-tag">Q&amp;A</span>
         <span class="slide-num"></span>
@@ -2038,6 +2665,13 @@
           if (i !== current) s.classList.remove('exit-left');
         });
         progress.style.width = ((current + 1) / total * 100) + '%';
+        if (slides[current] === hier2) {
+          // The morph tracks the leaders through the swap itself.
+          playHierMorph();
+        } else {
+          primeHierMorph();
+          trackHierLeaders(1700);
+        }
       }
 
       function next() { goTo(current + 1); }
@@ -2073,7 +2707,124 @@
         else if (e.clientX < window.innerWidth * 0.35) prev();
       });
 
+      /* Each leader rule on the hierarchy slides runs from its row to the disc of the same
+         name, stopping just inside that disc's edge. Because the discs are circles and the
+         rows sit at different heights, the edge is at a different x for every row, so the
+         lengths are solved here rather than guessed in CSS. */
+      var LEAD_GAP = 0.0185;   // matches the 1.85vw gap between rule and text
+      var RULE_TOP = 13.76;    // matches the 0.86rem offset of the rule inside the row
+
+      // Where a disc's right edge falls at a given height. Rows above or below the disc
+      // entirely fall back to its centre line.
+      function ringEdgeAt(ring, y) {
+        var b = ring.getBoundingClientRect();
+        var r = b.width / 2;
+        var cx = b.left + r;
+        var dy = Math.min(Math.abs(y - (b.top + r)), r);
+        return cx + Math.sqrt(r * r - dy * dy);
+      }
+
+      /* Following the target exactly is too jumpy while the rows are moving: near the top
+         of a disc its edge slides sideways far faster than the row travels, so a tip can
+         whip across in a frame. Chasing the target instead, and never by more than a few
+         pixels a frame, keeps that within something the eye reads as movement. Returns how
+         far there is left to go, so the caller knows when it has settled. */
+      var LEAD_CHASE = 0.18;
+      var LEAD_MAX_STEP = 6;
+
+      function layoutHierLeaders(smooth) {
+        var vw = window.innerWidth;
+        var remaining = 0;
+        Array.prototype.forEach.call(document.querySelectorAll('.slide--hier'), function (slide) {
+          var rings = slide.querySelectorAll('.hier-ring');
+          Array.prototype.forEach.call(slide.querySelectorAll('.hier-item'), function (item, i) {
+            var ring = rings[i];
+            if (!ring) return;
+            var rb = ring.getBoundingClientRect();
+            var ib = item.getBoundingClientRect();
+            if (!rb.width || !ib.width) return;
+            var y = ib.top + RULE_TOP;
+            var outer = ringEdgeAt(ring, y);
+            // Halfway between this disc's edge and the next one in: the middle of the
+            // band that belongs to it, so the arrowhead can't be read as pointing at a
+            // neighbour. The innermost disc measures to its own centre line instead.
+            var inner = rings[i + 1] ? ringEdgeAt(rings[i + 1], y) : rb.left + rb.width / 2;
+            var tip = (outer + inner) / 2;
+            var target = Math.max(0, ib.left - vw * LEAD_GAP - tip);
+            var current = parseFloat(item.style.getPropertyValue('--lead'));
+            var next = target;
+            if (smooth && isFinite(current)) {
+              var delta = target - current;
+              var step = Math.max(-LEAD_MAX_STEP, Math.min(LEAD_MAX_STEP, delta * LEAD_CHASE));
+              next = Math.abs(delta) < 0.5 ? target : current + step;
+              remaining = Math.max(remaining, Math.abs(target - next));
+            }
+            item.style.setProperty('--lead', next + 'px');
+          });
+        });
+        return remaining;
+      }
+
+      /* While anything on these slides is moving — the rows sliding in, the discs and rows
+         trading places — the leaders are re-solved every frame so they travel with their
+         row instead of being corrected in one jump once it lands. */
+      var leaderFrame;
+      function trackHierLeaders(duration) {
+        cancelAnimationFrame(leaderFrame);
+        var start = performance.now();
+        (function step(now) {
+          var elapsed = now - start;
+          // Keeps going past the animation until the chase has caught up, with a ceiling
+          // so a stuck transition can never leave a loop running.
+          var remaining = layoutHierLeaders(true);
+          if (elapsed < duration || (remaining > 0.5 && elapsed < duration + 1200)) {
+            leaderFrame = requestAnimationFrame(step);
+          }
+        })(start);
+      }
+
+      // Wrapped rather than passed directly: these hand their own argument to the listener,
+      // which would read as a request to ease rather than resolve.
+      window.addEventListener('resize', function () { layoutHierLeaders(); });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { layoutHierLeaders(); });
+      }
+
+      /* The phase 2 slide arrives holding phase 1's arrangement and then plays the swap.
+         The rows are on an even rhythm, so one row's pitch is the whole distance either
+         of the two swapped rows has to travel. */
+      var hier2 = document.querySelector('.slide--hier2');
+      var stillMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var morphTimer;
+
+      function primeHierMorph() {
+        if (!hier2 || stillMotion) return;
+        var swaps = hier2.querySelectorAll('.hier-item--swap');
+        if (swaps.length === 2) {
+          var pitch = swaps[1].offsetTop - swaps[0].offsetTop;
+          swaps[0].style.setProperty('--swap', pitch + 'px');
+          swaps[1].style.setProperty('--swap', -pitch + 'px');
+        }
+        hier2.classList.add('is-morphing');
+      }
+
+      function playHierMorph() {
+        clearTimeout(morphTimer);
+        if (!hier2 || stillMotion) {
+          trackHierLeaders(1600);
+          return;
+        }
+        trackHierLeaders(700);
+        // Long enough for the stack to have drawn itself before anything moves.
+        morphTimer = setTimeout(function () {
+          hier2.classList.remove('is-morphing');
+          trackHierLeaders(2100);
+        }, 700);
+      }
+
       updateSlideNumbers();
+      layoutHierLeaders();
+      primeHierMorph();
       progress.style.width = (1 / total * 100) + '%';
     })();
   </script>
