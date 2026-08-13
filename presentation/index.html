@@ -1234,7 +1234,7 @@
 
     .studio {
       display: grid;
-      grid-template-columns: minmax(13rem, 26%) minmax(0, 1fr);
+      grid-template-columns: minmax(13rem, 28%) minmax(0, 1fr);
       align-items: center;
       gap: clamp(1.5rem, 3.5vw, 3.5rem);
       flex: 1 1 0;
@@ -1253,7 +1253,7 @@
     }
 
     .slide--studio .slide-title {
-      font-size: clamp(1.35rem, 1.75vw, 1.9rem);
+      font-size: clamp(1.5rem, 2.1vw, 2.5rem);
       margin-bottom: 0;
       opacity: 0;
       transform: translateY(14px);
@@ -1276,6 +1276,10 @@
     /* Purple rather than white, so the arrow reads as the relationship between the two
        names and not as a third word. */
     .studio__arrow { color: var(--purple-400); font-style: normal; padding: 0 0.12em; }
+
+    /* The two names are the point of the pair, so a title that needs two lines breaks at
+       the arrow rather than through a name. */
+    .studio__pair { white-space: nowrap; }
 
     /* Height-led: the stack takes the row it is given and the ratio decides its width, so
        the pair can never push the footer off a short screen. */
@@ -2529,7 +2533,7 @@
       <div class="slide-body">
         <div class="studio">
           <div class="studio__lede">
-            <h2 class="slide-title">Agent Studio <span class="studio__arrow">→</span> Admin copilot</h2>
+            <h2 class="slide-title">Agent Studio <span class="studio__arrow">→</span> <span class="studio__pair">Admin copilot</span></h2>
             <p class="slide-lead">Admin copilot is where new AI agents get built. It surfaces the work worth automating, takes the admin through standing an agent up, and answers their questions about the metrics and data behind it.</p>
           </div>
           <figure class="studio__figure">
@@ -2580,7 +2584,7 @@
       <div class="slide-body">
         <div class="studio">
           <div class="studio__lede">
-            <h2 class="slide-title">Discover <span class="studio__arrow">→</span> Opportunities</h2>
+            <h2 class="slide-title">Discover <span class="studio__arrow">→</span> <span class="studio__pair">Opportunities</span></h2>
             <p class="slide-lead">Discover reads the conversations already coming in and ranks what is worth automating by volume and impact — then generates the procedure or knowledge to handle it.</p>
           </div>
           <figure class="studio__figure">
@@ -2605,7 +2609,7 @@
       <div class="slide-body">
         <div class="studio">
           <div class="studio__lede">
-            <h2 class="slide-title">Agents <span class="studio__arrow">→</span> Procedures</h2>
+            <h2 class="slide-title">Agents <span class="studio__arrow">→</span> <span class="studio__pair">Procedures</span></h2>
             <p class="slide-lead">A procedure is written once and runs across messaging, email and voice, with the segments and channels it applies to set on the procedure itself.</p>
           </div>
           <figure class="studio__figure">
