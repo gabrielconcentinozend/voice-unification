@@ -284,23 +284,35 @@ a, a:visited { color: #42433E; }
 .header-agent-menu {
   display:none;
   position:absolute; top:calc(100% + 4px); left:0;
-  min-width:240px; box-sizing:border-box;
+  min-width:264px; box-sizing:border-box;
   background:var(--bg-default);
   border:1px solid var(--border-default);
-  border-radius:12px;
+  border-radius:18px;
   box-shadow:var(--agent-picker-menu-shadow);
-  padding:4px; z-index:500;
+  padding:6px; z-index:500;
 }
 .header-agent-wrap.open .header-agent-menu { display:block; }
 .header-agent-option {
-  display:flex; align-items:center; gap:8px;
+  display:flex; align-items:center; gap:10px;
   width:100%; box-sizing:border-box;
-  padding:8px 12px; border:none; border-radius:8px;
+  padding:10px 12px; border:none; border-radius:12px;
   background:transparent; cursor:pointer;
   font-size:14px; line-height:20px; font-weight:400;
   letter-spacing:-0.154px; text-align:left;
   font-family:inherit; color:var(--fg-default);
   transition:background 0.1s ease;
+}
+/* Full-bleed inside the menu's padding, so the band spans the whole width. */
+.header-agent-group {
+  margin:6px -6px; padding:8px 12px;
+  background:var(--bg-subtle);
+  border-top:1px solid var(--border-subtle);
+  font-size:12px; font-weight:600; line-height:16px;
+  letter-spacing:-0.0004px; color:var(--fg-subtle);
+}
+.header-agent-group:first-child {
+  margin-top:-6px; border-top:none;
+  border-radius:17px 17px 0 0;
 }
 .header-agent-option:hover { background:var(--bg-subtle); }
 .header-agent-option.selected { background:var(--royal-100); }
@@ -4245,9 +4257,9 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
   .proc-cell-channels { padding:12px 52px; }
 }
 /* Channel is shown as a filled disc per channel, matching the CX-agent set
-   (Figma 2153:3507): 32px discs on a 26px pitch, all one warm grey with a dark glyph,
-   each ringed so the disc in front separates from the one it covers. Leftmost disc
-   stacks on top, so the ring reads on its trailing edge. */
+   (Figma 2153:3507): 32px discs on a 26px pitch, each ringed so the disc in front
+   separates from the one it covers. Leftmost disc stacks on top, so the ring reads on
+   its trailing edge. */
 .proc-channel {
   position:relative;
   display:inline-flex; align-items:center; justify-content:center;
@@ -4268,11 +4280,11 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
   -webkit-mask:var(--glyph) center / contain no-repeat;
   mask:var(--glyph) center / contain no-repeat;
 }
-/* One warm grey disc for every channel — the glyph tells them apart, and the white ring
-   is what keeps overlapping discs legible. */
-.proc-channel--messaging,
-.proc-channel--voice,
-.proc-channel--email { background:var(--flora-neutral-surface); }
+/* A pale tint per channel, so the discs read apart at a glance and the dark glyph still
+   holds against them. The white ring is what keeps overlapping discs legible. */
+.proc-channel--messaging { background:#ddeff1; }
+.proc-channel--voice { background:#fef8dc; }
+.proc-channel--email { background:#deefe7; }
 .proc-cell-segments {
   padding:12px;
   min-width:0;
@@ -5144,6 +5156,83 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .tp-collapse svg { width:12px; height:12px; transition:transform 0.15s ease; }
 .tp-collapse.is-collapsed svg { transform:rotate(180deg); }
 
+/* Topic leaderboard — Figma 2340:7024. The title and the Top/Bottom switch head the
+   section; the tinted panel below carries the column headers over the card that holds
+   the ranked rows. The headers sit outside that card, so they carry the row padding
+   plus the card's own edge to land on the row content. */
+.tp-board-section {
+  display:flex; flex-direction:column; gap:16px;
+  margin:32px 0 0;
+}
+.tp-board__head {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.tp-board__title {
+  margin:0; font-size:14px; font-weight:400; line-height:20px;
+  letter-spacing:-0.154px; color:var(--fg-default);
+}
+.tp-board__flip {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:4px 12px; box-sizing:border-box; cursor:pointer;
+  background:var(--bg-default);
+  border:1px solid var(--border-subtle); border-radius:20px;
+  font-family:var(--font); font-size:14px; font-weight:600;
+  line-height:20px; letter-spacing:-0.154px; color:var(--fg-default);
+}
+.tp-board__flip svg { width:16px; height:16px; }
+.tp-board__flip:hover { border-color:var(--border-default); }
+/* Shell, header and body card follow .procedures-table-shell: the tint and the subtle
+   border live on the shell, and the body is a white card raised off it by an upward
+   shadow rather than a border of its own. */
+.tp-board {
+  --tp-row-pad-start:12px;
+  --tp-row-pad-end:24px;
+  /* What the card itself adds outside a row. */
+  --tp-card-edge:12px;
+  display:flex; flex-direction:column; gap:8px;
+  padding-top:14px; overflow:hidden;
+  background:var(--table-header-bg);
+  border:1px solid var(--border-subtle); border-radius:24px;
+}
+.tp-board__card {
+  padding:20px 12px; box-sizing:border-box;
+  background:var(--bg-default); border-radius:24px;
+  box-shadow:0 -1px 4px rgba(0,0,0,0.05);
+}
+.tp-board__body { display:flex; flex-direction:column; gap:8px; }
+/* Header and rows share one track set so the three columns line up. Equal outer
+   tracks put the ticket count on the board's centre line. */
+.tp-board__row {
+  display:grid; grid-template-columns:minmax(0, 1fr) 160px minmax(0, 1fr);
+  align-items:center; gap:12px;
+  padding:0 var(--tp-row-pad-end) 0 var(--tp-row-pad-start);
+  font-size:14px; line-height:20px; letter-spacing:-0.154px;
+}
+.tp-board__row > :nth-child(2) { text-align:center; }
+/* The trend column is a fixed block held at the row's end, so the pills and the
+   header above them all start on the same edge however wide each pill runs. */
+.tp-board__row > :nth-child(3) {
+  width:104px; margin-left:auto; text-align:left;
+}
+.tp-board__row--head {
+  font-weight:600;
+  padding-left:calc(var(--tp-row-pad-start) + var(--tp-card-edge));
+  padding-right:calc(var(--tp-row-pad-end) + var(--tp-card-edge));
+}
+.tp-board__topic { display:flex; align-items:center; gap:12px; min-width:0; }
+.tp-board__name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tp-board__rank {
+  width:24px; height:24px; flex-shrink:0; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  /* The corner colour of --glass-card-sheen, so the disc reads as the same purple
+     as the wash on the metric cards above. */
+  background:#efe9f4; color:#6b4e86;
+  font-size:12px; font-weight:600; line-height:16px;
+}
+.tp-board__trend { display:inline-flex; align-items:center; gap:4px; }
+.tp-board__trend svg { width:12px; height:12px; flex-shrink:0; }
+.tp-board__div { height:1px; background:var(--table-divider); }
+
 .tp-toolbar {
   display:flex; align-items:center; flex-wrap:wrap; gap:12px;
   margin:48px 0 16px;
@@ -5170,9 +5259,8 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .tp-icon-btn svg { width:16px; height:16px; }
 .tp-toolbar-right { margin-left:auto; display:flex; align-items:center; gap:4px; }
 
-/* Fixed layout (rather than the component's max-content floor) keeps all six columns
-   in view without horizontal scroll: headers wrap and each topic's parent path
-   truncates into whatever space its name leaves behind. */
+/* Fixed layout (rather than the component's max-content floor) keeps every column
+   in view without horizontal scroll, with the headers wrapping instead. */
 #page-monitor-topics .table-wrap table { table-layout:fixed; min-width:0; }
 #page-monitor-topics .table-wrap th { white-space:normal; vertical-align:bottom; }
 #page-monitor-topics .table-wrap td { vertical-align:middle; overflow:hidden; }
@@ -5201,20 +5289,11 @@ body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .tp-topic { display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
 /* The name wraps rather than truncates — it's the row's identifier */
 .tp-topic-name { font-weight:600; max-width:100%; }
-.tp-topic-path {
-  max-width:100%; margin-top:4px;
-  color:var(--fg-subtle); font-size:12px; line-height:16px; font-weight:400;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
 .tp-sub { color:var(--fg-subtle); }
 .tp-delta { font-weight:600; }
 .tp-delta--good { color:var(--green-700); }
 .tp-delta--bad { color:var(--red-700); }
 .tp-actions { display:flex; align-items:center; justify-content:flex-end; gap:24px; min-width:0; }
-/* Below ~1400px the column can't hold the full pill, so let the label ellipsis
-   rather than get cut off against the cell edge. */
-.tp-actions .btn-view { min-width:0; }
-.tp-actions .btn-view .btn__label { overflow:hidden; text-overflow:ellipsis; }
 /* Matches the shared .more-btn kebab so every table reads the same. */
 .tp-kebab {
   display:inline-flex; align-items:center; justify-content:center;
@@ -9463,8 +9542,8 @@ body.has-savebar .feedback-widget { display:none; }
       <div class="header-brand-menu" id="headerBrandMenu" role="listbox" aria-label="Select brand">
         <button type="button" class="header-brand-option selected" data-brand="all" onclick="selectHeaderBrand('all', event)">All brands</button>
         <button type="button" class="header-brand-option" data-brand="uber" onclick="selectHeaderBrand('uber', event)">Uber</button>
-        <button type="button" class="header-brand-option" data-brand="uber-eats" onclick="selectHeaderBrand('uber-eats', event)">Uber eats</button>
-        <button type="button" class="header-brand-option" data-brand="uber-freight" onclick="selectHeaderBrand('uber-freight', event)">Uber freight</button>
+        <button type="button" class="header-brand-option" data-brand="uber-eats" onclick="selectHeaderBrand('uber-eats', event)">Uber Eats</button>
+        <button type="button" class="header-brand-option" data-brand="uber-freight" onclick="selectHeaderBrand('uber-freight', event)">Uber Freight</button>
         <button type="button" class="header-brand-option" data-brand="uber-fleet" onclick="selectHeaderBrand('uber-fleet', event)">Uber Fleet</button>
       </div>
     </div>
@@ -9700,9 +9779,9 @@ body.has-savebar .feedback-widget { display:none; }
         <tr class="table-group-row" data-brand="uber"><td colspan="7">Uber</td></tr>
         <tr data-brand="uber" onclick="enterAgent('Uber')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber.png" alt="Agent"></div><div><div class="agent-name">Uber agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>42%</td><td>1,620</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber\')">View<span class="btn-view-count__badge">3</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr data-brand="uber" onclick="enterAgent('Uber driver')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-driver.png" alt="Agent"></div><div><div class="agent-name">Uberites agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">ES</span></td><td><span class="status-tag insights">New insights</span></td><td>40%</td><td>17,620</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber driver\')">View<span class="btn-view-count__badge">5</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr class="table-group-row" data-brand="uber-eats"><td colspan="7">Uber eats</td></tr>
+        <tr class="table-group-row" data-brand="uber-eats"><td colspan="7">Uber Eats</td></tr>
         <tr data-brand="uber-eats" onclick="enterAgent('Uber Eats')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-eats.png" alt="Agent"></div><div><div class="agent-name">Uber Eats agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag insights">New insights</span></td><td>55%</td><td>8,450</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Eats\')">View<span class="btn-view-count__badge">4</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
-        <tr class="table-group-row" data-brand="uber-freight"><td colspan="7">Uber freight</td></tr>
+        <tr class="table-group-row" data-brand="uber-freight"><td colspan="7">Uber Freight</td></tr>
         <tr data-brand="uber-freight" onclick="enterAgent('Uber Freight')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-freight.png" alt="Agent"></div><div><div class="agent-name">Uber Freight agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag good">Good</span></td><td>61%</td><td>4,180</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Freight\')">View<span class="btn-view-count__badge">3</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
         <tr class="table-group-row" data-brand="uber-fleet"><td colspan="7">Uber Fleet</td></tr>
         <tr data-brand="uber-fleet" onclick="enterAgent('Uber Fleet')"><td><div class="agent-cell"><div class="agent-icon"><img src="assets/uber-fleet.png" alt="Agent"></div><div><div class="agent-name">Uber Fleet agent</div><div class="agent-brand">Messaging</div></div></div></td><td><span class="type-tag">CX</span></td><td><span class="status-tag insights">New insights</span></td><td>49%</td><td>3,510</td><td><div class="action-cell"><button type="button" class="btn-view-count" onclick="event.stopPropagation();enterAgent(\'Uber Fleet\')">View<span class="btn-view-count__badge">1</span></button></div></td><td class="overflow-cell"><button class="overflow-btn" onclick="event.stopPropagation();toggleOverflowMenu(this)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z" fill="#5C6970"/></svg></button><div class="overflow-menu"><button onclick="event.stopPropagation()">Duplicate</button><button onclick="event.stopPropagation()">Deactivate</button><button class="danger" onclick="event.stopPropagation()">Delete</button></div></td></tr>
@@ -9715,7 +9794,7 @@ body.has-savebar .feedback-widget { display:none; }
 <div class="page" id="page-monitor-overview" data-nav="analyse">
   <div class="analyse-page-header">
     <div class="ph-main">
-      <h1 class="page-title">Performance</h1>
+      <h1 class="page-title">Agent performance</h1>
       <p class="page-desc">Explore a comprehensive overview of AI agent performance and success, by channel and aggregated across your organization, to improve automation efficiency and overall effectiveness.</p>
       <span style="font-size:12px;color:var(--fg-subtle)">Last updated 2 hours ago</span>
     </div>
@@ -10384,6 +10463,24 @@ body.has-savebar .feedback-widget { display:none; }
       <div class="stat-value-trend"><span class="stat-value" data-topic-metric="replies">1.17</span><svg class="stat-trend-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red-700)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
     </div>
   </div>
+
+  <section class="tp-board-section" aria-labelledby="topicsBoardTitle">
+    <div class="tp-board__head">
+      <h2 class="tp-board__title" id="topicsBoardTitle">Topic leaderboard</h2>
+      <button type="button" class="tp-board__flip" id="topicsBoardFlip" onclick="toggleTopicsBoard()" aria-pressed="false">
+        <span id="topicsBoardFlipLabel">Top</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5v11M2 11l2.5 2.5L7 11M11.5 13.5v-11M9 5l2.5-2.5L14 5"/></svg>
+      </button>
+    </div>
+    <div class="tp-board">
+      <div class="tp-board__row tp-board__row--head">
+        <span>Topic</span><span>No. of tickets</span><span>Trending</span>
+      </div>
+      <div class="tp-board__card">
+        <div class="tp-board__body" id="topicsBoardRows"></div>
+      </div>
+    </div>
+  </section>
 
   <div class="tp-toolbar">
     <div class="toolbar">
@@ -14833,11 +14930,11 @@ const NAV = {
       { id: 'agentbuilder-overview',      label: 'Agent overview' },
     ]},
     { label: 'Discover', pages: [
-      { id: 'monitor-automation',    label: 'Opportunities' },
-      { id: 'monitor-topics',        label: 'Topics' },
+      { id: 'monitor-automation',    label: 'Automation opportunities' },
     ]},
     { label: 'Analyze', pages: [
-      { id: 'monitor-overview',      label: 'Performance' },
+      { id: 'monitor-overview',      label: 'Agent performance' },
+      { id: 'monitor-topics',        label: 'Topics' },
     ]},
     { label: 'Monitor', pages: [
       { id: 'monitor-logs',          label: 'Conversation logs' },
@@ -15264,13 +15361,13 @@ const AGENT_PROFILES = {
        named surface on a named platform, and an agent can answer on more than one
        platform at once. A channel with no surfaces hasn't been connected yet. */
     channels: [
-      { id: 'zendesk-messaging', platform: 'zendesk', type: 'messaging', label: 'Zendesk Messaging', status: 'live', surfaces: [
+      { id: 'zendesk-messaging', platform: 'zendesk', type: 'messaging', label: 'Messaging', status: 'live', surfaces: [
         { name: 'Uber Help Centre', kind: 'web' },
         { name: 'Uber Rider', kind: 'ios' },
         { name: 'Uber Rider', kind: 'android' },
       ]},
-      { id: 'zendesk-email', platform: 'zendesk', type: 'email', label: 'Zendesk Email' },
-      { id: 'zendesk-voice', platform: 'zendesk', type: 'voice', label: 'Zendesk Voice' },
+      { id: 'zendesk-email', platform: 'zendesk', type: 'email', label: 'Email' },
+      { id: 'zendesk-voice', platform: 'zendesk', type: 'voice', label: 'Voice' },
     ],
     performance: { metrics: OVERVIEW_CHANNEL_METRICS, charts: OVERVIEW_CHART_DATA },
     knowledge: {
@@ -15303,25 +15400,16 @@ const AGENT_PROFILES = {
   'uber-eats': {
     platform: 'fin',
     label: 'Uber Eats agent',
-    /* Eats answers on Fin, but the merchant side of the business never left Zendesk —
-       so this agent runs across two platforms at once, which is the whole point of
-       giving every channel a page of its own. */
     channels: [
-      { id: 'fin-messenger', platform: 'fin', type: 'messaging', label: 'Fin Messenger', status: 'live', surfaces: [
+      { id: 'fin-messenger', platform: 'fin', type: 'messaging', label: 'Messaging', status: 'live', surfaces: [
         { name: 'Uber Eats', kind: 'web' },
         { name: 'Uber Eats', kind: 'ios' },
         { name: 'Uber Eats', kind: 'android' },
       ]},
-      { id: 'fin-email', platform: 'fin', type: 'email', label: 'Fin Email', status: 'live', surfaces: [
+      { id: 'fin-email', platform: 'fin', type: 'email', label: 'Email', status: 'live', surfaces: [
         { name: 'eats-support@uber.com', kind: 'email' },
       ]},
-      { id: 'fin-voice', platform: 'fin', type: 'voice', label: 'Fin Voice' },
-      /* The merchant side is wired up but not switched on yet — Eats is answering on
-         Fin today, and this is the connection waiting to be turned over. */
-      { id: 'zendesk-messaging', platform: 'zendesk', type: 'messaging', label: 'Zendesk Messaging', status: 'paused', surfaces: [
-        { name: 'Uber Eats Merchant portal', kind: 'web', active: false },
-        { name: 'Uber Eats Manager', kind: 'ios', active: false },
-      ]},
+      { id: 'fin-voice', platform: 'fin', type: 'voice', label: 'Voice' },
     ],
     performance: {
       metrics: {
@@ -15717,8 +15805,7 @@ function buildChannelPages() {
   });
 }
 
-/* Deploy lists the agent's channels in profile order, so a channel borrowed from
-   another platform reads as one more place the agent answers. */
+/* Deploy lists the agent's channels in profile order. */
 function refreshDeployNav(agentId) {
   const profileKey = agentProfileKey(agentId);
   const pages = agentChannels(profileKey).map(function (channel) {
@@ -15894,10 +15981,24 @@ function agentsForSelectedBrand() {
   return scoped.length ? scoped : AGENT_PICKER_OPTIONS;
 }
 
+/* Agents are listed brand by brand, so the options carry a heading naming the brand
+   they belong to. The list is already in brand order, so a heading goes in wherever
+   the brand changes. */
 function buildHeaderAgentMenuHtml() {
+  let brand = null;
   return agentsForSelectedBrand().map(a => {
-    const sel = a.id === selectedAgentId ? ' selected' : '';
-    return `<button type="button" class="header-agent-option${sel}" role="option" aria-selected="${a.id === selectedAgentId ? 'true' : 'false'}" data-agent="${a.id}" onclick="selectHeaderAgent('${a.id}', event)">${agentPickerAvatarHtml(a)}<span>${a.label}</span></button>`;
+    let heading = '';
+    if (a.brand !== brand) {
+      brand = a.brand;
+      const def = BRAND_OPTIONS.find(b => b.id === brand);
+      if (def) heading = `<div class="header-agent-group" role="presentation">${def.label}</div>`;
+    }
+    const on = a.id === selectedAgentId;
+    return heading
+      + `<button type="button" class="header-agent-option${on ? ' selected' : ''}" role="option"`
+      + ` aria-selected="${on ? 'true' : 'false'}" data-agent="${a.id}"`
+      + ` onclick="selectHeaderAgent('${a.id}', event)">`
+      + agentPickerAvatarHtml(a) + `<span>${a.label}</span></button>`;
   }).join('');
 }
 
@@ -15917,8 +16018,8 @@ function syncAgentToSelectedBrand() {
 const BRAND_OPTIONS = [
   { id: 'all', label: 'All brands' },
   { id: 'uber', label: 'Uber' },
-  { id: 'uber-eats', label: 'Uber eats' },
-  { id: 'uber-freight', label: 'Uber freight' },
+  { id: 'uber-eats', label: 'Uber Eats' },
+  { id: 'uber-freight', label: 'Uber Freight' },
   { id: 'uber-fleet', label: 'Uber Fleet' },
 ];
 let selectedBrandId = 'all';
@@ -16308,7 +16409,7 @@ const PAGE_HEADER_CONFIG = {
   'home': { title: 'Good morning, Caroline', showBrand: true, subtitle: 'View and manage all of your Agentic teams or ask copilot for insights', quickPrompts: true },
   /* Performance scopes its whole view to one channel, so the switch belongs beside
      the title rather than sitting above the filters it isn't one of. */
-  'monitor-overview': { title: 'Performance', showBrand: true, tabs: {
+  'monitor-overview': { title: 'Agent performance', showBrand: true, tabs: {
     label: 'Channel', onselect: 'selectOverviewChannel',
     items: [
       { label: 'All', value: 'all' },
@@ -16318,7 +16419,7 @@ const PAGE_HEADER_CONFIG = {
     ],
   } },
   'monitor-topics': { title: 'Topics', showBrand: true },
-  'monitor-automation': { title: 'Opportunities', showBrand: true },
+  'monitor-automation': { title: 'Automation opportunities', showBrand: true },
   'monitor-logs': { title: 'Conversation logs', showBrand: true, tabs: {
     label: 'Channel', onselect: 'selectLogsChannel',
     items: [{ label: 'All', value: 'all' }, { label: 'Messaging', value: 'messaging' }, { label: 'Email', value: 'email' }, { label: 'Voice', value: 'voice' }]
@@ -17720,8 +17821,8 @@ const PAGE_SKELETONS = {
     { sel: '#topicsCards', kind: 'metrics', count: 8, delay: 280,
       cols: 'repeat(4, minmax(0, 1fr))' },
     { sel: '.table-wrap', kind: 'table', rows: 7, delay: 480,
-      cols: 'minmax(280px, 1fr) 96px 116px 72px 116px 132px 56px',
-      cells: ['stack:72%', 'text:60%', 'text:52%', 'text:56%', 'text:48%', 'btn', 'kebab'] },
+      cols: 'minmax(280px, 1fr) 140px 96px 116px 72px 116px 56px',
+      cells: ['stack:72%', 'text:64%', 'text:60%', 'text:52%', 'text:56%', 'text:48%', 'kebab'] },
   ],
   'agentbuilder-knowledge': [
     { sel: '#knowledgeInsights', kind: 'insights', count: 3, delay: 300 },
@@ -19510,42 +19611,104 @@ function generateButton(label, name) {
     + SPARKLE_GLYPH + '<span class="btn__label">' + label + '</span></button>';
 }
 
+/* Topics leaderboard — the same rows as the table below it, ranked by ticket
+ * volume. Reversing gives the worst performers: the tail of that one ranking
+ * rather than a second metric, so both directions reconcile with the table.
+ */
+const TOPICS_BOARD_SIZE = 5;
+let topicsBoardRows = [];
+let topicsBoardWorst = false;
+
+function topicsBoardTrend(change, favourable) {
+  /* Direction comes from the sign; colour reads the standing rather than the
+     movement, so every row in the Bottom view is red however its tickets moved. */
+  const up = !String(change).trim().startsWith('-');
+  const arrow = up
+    ? '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>'
+    : '<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>';
+  return '<span class="tag ' + (favourable ? 'tag-green' : 'tag-red') + ' tp-board__trend">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + '</svg>'
+    + change + '</span>';
+}
+
+function renderTopicsBoard() {
+  const body = document.getElementById('topicsBoardRows');
+  if (!body) return;
+  const ranked = topicsBoardRows.slice().sort(function (a, b) {
+    return parseFloat(String(b[2]).replace(/,/g, '')) - parseFloat(String(a[2]).replace(/,/g, ''));
+  });
+  const shown = topicsBoardWorst
+    ? ranked.slice(-TOPICS_BOARD_SIZE).reverse()
+    : ranked.slice(0, TOPICS_BOARD_SIZE);
+  body.innerHTML = shown.map(function (r, i) {
+    /* Ranks are positions in the whole list, so the worst end counts down from the
+       last place rather than restarting at 1. */
+    const rank = topicsBoardWorst ? ranked.length - i : i + 1;
+    const divider = i ? '<div class="tp-board__div"></div>' : '';
+    return divider
+      + '<div class="tp-board__row">'
+      + '<span class="tp-board__topic"><span class="tp-board__rank">' + rank + '</span>'
+      + '<span class="tp-board__name" title="' + r[0] + '">' + r[0] + '</span></span>'
+      + '<span>' + r[2] + '</span>'
+      + '<span>' + topicsBoardTrend(r[4], !topicsBoardWorst && r[6]) + '</span>'
+      + '</div>';
+  }).join('');
+  const label = document.getElementById('topicsBoardFlipLabel');
+  if (label) label.textContent = topicsBoardWorst ? 'Bottom' : 'Top';
+  const btn = document.getElementById('topicsBoardFlip');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(topicsBoardWorst));
+    btn.title = topicsBoardWorst ? 'Show the highest volume topics' : 'Show the lowest volume topics';
+  }
+}
+
+function toggleTopicsBoard() {
+  topicsBoardWorst = !topicsBoardWorst;
+  renderTopicsBoard();
+}
+
 /* Topics table — baselines in brackets are the previous period, so every row's
  * percentage change reconciles against them. */
 function mountTopicsTable(rows, totalLabel) {
-  const topic = (name, path) =>
-    `<span class="tp-topic">` +
-    `<span class="tp-topic-name">${name}</span>` +
-    `<span class="tp-topic-path" title="${path}">${path}</span></span>`;
+  const topic = name => `<span class="tp-topic"><span class="tp-topic-name">${name}</span></span>`;
+  /* Same treatment as the procedures table: the cell carries the leaf and the full
+     path rides in the shared [data-topic-path] hover popover. */
+  const category = path => {
+    const parts = path.split(' - ');
+    return `<span class="topic-leaf" tabindex="0" data-topic-path="${parts.join(' / ')}">` +
+      `${parts[parts.length - 1]}</span>`;
+  };
   const count = (value, share) => `${value} <span class="tp-sub">(${share})</span>`;
   const delta = (change, baseline, favourable) =>
     `<span class="tp-delta ${favourable ? 'tp-delta--good' : 'tp-delta--bad'}">${change}</span>` +
     ` <span class="tp-sub">(${baseline})</span>`;
   const kebab = '<button type="button" class="tp-kebab" aria-label="More actions"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg></button>';
-  const action = name =>
-    `<span class="tp-actions">${generateButton('Generate procedure', name)}${kebab}</span>`;
+  const action = () => `<span class="tp-actions">${kebab}</span>`;
 
   const abbr = (short, full) =>
     `<span class="tp-abbr" tabindex="0">${short}<span class="tp-abbr__tip" role="tooltip">${full}</span></span>`;
 
   DataTable.mount('dt-topics', {
     columns: [
-      { id: 'topic',      label: `Topic <span class="tp-sub">(${totalLabel})</span>`, width: '31.5%' },
+      { id: 'topic',      label: `Topic <span class="tp-sub">(${totalLabel})</span>`, width: '34.5%' },
+      { id: 'category',   label: 'Category', width: '16%' },
       { id: 'tickets',    label: 'Tickets', width: '11%', nowrap: true },
       { id: 'ticketsChg', label: '% of tickets', width: '13%', nowrap: true },
       { id: 'frt',        label: abbr('FRT', 'First resolution time (hrs)'), width: '6%', nowrap: true },
       { id: 'frtChg',     label: abbr('% FRT change', '% of first resolution time (hrs) change'), width: '13.5%', nowrap: true },
-      /* Holds the Generate pill at full width beside the 24px gap and the kebab;
-         the two points it gained come off the topic column. */
-      { id: 'actions',    label: '<span class="visually-hidden">Actions</span>', width: '25%', nowrap: true },
+      /* Only the kebab sits here now, so the width it used to need for the pill
+         goes back to the topic column. */
+      { id: 'actions',    label: '<span class="visually-hidden">Actions</span>', width: '6%', nowrap: true },
     ],
     rows: rows.map(r => ({
-      topic:      topic(r[0], r[1]),
+      topic:      topic(r[0]),
+      category:   category(r[1]),
       tickets:    count(r[2], r[3]),
       ticketsChg: delta(r[4], r[5], r[6]),
       frt:        r[7],
       frtChg:     delta(r[8], r[9], r[10]),
-      actions:    action(r[0]),
+      actions:    action(),
     })),
     options: { caption: 'Topics by ticket volume' },
   });
@@ -19892,6 +20055,8 @@ function applyAgentContent(agentId) {
   applyProcedureInsights(content.procedureInsights);
   applyAutomationPotential(content.automation);
   mountTopicsTable(content.topics.rows, content.topics.total);
+  topicsBoardRows = content.topics.rows;
+  renderTopicsBoard();
   mountOpportunityTables(content.opportunities.knowledge, content.opportunities.procedures);
   PROCEDURES_TABLE_ORDER.splice(0, PROCEDURES_TABLE_ORDER.length, ...content.procedures);
   /* The detail page holds whichever procedure was last opened; if that one no longer
