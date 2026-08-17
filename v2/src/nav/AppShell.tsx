@@ -16,6 +16,7 @@ import { Button } from '@zendesk-ui/react-components';
 import './AppShell.css';
 
 import { useCopilot } from '../state/CopilotContext';
+import { useAgent } from '../state/AgentContext';
 import { CopilotPanel } from '../components/CopilotPanel';
 
 import HomeIcon from '@zendesk-ui/assets/icons/20px/home-fill.svg?react';
@@ -26,7 +27,7 @@ import RocketIcon from '@zendesk-ui/assets/icons/20px/rocket-fill.svg?react';
 import GearIcon from '@zendesk-ui/assets/icons/20px/gear-fill.svg?react';
 import PlusIcon from '@zendesk-ui/assets/icons/20px/plus.svg?react';
 
-import { NAV_SECTIONS, sectionKeyForPath, type NavSectionKey } from './navConfig';
+import { NAV_SECTIONS, launchGroupsForProfile, sectionKeyForPath, type NavSectionKey } from './navConfig';
 import { AgentPicker } from '../components/AgentPicker';
 
 const products = getFormattedProducts({
@@ -61,6 +62,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const activeSectionKey = sectionKeyForPath(location.pathname);
   const activeSection = NAV_SECTIONS.find((s) => s.key === activeSectionKey);
   const copilot = useCopilot();
+  const { profile } = useAgent();
+  // Launch's subnav is rebuilt from the selected agent's channels, matching
+  // v1's refreshDeployNav() — see launchGroupsForProfile. Deploy is ordered
+  // first, so it's also where the rail icon's default click target resolves to.
+  const groupsForSection = (section: (typeof NAV_SECTIONS)[number]) =>
+    section.key === 'launch' ? launchGroupsForProfile(profile.channels) : section.groups;
+  const subnavGroups = activeSection ? groupsForSection(activeSection) : [];
   // Full-bleed detail views close the Subnav, matching v1 (procedure-detail
   // calls closeSubnav() rather than reusing the section's subnav).
   const isFullBleed = /^\/build\/procedures\/[^/]+$/.test(location.pathname);
@@ -115,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             key={section.key}
             icon={SECTION_ICON[section.key]}
             isCurrent={activeSectionKey === section.key}
-            onAction={() => navigate(section.rootPath ?? section.groups[0]?.pages[0]?.path ?? '/')}
+            onAction={() => navigate(section.rootPath ?? groupsForSection(section)[0]?.pages[0]?.path ?? '/')}
           >
             {section.label}
           </Nav.Item>
@@ -132,9 +140,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Nav.Item>
       </Nav>
 
-      {activeSection && activeSection.groups.length > 0 && !isFullBleed && (
+      {activeSection && subnavGroups.length > 0 && !isFullBleed && (
         <Subnav header={activeSection.label} isCollapsible>
-          {activeSection.groups.map((group) =>
+          {subnavGroups.map((group) =>
             group.label ? (
               <Subnav.ItemGroup key={group.label} legend={group.label}>
                 {group.pages.map((page) => (

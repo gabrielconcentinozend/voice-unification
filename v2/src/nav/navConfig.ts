@@ -9,6 +9,8 @@
  * back to the source file while porting — it has no runtime meaning in v2.
  */
 
+import type { AgentChannel } from '../state/agentTypes';
+
 export interface NavPage {
   /** Original v1 `page-{id}` — kept for cross-reference while porting. */
   pageId: string;
@@ -119,8 +121,8 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Launch',
     // v1 rebuilds this section's groups per-agent from the agent's channel list
     // (refreshDeployNav()). The static "Integrations" group below is what's true
-    // before an agent's channels are known; see state/AgentContext for the
-    // dynamic channel pages merged in at render time.
+    // before an agent's channels are known; AppShell swaps in
+    // launchGroupsForProfile(profile) at render time once a profile is selected.
     groups: [
       {
         label: 'Integrations',
@@ -129,6 +131,28 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
 ];
+
+/**
+ * Equivalent of v1's `refreshDeployNav()` (index.html ~15805-15823): rebuilds
+ * the Launch subnav's groups from the selected agent's channels, with "Deploy"
+ * (one item per channel) ordered before the static "Integrations" group.
+ */
+export function launchGroupsForProfile(channels: AgentChannel[]): NavGroup[] {
+  return [
+    {
+      label: 'Deploy',
+      pages: channels.map((channel) => ({
+        pageId: `channel-${channel.id}`,
+        label: channel.label,
+        path: `/launch/channels/${channel.id}/settings`,
+      })),
+    },
+    {
+      label: 'Integrations',
+      pages: [{ pageId: 'deploy-integrations', label: 'Platform connections', path: '/launch/integrations' }],
+    },
+  ];
+}
 
 /** Non-nav routes: reached via direct links/detail views, not the Subnav. */
 export interface ExtraRoute {

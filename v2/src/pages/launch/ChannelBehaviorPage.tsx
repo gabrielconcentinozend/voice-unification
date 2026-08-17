@@ -1,7 +1,7 @@
 /**
  * Channel behavior, ported from v1/index.html #page-deploy-settings (lines
  * 11361-11413) — a per-channel messaging config form: an "article sources"
- * toggle (reuses global `.toggle`), a response-delay stepper, and a message
+ * toggle (Flora's <Toggle>), a response-delay stepper, and a message
  * length select. The header's "Preview" CTA (wired via pageHeaderConfig's
  * `deploy-settings` entry) and this page's own "Edit messaging widget"
  * button both open a widget preview side panel, ported from v1's
@@ -18,13 +18,15 @@
  */
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { Toggle } from '@zendesk-ui/react-components';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { useAgent } from '../../state/AgentContext';
 import './ChannelBehaviorPage.css';
 
 export function ChannelBehaviorPage() {
   const { channelId } = useParams<{ channelId: string }>();
-  const { selectedAgent } = useAgent();
+  const { selectedAgent, profile } = useAgent();
+  const channel = profile.channels.find((c) => c.id === channelId);
 
   const [previewOpen, setPreviewOpen] = useState(false);
   const [articleSources, setArticleSources] = useState(true);
@@ -33,11 +35,11 @@ export function ChannelBehaviorPage() {
 
   return (
     <div className="channel-behavior-page">
-      <StickyHeader pageId="deploy-settings" onCtaClick={() => setPreviewOpen((v) => !v)} />
+      <StickyHeader pageId="deploy-settings" titleOverride={channel?.label} onCtaClick={() => setPreviewOpen((v) => !v)} />
 
-      {channelId && (
+      {channel && (
         <p className="page-desc">
-          Configure how {selectedAgent.label} behaves on the <strong>{channelId}</strong> channel.
+          Configure how {selectedAgent.label} behaves on the <strong>{channel.label}</strong> channel.
         </p>
       )}
 
@@ -60,23 +62,7 @@ export function ChannelBehaviorPage() {
               <p className="chb-card-label">Article sources</p>
               <p className="chb-card-desc">Always show article sources in the footer of messages</p>
             </div>
-            <div
-              className={`toggle${articleSources ? ' on' : ''}`}
-              role="switch"
-              aria-checked={articleSources}
-              aria-label="Always show article sources"
-              tabIndex={0}
-              onClick={() => setArticleSources((v) => !v)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setArticleSources((v) => !v);
-                }
-              }}
-            >
-              <span className="toggle-label toggle-no">Off</span>
-              <span className="toggle-label toggle-yes">On</span>
-            </div>
+            <Toggle checked={articleSources} onChange={() => setArticleSources((v) => !v)} aria-label="Always show article sources" />
           </div>
 
           <div className="chb-card">
