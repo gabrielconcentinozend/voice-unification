@@ -24,9 +24,32 @@
  *    element's native `title` tooltip (see ProceduresPage.tsx header comment).
  */
 
-.proc-page .proc-desc {
-  margin: 0 0 24px 0;
-  max-width: 720px;
+/* Tighter than the shared .card-grid--metrics default (28px top/bottom) —
+   matches v1's own .pi-card (padding:15px 19px) and .insights-grid
+   (margin-bottom:24px), which weren't reused here (see file header comment). */
+.proc-page .proc-insights {
+  margin-bottom: 24px;
+}
+.proc-page .proc-insights > .card {
+  padding-top: 15px;
+  padding-bottom: 15px;
+  padding-left: 19px;
+  padding-right: 19px;
+  /* v1's .pi-card centers its label/value/trend stack, which matters once
+     grid-auto-rows:1fr stretches every card in the row to the tallest one. */
+  justify-content: center;
+  gap: 8px;
+}
+/* v1's .pi-card__value is semibold in a warmer dark gray; the shared
+   .stat-value (this card reuses) is regular-weight fg-default (see file
+   header comment) — override to match this page's actual v1 spec. */
+.proc-page .proc-insights .stat-value {
+  font-weight: 600;
+  color: #42433e;
+}
+/* Likewise .pi-card__label is fg-subtle; the shared .stat-label is the
+   darker flora-fg. */
+.proc-page .proc-insights .stat-label {
   color: var(--fg-subtle);
 }
 
@@ -72,8 +95,24 @@
   color: var(--fg-subtle);
 }
 
+/* table-layout:fixed (below) makes the browser actually honor each column's
+   width instead of growing the table to every cell's natural content width —
+   the fixed-column reflow v1's own minmax() grid gets narrow-viewport fit
+   from. Needs the name/topic/segment cell content to truncate/wrap on its
+   own, since fixed layout no longer lets column width follow content. */
+.proc-page .table-wrap table {
+  table-layout: fixed;
+  /* Overrides the shared rule's min-width:max-content, which would otherwise
+     force the table back to its natural content width regardless of the
+     fixed layout above, defeating the narrow-viewport fit this is for. */
+  min-width: 0;
+}
 .proc-page .topic-leaf {
   cursor: default;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .proc-page .topic-leaf:hover,
 .proc-page .topic-leaf:focus-visible {

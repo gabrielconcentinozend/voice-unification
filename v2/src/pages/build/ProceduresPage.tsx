@@ -349,13 +349,18 @@ export function ProceduresPage() {
     channelFilter.length === 0 ? 'Filter' : channelFilter.length === 1 ? CHANNEL_LABELS[channelFilter[0]] : `${channelFilter.length} channels`;
 
   const procedureColumns: DataTableColumn[] = [
-    { id: 'name', label: 'Procedure name' },
-    { id: 'topic', label: 'Topic' },
-    { id: 'channel', label: 'Channel' },
-    { id: 'segment', label: 'Segment' },
-    { id: 'ar', label: 'Total AR %', nowrap: true },
-    { id: 'view', label: <span className="visually-hidden">View</span>, shrink: true },
-    { id: 'actions', label: <span className="visually-hidden">Actions</span>, shrink: true },
+    /* Percentage widths (rather than left to natural content width) — like
+       v1's own responsive minmax() grid columns — keep the table inside its
+       container at narrower widths instead of forcing horizontal scroll. */
+    { id: 'name', label: 'Procedure name', width: '28%' },
+    { id: 'topic', label: 'Topic', width: '18%' },
+    { id: 'channel', label: 'Channel', width: '15%' },
+    { id: 'segment', label: 'Segment', width: '20%' },
+    { id: 'ar', label: 'Total AR %', width: '9%', nowrap: true },
+    /* table-layout:fixed (below) needs literal px, not .table-cell--shrink's
+       width:1px trick, to reserve room for the pill + kebab. */
+    { id: 'view', label: <span className="visually-hidden">View</span>, width: '64px', nowrap: true },
+    { id: 'actions', label: <span className="visually-hidden">Actions</span>, width: '48px', nowrap: true },
   ];
 
   const procedureRows: DataTableRow[] = visibleProcedures.map((p) => ({
@@ -427,14 +432,8 @@ export function ProceduresPage() {
   return (
     <div className="proc-page">
       <StickyHeader pageId="agentbuilder-procedures" />
-      <p className="proc-desc">
-        Description for &lsquo;Procedures&rsquo;...{' '}
-        <a href="#" className="link-text" onClick={(e) => e.preventDefault()}>
-          Learn about connected knowledge
-        </a>
-      </p>
 
-      <section className="card-grid--metrics" aria-label="Procedure insights">
+      <section className="card-grid--metrics proc-insights" aria-label="Procedure insights">
         <div className="card">
           <div className="stat-label">
             Total conversations <InfoIcon />
