@@ -2,10 +2,33 @@
  * Page-scoped styles for ManualTestingPage, ported from v1's `.ab-test-*` /
  * `.ab-det-*` / `.mt-*` rules (index.html lines 5822–6647, 9346–9408). All
  * classes here are unique to this page (unlike the shared vocabulary in
- * styles/global.css). Renders inside the shared `.page-content` inset (see
- * global.css) — no bleed overrides needed, unlike v1's
- * `.content-inner:has(...)` hack.
+ * styles/global.css).
+ *
+ * Unlike every other page, this one drops `.page-content`'s inset entirely —
+ * ported from v1's `.content-inner:has(#page-testdeploy-test.active)` hack
+ * (index.html lines 5779–5815) — because the conversation surfaces want the
+ * full white canvas, with only the sticky header keeping its own tighter
+ * padding as a bar rather than a tall header.
  */
+.page-content:has(> .mt-page) {
+  padding: 0;
+}
+.page-content:has(> .mt-page) .sticky-page-header {
+  margin: 0;
+  padding: 24px 42px 16px;
+  box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.06);
+}
+.page-content:has(> .mt-page) .sticky-page-header .sticky-page-header__title,
+.page-content:has(> .mt-page) .sticky-page-header.is-scrolled .sticky-page-header__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: 0.352px;
+}
+.page-content:has(> .mt-page) .sticky-page-header.is-scrolled {
+  padding: 24px 42px 16px;
+}
+
 .mt-page {
   display: flex;
   flex-direction: column;
