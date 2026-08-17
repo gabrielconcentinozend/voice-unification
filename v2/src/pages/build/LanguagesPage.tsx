@@ -82,7 +82,6 @@ export function LanguagesPage() {
   return (
     <div className="languages-page">
       <StickyHeader pageId="agentbuilder-languages" />
-      <p className="page-desc">Personalize your AI agent to match your business</p>
 
       <div className="lang-form">
         <div className="lang-info-banner">
