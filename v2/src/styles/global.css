@@ -1906,6 +1906,127 @@ a:visited {
   margin-top: 12px;
 }
 
+/* Illustrated zero-state variant (Entities/Search rules), ported verbatim
+ * from v1's `.zero-state-illu*` rules and `#tpl-zero-state-illu` markup —
+ * a plain (no card chrome) layout with a document-sheet + magnifier
+ * illustration, matching v1's larger title/description sizing. */
+.zero-state--illustrated {
+  gap: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 40px 24px 56px;
+}
+.zero-state--illustrated .zero-state__title {
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.2px;
+  margin: 0 0 8px;
+  max-width: 400px;
+}
+.zero-state--illustrated .zero-state__desc {
+  max-width: 440px;
+  margin: 0 0 22px;
+}
+.zero-state--illustrated .zero-state__cta {
+  margin-top: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.zero-state-illu {
+  position: relative;
+  width: 175px;
+  height: 172px;
+  flex-shrink: 0;
+  margin-bottom: 24px;
+}
+.zero-state-illu__disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: #f7f7f7;
+}
+.zero-state-illu__sheet {
+  position: absolute;
+  left: 20px;
+  top: 56px;
+  width: 136px;
+  height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.zero-state-illu__sheet-bg {
+  width: 137px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #e8ebec 0%, rgba(216, 220, 222, 0) 69%);
+  border-radius: 14px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.zero-state-illu__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 13px 9px 9px;
+  background: #fdfdfd;
+  border-radius: 3px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.zero-state-illu__row--dim2 {
+  opacity: 0.8;
+}
+.zero-state-illu__row--dim3 {
+  opacity: 0.6;
+}
+.zero-state-illu__sq {
+  width: 9.5px;
+  height: 9.5px;
+  border-radius: 2px;
+  background: #d8dcde;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.zero-state-illu__lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.zero-state-illu__line {
+  height: 3px;
+  border-radius: 5px;
+  background: #d8dcde;
+  width: 100%;
+}
+.zero-state-illu__line--short {
+  width: 72%;
+}
+.zero-state-illu__glass {
+  position: absolute;
+  left: 60px;
+  top: 13px;
+  width: 55px;
+  height: 46px;
+  pointer-events: none;
+}
+.zero-state-illu__glass img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* Third-party integration cards (deploy-integrations), ported from v1
  * lines 3126–3185. */
 .tpi-list {
