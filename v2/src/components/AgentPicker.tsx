@@ -1,11 +1,13 @@
 /**
  * Agent picker — switches the active agent/brand shown across the app.
  * Ported from v1's `header-agent-wrap`/`selectHeaderAgent` header dropdown
- * (index.html ~9547–9553, 216–320), which sits in the top bar (not the
- * Subnav) on every non-Dashboard page — the Dashboard has its own brand
- * filter over the full agent table instead (see BrandFilter.tsx).
+ * (index.html ~9547–9553, 216–320, 15983–15997), which sits in the top bar
+ * (not the Subnav) on every non-Dashboard page — the Dashboard has its own
+ * brand filter over the full agent table instead (see BrandFilter.tsx).
  * No direct Flora equivalent for the avatar+name+brand-tag trigger, so this
- * uses Flora's `Menu` primitive with a custom render-prop trigger.
+ * uses Flora's `Menu` primitive with a custom render-prop trigger. Agents are
+ * grouped into one `ItemGroup` per brand (v1's `.header-agent-group` heading
+ * per brand change), matching v1's sectioned layout.
  */
 import { Menu, Item, ItemGroup } from '@zendesk-ui/react-components';
 import { useAgent } from '../state/AgentContext';
@@ -14,6 +16,9 @@ import { BRAND_OPTIONS } from './BrandFilter';
 export function AgentPicker() {
   const { agentOptions, selectedAgentId, selectedAgent, setSelectedAgentId } = useAgent();
   const brandLabel = BRAND_OPTIONS.find((b) => b.id === selectedAgent.brand)?.label;
+  const brandGroups = BRAND_OPTIONS.filter((brand) => brand.id !== 'all')
+    .map((brand) => ({ brand, agents: agentOptions.filter((agent) => agent.brand === brand.id) }))
+    .filter((group) => group.agents.length > 0);
 
   return (
     <div className="header-agent-wrap">
@@ -32,16 +37,18 @@ export function AgentPicker() {
           if (value) setSelectedAgentId(value);
         }}
       >
-        <ItemGroup aria-label="Switch agent">
-          {agentOptions.map((agent) => (
-            <Item key={agent.id} value={agent.id} isSelected={agent.id === selectedAgentId}>
-              <span className="subnav-agent-picker-avatar subnav-agent-picker-avatar--img" aria-hidden="true">
-                <img src={agent.iconSrc} alt="" />
-              </span>
-              <span className="subnav-agent-picker-name">{agent.label}</span>
-            </Item>
-          ))}
-        </ItemGroup>
+        {brandGroups.map(({ brand, agents }) => (
+          <ItemGroup key={brand.id} legend={brand.label}>
+            {agents.map((agent) => (
+              <Item key={agent.id} value={agent.id} isSelected={agent.id === selectedAgentId}>
+                <span className="header-agent-avatar" aria-hidden="true">
+                  <img src={agent.iconSrc} alt="" />
+                </span>
+                <span className="subnav-agent-picker-name">{agent.label}</span>
+              </Item>
+            ))}
+          </ItemGroup>
+        ))}
       </Menu>
     </div>
   );

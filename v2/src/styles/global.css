@@ -2183,12 +2183,29 @@ a:visited {
 /*
  * Header agent picker (components/AgentPicker.tsx), ported from v1's
  * `.header-agent-wrap`/`.header-brand-selector`/`.header-agent-tag` (index.html
- * lines ~264–320). Reuses `.subnav-agent-picker-avatar` for the icon; the
- * dropdown listbox itself is Flora's `Menu`, so v1's `.header-agent-menu`/
- * `-option`/`-group` rules are not ported — only the trigger button.
+ * lines ~264–320). The dropdown listbox itself is Flora's `Menu`/`ItemGroup`
+ * (one group per brand, via `legend`), so v1's `.header-agent-menu`/`-option`/
+ * `-group` surface styling is not ported — only the trigger button and the
+ * square avatar override below (v1's `.header-agent-option
+ * .subnav-agent-picker-avatar`, index.html line 319 — 24px box, 8px radius,
+ * vs. the circular default used elsewhere).
  */
 .header-agent-wrap {
   position: relative;
+}
+.header-agent-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+}
+.header-agent-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 .header-brand-selector {
   display: flex;
