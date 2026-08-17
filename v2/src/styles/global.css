@@ -1789,6 +1789,14 @@ a:visited {
   color: var(--fg-subtle);
   margin-top: 2px;
 }
+/* Bedrock's reset (`svg { max-height: 100% }`, @zendeskgarden/css-bedrock)
+ * collapses Flora's Toggle knob SVG to 0 height — it's absolutely positioned
+ * inside the toggle label, which has no definite height for that percentage
+ * to resolve against. Scoped restore; Bedrock's own rule is otherwise fine
+ * for regular content icons/images, so it isn't touched globally. */
+label[data-garden-id='forms.toggle_label'] svg {
+  max-height: none;
+}
 
 .list-card {
   border: 1px solid var(--border-subtle);
