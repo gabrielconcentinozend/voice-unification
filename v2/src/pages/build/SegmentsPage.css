@@ -211,14 +211,116 @@
   color: var(--fg-subtle);
 }
 
-/* Create segment modal */
+/* Create segment modal — layout only; form controls (Field/Select/Input/
+ * Textarea/IconButton) keep their own Garden styling. Ported layout from
+ * v1's #segmentModalBackdrop rules (index.html ~3279–3370). */
 .seg-modal-field {
   margin-bottom: 20px;
 }
 
-.seg-modal-conditions-hint {
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+.seg-example-field {
+  padding-bottom: 16px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.seg-conditions-wrap {
+  margin-top: 4px;
+}
+
+.seg-form-section-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--fg-default);
+}
+
+.seg-form-section-intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--fg-subtle);
+}
+
+.seg-logic-field {
+  max-width: 320px;
+  margin-bottom: 16px;
+}
+
+.seg-condition-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.seg-condition-and {
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fg-subtle);
+}
+
+.seg-condition-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.2fr) minmax(120px, 0.9fr) minmax(160px, 1.4fr) 32px;
+  gap: 8px;
+  align-items: start;
+}
+
+.seg-condition-field--variable {
+  grid-column: 1;
+}
+
+.seg-condition-field--operator {
+  grid-column: 2;
+}
+
+.seg-condition-field--value {
+  grid-column: 3;
+}
+
+.seg-condition-remove {
+  grid-column: 4;
+  margin-top: 22px;
+}
+
+.seg-condition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.seg-condition-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+
+.seg-condition-group__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seg-condition-group__header .seg-logic-field {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin-bottom: 0;
+}
+
+.seg-condition-group__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.seg-condition-group__actions {
+  margin-top: 4px;
 }

@@ -13,20 +13,23 @@
  * v1's `renderSegmentDrawer()` (index.html ~16975–17046): an "Information"
  * section (name, description, rule readout, last updated, edit stub) and
  * a "References" section (search + list, ported from `SEGMENTS_REFERENCES`).
- * The rule/condition builder itself (drag-reorder, add condition/group)
- * is out of scope for this pass — the drawer only *reads* the rule via
- * `RuleReadout`, same as v1's read-only `renderSegmentRuleReadoutHtml()`.
  *
- * "+ New segment" opens a Flora `Modal` (ported from v1's
- * `openCreateSegmentModal()`, index.html ~13079–13152) with the Name/
- * Description fields; v1's "Start from example" preset picker and the
- * interactive conditions builder are out of scope here — a created
- * segment starts with no conditions, matching the "simple, not
- * exhaustive" tradeoff already used for delete (`window.confirm` in
- * place of v1's bespoke delete modal).
+ * "+ New segment" opens a Flora `Modal` mirroring v1's
+ * `openCreateSegmentModal()` (index.html ~13079–13152,
+ * ~16906–17334/19012–19411): a "Start from example" preset picker, Name/
+ * Description fields with character counts, and a conditions builder
+ * (root match-logic + condition rows/groups, each with Variable/Operator/
+ * Value controls, add condition, add condition group, and remove). All
+ * form controls are real `@zendesk-ui/react-components` primitives
+ * (`Field`, `Select`, `Input`, `Textarea`, `IconButton`) rather than v1's
+ * hand-styled `<select>`/`<input>` markup. v1's drag-to-reorder condition
+ * rows are the one control intentionally left out — reordering doesn't
+ * change what the demo segment ends up matching, and Garden has no
+ * built-in drag primitive that fits a 2-level condition tree.
  */
-import { Fragment, useState, type FormEvent } from 'react';
-import { Drawer, Field, Input, Modal, Textarea } from '@zendesk-ui/react-components';
+import { Fragment, useRef, useState, type FormEvent } from 'react';
+import { Drawer, Field, IconButton, Input, Modal, Select, Textarea } from '@zendesk-ui/react-components';
+import RemoveIcon from '@zendesk-ui/assets/icons/20px/x.svg?react';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
 import './SegmentsPage.css';
@@ -43,7 +46,7 @@ interface RuleCondition {
 interface RuleGroup {
   nodeType: 'group';
   logic: RootLogic;
-  children: RuleNode[];
+  children: RuleCondition[];
 }
 
 type RuleNode = RuleCondition | RuleGroup;
@@ -155,6 +158,47 @@ const SEGMENTS_DEMO_ROWS: SegmentRow[] = [
   },
 ];
 
+const SEGMENT_VARIABLE_OPTIONS = [
+  { value: '', label: 'Select variable' },
+  { value: 'rider_id', label: 'rider_id' },
+  { value: 'driver_id', label: 'driver_id' },
+  { value: 'restaurant_id', label: 'restaurant_id' },
+  { value: 'service_city', label: 'service_city' },
+  { value: 'service_region', label: 'service_region' },
+  { value: 'conversation_language', label: 'conversation_language' },
+  { value: 'trip_status', label: 'trip_status' },
+  { value: 'order_status', label: 'order_status' },
+  { value: 'uber_one_status', label: 'uber_one_status' },
+  { value: 'rider_phone', label: 'rider_phone' },
+  { value: 'rider_email', label: 'rider_email' },
+  { value: 'account_age_days', label: 'account_age_days' },
+  { value: 'loyalty_tier', label: 'loyalty_tier' },
+];
+
+const SEGMENT_OPERATOR_OPTIONS = [
+  'is',
+  'is not',
+  'contains',
+  'begins with',
+  'ends with',
+  'is present',
+  'does not contain',
+  'does not begin with',
+  'does not end with',
+  'in',
+  'not in',
+  'is not present',
+];
+
+const SEGMENT_EXAMPLE_PRESETS = [
+  { id: 'example-language', label: 'Language — Spanish speakers in LATAM', sourceId: 'latam-spanish-speakers' },
+  { id: 'example-region', label: 'Region — California residents', sourceId: 'california-residents' },
+  { id: 'example-account', label: 'Account state — Guest riders', sourceId: 'guest-riders' },
+];
+
+const SEGMENTS_NAME_MAX = 60;
+const SEGMENTS_DESCRIPTION_MAX = 300;
+
 function segmentUsageLabel(referencesCount: number) {
   return referencesCount === 0 ? 'Not used' : `References: ${referencesCount}`;
 }
@@ -218,6 +262,228 @@ function slugifySegmentName(name: string, existingIds: Set<string>) {
   return candidate;
 }
 
+function suggestExampleName(baseName: string, existingRows: SegmentRow[]) {
+  const nameTaken = (name: string) => existingRows.some((row) => row.name.toLowerCase() === name.toLowerCase());
+  const copyName = `${baseName} (copy)`;
+  if (!nameTaken(copyName)) return copyName;
+  let index = 2;
+  while (nameTaken(`${baseName} (copy ${index})`)) index += 1;
+  return `${baseName} (copy ${index})`;
+}
+
+// --- Create-segment condition builder ---------------------------------
+// Builder nodes mirror RuleNode/RuleCondition but carry a client-side `id`
+// for React keys/mutation, same role as v1's segmentCreateClientId() ids.
+
+interface BuilderCondition {
+  nodeType: 'condition';
+  id: string;
+  variableName: string;
+  operator: string;
+  value: string;
+}
+
+interface BuilderGroup {
+  nodeType: 'group';
+  id: string;
+  logic: RootLogic;
+  children: BuilderCondition[];
+}
+
+type BuilderNode = BuilderCondition | BuilderGroup;
+
+function createEmptyCondition(nextId: () => string): BuilderCondition {
+  return { nodeType: 'condition', id: nextId(), variableName: '', operator: 'is', value: '' };
+}
+
+function createEmptyGroup(nextId: () => string): BuilderGroup {
+  return { nodeType: 'group', id: nextId(), logic: 'match_all', children: [createEmptyCondition(nextId)] };
+}
+
+function detailNodesToBuilderNodes(nodes: RuleNode[], nextId: () => string): BuilderNode[] {
+  if (!nodes.length) return [createEmptyCondition(nextId)];
+  return nodes.map((node) => {
+    if (node.nodeType === 'group') {
+      const children = node.children.map((child) => ({
+        nodeType: 'condition' as const,
+        id: nextId(),
+        variableName: child.variableName,
+        operator: child.operator,
+        value: child.value,
+      }));
+      return {
+        nodeType: 'group' as const,
+        id: nextId(),
+        logic: node.logic,
+        children: children.length ? children : [createEmptyCondition(nextId)],
+      };
+    }
+    return {
+      nodeType: 'condition' as const,
+      id: nextId(),
+      variableName: node.variableName,
+      operator: node.operator,
+      value: node.value,
+    };
+  });
+}
+
+function builderNodesToRuleNodes(nodes: BuilderNode[]): RuleNode[] {
+  return nodes.map((node) =>
+    node.nodeType === 'group'
+      ? {
+          nodeType: 'group',
+          logic: node.logic,
+          children: node.children.map((child) => ({
+            nodeType: 'condition',
+            variableName: child.variableName,
+            operator: child.operator,
+            value: child.value,
+          })),
+        }
+      : { nodeType: 'condition', variableName: node.variableName, operator: node.operator, value: node.value },
+  );
+}
+
+function collectBuilderConditions(nodes: BuilderNode[]): BuilderCondition[] {
+  return nodes.flatMap((node) => (node.nodeType === 'group' ? node.children : [node]));
+}
+
+function isConditionComplete(condition: BuilderCondition) {
+  if (!condition.variableName.trim()) return false;
+  if (conditionRequiresValue(condition.operator) && !condition.value.trim()) return false;
+  return true;
+}
+
+interface ConditionRowProps {
+  condition: BuilderCondition;
+  showRemove: boolean;
+  validated: boolean;
+  onChange: (field: 'variableName' | 'operator' | 'value', value: string) => void;
+  onRemove: () => void;
+}
+
+function ConditionRow({ condition, showRemove, validated, onChange, onRemove }: ConditionRowProps) {
+  const showValue = conditionRequiresValue(condition.operator);
+  const variableError = validated && !condition.variableName.trim();
+  const valueError = validated && showValue && !condition.value.trim();
+
+  return (
+    <div className="seg-condition-row">
+      <Field className="seg-condition-field--variable">
+        <Field.Label>Variable</Field.Label>
+        <Select
+          value={condition.variableName}
+          validation={variableError ? 'error' : undefined}
+          onChange={(e) => onChange('variableName', e.target.value)}
+        >
+          {SEGMENT_VARIABLE_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </Select>
+        {variableError && <Field.Message validation="error">Select a variable.</Field.Message>}
+      </Field>
+      <Field className="seg-condition-field--operator">
+        <Field.Label>Operator</Field.Label>
+        <Select value={condition.operator} onChange={(e) => onChange('operator', e.target.value)}>
+          {SEGMENT_OPERATOR_OPTIONS.map((op) => (
+            <option key={op} value={op}>
+              {op}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {showValue && (
+        <Field className="seg-condition-field--value">
+          <Field.Label>Value</Field.Label>
+          <Input
+            value={condition.value}
+            placeholder="Type a value or {{ to insert a variable"
+            validation={valueError ? 'error' : undefined}
+            onChange={(e) => onChange('value', e.target.value)}
+          />
+          {valueError && <Field.Message validation="error">Enter a value.</Field.Message>}
+        </Field>
+      )}
+      {showRemove && (
+        <IconButton isBasic aria-label="Remove condition" className="seg-condition-remove" onClick={onRemove}>
+          <RemoveIcon />
+        </IconButton>
+      )}
+    </div>
+  );
+}
+
+interface ConditionGroupBlockProps {
+  group: BuilderGroup;
+  showRemoveGroup: boolean;
+  validated: boolean;
+  onLogicChange: (logic: RootLogic) => void;
+  onChildChange: (childId: string, field: 'variableName' | 'operator' | 'value', value: string) => void;
+  onAddChild: () => void;
+  onRemoveChild: (childId: string) => void;
+  onRemoveGroup: () => void;
+}
+
+function ConditionGroupBlock({
+  group,
+  showRemoveGroup,
+  validated,
+  onLogicChange,
+  onChildChange,
+  onAddChild,
+  onRemoveChild,
+  onRemoveGroup,
+}: ConditionGroupBlockProps) {
+  const showRemoveChild = group.children.length > 1;
+  return (
+    <div className="seg-condition-group">
+      <div className="seg-condition-group__header">
+        <Field className="seg-logic-field">
+          <Field.Label>Match conditions</Field.Label>
+          <Select value={group.logic} onChange={(e) => onLogicChange(e.target.value as RootLogic)}>
+            {(Object.keys(ROOT_LOGIC_LABELS) as RootLogic[]).map((value) => (
+              <option key={value} value={value}>
+                {ROOT_LOGIC_LABELS[value]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {showRemoveGroup && (
+          <IconButton isBasic aria-label="Remove condition group" onClick={onRemoveGroup}>
+            <RemoveIcon />
+          </IconButton>
+        )}
+      </div>
+      <div className="seg-condition-group__body">
+        {group.children.map((child, index) => (
+          <Fragment key={child.id}>
+            {index > 0 && (
+              <p className="seg-condition-and" aria-hidden="true">
+                And
+              </p>
+            )}
+            <ConditionRow
+              condition={child}
+              showRemove={showRemoveChild}
+              validated={validated}
+              onChange={(field, value) => onChildChange(child.id, field, value)}
+              onRemove={() => onRemoveChild(child.id)}
+            />
+          </Fragment>
+        ))}
+      </div>
+      <div className="seg-condition-group__actions">
+        <button type="button" className="btn btn-outline btn-sm" onClick={onAddChild}>
+          Add condition
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const SEGMENTS_COLUMNS: DataTableColumn[] = [
   { id: 'segment', label: 'Segment' },
   { id: 'usage', label: 'Usage', nowrap: true },
@@ -235,9 +501,16 @@ export function SegmentsPage() {
     refs: false,
   });
 
+  const nodeIdRef = useRef(0);
+  const nextNodeId = () => `node-${nodeIdRef.current++}`;
+
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [exampleId, setExampleId] = useState('');
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
+  const [newRootLogic, setNewRootLogic] = useState<RootLogic>('match_all');
+  const [newNodes, setNewNodes] = useState<BuilderNode[]>([]);
+  const [createValidated, setCreateValidated] = useState(false);
   const [createErrors, setCreateErrors] = useState<{ name?: string; description?: string }>({});
 
   const drawerSegment = drawerSegmentId ? rows.find((row) => row.id === drawerSegmentId) ?? null : null;
@@ -267,25 +540,118 @@ export function SegmentsPage() {
     }
   };
 
-  const openCreateModal = () => {
+  const resetCreateForm = () => {
+    setExampleId('');
     setNewName('');
     setNewDescription('');
+    setNewRootLogic('match_all');
+    setNewNodes([createEmptyCondition(nextNodeId)]);
+    setCreateValidated(false);
     setCreateErrors({});
+  };
+
+  const openCreateModal = () => {
+    resetCreateForm();
     setShowCreateModal(true);
   };
   const closeCreateModal = () => setShowCreateModal(false);
 
+  const handleExampleChange = (presetId: string) => {
+    if (!presetId) {
+      resetCreateForm();
+      return;
+    }
+    const preset = SEGMENT_EXAMPLE_PRESETS.find((item) => item.id === presetId);
+    const source = preset ? rows.find((row) => row.id === preset.sourceId) : undefined;
+    if (!preset || !source) return;
+
+    setExampleId(presetId);
+    setNewName(suggestExampleName(source.name, rows));
+    setNewDescription(source.description);
+    setNewRootLogic(source.rootLogic);
+    setNewNodes(detailNodesToBuilderNodes(source.nodes, nextNodeId));
+    setCreateValidated(false);
+    setCreateErrors({});
+  };
+
+  const updateCondition = (id: string, field: 'variableName' | 'operator' | 'value', value: string) => {
+    setNewNodes((prev) =>
+      prev.map((node) => {
+        if (node.nodeType === 'condition') {
+          if (node.id !== id) return node;
+          const next = { ...node, [field]: value };
+          if (field === 'operator' && !conditionRequiresValue(value)) next.value = '';
+          return next;
+        }
+        return {
+          ...node,
+          children: node.children.map((child) => {
+            if (child.id !== id) return child;
+            const next = { ...child, [field]: value };
+            if (field === 'operator' && !conditionRequiresValue(value)) next.value = '';
+            return next;
+          }),
+        };
+      }),
+    );
+  };
+
+  const updateGroupLogic = (groupId: string, logic: RootLogic) => {
+    setNewNodes((prev) =>
+      prev.map((node) => (node.nodeType === 'group' && node.id === groupId ? { ...node, logic } : node)),
+    );
+  };
+
+  const addConditionRow = () => setNewNodes((prev) => [...prev, createEmptyCondition(nextNodeId)]);
+  const addConditionGroup = () => setNewNodes((prev) => [...prev, createEmptyGroup(nextNodeId)]);
+  const addGroupCondition = (groupId: string) =>
+    setNewNodes((prev) =>
+      prev.map((node) =>
+        node.nodeType === 'group' && node.id === groupId
+          ? { ...node, children: [...node.children, createEmptyCondition(nextNodeId)] }
+          : node,
+      ),
+    );
+
+  const removeNode = (nodeId: string) => {
+    setNewNodes((prev) => {
+      const rootIndex = prev.findIndex((node) => node.id === nodeId);
+      if (rootIndex >= 0) {
+        const node = prev[rootIndex];
+        if (node.nodeType === 'group') {
+          const next = prev.filter((_, i) => i !== rootIndex);
+          return next.length ? next : [createEmptyCondition(nextNodeId)];
+        }
+        return prev.length > 1 ? prev.filter((_, i) => i !== rootIndex) : prev;
+      }
+      return prev.map((node) =>
+        node.nodeType === 'group' && node.children.length > 1
+          ? { ...node, children: node.children.filter((child) => child.id !== nodeId) }
+          : node,
+      );
+    });
+  };
+
   const handleCreateSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setCreateValidated(true);
+
     const name = newName.trim();
     const description = newDescription.trim();
     const errors: { name?: string; description?: string } = {};
-    if (!name) errors.name = 'Enter a name for this segment.';
-    if (!description) errors.description = 'Enter a description for this segment.';
-    if (errors.name || errors.description) {
-      setCreateErrors(errors);
-      return;
+    if (!name) errors.name = 'Name is required.';
+    else if (name.length > SEGMENTS_NAME_MAX) errors.name = `Name must be ${SEGMENTS_NAME_MAX} characters or fewer.`;
+    else if (rows.some((row) => row.name.toLowerCase() === name.toLowerCase())) {
+      errors.name = 'A segment with this name already exists.';
     }
+    if (!description) errors.description = 'Description is required.';
+    else if (description.length > SEGMENTS_DESCRIPTION_MAX) {
+      errors.description = `Description must be ${SEGMENTS_DESCRIPTION_MAX} characters or fewer.`;
+    }
+    setCreateErrors(errors);
+
+    const completeConditions = collectBuilderConditions(newNodes).filter(isConditionComplete);
+    if (errors.name || errors.description || completeConditions.length === 0) return;
 
     const id = slugifySegmentName(name, new Set(rows.map((row) => row.id)));
     const newRow: SegmentRow = {
@@ -294,8 +660,8 @@ export function SegmentsPage() {
       description,
       referencesCount: 0,
       updatedAt: formatSegmentTimestamp(new Date()),
-      rootLogic: 'match_all',
-      nodes: [],
+      rootLogic: newRootLogic,
+      nodes: builderNodesToRuleNodes(newNodes),
       references: [],
     };
     setRows((prev) => [newRow, ...prev]);
@@ -491,33 +857,110 @@ export function SegmentsPage() {
           <Modal.Close aria-label="Close modal" />
           <form onSubmit={handleCreateSubmit}>
             <Modal.Body>
+              <Field className="seg-modal-field seg-example-field">
+                <Field.Label>Start from example</Field.Label>
+                <Select value={exampleId} onChange={(e) => handleExampleChange(e.target.value)}>
+                  <option value="">Start blank</option>
+                  {SEGMENT_EXAMPLE_PRESETS.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
+                  ))}
+                </Select>
+                <Field.Hint>Examples show common segment types. Customize name and conditions before creating.</Field.Hint>
+              </Field>
+
               <Field className="seg-modal-field">
                 <Field.Label>Name</Field.Label>
                 <Input
                   value={newName}
-                  maxLength={60}
-                  autoFocus
+                  maxLength={SEGMENTS_NAME_MAX}
                   placeholder="For example, 'Signed-in US riders'"
                   onChange={(e) => setNewName(e.target.value)}
                   validation={createErrors.name ? 'error' : undefined}
                 />
+                <Field.Hint>
+                  {newName.length}/{SEGMENTS_NAME_MAX}
+                </Field.Hint>
                 {createErrors.name && <Field.Message validation="error">{createErrors.name}</Field.Message>}
               </Field>
+
               <Field className="seg-modal-field">
                 <Field.Label>Description</Field.Label>
                 <Textarea
                   value={newDescription}
-                  maxLength={300}
+                  maxLength={SEGMENTS_DESCRIPTION_MAX}
                   rows={3}
                   placeholder="For example, 'Riders in the United States with an active account who prefer English-language support'"
                   onChange={(e) => setNewDescription(e.target.value)}
                   validation={createErrors.description ? 'error' : undefined}
                 />
+                <Field.Hint>
+                  {newDescription.length}/{SEGMENTS_DESCRIPTION_MAX}
+                </Field.Hint>
                 {createErrors.description && (
                   <Field.Message validation="error">{createErrors.description}</Field.Message>
                 )}
               </Field>
-              <p className="seg-modal-conditions-hint">Conditions can be added after the segment is created.</p>
+
+              <section className="seg-conditions-wrap">
+                <h3 className="seg-form-section-title">Conditions</h3>
+                <p className="seg-form-section-intro">
+                  Choose the conditions a customer must meet to be included in this segment.
+                </p>
+
+                <Field className="seg-logic-field">
+                  <Field.Label>Match conditions</Field.Label>
+                  <Select value={newRootLogic} onChange={(e) => setNewRootLogic(e.target.value as RootLogic)}>
+                    {(Object.keys(ROOT_LOGIC_LABELS) as RootLogic[]).map((value) => (
+                      <option key={value} value={value}>
+                        {ROOT_LOGIC_LABELS[value]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+
+                <div className="seg-condition-rows">
+                  {newNodes.map((node, index) => (
+                    <Fragment key={node.id}>
+                      {index > 0 && (
+                        <p className="seg-condition-and" aria-hidden="true">
+                          And
+                        </p>
+                      )}
+                      {node.nodeType === 'group' ? (
+                        <ConditionGroupBlock
+                          group={node}
+                          showRemoveGroup={newNodes.length > 1}
+                          validated={createValidated}
+                          onLogicChange={(logic) => updateGroupLogic(node.id, logic)}
+                          onChildChange={updateCondition}
+                          onAddChild={() => addGroupCondition(node.id)}
+                          onRemoveChild={removeNode}
+                          onRemoveGroup={() => removeNode(node.id)}
+                        />
+                      ) : (
+                        <ConditionRow
+                          condition={node}
+                          showRemove={newNodes.length > 1}
+                          validated={createValidated}
+                          onChange={(field, value) => updateCondition(node.id, field, value)}
+                          onRemove={() => removeNode(node.id)}
+                        />
+                      )}
+                    </Fragment>
+                  ))}
+                </div>
+
+                <div className="seg-condition-actions">
+                  <button type="button" className="btn btn-outline btn-sm" onClick={addConditionRow}>
+                    Add condition
+                  </button>
+                  <button type="button" className="btn btn-basic btn-sm" onClick={addConditionGroup}>
+                    Add condition group
+                  </button>
+                </div>
+              </section>
             </Modal.Body>
             <Modal.Footer>
               <Modal.FooterItem>
