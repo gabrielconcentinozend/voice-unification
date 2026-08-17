@@ -8,6 +8,7 @@
  * it's inlined here the same way HomePage inlines its own row data.
  */
 import { useState } from 'react';
+import { Table } from '@zendesk-ui/react-components';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
 import './TopicsPage.css';
@@ -187,21 +188,6 @@ export function TopicsPage() {
     <div className="tp-page">
       <StickyHeader pageId="monitor-topics" />
 
-      <div className="tp-header-row">
-        <p className="page-desc" style={{ maxWidth: 720 }}>
-          Explore themes and topics extracted from conversations to spot trends and training opportunities.
-        </p>
-        <div className="tp-header-timeframe">
-          <div className="tp-header-timeframe__label">TIMEFRAME</div>
-          <div className="tp-header-timeframe__value">
-            Last 30 days
-            <svg viewBox="0 0 16 16" width={14} height={14} fill="none" aria-hidden="true">
-              <path d="M13.3346 6L9.41553 9.91912C8.63448 10.7002 7.36815 10.7002 6.5871 9.91912L2.66797 6" stroke="currentColor" strokeWidth={1.33333} strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
       <div className="tp-overview-head">
         <div className="tp-overview-title">
           Topics overview <span>Last 30 days</span>
@@ -323,33 +309,40 @@ export function TopicsPage() {
           </button>
         </div>
         <div className="tp-board">
-          <div className="tp-board__row tp-board__row--head">
-            <span>Topic</span>
-            <span>No. of tickets</span>
-            <span>Trending</span>
-          </div>
-          <div className="tp-board__card">
-            <div className="tp-board__body">
+          <Table>
+            <Table.Head>
+              <Table.HeaderRow>
+                <Table.HeaderCell>Topic</Table.HeaderCell>
+                <Table.HeaderCell width="160px" className="tp-board__col-tickets">
+                  No. of tickets
+                </Table.HeaderCell>
+                <Table.HeaderCell width="160px" className="tp-board__col-trend">
+                  Trending
+                </Table.HeaderCell>
+              </Table.HeaderRow>
+            </Table.Head>
+            <Table.Body>
               {shown.map((row, i) => {
                 const rank = boardWorst ? ranked.length - i : i + 1;
                 return (
-                  <div key={row.name}>
-                    {i > 0 && <div className="tp-board__div" />}
-                    <div className="tp-board__row">
+                  <Table.Row key={row.name}>
+                    <Table.Cell>
                       <span className="tp-board__topic">
                         <span className="tp-board__rank">{rank}</span>
                         <span className="tp-board__name" title={row.name}>
                           {row.name}
                         </span>
                       </span>
-                      <span>{row.tickets}</span>
-                      <span>{boardTrend(row.ticketsChange, !boardWorst && row.ticketsFavourable)}</span>
-                    </div>
-                  </div>
+                    </Table.Cell>
+                    <Table.Cell className="tp-board__col-tickets">{row.tickets}</Table.Cell>
+                    <Table.Cell className="tp-board__col-trend">
+                      {boardTrend(row.ticketsChange, !boardWorst && row.ticketsFavourable)}
+                    </Table.Cell>
+                  </Table.Row>
                 );
               })}
-            </div>
-          </div>
+            </Table.Body>
+          </Table>
         </div>
       </section>
 
