@@ -90,30 +90,39 @@
 .tp-page .tp-board__flip svg { width: 16px; height: 16px; }
 .tp-page .tp-board__flip:hover { border-color: var(--border-default); }
 /* Shell + card follow .procedures-table-shell (see .cursor/rules/table-styling.md):
-   the tint and the subtle border live on the shell, the header is transparent over
-   it, and the body is a white card raised off it by an upward shadow. Every cell is
+   the tint shell (.tp-board) pads out the header and the white card beneath it,
+   so the card reads as inset rather than flush with the shell's edges. The header
+   is a plain row (not a table) kept in step with the real table's columns below it
+   via matching fixed widths and matching 12px cell padding. Every body cell is
    vertically centered — Garden's Table rows default to top alignment. */
 .tp-page .tp-board {
-  overflow: hidden;
+  padding: 14px 12px 12px;
   background: var(--table-header-bg);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
 }
-.tp-page .tp-board table { width: 100%; }
-.tp-page .tp-board thead th {
-  background: unset;
-  vertical-align: middle;
-  font-weight: 600;
+.tp-page .tp-board table { width: 100%; margin-top: 8px; }
+.tp-page .tp-board__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px 160px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
 }
-.tp-page .tp-board thead th:first-child { padding-left: 24px; }
-.tp-page .tp-board thead th:last-child { padding-right: 24px; }
+.tp-page .tp-board__row--head { font-weight: 600; padding: 0 12px; }
+.tp-page .tp-board__row--head > :nth-child(2) { text-align: center; }
+.tp-page .tp-board__row--head > :nth-child(3) { text-align: right; }
 .tp-page .tp-board tbody {
   background: var(--bg-default);
-  box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05);
+  border-radius: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 .tp-page .tp-board tbody td { vertical-align: middle; }
-.tp-page .tp-board tbody td:first-child { padding-left: 24px; }
-.tp-page .tp-board tbody td:last-child { padding-right: 24px; }
+.tp-page .tp-board tbody tr:first-child td:first-child { border-top-left-radius: 20px; }
+.tp-page .tp-board tbody tr:first-child td:last-child { border-top-right-radius: 20px; }
+.tp-page .tp-board tbody tr:last-child td:first-child { border-bottom-left-radius: 20px; }
+.tp-page .tp-board tbody tr:last-child td:last-child { border-bottom-right-radius: 20px; }
 .tp-page .tp-board__col-tickets { text-align: center; }
 .tp-page .tp-board__col-trend { text-align: right; }
 .tp-page .tp-board__topic { display: flex; align-items: center; gap: 12px; min-width: 0; }

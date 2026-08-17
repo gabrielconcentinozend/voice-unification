@@ -309,18 +309,12 @@ export function TopicsPage() {
           </button>
         </div>
         <div className="tp-board">
+          <div className="tp-board__row tp-board__row--head">
+            <span>Topic</span>
+            <span>No. of tickets</span>
+            <span>Trending</span>
+          </div>
           <Table>
-            <Table.Head>
-              <Table.HeaderRow>
-                <Table.HeaderCell>Topic</Table.HeaderCell>
-                <Table.HeaderCell width="160px" className="tp-board__col-tickets">
-                  No. of tickets
-                </Table.HeaderCell>
-                <Table.HeaderCell width="160px" className="tp-board__col-trend">
-                  Trending
-                </Table.HeaderCell>
-              </Table.HeaderRow>
-            </Table.Head>
             <Table.Body>
               {shown.map((row, i) => {
                 const rank = boardWorst ? ranked.length - i : i + 1;
@@ -334,8 +328,10 @@ export function TopicsPage() {
                         </span>
                       </span>
                     </Table.Cell>
-                    <Table.Cell className="tp-board__col-tickets">{row.tickets}</Table.Cell>
-                    <Table.Cell className="tp-board__col-trend">
+                    <Table.Cell width="160px" className="tp-board__col-tickets">
+                      {row.tickets}
+                    </Table.Cell>
+                    <Table.Cell width="160px" className="tp-board__col-trend">
                       {boardTrend(row.ticketsChange, !boardWorst && row.ticketsFavourable)}
                     </Table.Cell>
                   </Table.Row>
