@@ -13,6 +13,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { headerConfigForPageId } from './pageHeaderConfig';
 import { TabSwitch } from '../components/TabSwitch';
+import ExternalLinkIcon from '@zendesk-ui/assets/icons/20px/external-link.svg?react';
 
 export interface StickyHeaderProps {
   pageId: string;
@@ -88,6 +89,7 @@ export function StickyHeader({
           {config.cta && (
             <button type="button" className={`btn ${config.cta.primary ? 'btn-primary' : 'btn-outline'}`} onClick={onCtaClick}>
               {config.cta.label}
+              {config.cta.externalIcon && <ExternalLinkIcon width={12} height={12} />}
             </button>
           )}
         </div>

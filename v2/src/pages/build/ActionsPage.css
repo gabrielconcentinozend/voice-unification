@@ -1,0 +1,162 @@
+/**
+ * Page-unique styles for ActionsPage, ported from v1/index.html
+ * #page-skills-actions CSS (lines ~3018–3106) — the .ca-group/.ca-card
+ * action-library grid, grouped by system family, three across at desktop
+ * and stepping down to one column on narrow viewports.
+ */
+
+.actions-page .actions-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.actions-page .actions-toolbar .toolbar {
+  margin-bottom: 0;
+}
+
+.actions-page .ca-group + .ca-group {
+  margin-top: 32px;
+}
+.actions-page .ca-group__label {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.actions-page .ca-card-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ca-card-cols, 3), minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 1360px) {
+  .actions-page .ca-card-grid {
+    --ca-card-cols: 2;
+  }
+}
+@media (max-width: 900px) {
+  .actions-page .ca-card-grid {
+    --ca-card-cols: 1;
+  }
+}
+.actions-page .ca-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  padding: 19px;
+  background: var(--bg-default);
+  border: 1px solid #dcdad8;
+  border-radius: 20px;
+  transition: transform 0.15s var(--ease-soft, ease);
+}
+.actions-page .ca-card:hover {
+  transform: translateY(-1px);
+}
+.actions-page .ca-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+.actions-page .ca-card__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: #f7f7f7;
+  border-radius: 50%;
+}
+.actions-page .ca-card__logo img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.actions-page .ca-card__ident {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.actions-page .ca-card__head .more-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  margin: -5px -7px 0 0;
+}
+.actions-page .ca-card__titles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.actions-page .ca-card__titles .tag {
+  flex-shrink: 0;
+}
+.actions-page .ca-card__name {
+  flex-shrink: 0;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #2f3130;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.actions-page .ca-card__system {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: #2f3130;
+}
+.actions-page .ca-card__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--grey-800, var(--fg-subtle));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 40px;
+}
+.actions-page .ca-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin-top: auto;
+}
+.actions-page .ca-usage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--grey-800, var(--fg-subtle));
+}
+.actions-page .ca-usage strong {
+  font-weight: 600;
+}
+.actions-page .ca-trend {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.actions-page .ca-trend--up {
+  color: #038153;
+}
+.actions-page .ca-trend--down {
+  color: #cc3340;
+  transform: scaleY(-1);
+}

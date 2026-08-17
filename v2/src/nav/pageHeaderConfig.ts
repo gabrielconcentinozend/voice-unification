@@ -19,6 +19,8 @@ export interface PageHeaderTab {
 export interface PageHeaderCta {
   label: string;
   primary?: boolean;
+  /** v1's Actions page CTA carries a trailing "opens a different tool" icon (index.html ~16439). */
+  externalIcon?: boolean;
 }
 
 export interface PageHeaderConfig {
@@ -99,7 +101,7 @@ export const PAGE_HEADER_CONFIG: Record<string, PageHeaderConfig> = {
       ],
     },
   },
-  'skills-actions': { title: 'Actions', showBrand: true, cta: { label: 'Go to action builder', primary: true } },
+  'skills-actions': { title: 'Actions', showBrand: true, cta: { label: 'Go to action builder', primary: true, externalIcon: true } },
   'skills-api': { title: 'API Integrations', showBrand: true, cta: { label: '+ Add integration', primary: true } },
   'skills-search': { title: 'Search rules', showBrand: true },
   'skills-segments': { title: 'Segments', showBrand: true, cta: { label: '+ New segment', primary: true } },
