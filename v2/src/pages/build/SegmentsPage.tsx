@@ -24,11 +24,13 @@
  * remove) — using v1's own `.form-input`/`.form-select`/`.seg-*` markup
  * and CSS classes (see SegmentsPage.css) rather than Garden `Field`/
  * `Select` primitives, so the form's look/spacing matches v1 exactly.
- * v1's drag-to-reorder condition rows are the one control intentionally
- * left out — reordering doesn't change what the demo segment ends up
- * matching.
+ * Condition rows/groups are also drag-reorderable within their parent
+ * (root list or a single group's children), same as v1's grip handles +
+ * native HTML5 drag events (index.html ~19204–19370, `renderSegment-
+ * BuilderConditionDraggable`/`renderSegmentBuilderGroupHtml`/
+ * `initSegmentBuilderDrag`).
  */
-import { Fragment, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { Drawer, Modal } from '@zendesk-ui/react-components';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
@@ -392,6 +394,56 @@ function RemoveGlyph() {
   );
 }
 
+function GripGlyph() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M5 3.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm6-9a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0zm0 4.5a1 1 0 11-2 0 1 1 0 012 0z" />
+    </svg>
+  );
+}
+
+interface DragHandlers {
+  dragNodeId: string | null;
+  dragOverId: string | null;
+  onDragStart: (e: DragEvent<HTMLButtonElement>, nodeId: string, parentKey: string) => void;
+  onDragOverNode: (e: DragEvent<HTMLDivElement>, nodeId: string, parentKey: string) => void;
+  onDropNode: (e: DragEvent<HTMLDivElement>, nodeId: string, parentKey: string) => void;
+  onDragEnd: () => void;
+}
+
+interface DraggableNodeProps {
+  nodeId: string;
+  parentKey: string;
+  drag: DragHandlers;
+  wrapClassName?: string;
+  children: ReactNode;
+}
+
+function DraggableNode({ nodeId, parentKey, drag, wrapClassName, children }: DraggableNodeProps) {
+  const isDragging = drag.dragNodeId === nodeId;
+  const isDragOver = drag.dragOverId === nodeId;
+  const content = wrapClassName ? <div className={wrapClassName}>{children}</div> : children;
+  return (
+    <div
+      className={`seg-condition-draggable${isDragging ? ' is-dragging' : ''}${isDragOver ? ' is-drag-over' : ''}`}
+      onDragOver={(e) => drag.onDragOverNode(e, nodeId, parentKey)}
+      onDrop={(e) => drag.onDropNode(e, nodeId, parentKey)}
+    >
+      <button
+        type="button"
+        className="seg-condition-grip"
+        draggable
+        aria-label="Reorder condition"
+        onDragStart={(e) => drag.onDragStart(e, nodeId, parentKey)}
+        onDragEnd={drag.onDragEnd}
+      >
+        <GripGlyph />
+      </button>
+      {content}
+    </div>
+  );
+}
+
 function ConditionRow({ condition, showRemove, validated, onChange, onRemove }: ConditionRowProps) {
   const showValue = conditionRequiresValue(condition.operator);
   const variableError = validated && !condition.variableName.trim();
@@ -463,6 +515,7 @@ interface ConditionGroupBlockProps {
   group: BuilderGroup;
   showRemoveGroup: boolean;
   validated: boolean;
+  drag: DragHandlers;
   onLogicChange: (logic: RootLogic) => void;
   onChildChange: (childId: string, field: 'variableName' | 'operator' | 'value', value: string) => void;
   onAddChild: () => void;
@@ -474,6 +527,7 @@ function ConditionGroupBlock({
   group,
   showRemoveGroup,
   validated,
+  drag,
   onLogicChange,
   onChildChange,
   onAddChild,
@@ -515,13 +569,15 @@ function ConditionGroupBlock({
                 And
               </p>
             )}
-            <ConditionRow
-              condition={child}
-              showRemove={showRemoveChild}
-              validated={validated}
-              onChange={(field, value) => onChildChange(child.id, field, value)}
-              onRemove={() => onRemoveChild(child.id)}
-            />
+            <DraggableNode nodeId={child.id} parentKey={group.id} drag={drag} wrapClassName="seg-condition-row-wrap">
+              <ConditionRow
+                condition={child}
+                showRemove={showRemoveChild}
+                validated={validated}
+                onChange={(field, value) => onChildChange(child.id, field, value)}
+                onRemove={() => onRemoveChild(child.id)}
+              />
+            </DraggableNode>
           </Fragment>
         ))}
       </div>
@@ -682,6 +738,61 @@ export function SegmentsPage() {
           : node,
       );
     });
+  };
+
+  const [dragNode, setDragNode] = useState<{ id: string; parentKey: string } | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+
+  const reorderNodes = (parentKey: string, dragId: string, dropId: string) => {
+    if (dragId === dropId) return;
+    setNewNodes((prev) => {
+      if (parentKey === 'root') {
+        const fromIndex = prev.findIndex((node) => node.id === dragId);
+        const toIndex = prev.findIndex((node) => node.id === dropId);
+        if (fromIndex < 0 || toIndex < 0) return prev;
+        const next = [...prev];
+        const [item] = next.splice(fromIndex, 1);
+        next.splice(toIndex, 0, item);
+        return next;
+      }
+      return prev.map((node) => {
+        if (node.nodeType !== 'group' || node.id !== parentKey) return node;
+        const fromIndex = node.children.findIndex((child) => child.id === dragId);
+        const toIndex = node.children.findIndex((child) => child.id === dropId);
+        if (fromIndex < 0 || toIndex < 0) return node;
+        const children = [...node.children];
+        const [item] = children.splice(fromIndex, 1);
+        children.splice(toIndex, 0, item);
+        return { ...node, children };
+      });
+    });
+  };
+
+  const conditionDrag: DragHandlers = {
+    dragNodeId: dragNode?.id ?? null,
+    dragOverId,
+    onDragStart: (e, nodeId, parentKey) => {
+      setDragNode({ id: nodeId, parentKey });
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', nodeId);
+    },
+    onDragOverNode: (e, nodeId, parentKey) => {
+      if (!dragNode || dragNode.parentKey !== parentKey || dragNode.id === nodeId) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      setDragOverId(nodeId);
+    },
+    onDropNode: (e, nodeId, parentKey) => {
+      if (!dragNode || dragNode.parentKey !== parentKey) return;
+      e.preventDefault();
+      reorderNodes(parentKey, dragNode.id, nodeId);
+      setDragNode(null);
+      setDragOverId(null);
+    },
+    onDragEnd: () => {
+      setDragNode(null);
+      setDragOverId(null);
+    },
   };
 
   const handleCreateSubmit = (e: FormEvent) => {
@@ -1074,24 +1185,29 @@ export function SegmentsPage() {
                         </p>
                       )}
                       {node.nodeType === 'group' ? (
-                        <ConditionGroupBlock
-                          group={node}
-                          showRemoveGroup={newNodes.length > 1}
-                          validated={createValidated}
-                          onLogicChange={(logic) => updateGroupLogic(node.id, logic)}
-                          onChildChange={updateCondition}
-                          onAddChild={() => addGroupCondition(node.id)}
-                          onRemoveChild={removeNode}
-                          onRemoveGroup={() => removeNode(node.id)}
-                        />
+                        <DraggableNode nodeId={node.id} parentKey="root" drag={conditionDrag}>
+                          <ConditionGroupBlock
+                            group={node}
+                            showRemoveGroup={newNodes.length > 1}
+                            validated={createValidated}
+                            drag={conditionDrag}
+                            onLogicChange={(logic) => updateGroupLogic(node.id, logic)}
+                            onChildChange={updateCondition}
+                            onAddChild={() => addGroupCondition(node.id)}
+                            onRemoveChild={removeNode}
+                            onRemoveGroup={() => removeNode(node.id)}
+                          />
+                        </DraggableNode>
                       ) : (
-                        <ConditionRow
-                          condition={node}
-                          showRemove={newNodes.length > 1}
-                          validated={createValidated}
-                          onChange={(field, value) => updateCondition(node.id, field, value)}
-                          onRemove={() => removeNode(node.id)}
-                        />
+                        <DraggableNode nodeId={node.id} parentKey="root" drag={conditionDrag} wrapClassName="seg-condition-row-wrap">
+                          <ConditionRow
+                            condition={node}
+                            showRemove={newNodes.length > 1}
+                            validated={createValidated}
+                            onChange={(field, value) => updateCondition(node.id, field, value)}
+                            onRemove={() => removeNode(node.id)}
+                          />
+                        </DraggableNode>
                       )}
                     </Fragment>
                   ))}

@@ -285,6 +285,53 @@
   font-weight: 600;
 }
 
+.seg-create-modal .seg-condition-draggable {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.seg-create-modal .seg-condition-draggable.is-dragging {
+  opacity: 0.45;
+}
+
+.seg-create-modal .seg-condition-draggable.is-drag-over {
+  outline: 2px solid var(--flora-blue);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.seg-create-modal .seg-condition-grip {
+  flex-shrink: 0;
+  width: 24px;
+  height: 32px;
+  margin-top: 22px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-btn);
+  color: var(--fg-subtle);
+  cursor: grab;
+}
+
+.seg-create-modal .seg-condition-grip:hover {
+  background: var(--opacity-neutral-200);
+  color: var(--fg-default);
+}
+
+.seg-create-modal .seg-condition-grip:active {
+  cursor: grabbing;
+}
+
+.seg-create-modal .seg-condition-row-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
 .seg-create-modal .seg-condition-row {
   display: grid;
   grid-template-columns: minmax(140px, 1.2fr) minmax(120px, 0.9fr) minmax(160px, 1.4fr) 32px;
