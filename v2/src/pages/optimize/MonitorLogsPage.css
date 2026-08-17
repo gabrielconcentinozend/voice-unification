@@ -20,6 +20,29 @@
   min-height: 0;
 }
 
+/* Full-bleed page, ported from v1's own #page-monitor-logs treatment
+ * (index.html ~7803–7841): no page inset, and the sticky header takes the
+ * compact bar treatment used on Manual testing — its own tighter padding
+ * and a hairline shadow instead of the page's usual margin/gap. */
+.page-content:has(> .monitor-logs-page) {
+  padding: 0;
+}
+.page-content:has(> .monitor-logs-page) .sticky-page-header {
+  margin: 0;
+  padding: 16px 24px;
+  box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.06);
+}
+.page-content:has(> .monitor-logs-page) .sticky-page-header .sticky-page-header__title,
+.page-content:has(> .monitor-logs-page) .sticky-page-header.is-scrolled .sticky-page-header__title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.45px;
+}
+.page-content:has(> .monitor-logs-page) .sticky-page-header.is-scrolled {
+  padding: 16px 24px;
+}
+
 .monitor-logs-page .cl-panels {
   display: flex;
   width: 100%;
