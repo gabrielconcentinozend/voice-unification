@@ -179,7 +179,7 @@ export function AgentOverviewPage() {
                     <img src="/assets/overview/channel-messenger.svg" alt="" />
                   </span>
                 </div>
-                <button type="button" className="ao-detail-btn" onClick={() => navigate('/launch/integrations')}>
+                <button type="button" className="ao-detail-btn" onClick={() => navigate('/launch/channels/messaging/settings')}>
                   Manage channels
                   <ChevronRight />
                 </button>
