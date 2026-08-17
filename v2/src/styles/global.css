@@ -2189,14 +2189,22 @@ a:visited {
  * square avatar override below (v1's `.header-agent-option
  * .subnav-agent-picker-avatar`, index.html line 319 — 24px box, 8px radius,
  * vs. the circular default used elsewhere).
+ * Flora's `Item` content wrapper is a column flex container, so the avatar
+ * and label need one row-flex child (`.header-agent-option-content`) rather
+ * than being direct children — otherwise they stack onto separate lines.
  */
 .header-agent-wrap {
   position: relative;
 }
+.header-agent-option-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .header-agent-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
   flex-shrink: 0;
   overflow: hidden;
   display: flex;

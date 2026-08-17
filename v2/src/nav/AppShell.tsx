@@ -31,7 +31,9 @@ import OptimizeIcon from '../assets/target-fill.svg?react';
 
 import { NAV_SECTIONS, launchGroupsForProfile, sectionKeyForPath, type NavSectionKey } from './navConfig';
 import { AgentPicker } from '../components/AgentPicker';
-import userAvatar from '../assets/user-avatar.svg';
+
+// Same headshot v1 uses for the header user avatar (index.html:9573).
+const USER_AVATAR_URL = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=48&h=48&fit=crop&crop=face';
 
 const products = getFormattedProducts({
   products: [
@@ -109,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             Figma nav reference (🌸 🧭 Copilot trigger). Owns its own open/closed
             state via copilotAPI rather than v1's own Copilot toggle button. */}
         <CopilotHeaderButton tooltip="Copilot" />
-        <ProfileMenu name="Caroline Murphy" meta="caroline@acme.com" avatarUrl={userAvatar}>
+        <ProfileMenu name="Caroline Murphy" meta="caroline@acme.com" avatarUrl={USER_AVATAR_URL}>
           <ProfileMenu.ItemGroup aria-label="Profile actions">
             <ProfileMenu.Item value="profile">Manage profile</ProfileMenu.Item>
             <ProfileMenu.Item value="feedback">Give feedback</ProfileMenu.Item>

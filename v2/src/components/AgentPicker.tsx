@@ -41,10 +41,12 @@ export function AgentPicker() {
           <ItemGroup key={brand.id} legend={brand.label}>
             {agents.map((agent) => (
               <Item key={agent.id} value={agent.id} isSelected={agent.id === selectedAgentId}>
-                <span className="header-agent-avatar" aria-hidden="true">
-                  <img src={agent.iconSrc} alt="" />
+                <span className="header-agent-option-content">
+                  <span className="header-agent-avatar" aria-hidden="true">
+                    <img src={agent.iconSrc} alt="" />
+                  </span>
+                  <span className="subnav-agent-picker-name">{agent.label}</span>
                 </span>
-                <span className="subnav-agent-picker-name">{agent.label}</span>
               </Item>
             ))}
           </ItemGroup>
