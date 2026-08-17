@@ -1789,45 +1789,6 @@ a:visited {
   color: var(--fg-subtle);
   margin-top: 2px;
 }
-/* .toggle — v1's hand-rolled switch (toggled via a click handler on the page,
- * since it predates using Flora's <Toggle>). Pages built fresh should prefer
- * Flora's <Toggle>; this class exists for markup ported verbatim from v1. */
-.toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 64px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--border-default);
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.toggle.on {
-  background: var(--flora-fg);
-}
-.toggle::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #fff;
-  transition: left 0.15s ease;
-}
-.toggle.on::after {
-  left: 39px;
-}
-.toggle-label {
-  flex: 1;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  z-index: 1;
-}
 
 .list-card {
   border: 1px solid var(--border-subtle);

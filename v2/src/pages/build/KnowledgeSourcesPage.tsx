@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { TabSwitch } from '../../components/TabSwitch';
 import { PiDonut } from '../../components/InsightDonut';
+import { FieldToggle } from '../../components/FieldToggle';
 import { useAgent } from '../../state/AgentContext';
 import type { KnowledgeCard } from '../../state/agentTypes';
 import './KnowledgeSourcesPage.css';
@@ -204,16 +205,11 @@ export function KnowledgeSourcesPage() {
                       </td>
                       <td>{source}</td>
                       <td className="table-cell--shrink">
-                        <div
-                          className={`toggle${on ? ' on' : ''}`}
-                          onClick={() => setArticleOn((prev) => prev.map((v, idx) => (idx === i ? !v : v)))}
-                          role="switch"
-                          aria-checked={on}
-                          aria-label={`Activate ${name}`}
-                        >
-                          <span className="toggle-label toggle-no">Off</span>
-                          <span className="toggle-label toggle-yes">On</span>
-                        </div>
+                        <FieldToggle
+                          checked={on}
+                          onChange={() => setArticleOn((prev) => prev.map((v, idx) => (idx === i ? !v : v)))}
+                          label={`Activate ${name}`}
+                        />
                       </td>
                       <td className="table-cell--shrink">
                         <button type="button" className="btn btn-sm btn-view" data-article={name}>
@@ -261,16 +257,7 @@ export function KnowledgeSourcesPage() {
                           <button type="button" className="btn btn-outline btn-sm">
                             {card.action}
                           </button>
-                          <div
-                            className={`toggle${on ? ' on' : ''}`}
-                            onClick={() => setSourceOn((prev) => ({ ...prev, [key]: !on }))}
-                            role="switch"
-                            aria-checked={on}
-                            aria-label={`Enable ${card.name}`}
-                          >
-                            <span className="toggle-label toggle-no">Off</span>
-                            <span className="toggle-label toggle-yes">On</span>
-                          </div>
+                          <FieldToggle checked={on} onChange={() => setSourceOn((prev) => ({ ...prev, [key]: !on }))} label={`Enable ${card.name}`} />
                         </div>
                       </div>
                     );

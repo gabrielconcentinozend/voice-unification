@@ -2,10 +2,11 @@
  * General settings, ported from v1/index.html #page-settings-general
  * (lines 11575–11605): a search toolbar plus a single "Labs mode" toggle
  * card. Reproduced with existing global classes (.toolbar/.search-field/
- * .card/.toggle) — no page-specific CSS needed.
+ * .card); the switch itself is Flora's <Toggle>.
  */
 import { useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
+import { FieldToggle } from '../../components/FieldToggle';
 
 export function GeneralSettingsPage() {
   const [query, setQuery] = useState('');
@@ -71,16 +72,7 @@ export function GeneralSettingsPage() {
             Labs mode gives you access to the latest features. However as they are new, they can also be unstable.
             If you would like to help us shape the future of AI agents and test new features, turn it on below.
           </p>
-          <div
-            className={`toggle${labsOn ? ' on' : ''}`}
-            onClick={() => setLabsOn((v) => !v)}
-            role="switch"
-            aria-checked={labsOn}
-            aria-label="Labs mode"
-          >
-            <span className="toggle-label toggle-no">Off</span>
-            <span className="toggle-label toggle-yes">On</span>
-          </div>
+          <FieldToggle checked={labsOn} onChange={() => setLabsOn((v) => !v)} label="Labs mode" />
         </div>
       </div>
     </div>

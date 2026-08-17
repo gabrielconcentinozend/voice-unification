@@ -1,12 +1,13 @@
 /**
  * Tone of Voice, ported from v1/index.html #page-agentbuilder-tone. A single
  * card with a communication-style select, formality-level range, three
- * on/off toggle rows (v1's hand-rolled `.toggle`, ported class), and a
- * free-text tone-instructions field. Purely local UI state — nothing here
+ * on/off toggle rows (Flora's <Toggle>, not v1's hand-rolled `.toggle`), and
+ * a free-text tone-instructions field. Purely local UI state — nothing here
  * persists.
  */
 import { useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
+import { FieldToggle } from '../../components/FieldToggle';
 
 interface ToggleRowProps {
   title: string;
@@ -22,10 +23,7 @@ function ToggleRow({ title, desc, on, onToggle }: ToggleRowProps) {
         <div className="toggle-title">{title}</div>
         <div className="toggle-desc">{desc}</div>
       </div>
-      <div className={`toggle${on ? ' on' : ''}`} role="switch" aria-checked={on} tabIndex={0} onClick={onToggle}>
-        <span className="toggle-label toggle-no">Off</span>
-        <span className="toggle-label toggle-yes">On</span>
-      </div>
+      <FieldToggle checked={on} onChange={onToggle} label={title} />
     </div>
   );
 }

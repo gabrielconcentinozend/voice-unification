@@ -2,12 +2,14 @@
  * Advanced settings, ported verbatim from v1/index.html #page-settings-advanced
  * (line 11611): five independent toggle rows (API access, Webhook
  * notifications, Debug mode, Data retention, IP allowlisting), each flipping
- * on click just like v1's `onclick="this.classList.toggle('on')"`. Uses
- * existing .card/.toggle-row/.toggle-info/.toggle-title/.toggle-desc/.toggle
- * classes — no page-specific CSS.
+ * on click just like v1's `onclick="this.classList.toggle('on')"`. Uses the
+ * existing .card/.toggle-row/.toggle-info/.toggle-title/.toggle-desc row
+ * shell; the switch itself is Flora's <Toggle> rather than v1's hand-rolled
+ * .toggle div.
  */
 import { useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
+import { FieldToggle } from '../../components/FieldToggle';
 
 interface ToggleRowConfig {
   id: string;
@@ -52,16 +54,7 @@ export function AdvancedSettingsPage() {
               <div className="toggle-title">{row.title}</div>
               <div className="toggle-desc">{row.desc}</div>
             </div>
-            <div
-              className={`toggle${toggles[row.id] ? ' on' : ''}`}
-              onClick={() => toggle(row.id)}
-              role="switch"
-              aria-checked={toggles[row.id]}
-              aria-label={row.title}
-            >
-              <span className="toggle-label toggle-no">Off</span>
-              <span className="toggle-label toggle-yes">On</span>
-            </div>
+            <FieldToggle checked={toggles[row.id]} onChange={() => toggle(row.id)} label={row.title} />
           </div>
         ))}
       </div>

@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
+import { FieldToggle } from '../../components/FieldToggle';
 import { FilterChip } from './FilterChip';
 import './monitor-filters.css';
 import './ReasonsPage.css';
@@ -74,15 +75,7 @@ export function ReasonsPage() {
       <p className="page-desc">Track AI agent performance and discover ways to optimize automation. Data refreshes every hour.</p>
 
       <div className="cr-toggle-banner">
-        <div
-          className={`toggle${inProgressOn ? ' on' : ''}`}
-          onClick={() => setInProgressOn((v) => !v)}
-          role="switch"
-          aria-checked={inProgressOn}
-        >
-          <span className="toggle-label toggle-no">Off</span>
-          <span className="toggle-label toggle-yes">On</span>
-        </div>
+        <FieldToggle checked={inProgressOn} onChange={() => setInProgressOn((v) => !v)} label="Show data for in-progress conversations" />
         <div>
           <div style={{ fontSize: 14, fontWeight: 400 }}>Show data for in-progress conversations</div>
           <div style={{ fontSize: 12, color: 'var(--fg-subtle)', marginTop: 4 }}>

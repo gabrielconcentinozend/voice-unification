@@ -2,12 +2,13 @@
  * Languages, ported from v1/index.html #page-agentbuilder-languages
  * (lines 11714-11832): a sync-with-Zendesk info banner, the default
  * language settings card, and a table of translation languages with a
- * translation-type tag and a formal-pronouns toggle per row (v1's hand-rolled
- * `.toggle` switch, reused via global.css's ported `.toggle` classes).
+ * translation-type tag and a formal-pronouns toggle per row (Flora's
+ * <Toggle>, not v1's hand-rolled `.toggle` switch).
  */
 import { useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
+import { FieldToggle } from '../../components/FieldToggle';
 import './LanguagesPage.css';
 
 interface LanguageRow {
@@ -58,15 +59,7 @@ export function LanguagesPage() {
       </span>
     ),
     formalPronouns: (
-      <div
-        className={`toggle${lang.formalPronouns ? ' on' : ''}`}
-        onClick={() => toggleFormalPronouns(lang.id)}
-        role="switch"
-        aria-checked={lang.formalPronouns}
-      >
-        <span className="toggle-label toggle-no">Off</span>
-        <span className="toggle-label toggle-yes">On</span>
-      </div>
+      <FieldToggle checked={lang.formalPronouns} onChange={() => toggleFormalPronouns(lang.id)} label={`Use formal pronouns for ${lang.name}`} />
     ),
     actions: (
       <button type="button" className="more-btn" aria-label="Row actions">

@@ -18,8 +18,8 @@
  */
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Toggle } from '@zendesk-ui/react-components';
 import { StickyHeader } from '../../nav/StickyHeader';
+import { FieldToggle } from '../../components/FieldToggle';
 import { useAgent } from '../../state/AgentContext';
 import './ChannelBehaviorPage.css';
 
@@ -62,7 +62,7 @@ export function ChannelBehaviorPage() {
               <p className="chb-card-label">Article sources</p>
               <p className="chb-card-desc">Always show article sources in the footer of messages</p>
             </div>
-            <Toggle checked={articleSources} onChange={() => setArticleSources((v) => !v)} aria-label="Always show article sources" />
+            <FieldToggle checked={articleSources} onChange={() => setArticleSources((v) => !v)} label="Always show article sources" />
           </div>
 
           <div className="chb-card">

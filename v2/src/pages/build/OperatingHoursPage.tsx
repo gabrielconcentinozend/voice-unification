@@ -6,6 +6,7 @@
  */
 import { useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
+import { FieldToggle } from '../../components/FieldToggle';
 
 interface ScheduleRow {
   day: string;
@@ -41,16 +42,7 @@ export function OperatingHoursPage() {
             <div className="toggle-title">24/7 availability</div>
             <div className="toggle-desc">Your agent responds to customers at all times</div>
           </div>
-          <div
-            className={`toggle${available247 ? ' on' : ''}`}
-            role="switch"
-            aria-checked={available247}
-            tabIndex={0}
-            onClick={() => setAvailable247((v) => !v)}
-          >
-            <span className="toggle-label toggle-no">Off</span>
-            <span className="toggle-label toggle-yes">On</span>
-          </div>
+          <FieldToggle checked={available247} onChange={() => setAvailable247((v) => !v)} label="24/7 availability" />
         </div>
 
         <label className="form-label" style={{ marginTop: 16, display: 'block' }}>
