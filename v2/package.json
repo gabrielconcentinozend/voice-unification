@@ -12,6 +12,7 @@
     "test:ui": "playwright test --ui"
   },
   "dependencies": {
+    "@zendesk-ui/ai-assistant-chat": "^0.8.74",
     "@zendesk-ui/assets": "^3.3.0",
     "@zendesk-ui/navigation": "^1.12.1",
     "@zendesk-ui/product-tray": "^2.4.0",

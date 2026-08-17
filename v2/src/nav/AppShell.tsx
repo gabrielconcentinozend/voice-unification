@@ -11,7 +11,8 @@ import { type ReactElement, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Header, Main, Nav, Product, ProfileMenu, Subnav } from '@zendesk-ui/navigation';
 import { getFormattedProducts } from '@zendesk-ui/product-tray';
-import { Drawer } from '@zendesk-ui/react-components';
+import { CopilotHeaderButton } from '@zendesk-ui/ai-assistant-chat';
+import './AppShell.css';
 
 import HomeIcon from '@zendesk-ui/assets/icons/20px/home-fill.svg?react';
 import ChartIcon from '@zendesk-ui/assets/icons/20px/bar-chart-fill.svg?react';
@@ -19,8 +20,6 @@ import WrenchIcon from '@zendesk-ui/assets/icons/20px/wrench-fill.svg?react';
 import TestTubeIcon from '@zendesk-ui/assets/icons/20px/test-tube-fill.svg?react';
 import RocketIcon from '@zendesk-ui/assets/icons/20px/rocket-fill.svg?react';
 import GearIcon from '@zendesk-ui/assets/icons/20px/gear-fill.svg?react';
-import SearchIcon from '@zendesk-ui/assets/icons/20px/magnifying-glass.svg?react';
-import HelpIcon from '@zendesk-ui/assets/icons/20px/rescue-ring-fill.svg?react';
 
 import { NAV_SECTIONS, sectionKeyForPath, type NavSectionKey } from './navConfig';
 import { AgentPicker } from '../components/AgentPicker';
@@ -63,18 +62,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <Product isFlora locale="en-US" products={products}>
       <Header>
-        <Header.IconButton tooltip="Search">
-          <SearchIcon />
-        </Header.IconButton>
-        <Header.Help>
-          <Drawer.Header tag="h2">Help</Drawer.Header>
-          <Drawer.Body>
-            <HelpIcon />
-          </Drawer.Body>
-        </Header.Help>
-        <Header.IconButton tooltip="Admin Center" onClick={() => navigate('/settings/general')}>
-          <GearIcon />
-        </Header.IconButton>
+        {/* Copilot trigger — the real Zendesk-UI component (alpha), matching the
+            Figma nav reference (🌸 🧭 Copilot trigger). Owns its own open/closed
+            state via copilotAPI rather than v1's own Copilot toggle button. */}
+        <CopilotHeaderButton tooltip="Copilot" />
         <ProfileMenu name="Caroline Murphy" meta="caroline@acme.com">
           <ProfileMenu.ItemGroup aria-label="Profile actions">
             <ProfileMenu.Item value="profile">Manage profile</ProfileMenu.Item>
@@ -97,6 +88,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             {section.label}
           </Nav.Item>
         ))}
+        {/* Settings lives in the side nav (v1's cog signpost; same placement in the
+            Figma nav reference), not the header. */}
+        <Nav.Item
+          key="settings"
+          icon={<GearIcon />}
+          isCurrent={location.pathname.startsWith('/settings/')}
+          onAction={() => navigate('/settings/general')}
+        >
+          Settings
+        </Nav.Item>
       </Nav>
 
       {activeSection && activeSection.groups.length > 0 && !isFullBleed && (
