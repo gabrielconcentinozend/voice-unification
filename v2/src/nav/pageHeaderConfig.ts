@@ -107,10 +107,10 @@ export const PAGE_HEADER_CONFIG: Record<string, PageHeaderConfig> = {
   'skills-segments': { title: 'Segments', showBrand: true, cta: { label: '+ New segment', primary: true } },
   'skills-entities': { title: 'Entities', showBrand: true },
   'deploy-channels': { title: 'Channels', showBrand: true },
-  'deploy-settings': { title: 'Channel behavior', showBrand: true, cta: { label: 'Preview', primary: true } },
+  // Per-channel title/CTA are written by refreshDeployNav() from the agent's channels
+  // in v1; ChannelBehaviorPage.tsx supplies the same via titleOverride/rightSlot.
+  'deploy-settings': { title: 'Channel behavior', showBrand: true },
   'deploy-changelog': { title: 'Change Log', showBrand: true },
-  // Channel headers are written by refreshDeployNav() from the agent's channels in v1;
-  // in v2 the equivalent live in pages/launch/ChannelSettingsPage.tsx driven by AgentContext.
   'deploy-integrations': { title: 'Platform connections', showBrand: true },
   // Channel, language and segment ride in the header rather than above the conversation —
   // they describe the run, not the transcript.

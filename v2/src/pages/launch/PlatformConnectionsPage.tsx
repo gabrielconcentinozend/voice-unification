@@ -1,102 +1,55 @@
 /**
  * Platform connections, ported from v1/index.html #page-deploy-integrations
- * (lines 11483–11572). Card-grid pattern: `.tpi-card` has no direct Flora
- * equivalent (bespoke integration card), so it's built from the ported
- * `.tpi-*` classes in styles/global.css rather than a Flora Card.
+ * (lines 11483–11572) plus its integration drawer (`openIntegrationDrawer`/
+ * `renderIntegrationDrawer`, ~18453-18565) and `applyPlatformConnection()`
+ * (~18600-18636), which moves the selected agent's home platform (Zendesk or
+ * Fin) into "Current connection" and relabels/rewires its card. `.tpi-card`
+ * has no direct Flora equivalent (bespoke integration card), so it's built
+ * from the ported `.tpi-*` classes in styles/global.css rather than a Flora
+ * Card.
  */
+import { useEffect, useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
+import { useAgent } from '../../state/AgentContext';
+import { useToasts } from '../../state/ToastContext';
+import { INTEGRATIONS, PLATFORM_CONNECTIONS, type IntegrationRecord } from '../../state/integrationContent';
+import { IntegrationDrawer } from '../../components/IntegrationDrawer';
+import './PlatformConnectionsPage.css';
 
-interface IntegrationCard {
-  id: string;
-  name: string;
-  logoSrc: string;
-  glyphSize?: string;
-  tint?: string;
-  dark?: boolean;
-  multiply?: boolean;
-  connected?: boolean;
-  desc: string;
-  secondaryLabel: string;
-  ctaLabel: string;
-}
+const THIRD_PARTY_KEYS = ['fin', 'freshdesk', 'kustomer', 'salesforce'];
 
-const CURRENT: IntegrationCard = {
-  id: 'zendesk',
-  name: 'Zendesk',
-  logoSrc: '/assets/logo-zendesk.svg',
-  glyphSize: '20px',
-  dark: true,
-  connected: true,
-  desc:
-    "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on your Zendesk instance. It connects seamlessly to your instance and picks up your existing knowledge and ticket data automatically. Start automating across your Zendesk channels in a few simple steps.",
-  secondaryLabel: 'Update instance',
-  ctaLabel: 'View details',
-};
+function IntegrationCardView({
+  record,
+  isHome,
+  onCtaClick,
+  onSecondaryClick,
+}: {
+  record: IntegrationRecord;
+  isHome: boolean;
+  onCtaClick: () => void;
+  onSecondaryClick?: () => void;
+}) {
+  const ctaLabel = record.connected ? record.ctaConnected || 'Manage' : record.cta;
+  const secondaryLabel = isHome ? 'Update instance' : 'Learn more';
 
-const THIRD_PARTY: IntegrationCard[] = [
-  {
-    id: 'fin',
-    name: 'Fin (Intercom)',
-    logoSrc: '/assets/systems/fin.png',
-    tint: 'rgba(233,233,233,0.57)',
-    multiply: true,
-    desc:
-      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Intercom. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
-    secondaryLabel: 'Learn more',
-    ctaLabel: 'Connect to Fin',
-  },
-  {
-    id: 'freshdesk',
-    name: 'Freshdesk',
-    logoSrc: '/assets/systems/freshdesk.png',
-    tint: 'rgba(35,183,105,0.23)',
-    desc:
-      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Freshdesk. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
-    secondaryLabel: 'Learn more',
-    ctaLabel: 'Connect to Freshdesk',
-  },
-  {
-    id: 'kustomer',
-    name: 'Kustomer',
-    logoSrc: '/assets/systems/kustomer.png',
-    tint: 'rgba(242,81,77,0.13)',
-    desc:
-      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Kustomer. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
-    secondaryLabel: 'Learn more',
-    ctaLabel: 'Connect to Kustomer',
-  },
-  {
-    id: 'salesforce',
-    name: 'Salesforce',
-    logoSrc: '/assets/systems/salesforce.svg',
-    tint: 'rgba(185,225,241,0.57)',
-    glyphSize: '20px',
-    desc:
-      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Service Cloud. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
-    secondaryLabel: 'Learn more',
-    ctaLabel: 'Connect to Salesforce',
-  },
-];
-
-function IntegrationCardView({ card }: { card: IntegrationCard }) {
   return (
-    <article className="tpi-card" data-integration={card.id}>
+    <article className="tpi-card" data-integration={record.key}>
       <div className="tpi-card__ident">
         <span
-          className={`tpi-card__logo${card.dark ? ' tpi-card__logo--dark' : ''}`}
-          style={{ '--tint': card.tint, '--glyph': card.glyphSize } as React.CSSProperties}
+          className={`tpi-card__logo${record.invert ? ' tpi-card__logo--dark' : ''}`}
+          style={{ '--tint': record.tint, '--glyph': `${record.glyph}px` } as React.CSSProperties}
         >
           <img
-            className={card.dark ? 'tpi-card__glyph--invert' : card.multiply ? 'tpi-card__glyph--multiply' : undefined}
-            src={card.logoSrc}
+            className={record.invert ? 'tpi-card__glyph--invert' : record.multiply ? 'tpi-card__glyph--multiply' : undefined}
+            src={record.logoSrc}
             width={20}
             height={20}
             alt=""
           />
         </span>
-        <h2 className="tpi-card__name">{card.name}</h2>
-        {card.id === 'zendesk' && <span className="tag tag-blue">Recommended</span>}
-        {card.connected && (
+        <h2 className="tpi-card__name">{record.name}</h2>
+        {record.key === 'zendesk' && <span className="tag tag-blue">Recommended</span>}
+        {record.connected && (
           <span className="tag tag-green tpi-card__tag-check tpi-card__status">
             Connected
             <svg viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -106,13 +59,13 @@ function IntegrationCardView({ card }: { card: IntegrationCard }) {
           </span>
         )}
       </div>
-      <p className="tpi-card__desc">{card.desc}</p>
+      <p className="tpi-card__desc">{record.tagline}</p>
       <div className="tpi-card__foot">
-        <button type="button" className="btn btn-sm btn-outline">
-          {card.secondaryLabel}
+        <button type="button" className="btn btn-sm btn-outline" onClick={onSecondaryClick}>
+          {secondaryLabel}
         </button>
-        <button type="button" className="btn btn-sm btn-primary tpi-card__cta">
-          {card.ctaLabel}
+        <button type="button" className="btn btn-sm btn-primary tpi-card__cta" onClick={onCtaClick}>
+          {ctaLabel}
         </button>
       </div>
     </article>
@@ -120,25 +73,84 @@ function IntegrationCardView({ card }: { card: IntegrationCard }) {
 }
 
 export function PlatformConnectionsPage() {
+  const { platform } = useAgent();
+  const { showToast } = useToasts();
+  const [records, setRecords] = useState<Record<string, IntegrationRecord>>(() => ({ ...INTEGRATIONS }));
+  const [openKey, setOpenKey] = useState<string | null>(null);
+
+  const homeKey = platform.id in PLATFORM_CONNECTIONS ? platform.id : 'zendesk';
+
+  // Mirrors v1's applyPlatformConnection(agentId): re-run whenever the agent's
+  // home platform changes, moving it into "Current connection" and rewiring
+  // the other platform-pair card's cta back to a plain connect prompt.
+  useEffect(() => {
+    setRecords((prev) => {
+      const next = { ...prev };
+      for (const key of Object.keys(PLATFORM_CONNECTIONS)) {
+        const isHome = key === homeKey;
+        next[key] = {
+          ...next[key],
+          connected: isHome,
+          ...(isHome
+            ? { displayName: PLATFORM_CONNECTIONS[key].displayName, user: PLATFORM_CONNECTIONS[key].user, ctaConnected: 'View details' }
+            : { cta: `Connect to ${key === 'zendesk' ? 'Zendesk' : next[key].name}` }),
+        };
+      }
+      return next;
+    });
+  }, [homeKey]);
+
+  const currentRecord = records[homeKey];
+  const thirdPartyRecords = THIRD_PARTY_KEYS.filter((key) => key !== homeKey).map((key) => records[key]);
+  if (homeKey !== 'zendesk') thirdPartyRecords.unshift(records.zendesk);
+
+  const openDrawerFor = (key: string) => setOpenKey(key);
+  const closeDrawer = () => setOpenKey(null);
+
+  const connect = () => {
+    if (!openKey) return;
+    const key = openKey;
+    setRecords((prev) => ({ ...prev, [key]: { ...prev[key], connected: true, editedOn: 'Today', syncedAt: 'Just now' } }));
+    showToast(`${records[key].name} connected`);
+  };
+
+  const disconnect = () => {
+    if (!openKey) return;
+    const key = openKey;
+    setRecords((prev) => ({ ...prev, [key]: { ...prev[key], connected: false } }));
+    showToast(`${records[key].name} disconnected`);
+  };
+
   return (
     <div>
       <StickyHeader pageId="deploy-integrations" />
+      <p className="page-desc">
+        Connect the third-party systems your team already uses so your AI agent can look up data and take action outside{' '}
+        {platform.short}.
+      </p>
       <div className="tpi-list">
         <section className="tpi-group">
           <h2 className="tpi-group__label">Current connection</h2>
           <div className="tpi-group__cards">
-            <IntegrationCardView card={CURRENT} />
+            <IntegrationCardView
+              record={currentRecord}
+              isHome
+              onCtaClick={() => openDrawerFor(homeKey)}
+              onSecondaryClick={() => openDrawerFor(homeKey)}
+            />
           </div>
         </section>
         <section className="tpi-group">
           <h2 className="tpi-group__label">Third party</h2>
           <div className="tpi-group__cards">
-            {THIRD_PARTY.map((card) => (
-              <IntegrationCardView key={card.id} card={card} />
+            {thirdPartyRecords.map((record) => (
+              <IntegrationCardView key={record.key} record={record} isHome={false} onCtaClick={() => openDrawerFor(record.key)} />
             ))}
           </div>
         </section>
       </div>
+
+      <IntegrationDrawer record={openKey ? records[openKey] : null} onClose={closeDrawer} onConnect={connect} onDisconnect={disconnect} />
     </div>
   );
 }
