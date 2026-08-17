@@ -9,11 +9,11 @@
 import type { AgentPickerOption, AgentPlatform, AgentProfile, OverviewChannelKey } from './agentTypes';
 
 export const AGENT_PICKER_OPTIONS: AgentPickerOption[] = [
-  { id: 'uber', label: 'Uber agent', brand: 'uber', iconSrc: 'assets/uber.png' },
-  { id: 'driver', label: 'Uberites agent', brand: 'uber', iconSrc: 'assets/uber-driver.png' },
-  { id: 'uber-eats', label: 'Uber Eats agent', brand: 'uber-eats', iconSrc: 'assets/uber-eats.png' },
-  { id: 'uber-freight', label: 'Uber Freight agent', brand: 'uber-freight', iconSrc: 'assets/uber-freight.png' },
-  { id: 'uber-fleet', label: 'Uber Fleet agent', brand: 'uber-fleet', iconSrc: 'assets/uber-fleet.png' },
+  { id: 'uber', label: 'Uber agent', brand: 'uber', iconSrc: '/assets/uber.png' },
+  { id: 'driver', label: 'Uberites agent', brand: 'uber', iconSrc: '/assets/uber-driver.png' },
+  { id: 'uber-eats', label: 'Uber Eats agent', brand: 'uber-eats', iconSrc: '/assets/uber-eats.png' },
+  { id: 'uber-freight', label: 'Uber Freight agent', brand: 'uber-freight', iconSrc: '/assets/uber-freight.png' },
+  { id: 'uber-fleet', label: 'Uber Fleet agent', brand: 'uber-fleet', iconSrc: '/assets/uber-fleet.png' },
 ];
 
 export const DEFAULT_AGENT_ID = 'uber';

@@ -12,6 +12,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Header, Main, Nav, Product, ProfileMenu, Subnav } from '@zendesk-ui/navigation';
 import { getFormattedProducts } from '@zendesk-ui/product-tray';
 import { CopilotHeaderButton } from '@zendesk-ui/ai-assistant-chat';
+import { Button } from '@zendesk-ui/react-components';
 import './AppShell.css';
 
 import HomeIcon from '@zendesk-ui/assets/icons/20px/home-fill.svg?react';
@@ -20,6 +21,7 @@ import WrenchIcon from '@zendesk-ui/assets/icons/20px/wrench-fill.svg?react';
 import TestTubeIcon from '@zendesk-ui/assets/icons/20px/test-tube-fill.svg?react';
 import RocketIcon from '@zendesk-ui/assets/icons/20px/rocket-fill.svg?react';
 import GearIcon from '@zendesk-ui/assets/icons/20px/gear-fill.svg?react';
+import PlusIcon from '@zendesk-ui/assets/icons/20px/plus.svg?react';
 
 import { NAV_SECTIONS, sectionKeyForPath, type NavSectionKey } from './navConfig';
 import { AgentPicker } from '../components/AgentPicker';
@@ -62,6 +64,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <Product isFlora locale="en-US" products={products}>
       <Header>
+        {/* Matches the Figma header reference (node 101:28551): primary CTA,
+            then the Copilot trigger, then the profile avatar. */}
+        <Button size="small" isPrimary isPill={false}>
+          <Button.StartIcon>
+            <PlusIcon />
+          </Button.StartIcon>
+          Create AI agent
+        </Button>
         {/* Copilot trigger — the real Zendesk-UI component (alpha), matching the
             Figma nav reference (🌸 🧭 Copilot trigger). Owns its own open/closed
             state via copilotAPI rather than v1's own Copilot toggle button. */}
