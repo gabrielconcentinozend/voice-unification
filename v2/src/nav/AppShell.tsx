@@ -20,12 +20,14 @@ import { useAgent } from '../state/AgentContext';
 import { CopilotPanel } from '../components/CopilotPanel';
 
 import HomeIcon from '@zendesk-ui/assets/icons/20px/home-fill.svg?react';
-import ChartIcon from '@zendesk-ui/assets/icons/20px/bar-chart-fill.svg?react';
-import WrenchIcon from '@zendesk-ui/assets/icons/20px/wrench-fill.svg?react';
+import BuildIcon from '@zendesk-ui/assets/icons/20px/product-ai-agents.svg?react';
 import TestTubeIcon from '@zendesk-ui/assets/icons/20px/test-tube-fill.svg?react';
 import RocketIcon from '@zendesk-ui/assets/icons/20px/rocket-fill.svg?react';
 import GearIcon from '@zendesk-ui/assets/icons/20px/gear-fill.svg?react';
 import PlusIcon from '@zendesk-ui/assets/icons/20px/plus.svg?react';
+// Flora's icon set has no target/bullseye icon; ported from v1's assets/Optimize.svg
+// so Optimize keeps the same glyph as the legacy prototype.
+import OptimizeIcon from '../assets/target-fill.svg?react';
 
 import { NAV_SECTIONS, launchGroupsForProfile, sectionKeyForPath, type NavSectionKey } from './navConfig';
 import { AgentPicker } from '../components/AgentPicker';
@@ -50,8 +52,8 @@ const products = getFormattedProducts({
 
 const SECTION_ICON: Record<NavSectionKey, ReactElement> = {
   home: <HomeIcon />,
-  analyse: <ChartIcon />,
-  agentbuilder: <WrenchIcon />,
+  analyse: <OptimizeIcon />,
+  agentbuilder: <BuildIcon />,
   validate: <TestTubeIcon />,
   launch: <RocketIcon />,
 };
