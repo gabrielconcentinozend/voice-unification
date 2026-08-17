@@ -25,6 +25,7 @@ interface CopilotContextValue {
   close: () => void;
   toggle: () => void;
   toggleFull: () => void;
+  setFull: (full: boolean) => void;
   setView: (view: CopilotPanelView) => void;
   setSubpanel: (subpanel: CopilotSubpanelView) => void;
 }
@@ -71,6 +72,7 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
       close: () => copilotAPI.close(),
       toggle: () => copilotAPI.toggle(),
       toggleFull: () => setIsFull((v) => !v),
+      setFull: setIsFull,
       setView,
       setSubpanel,
     }),

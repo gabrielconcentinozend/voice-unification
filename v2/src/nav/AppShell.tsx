@@ -151,8 +151,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Copilot panel — a Navigation `Sheet` toggled by the header's
           CopilotHeaderButton, both synchronized through copilotAPI (see
-          CopilotContext). https://github.com/zendesk/ui/blob/main/packages/stable/Navigation/src/elements/Sheet.tsx */}
-      <Sheet expansion={copilot.isOpen ? 'default' : 'closed'}>
+          CopilotContext). https://github.com/zendesk/ui/blob/main/packages/stable/Navigation/src/elements/Sheet.tsx
+          `expansion` is controlled, so Sheet.ExpandButton (rendered inside
+          CopilotPanel) needs onExpansionChange wired here to take effect —
+          see https://github.com/zendesk/ui/blob/main/packages/stable/Navigation/src/elements/SheetExpandButton.tsx */}
+      <Sheet
+        expansion={!copilot.isOpen ? 'closed' : copilot.isFull ? 'page' : 'default'}
+        onExpansionChange={(expansion) => {
+          if (expansion === 'closed') copilot.close();
+          else copilot.setFull(expansion === 'page');
+        }}
+      >
         <CopilotPanel />
       </Sheet>
     </Product>

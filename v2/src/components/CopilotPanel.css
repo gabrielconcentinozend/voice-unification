@@ -18,6 +18,11 @@
   color: var(--fg-default);
   margin: 0;
 }
+.copilot-panel__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xxs);
+}
 .copilot-panel__body {
   flex: 1;
   min-height: 0;
