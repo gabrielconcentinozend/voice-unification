@@ -58,22 +58,28 @@
   gap: 32px;
   background: var(--bg-default);
   box-sizing: border-box;
-  padding: 0 42px;
+  padding: 32px 42px 0;
   overflow: hidden;
 }
 
-/* Language and segment for the run. Channel, language and segment describe the run
-   rather than the conversation, so they sit above the surfaces as one row. */
+/* Language and segment for the run. These are the only controls on the page, so they
+   sit a size up from the filter buttons that share a toolbar with other things —
+   rendered into the sticky header via StickyHeader's rightSlot, not above the surfaces. */
 .ab-test-context {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
   flex-shrink: 0;
-  padding-top: 24px;
 }
 .ab-test-context .tab-switch {
   margin-right: auto;
+}
+/* In the header it spans the gap between the title and the right edge, 24px off the title */
+.page-content:has(> .mt-page) .sticky-page-header .ab-test-context {
+  flex: 1;
+  min-width: 0;
+  margin-left: 24px;
 }
 .ab-test-context .filter-btn {
   min-height: 38px;

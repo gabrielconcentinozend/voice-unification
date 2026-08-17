@@ -10,10 +10,9 @@
  *
  * v1 put the channel/language/segment context row in the sticky page header
  * (`#mtTestContext`, only ever unhidden for this page) because "a run is one
- * channel, one language and one segment". StickyHeader's `testContext` flag
- * is a documented no-op in v2 (see pageHeaderConfig.ts), so that row renders
- * here in the page body instead, directly above the conversation surfaces —
- * same controls, same intent, different position.
+ * channel, one language and one segment". Ported the same way here via
+ * StickyHeader's `rightSlot` — see the `testContext` element below and its
+ * page-scoped placement rules in ManualTestingPage.css.
  *
  * Fidelity notes (decorative / abbreviated vs. v1):
  * - The messaging "replay" is simplified to a single typing-indicator beat
@@ -38,6 +37,10 @@ import { StickyHeader } from '../../nav/StickyHeader';
 import { TabSwitch } from '../../components/TabSwitch';
 import { useAgent } from '../../state/AgentContext';
 import { useToasts } from '../../state/ToastContext';
+import InfoCircleIcon from '@zendesk-ui/assets/icons/20px/info-circle-stroke.svg?react';
+import BookOpenIcon from '@zendesk-ui/assets/icons/20px/book-open-stroke.svg?react';
+import GraduateCapIcon from '@zendesk-ui/assets/icons/20px/graduate-cap-stroke.svg?react';
+import FileDocumentIcon from '@zendesk-ui/assets/icons/20px/file-document-stroke.svg?react';
 import './ManualTestingPage.css';
 
 type Channel = 'messaging' | 'email' | 'voice';
@@ -90,31 +93,13 @@ function CheckIcon() {
   );
 }
 
-// Rail + call-bar glyphs, drawn inline rather than pointed at v1's rail-*.svg /
-// voice-*.svg / composer-paperclip.svg files (not yet copied into v2/public/assets).
+// Rail glyphs — v1's rail-*.svg files aren't yet copied into v2/public/assets, so these
+// point at the closest @zendesk-ui/assets equivalents instead of redrawing them inline.
 const RAIL_ICON: Record<PanelKey, ReactNode> = {
-  details: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx={10} cy={10} r={7.25} />
-      <path d="M10 13.2v-3.4M10 7h.01" />
-    </svg>
-  ),
-  knowledge: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" aria-hidden="true">
-      <path d="M10 5.3L4.4 4.1A1.6 1.6 0 002.4 5.7v8.2a1.6 1.6 0 001.2 1.6l6.4 1.4M10 5.3l5.6-1.2a1.6 1.6 0 012 1.6v8.2a1.6 1.6 0 01-1.2 1.6L10 16.9M10 5.3v11.6" />
-    </svg>
-  ),
-  coaching: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 9.5c0-3.4 3.1-6 7-6s7 2.6 7 6-3.1 6-7 6c-.8 0-1.5-.1-2.2-.3L4 17l1.1-3.3C3.8 12.6 3 11.1 3 9.5z" />
-    </svg>
-  ),
-  procedures: (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 5.2h9.5M4 10h9.5M4 14.8h6" />
-      <path d="M15.5 9l1.4 1.4L19.5 7.6" />
-    </svg>
-  ),
+  details: <InfoCircleIcon aria-hidden="true" />,
+  knowledge: <BookOpenIcon aria-hidden="true" />,
+  coaching: <GraduateCapIcon aria-hidden="true" />,
+  procedures: <FileDocumentIcon aria-hidden="true" />,
 };
 
 function PaperclipIcon() {
@@ -248,97 +233,100 @@ export function ManualTestingPage() {
     setPanel((current) => (current === key ? null : key));
   }
 
+  // Channel, language and segment describe the run rather than the conversation, so they
+  // sit in the sticky header beside the title — ported from v1's #mtTestContext living
+  // inside #stickyPageHeader (index.html ~9663-9688), not above the surfaces.
+  const testContext = (
+    <div className="ab-test-context" role="group" aria-label="Test context" ref={contextRef}>
+      <TabSwitch label="Test channel" items={CHANNEL_ITEMS} value={channel} onChange={(v) => setChannel(v as Channel)} />
+
+      <div className="filter-dropdown">
+        <button
+          type="button"
+          className="filter-btn"
+          aria-haspopup="true"
+          aria-expanded={languageOpen}
+          onClick={() => {
+            setLanguageOpen((v) => !v);
+            setSegmentOpen(false);
+          }}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx={8} cy={8} r={6.25} />
+            <path d="M1.75 8h12.5M8 1.75c1.6 1.7 2.5 3.9 2.5 6.25S9.6 12.55 8 14.25C6.4 12.55 5.5 10.35 5.5 8S6.4 3.45 8 1.75z" />
+          </svg>
+          <span>{language}</span>
+          <ChevronIcon />
+        </button>
+        <div className="filter-menu" role="menu" aria-label="Test language" hidden={!languageOpen}>
+          <p className="filter-menu__label">Language</p>
+          {TEST_LANGUAGES.map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              className="filter-menu__option"
+              role="menuitemradio"
+              aria-checked={lang === language}
+              onClick={() => {
+                setLanguage(lang);
+                setLanguageOpen(false);
+              }}
+            >
+              <CheckIcon />
+              {lang}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="filter-dropdown">
+        <button
+          type="button"
+          className="filter-btn"
+          aria-haspopup="true"
+          aria-expanded={segmentOpen}
+          onClick={() => {
+            setSegmentOpen((v) => !v);
+            setLanguageOpen(false);
+          }}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx={6} cy={5.5} r={2.5} />
+            <path d="M1.75 13.25c0-2.07 1.9-3.75 4.25-3.75s4.25 1.68 4.25 3.75" />
+            <path d="M11 3.4a2.5 2.5 0 010 4.2M12.6 13.25c0-1.3-.5-2.45-1.3-3.25 2 .2 3.45 1.65 3.45 3.25" />
+          </svg>
+          <span>{segment.name}</span>
+          <ChevronIcon />
+        </button>
+        <div className="filter-menu" role="menu" aria-label="Test segment" hidden={!segmentOpen}>
+          <p className="filter-menu__label">Segment</p>
+          {TEST_SEGMENTS.map((seg) => (
+            <button
+              key={seg.id}
+              type="button"
+              className="filter-menu__option"
+              role="menuitemradio"
+              aria-checked={seg.id === segmentId}
+              onClick={() => {
+                setSegmentId(seg.id);
+                setSegmentOpen(false);
+              }}
+            >
+              <CheckIcon />
+              {seg.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="mt-page">
-      <StickyHeader pageId="testdeploy-test" />
+      <StickyHeader pageId="testdeploy-test" rightSlot={testContext} />
 
       <div className="ab-test-shell">
         <div className="ab-test-main">
-          {/* Channel, language and segment describe the run rather than the conversation —
-              see the file header comment for why this lives here instead of StickyHeader. */}
-          <div className="ab-test-context" role="group" aria-label="Test context" ref={contextRef}>
-            <TabSwitch label="Test channel" items={CHANNEL_ITEMS} value={channel} onChange={(v) => setChannel(v as Channel)} />
-
-            <div className="filter-dropdown">
-              <button
-                type="button"
-                className="filter-btn"
-                aria-haspopup="true"
-                aria-expanded={languageOpen}
-                onClick={() => {
-                  setLanguageOpen((v) => !v);
-                  setSegmentOpen(false);
-                }}
-              >
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx={8} cy={8} r={6.25} />
-                  <path d="M1.75 8h12.5M8 1.75c1.6 1.7 2.5 3.9 2.5 6.25S9.6 12.55 8 14.25C6.4 12.55 5.5 10.35 5.5 8S6.4 3.45 8 1.75z" />
-                </svg>
-                <span>{language}</span>
-                <ChevronIcon />
-              </button>
-              <div className="filter-menu" role="menu" aria-label="Test language" hidden={!languageOpen}>
-                <p className="filter-menu__label">Language</p>
-                {TEST_LANGUAGES.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    className="filter-menu__option"
-                    role="menuitemradio"
-                    aria-checked={lang === language}
-                    onClick={() => {
-                      setLanguage(lang);
-                      setLanguageOpen(false);
-                    }}
-                  >
-                    <CheckIcon />
-                    {lang}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="filter-dropdown">
-              <button
-                type="button"
-                className="filter-btn"
-                aria-haspopup="true"
-                aria-expanded={segmentOpen}
-                onClick={() => {
-                  setSegmentOpen((v) => !v);
-                  setLanguageOpen(false);
-                }}
-              >
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx={6} cy={5.5} r={2.5} />
-                  <path d="M1.75 13.25c0-2.07 1.9-3.75 4.25-3.75s4.25 1.68 4.25 3.75" />
-                  <path d="M11 3.4a2.5 2.5 0 010 4.2M12.6 13.25c0-1.3-.5-2.45-1.3-3.25 2 .2 3.45 1.65 3.45 3.25" />
-                </svg>
-                <span>{segment.name}</span>
-                <ChevronIcon />
-              </button>
-              <div className="filter-menu" role="menu" aria-label="Test segment" hidden={!segmentOpen}>
-                <p className="filter-menu__label">Segment</p>
-                {TEST_SEGMENTS.map((seg) => (
-                  <button
-                    key={seg.id}
-                    type="button"
-                    className="filter-menu__option"
-                    role="menuitemradio"
-                    aria-checked={seg.id === segmentId}
-                    onClick={() => {
-                      setSegmentId(seg.id);
-                      setSegmentOpen(false);
-                    }}
-                  >
-                    <CheckIcon />
-                    {seg.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
           {/* Messaging: the live messenger as the customer sees it (Figma 2159:6752) */}
           <div className="mt-surface mt-surface--messaging" hidden={channel !== 'messaging'} role="group" aria-label="Messaging widget preview">
             <div className="mt-widget-stack">
