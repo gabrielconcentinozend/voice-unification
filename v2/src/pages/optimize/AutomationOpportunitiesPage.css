@@ -288,6 +288,14 @@
   gap: 8px;
   white-space: nowrap;
 }
+/* Generate pill + kebab — must stay on one row; table-layout:fixed above
+   needs the paired .table-cell--shrink (width:1px + nowrap) on this column
+   to shrink-to-fit instead of wrapping. */
+.ap-page .sd-actions-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .ap-page .ap-opp-ring {
   width: 16px;
   height: 16px;

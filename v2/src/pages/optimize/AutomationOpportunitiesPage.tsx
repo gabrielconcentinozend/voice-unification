@@ -176,6 +176,7 @@ function opportunityColumns(kind: OppKind): DataTableColumn[] {
       id: 'actions',
       label: <span className="visually-hidden">Actions</span>,
       width: kind === 'procedure' ? '248px' : '224px',
+      nowrap: true,
     },
   ];
 }

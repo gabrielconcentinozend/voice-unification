@@ -26,10 +26,8 @@
  * - v1's rail-*.svg / voice-*.svg / composer-paperclip.svg icons aren't yet
  *   copied into v2/public/assets, so those are redrawn as inline <svg> glyphs
  *   here instead (see RAIL_ICON / PaperclipIcon / MicIcon / etc. below); the
- *   "Actions used" system logo (`systems/shopify.svg`) does exist in v1's
- *   assets but not yet in v2/public, so it's referenced at the same path as
- *   v1 — matching the existing v2 pattern of pages that point at not-yet-
- *   copied assets (e.g. AutomationOpportunitiesPage's potential-icon.svg).
+ *   "Actions used" system logo (`systems/shopify.svg`) is copied into
+ *   v2/public/assets and referenced at the same path as v1.
  * - The messaging/voice avatar and name reflect the active agent
  *   (`useAgent().selectedAgent`) instead of v1's hardcoded "Uber", so
  *   switching agents elsewhere in the app is reflected here; the scripted
