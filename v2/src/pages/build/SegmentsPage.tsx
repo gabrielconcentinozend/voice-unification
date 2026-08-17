@@ -14,22 +14,22 @@
  * section (name, description, rule readout, last updated, edit stub) and
  * a "References" section (search + list, ported from `SEGMENTS_REFERENCES`).
  *
- * "+ New segment" opens a Flora `Modal` mirroring v1's
- * `openCreateSegmentModal()` (index.html ~13079–13152,
- * ~16906–17334/19012–19411): a "Start from example" preset picker, Name/
- * Description fields with character counts, and a conditions builder
- * (root match-logic + condition rows/groups, each with Variable/Operator/
- * Value controls, add condition, add condition group, and remove). All
- * form controls are real `@zendesk-ui/react-components` primitives
- * (`Field`, `Select`, `Input`, `Textarea`, `IconButton`) rather than v1's
- * hand-styled `<select>`/`<input>` markup. v1's drag-to-reorder condition
- * rows are the one control intentionally left out — reordering doesn't
- * change what the demo segment ends up matching, and Garden has no
- * built-in drag primitive that fits a 2-level condition tree.
+ * "+ New segment" opens a Flora `Modal` shell (Header/Close/Body/Footer)
+ * whose body content is a direct lift of v1's `openCreateSegmentModal()`
+ * markup (index.html ~13079–13152, ~16906–17334/19012–19411): a "Start
+ * from example" preset picker (rich dropdown, not a native `<select>`),
+ * Name/Description fields with character counts, and a conditions
+ * builder (root match-logic + condition rows/groups, each with Variable/
+ * Operator/Value controls, add condition, add condition group, and
+ * remove) — using v1's own `.form-input`/`.form-select`/`.seg-*` markup
+ * and CSS classes (see SegmentsPage.css) rather than Garden `Field`/
+ * `Select` primitives, so the form's look/spacing matches v1 exactly.
+ * v1's drag-to-reorder condition rows are the one control intentionally
+ * left out — reordering doesn't change what the demo segment ends up
+ * matching.
  */
 import { Fragment, useRef, useState, type FormEvent } from 'react';
-import { Drawer, Field, IconButton, Input, Modal, Select, Textarea } from '@zendesk-ui/react-components';
-import RemoveIcon from '@zendesk-ui/assets/icons/20px/x.svg?react';
+import { Drawer, Modal } from '@zendesk-ui/react-components';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
 import './SegmentsPage.css';
@@ -191,9 +191,30 @@ const SEGMENT_OPERATOR_OPTIONS = [
 ];
 
 const SEGMENT_EXAMPLE_PRESETS = [
-  { id: 'example-language', label: 'Language — Spanish speakers in LATAM', sourceId: 'latam-spanish-speakers' },
-  { id: 'example-region', label: 'Region — California residents', sourceId: 'california-residents' },
-  { id: 'example-account', label: 'Account state — Guest riders', sourceId: 'guest-riders' },
+  {
+    id: 'example-language',
+    label: 'Language — Spanish speakers in LATAM',
+    useCase: 'Tailor search rules and replies for Spanish-speaking customers in Latin America.',
+    sourceId: 'latam-spanish-speakers',
+  },
+  {
+    id: 'example-region',
+    label: 'Region — California residents',
+    useCase: 'Apply region-specific privacy and refund copy for customers in California.',
+    sourceId: 'california-residents',
+  },
+  {
+    id: 'example-account',
+    label: 'Account state — Guest riders',
+    useCase: 'Route visitors without a signed-in account to onboarding or guest checkout flows.',
+    sourceId: 'guest-riders',
+  },
+];
+
+const SEGMENT_LOGIC_OPTIONS: { value: RootLogic; label: string }[] = [
+  { value: 'match_all', label: 'Match ALL conditions' },
+  { value: 'match_any', label: 'Match ANY conditions' },
+  { value: 'match_none', label: 'Match NONE of these conditions' },
 ];
 
 const SEGMENTS_NAME_MAX = 60;
@@ -363,6 +384,14 @@ interface ConditionRowProps {
   onRemove: () => void;
 }
 
+function RemoveGlyph() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </svg>
+  );
+}
+
 function ConditionRow({ condition, showRemove, validated, onChange, onRemove }: ConditionRowProps) {
   const showValue = conditionRequiresValue(condition.operator);
   const variableError = validated && !condition.variableName.trim();
@@ -370,11 +399,14 @@ function ConditionRow({ condition, showRemove, validated, onChange, onRemove }: 
 
   return (
     <div className="seg-condition-row">
-      <Field className="seg-condition-field--variable">
-        <Field.Label>Variable</Field.Label>
-        <Select
+      <div>
+        <label className="form-label" htmlFor={`segmentVar-${condition.id}`}>
+          Variable
+        </label>
+        <select
+          id={`segmentVar-${condition.id}`}
+          className={`form-input form-select${variableError ? ' is-error' : ''}`}
           value={condition.variableName}
-          validation={variableError ? 'error' : undefined}
           onChange={(e) => onChange('variableName', e.target.value)}
         >
           {SEGMENT_VARIABLE_OPTIONS.map((opt) => (
@@ -382,35 +414,46 @@ function ConditionRow({ condition, showRemove, validated, onChange, onRemove }: 
               {opt.label}
             </option>
           ))}
-        </Select>
-        {variableError && <Field.Message validation="error">Select a variable.</Field.Message>}
-      </Field>
-      <Field className="seg-condition-field--operator">
-        <Field.Label>Operator</Field.Label>
-        <Select value={condition.operator} onChange={(e) => onChange('operator', e.target.value)}>
+        </select>
+        {variableError && <p className="seg-form-error">Select a variable.</p>}
+      </div>
+      <div>
+        <label className="form-label" htmlFor={`segmentOp-${condition.id}`}>
+          Operator
+        </label>
+        <select
+          id={`segmentOp-${condition.id}`}
+          className="form-input form-select"
+          value={condition.operator}
+          onChange={(e) => onChange('operator', e.target.value)}
+        >
           {SEGMENT_OPERATOR_OPTIONS.map((op) => (
             <option key={op} value={op}>
               {op}
             </option>
           ))}
-        </Select>
-      </Field>
-      {showValue && (
-        <Field className="seg-condition-field--value">
-          <Field.Label>Value</Field.Label>
-          <Input
-            value={condition.value}
-            placeholder="Type a value or {{ to insert a variable"
-            validation={valueError ? 'error' : undefined}
-            onChange={(e) => onChange('value', e.target.value)}
-          />
-          {valueError && <Field.Message validation="error">Enter a value.</Field.Message>}
-        </Field>
-      )}
-      {showRemove && (
-        <IconButton isBasic aria-label="Remove condition" className="seg-condition-remove" onClick={onRemove}>
-          <RemoveIcon />
-        </IconButton>
+        </select>
+      </div>
+      <div className="seg-condition-value" hidden={!showValue}>
+        <label className="form-label" htmlFor={`segmentVal-${condition.id}`}>
+          Value
+        </label>
+        <input
+          type="text"
+          id={`segmentVal-${condition.id}`}
+          className={`form-input${valueError ? ' is-error' : ''}`}
+          value={condition.value}
+          placeholder="Type a value or {{ to insert a variable"
+          onChange={(e) => onChange('value', e.target.value)}
+        />
+        {valueError && <p className="seg-form-error">Enter a value.</p>}
+      </div>
+      {showRemove ? (
+        <button type="button" className="seg-condition-remove" aria-label="Remove condition" onClick={onRemove}>
+          <RemoveGlyph />
+        </button>
+      ) : (
+        <span aria-hidden="true" />
       )}
     </div>
   );
@@ -441,20 +484,27 @@ function ConditionGroupBlock({
   return (
     <div className="seg-condition-group">
       <div className="seg-condition-group__header">
-        <Field className="seg-logic-field">
-          <Field.Label>Match conditions</Field.Label>
-          <Select value={group.logic} onChange={(e) => onLogicChange(e.target.value as RootLogic)}>
-            {(Object.keys(ROOT_LOGIC_LABELS) as RootLogic[]).map((value) => (
-              <option key={value} value={value}>
-                {ROOT_LOGIC_LABELS[value]}
+        <div className="form-group seg-logic-field">
+          <label className="form-label" htmlFor={`segmentGroupLogic-${group.id}`}>
+            Match conditions
+          </label>
+          <select
+            id={`segmentGroupLogic-${group.id}`}
+            className="form-input form-select"
+            value={group.logic}
+            onChange={(e) => onLogicChange(e.target.value as RootLogic)}
+          >
+            {SEGMENT_LOGIC_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
               </option>
             ))}
-          </Select>
-        </Field>
+          </select>
+        </div>
         {showRemoveGroup && (
-          <IconButton isBasic aria-label="Remove condition group" onClick={onRemoveGroup}>
-            <RemoveIcon />
-          </IconButton>
+          <button type="button" className="seg-condition-group__remove" aria-label="Remove condition group" onClick={onRemoveGroup}>
+            <RemoveGlyph />
+          </button>
         )}
       </div>
       <div className="seg-condition-group__body">
@@ -506,6 +556,7 @@ export function SegmentsPage() {
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [exampleId, setExampleId] = useState('');
+  const [exampleMenuOpen, setExampleMenuOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newRootLogic, setNewRootLogic] = useState<RootLogic>('match_all');
@@ -542,6 +593,7 @@ export function SegmentsPage() {
 
   const resetCreateForm = () => {
     setExampleId('');
+    setExampleMenuOpen(false);
     setNewName('');
     setNewDescription('');
     setNewRootLogic('match_all');
@@ -721,6 +773,9 @@ export function SegmentsPage() {
     __rowId: row.id,
   }));
 
+  const selectedExamplePreset = SEGMENT_EXAMPLE_PRESETS.find((preset) => preset.id === exampleId);
+  const exampleTriggerLabel = selectedExamplePreset ? selectedExamplePreset.label : 'Start blank';
+
   const refQuery = refSearch.trim().toLowerCase();
   const filteredReferences = drawerSegment
     ? refQuery
@@ -856,71 +911,161 @@ export function SegmentsPage() {
           <Modal.Header tag="h2">Create segment</Modal.Header>
           <Modal.Close aria-label="Close modal" />
           <form onSubmit={handleCreateSubmit}>
-            <Modal.Body>
-              <Field className="seg-modal-field seg-example-field">
-                <Field.Label>Start from example</Field.Label>
-                <Select value={exampleId} onChange={(e) => handleExampleChange(e.target.value)}>
-                  <option value="">Start blank</option>
-                  {SEGMENT_EXAMPLE_PRESETS.map((preset) => (
-                    <option key={preset.id} value={preset.id}>
-                      {preset.label}
-                    </option>
-                  ))}
-                </Select>
-                <Field.Hint>Examples show common segment types. Customize name and conditions before creating.</Field.Hint>
-              </Field>
+            <Modal.Body onClick={() => setExampleMenuOpen(false)}>
+              <div className="seg-example-section">
+                <div className="form-group">
+                  <label className="form-label" id="segmentExampleDdLabel">
+                    Start from example
+                  </label>
+                  <div className={`seg-example-dd${exampleMenuOpen ? ' open' : ''}`}>
+                    <div className="seg-example-dd__wrap">
+                      <button
+                        type="button"
+                        className="seg-example-dd__trigger"
+                        aria-haspopup="listbox"
+                        aria-expanded={exampleMenuOpen}
+                        aria-labelledby="segmentExampleDdLabel"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setExampleMenuOpen((open) => !open);
+                        }}
+                      >
+                        <span className="seg-example-dd__value">{exampleTriggerLabel}</span>
+                        <svg
+                          className="seg-example-dd__chevron"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.5}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <polyline points="4 6 8 10 12 6" />
+                        </svg>
+                      </button>
+                      <div className="seg-example-dd__menu" hidden={!exampleMenuOpen} role="listbox" aria-labelledby="segmentExampleDdLabel">
+                        <div className="seg-example-dd__list">
+                          <button
+                            type="button"
+                            className={`seg-example-dd__option seg-example-dd__option--blank${!exampleId ? ' is-selected' : ''}`}
+                            role="option"
+                            aria-selected={!exampleId}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleExampleChange('');
+                              setExampleMenuOpen(false);
+                            }}
+                          >
+                            <span className="seg-example-dd__option-text">
+                              <span className="seg-example-dd__option-name">Start blank</span>
+                            </span>
+                          </button>
+                          {SEGMENT_EXAMPLE_PRESETS.map((preset) => (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              className={`seg-example-dd__option${exampleId === preset.id ? ' is-selected' : ''}`}
+                              role="option"
+                              aria-selected={exampleId === preset.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleExampleChange(preset.id);
+                                setExampleMenuOpen(false);
+                              }}
+                            >
+                              <span className="seg-example-dd__option-text">
+                                <span className="seg-example-dd__option-name">{preset.label}</span>
+                                <span className="seg-example-dd__option-desc">{preset.useCase}</span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="seg-example-hint">
+                    Examples show common segment types. Customize name and conditions before creating.
+                  </p>
+                </div>
+              </div>
 
-              <Field className="seg-modal-field">
-                <Field.Label>Name</Field.Label>
-                <Input
-                  value={newName}
+              <div className="form-group">
+                <div className="seg-form-label-row">
+                  <label className="form-label" htmlFor="segmentNameInput">
+                    <span className="req" aria-hidden="true">
+                      *
+                    </span>{' '}
+                    Name
+                  </label>
+                  <span className="seg-form-char-count">
+                    {newName.length}/{SEGMENTS_NAME_MAX}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  id="segmentNameInput"
+                  className={`form-input${createErrors.name ? ' is-error' : ''}`}
                   maxLength={SEGMENTS_NAME_MAX}
                   placeholder="For example, 'Signed-in US riders'"
+                  autoComplete="off"
+                  value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  validation={createErrors.name ? 'error' : undefined}
                 />
-                <Field.Hint>
-                  {newName.length}/{SEGMENTS_NAME_MAX}
-                </Field.Hint>
-                {createErrors.name && <Field.Message validation="error">{createErrors.name}</Field.Message>}
-              </Field>
+                {createErrors.name && <p className="seg-form-error">{createErrors.name}</p>}
+              </div>
 
-              <Field className="seg-modal-field">
-                <Field.Label>Description</Field.Label>
-                <Textarea
-                  value={newDescription}
+              <div className="form-group">
+                <div className="seg-form-label-row">
+                  <label className="form-label" htmlFor="segmentDescriptionInput">
+                    <span className="req" aria-hidden="true">
+                      *
+                    </span>{' '}
+                    Description
+                  </label>
+                  <span className="seg-form-char-count">
+                    {newDescription.length}/{SEGMENTS_DESCRIPTION_MAX}
+                  </span>
+                </div>
+                <textarea
+                  id="segmentDescriptionInput"
+                  className={`form-input form-textarea${createErrors.description ? ' is-error' : ''}`}
                   maxLength={SEGMENTS_DESCRIPTION_MAX}
                   rows={3}
                   placeholder="For example, 'Riders in the United States with an active account who prefer English-language support'"
+                  value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  validation={createErrors.description ? 'error' : undefined}
                 />
-                <Field.Hint>
-                  {newDescription.length}/{SEGMENTS_DESCRIPTION_MAX}
-                </Field.Hint>
-                {createErrors.description && (
-                  <Field.Message validation="error">{createErrors.description}</Field.Message>
-                )}
-              </Field>
+                {createErrors.description && <p className="seg-form-error">{createErrors.description}</p>}
+              </div>
 
-              <section className="seg-conditions-wrap">
-                <h3 className="seg-form-section-title">Conditions</h3>
+              <section className="seg-conditions-wrap" aria-labelledby="segmentConditionsHeading">
+                <h3 className="seg-form-section-title" id="segmentConditionsHeading">
+                  Conditions
+                </h3>
                 <p className="seg-form-section-intro">
                   Choose the conditions a customer must meet to be included in this segment.
                 </p>
 
-                <Field className="seg-logic-field">
-                  <Field.Label>Match conditions</Field.Label>
-                  <Select value={newRootLogic} onChange={(e) => setNewRootLogic(e.target.value as RootLogic)}>
-                    {(Object.keys(ROOT_LOGIC_LABELS) as RootLogic[]).map((value) => (
-                      <option key={value} value={value}>
-                        {ROOT_LOGIC_LABELS[value]}
+                <div className="form-group seg-logic-field">
+                  <label className="form-label" htmlFor="segmentRootLogicSelect">
+                    Match conditions
+                  </label>
+                  <select
+                    id="segmentRootLogicSelect"
+                    className="form-input form-select"
+                    value={newRootLogic}
+                    onChange={(e) => setNewRootLogic(e.target.value as RootLogic)}
+                  >
+                    {SEGMENT_LOGIC_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
                       </option>
                     ))}
-                  </Select>
-                </Field>
+                  </select>
+                </div>
 
-                <div className="seg-condition-rows">
+                <div id="segmentConditionRows">
                   {newNodes.map((node, index) => (
                     <Fragment key={node.id}>
                       {index > 0 && (

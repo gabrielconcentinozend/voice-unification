@@ -211,24 +211,49 @@
   color: var(--fg-subtle);
 }
 
-/* Create segment modal — layout only; form controls (Field/Select/Input/
- * Textarea/IconButton) keep their own Garden styling. Ported layout from
- * v1's #segmentModalBackdrop rules (index.html ~3279–3370). */
-.seg-modal-field {
-  margin-bottom: 20px;
+/* Create segment modal — lifted directly from v1's #segmentModalBackdrop
+ * rules (index.html ~3279–3422), re-scoped to `.seg-create-modal` (the
+ * class Flora's <Modal> applies to its dialog panel). Body content uses
+ * v1's own `.form-group`/`.form-input`/`.form-select`/`.seg-*` markup
+ * (see global.css's ".form-group ... form-select" block) rather than
+ * Garden Field/Select, so this CSS is the same CSS v1 shipped. */
+.seg-create-modal .seg-form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 
-.seg-example-field {
-  padding-bottom: 16px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--border-subtle);
+.seg-create-modal .seg-form-label-row .form-label {
+  margin-bottom: 0;
 }
 
-.seg-conditions-wrap {
-  margin-top: 4px;
+.seg-create-modal .req {
+  color: var(--red-700);
+  margin-right: 2px;
 }
 
-.seg-form-section-title {
+.seg-create-modal .seg-form-char-count {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+  flex-shrink: 0;
+}
+
+.seg-create-modal .form-input.is-error,
+.seg-create-modal .form-textarea.is-error {
+  border-color: var(--red-700);
+}
+
+.seg-create-modal .seg-form-error {
+  margin: 0 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--red-700);
+}
+
+.seg-create-modal .seg-form-section-title {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 600;
@@ -236,63 +261,76 @@
   color: var(--fg-default);
 }
 
-.seg-form-section-intro {
-  margin: 0 0 16px;
+.seg-create-modal .seg-form-section-intro {
+  margin: 0 0 4px;
   font-size: 14px;
   line-height: 20px;
-  color: var(--fg-subtle);
+  color: var(--fg-default);
 }
 
-.seg-logic-field {
+.seg-create-modal .seg-conditions-wrap {
+  margin-top: 16px;
+}
+
+.seg-create-modal .seg-logic-field {
   max-width: 320px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
-.seg-condition-rows {
-  display: flex;
-  flex-direction: column;
-}
-
-.seg-condition-and {
+.seg-create-modal .seg-condition-and {
   margin: 8px 0;
   font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
   color: var(--fg-subtle);
+  font-weight: 600;
 }
 
-.seg-condition-row {
+.seg-create-modal .seg-condition-row {
   display: grid;
   grid-template-columns: minmax(140px, 1.2fr) minmax(120px, 0.9fr) minmax(160px, 1.4fr) 32px;
   gap: 8px;
   align-items: start;
 }
 
-.seg-condition-field--variable {
-  grid-column: 1;
+.seg-create-modal .seg-condition-row .form-label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+  margin-bottom: 4px;
 }
 
-.seg-condition-field--operator {
-  grid-column: 2;
-}
-
-.seg-condition-field--value {
-  grid-column: 3;
-}
-
-.seg-condition-remove {
-  grid-column: 4;
+.seg-create-modal .seg-condition-remove {
+  width: 32px;
+  height: 32px;
   margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-btn);
+  color: var(--fg-subtle);
+  cursor: pointer;
 }
 
-.seg-condition-actions {
+.seg-create-modal .seg-condition-remove:hover {
+  background: var(--opacity-neutral-200);
+}
+
+.seg-create-modal .seg-condition-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
 
-.seg-condition-group {
+.seg-create-modal .seg-condition-value[hidden] {
+  display: none !important;
+}
+
+.seg-create-modal .seg-condition-group {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -302,25 +340,185 @@
   background: var(--bg-subtle);
 }
 
-.seg-condition-group__header {
+.seg-create-modal .seg-condition-group__header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
 
-.seg-condition-group__header .seg-logic-field {
+.seg-create-modal .seg-condition-group__header .seg-logic-field {
   flex: 1;
   min-width: 0;
   max-width: none;
   margin-bottom: 0;
 }
 
-.seg-condition-group__body {
+.seg-create-modal .seg-condition-group__remove {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-btn);
+  color: var(--fg-subtle);
+  cursor: pointer;
 }
 
-.seg-condition-group__actions {
+.seg-create-modal .seg-condition-group__remove:hover {
+  background: var(--opacity-neutral-200);
+}
+
+.seg-create-modal .seg-condition-group__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.seg-create-modal .seg-condition-group__actions {
   margin-top: 4px;
+}
+
+.seg-create-modal .seg-example-section {
+  margin-bottom: 16px;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.seg-create-modal .seg-example-section .form-group {
+  margin-bottom: 12px;
+}
+
+.seg-create-modal .seg-example-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+}
+
+.seg-create-modal .seg-example-dd {
+  position: relative;
+}
+
+.seg-create-modal .seg-example-dd__wrap {
+  position: relative;
+}
+
+.seg-create-modal .seg-example-dd__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--bg-default);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.seg-create-modal .seg-example-dd__trigger:hover {
+  border-color: var(--border-subtle);
+}
+
+.seg-create-modal .seg-example-dd.open .seg-example-dd__trigger {
+  border-color: var(--flora-blue);
+  box-shadow: 0 0 0 3px var(--menu-item-hover);
+}
+
+.seg-create-modal .seg-example-dd__value {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-default);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seg-create-modal .seg-example-dd__chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  transition: transform 0.2s;
+}
+
+.seg-create-modal .seg-example-dd.open .seg-example-dd__chevron {
+  transform: rotate(180deg);
+}
+
+.seg-create-modal .seg-example-dd__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.seg-create-modal .seg-example-dd__menu[hidden] {
+  display: none !important;
+}
+
+.seg-create-modal .seg-example-dd__list {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.seg-create-modal .seg-example-dd__option {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.seg-create-modal .seg-example-dd__option:hover {
+  background: var(--bg-subtle);
+}
+
+.seg-create-modal .seg-example-dd__option.is-selected {
+  background: var(--bg-subtle);
+}
+
+.seg-create-modal .seg-example-dd__option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.seg-create-modal .seg-example-dd__option-name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fg-default);
+}
+
+.seg-create-modal .seg-example-dd__option--blank .seg-example-dd__option-name {
+  font-weight: 400;
+}
+
+.seg-create-modal .seg-example-dd__option-desc {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
 }
