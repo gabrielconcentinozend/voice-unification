@@ -193,12 +193,6 @@ export function ActionsPage() {
   return (
     <div className="actions-page">
       <StickyHeader pageId="skills-actions" onCtaClick={() => {}} />
-      <p className="page-desc">
-        Description for &lsquo;actions&rsquo;&hellip;{' '}
-        <a href="#" onClick={(e) => e.preventDefault()}>
-          Learn about actions
-        </a>
-      </p>
 
       <div className="actions-toolbar">
         <TabSwitch label="Action library" items={VIEW_ITEMS} value={view} onChange={(v) => setView(v as ViewKey)} />
@@ -213,12 +207,6 @@ export function ActionsPage() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <button type="button" className="btn btn-outline">
-            Create new
-          </button>
-          <button type="button" className="btn btn-primary">
-            Create action
-          </button>
         </div>
       </div>
 
