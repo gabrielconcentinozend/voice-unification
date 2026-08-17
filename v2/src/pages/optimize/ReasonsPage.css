@@ -1,0 +1,132 @@
+/**
+ * Styles unique to Topics (the monitor-reasons variant), ported verbatim from
+ * v1/index.html: the toggle/promo banner shell shared by several pages
+ * (.cr-toggle-banner/.cr-promo-banner ~lines 7592-7622), the promo banner's
+ * icon/title/desc (.ui-promo-banner__* ~7738-7770), and the channel pills +
+ * trend arrows used in the use-case table (.ch-pill-* / .trend-up / .trend-down
+ * ~7795-7800).
+ *
+ * v2's ported `.toggle` (global.css) dropped v1's absolute-positioned
+ * `.toggle-no`/`.toggle-yes` overlay labels (v1 ~lines 2772-2779) in favor of a
+ * single centered `.toggle-label`; the overrides below restore the two-label
+ * "Off | On" overlay, scoped to this page's banner only.
+ */
+.cr-toggle-banner,
+.cr-promo-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--banner-promo-border);
+  background: var(--banner-promo-surface);
+  box-sizing: border-box;
+}
+.cr-toggle-banner .toggle {
+  flex-shrink: 0;
+}
+.cr-toggle-banner .toggle .toggle-label {
+  position: absolute;
+  flex: none;
+  top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 22px;
+  transition: opacity 0.15s ease;
+}
+.cr-toggle-banner .toggle .toggle-no {
+  right: 8px;
+  color: #49545c;
+  opacity: 1;
+}
+.cr-toggle-banner .toggle .toggle-yes {
+  left: 8px;
+  color: #fff;
+  opacity: 0;
+}
+.cr-toggle-banner .toggle.on .toggle-no {
+  opacity: 0;
+}
+.cr-toggle-banner .toggle.on .toggle-yes {
+  opacity: 1;
+}
+.cr-promo-banner .btn {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+@media (max-width: 560px) {
+  .cr-promo-banner .btn {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+.cr-promo-text {
+  flex: 1;
+  min-width: 0;
+}
+.cr-promo-desc {
+  margin: 0;
+}
+
+.ui-promo-banner__lead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ui-promo-banner__illu {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: var(--banner-promo-illu-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ui-promo-banner__illu svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--fg-primary);
+}
+.ui-promo-banner__title {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #2f3941;
+  margin: 0 0 4px;
+}
+.ui-promo-banner__desc {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--grey-700);
+  margin: 0;
+}
+
+.ch-pill-msg {
+  background: var(--flora-blue-surface);
+  color: var(--flora-blue-fg);
+}
+.ch-pill-voice {
+  background: rgba(229, 120, 0, 0.12);
+  color: var(--orange-600);
+}
+.ch-pill-email {
+  background: rgba(76, 103, 211, 0.12);
+  color: var(--royal-700);
+}
+.trend-down {
+  color: var(--red-700);
+  font-size: 14px;
+}
+.trend-up {
+  color: var(--green-700);
+  font-size: 14px;
+}

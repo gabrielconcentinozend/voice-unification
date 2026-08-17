@@ -1,0 +1,138 @@
+/**
+ * App shell — Product/Header/Nav/Subnav/Main, replacing v1's hand-CSS'd
+ * #app/.header/.nav/.subnav shell (index.html ~180–900) with real
+ * @zendesk-ui/navigation components per the prototype plugin's non-negotiable
+ * rule (never rebuild nav chrome as custom divs). Nav/Subnav structure comes
+ * from navConfig.ts (ported from v1's `NAV`); route changes drive the active
+ * rail item + which Subnav group is shown, replacing v1's `selectNav`/
+ * `openSubnav`/`showPage`.
+ */
+import { type ReactElement, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Header, Main, Nav, Product, ProfileMenu, Subnav } from '@zendesk-ui/navigation';
+import { getFormattedProducts } from '@zendesk-ui/product-tray';
+import { Drawer } from '@zendesk-ui/react-components';
+
+import HomeIcon from '@zendesk-ui/assets/icons/20px/home-fill.svg?react';
+import ChartIcon from '@zendesk-ui/assets/icons/20px/bar-chart-fill.svg?react';
+import WrenchIcon from '@zendesk-ui/assets/icons/20px/wrench-fill.svg?react';
+import TestTubeIcon from '@zendesk-ui/assets/icons/20px/test-tube-fill.svg?react';
+import RocketIcon from '@zendesk-ui/assets/icons/20px/rocket-fill.svg?react';
+import GearIcon from '@zendesk-ui/assets/icons/20px/gear-fill.svg?react';
+import SearchIcon from '@zendesk-ui/assets/icons/20px/magnifying-glass.svg?react';
+import HelpIcon from '@zendesk-ui/assets/icons/20px/rescue-ring-fill.svg?react';
+
+import { NAV_SECTIONS, sectionKeyForPath, type NavSectionKey } from './navConfig';
+import { AgentPicker } from '../components/AgentPicker';
+
+const products = getFormattedProducts({
+  products: [
+    { key: 'lotus' },
+    { key: 'guide' },
+    { key: 'gather' },
+    { key: 'chat' },
+    { key: 'talk' },
+    { key: 'explore' },
+    { key: 'sell' },
+    { key: 'workforce_management' },
+    { key: 'quality_assurance' },
+    { key: 'ai_agents' },
+    { key: 'central_admin' },
+  ],
+  locale: 'en-US',
+  selectedKey: 'ai_agents',
+});
+
+const SECTION_ICON: Record<NavSectionKey, ReactElement> = {
+  home: <HomeIcon />,
+  analyse: <ChartIcon />,
+  agentbuilder: <WrenchIcon />,
+  validate: <TestTubeIcon />,
+  launch: <RocketIcon />,
+};
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activeSectionKey = sectionKeyForPath(location.pathname);
+  const activeSection = NAV_SECTIONS.find((s) => s.key === activeSectionKey);
+  // Full-bleed detail views close the Subnav, matching v1 (procedure-detail
+  // calls closeSubnav() rather than reusing the section's subnav).
+  const isFullBleed = /^\/build\/procedures\/[^/]+$/.test(location.pathname);
+
+  return (
+    <Product isFlora locale="en-US" products={products}>
+      <Header>
+        <Header.IconButton tooltip="Search">
+          <SearchIcon />
+        </Header.IconButton>
+        <Header.Help>
+          <Drawer.Header tag="h2">Help</Drawer.Header>
+          <Drawer.Body>
+            <HelpIcon />
+          </Drawer.Body>
+        </Header.Help>
+        <Header.IconButton tooltip="Admin Center" onClick={() => navigate('/settings/general')}>
+          <GearIcon />
+        </Header.IconButton>
+        <ProfileMenu name="Caroline Murphy" meta="caroline@acme.com">
+          <ProfileMenu.ItemGroup aria-label="Profile actions">
+            <ProfileMenu.Item value="profile">Manage profile</ProfileMenu.Item>
+            <ProfileMenu.Item value="feedback">Give feedback</ProfileMenu.Item>
+          </ProfileMenu.ItemGroup>
+          <ProfileMenu.ItemGroup aria-label="Session actions">
+            <ProfileMenu.Item value="logout">Sign out</ProfileMenu.Item>
+          </ProfileMenu.ItemGroup>
+        </ProfileMenu>
+      </Header>
+
+      <Nav>
+        {NAV_SECTIONS.map((section) => (
+          <Nav.Item
+            key={section.key}
+            icon={SECTION_ICON[section.key]}
+            isCurrent={activeSectionKey === section.key}
+            onAction={() => navigate(section.rootPath ?? section.groups[0]?.pages[0]?.path ?? '/')}
+          >
+            {section.label}
+          </Nav.Item>
+        ))}
+      </Nav>
+
+      {activeSection && activeSection.groups.length > 0 && !isFullBleed && (
+        <Subnav header={activeSection.label} isCollapsible>
+          {/* Agent picker: ported from v1's subnav agent-switcher (buildAgentPickerHtml),
+              which only ever appeared alongside an open subnav. See components/AgentPicker.tsx. */}
+          <AgentPicker />
+          {activeSection.groups.map((group) =>
+            group.label ? (
+              <Subnav.ItemGroup key={group.label} legend={group.label}>
+                {group.pages.map((page) => (
+                  <Subnav.Item
+                    key={page.pageId}
+                    isCurrent={location.pathname === page.path}
+                    onAction={() => navigate(page.path)}
+                  >
+                    {page.label}
+                  </Subnav.Item>
+                ))}
+              </Subnav.ItemGroup>
+            ) : (
+              group.pages.map((page) => (
+                <Subnav.Item
+                  key={page.pageId}
+                  isCurrent={location.pathname === page.path}
+                  onAction={() => navigate(page.path)}
+                >
+                  {page.label}
+                </Subnav.Item>
+              ))
+            ),
+          )}
+        </Subnav>
+      )}
+
+      <Main>{children}</Main>
+    </Product>
+  );
+}

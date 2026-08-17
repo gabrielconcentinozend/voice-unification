@@ -1,0 +1,329 @@
+/**
+ * Page-scoped styles for ChannelBehaviorPage, ported from v1's
+ * `.chb-*` rules (index.html lines ~8748-8888) plus `.widget-preview-panel`
+ * (index.html ~8879-8940ish). Everything is scoped under
+ * `.channel-behavior-page` since these class names (chb-card, chb-msg, etc.)
+ * aren't shared with any other page.
+ *
+ * The v1 preview panel was a viewport-fixed sibling of the page, shown/hidden
+ * by toggling a class on `.body` and offset below a global sticky header via
+ * `var(--header-h)`. That header var doesn't exist in v2, so this version's
+ * panel is self-contained: fixed to the viewport, full height, with its own
+ * header/close button, plus a click-to-dismiss scrim.
+ */
+.channel-behavior-page .chb-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.channel-behavior-page .chb-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.channel-behavior-page .chb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.channel-behavior-page .chb-section-title {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  font-weight: 600;
+  color: var(--fg-default);
+  margin-bottom: 0;
+}
+.channel-behavior-page .chb-card {
+  background: var(--bg-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 20px 24px;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.channel-behavior-page .chb-card-text {
+  flex: 1;
+}
+.channel-behavior-page .chb-card-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.channel-behavior-page .chb-card-desc {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-subtle);
+}
+
+/* Response delay stepper */
+.channel-behavior-page .chb-stepper-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.channel-behavior-page .chb-stepper-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-default);
+  border: 1px solid var(--border-input);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-default);
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.channel-behavior-page .chb-stepper-btn:hover {
+  background: var(--flora-divider);
+}
+.channel-behavior-page .chb-stepper-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.channel-behavior-page .chb-stepper-value {
+  min-width: 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--fg-default);
+}
+.channel-behavior-page .chb-stepper-unit {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-subtle);
+}
+
+/* Message length select — reuses global .form-input/.form-select, just
+ * narrowed so it sits inline in the card like v1's pill dropdown. */
+.channel-behavior-page .chb-length-select {
+  width: auto;
+  min-width: 200px;
+  border-radius: 80px;
+  padding: 10px 40px 10px 20px;
+}
+
+/* Widget preview mock */
+.channel-behavior-page .chb-widget-preview {
+  width: 320px;
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.channel-behavior-page .chb-widget-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.channel-behavior-page .chb-widget-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.channel-behavior-page .chb-widget-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.channel-behavior-page .chb-widget-info {
+  flex: 1;
+  min-width: 0;
+}
+.channel-behavior-page .chb-widget-title {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-default);
+  margin: 0;
+}
+.channel-behavior-page .chb-widget-subtitle {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+  margin: 0;
+}
+.channel-behavior-page .chb-widget-body {
+  flex: 1;
+  min-height: 280px;
+  overflow-y: auto;
+}
+.channel-behavior-page .chb-widget-composer {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 10px 12px 10px 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+.channel-behavior-page .chb-widget-attach {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+.channel-behavior-page .chb-widget-attach svg {
+  width: 24px;
+  height: 24px;
+  color: var(--fg-subtle);
+}
+.channel-behavior-page .chb-widget-input {
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: 24px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--fg-subtle);
+  box-sizing: border-box;
+}
+.channel-behavior-page .chb-msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 12px 20px;
+}
+.channel-behavior-page .chb-msg-avatar {
+  width: 32px;
+  height: 32px;
+  background: #94eec7;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.channel-behavior-page .chb-msg-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.channel-behavior-page .chb-msg-content {
+  max-width: 225px;
+}
+.channel-behavior-page .chb-msg-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.channel-behavior-page .chb-msg-label span {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-default);
+}
+.channel-behavior-page .chb-msg-bubble {
+  background: #f4f6f8;
+  border-radius: 20px;
+  padding: 10px 12px;
+}
+.channel-behavior-page .chb-msg-text {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-default);
+  letter-spacing: -0.154px;
+  margin: 0;
+}
+.channel-behavior-page .chb-msg-sources {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #27b477;
+  cursor: pointer;
+}
+
+/* Widget preview side panel + scrim — simplified from v1's `.body.panel-open`
+ * + `--header-h` offset (v2 has no shared header-height var here), self
+ * contained instead. */
+.channel-behavior-page .chb-preview-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 20, 22, 0.24);
+  z-index: 99;
+}
+.channel-behavior-page .chb-preview-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  overflow: hidden;
+  background: var(--bg-default);
+  border-left: 1px solid var(--border-subtle);
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.08);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+.channel-behavior-page .chb-preview-panel.open {
+  width: 380px;
+}
+.channel-behavior-page .chb-preview-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.channel-behavior-page .chb-preview-panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--fg-default);
+  margin: 0;
+}
+.channel-behavior-page .chb-preview-panel-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-subtle);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.channel-behavior-page .chb-preview-panel-close:hover {
+  background: var(--bg-subtle);
+  color: var(--fg-default);
+}
+.channel-behavior-page .chb-preview-panel-close svg {
+  width: 16px;
+  height: 16px;
+}
+.channel-behavior-page .chb-preview-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+}

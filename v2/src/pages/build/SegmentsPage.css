@@ -1,0 +1,63 @@
+/* Segments list — scoped styles not yet in global.css (see table-styling
+ * rule: shared table chrome itself comes from .table-wrap in global.css). */
+
+.segments-page .seg-inventory-toolbar {
+  margin: 16px 0 8px;
+}
+
+.segments-page .seg-inventory-count {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fg-subtle);
+  margin: 0 0 12px;
+}
+
+.segments-page .seg-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+
+.segments-page .seg-desc {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+  margin-top: 2px;
+}
+
+.segments-page .seg-actions-cell {
+  position: relative;
+  display: inline-block;
+}
+
+.segments-page .seg-actions-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Segment drawer — simplified read-only field list. */
+.seg-drawer-field {
+  margin-bottom: 20px;
+}
+
+.seg-drawer-field__label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-subtle);
+  margin-bottom: 4px;
+}
+
+.seg-drawer-field__value {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-default);
+  margin: 0;
+}

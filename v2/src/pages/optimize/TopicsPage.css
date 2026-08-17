@@ -1,0 +1,307 @@
+/**
+ * Page-scoped styles for TopicsPage, ported from v1's `.tp-*` rules and the
+ * `#page-monitor-topics`-scoped table overrides (index.html lines ~5135–5310,
+ * 4373–4396). Page-unique classes live co-located with their page rather than
+ * in styles/global.css, which holds only cross-page shared vocabulary.
+ *
+ * v1's topic-path hover popover ([data-topic-path], .topic-popover) is a
+ * shared, body-anchored, JS-positioned overlay (index.html ~16262–16330) with
+ * no equivalent yet in v2, and an absolutely-positioned in-cell tooltip (like
+ * this page's own `.tp-abbr` header tooltips) would get clipped by the table
+ * body's `overflow:hidden` truncation rule below. So `.topic-leaf` here just
+ * keeps the hover/focus underline treatment and relies on a native `title`
+ * attribute for the full path instead of a custom popover.
+ */
+.tp-page .tp-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+.tp-page .tp-header-timeframe {
+  flex-shrink: 0;
+  text-align: right;
+}
+.tp-page .tp-header-timeframe__label {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  color: var(--fg-subtle);
+}
+.tp-page .tp-header-timeframe__value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.tp-page .tp-header-timeframe__value svg { opacity: 0.5; }
+
+.tp-page .tp-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0 12px;
+}
+.tp-page .tp-overview-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.tp-page .tp-overview-title span { font-weight: 400; color: var(--fg-subtle); }
+.tp-page .tp-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+}
+.tp-page .tp-collapse:hover { color: var(--fg-default); }
+.tp-page .tp-collapse svg { width: 12px; height: 12px; transition: transform 0.15s ease; }
+.tp-page .tp-collapse.is-collapsed svg { transform: rotate(180deg); }
+
+/* Topic leaderboard — the title and the Sort switch head the section; the tinted
+   panel below carries the column headers over the card that holds the ranked rows. */
+.tp-page .tp-board-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 32px 0 0;
+}
+.tp-page .tp-board__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tp-page .tp-board__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.tp-page .tp-board__flip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 12px;
+  box-sizing: border-box;
+  cursor: pointer;
+  background: var(--bg-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.tp-page .tp-board__flip svg { width: 16px; height: 16px; }
+.tp-page .tp-board__flip:hover { border-color: var(--border-default); }
+/* Shell, header and body card follow .procedures-table-shell: the tint and the subtle
+   border live on the shell, and the body is a white card raised off it by an upward
+   shadow rather than a border of its own. */
+.tp-page .tp-board {
+  --tp-row-pad-start: 12px;
+  --tp-row-pad-end: 24px;
+  --tp-card-edge: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  overflow: hidden;
+  background: var(--table-header-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+}
+.tp-page .tp-board__card {
+  padding: 20px 12px;
+  box-sizing: border-box;
+  background: var(--bg-default);
+  border-radius: 24px;
+  box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05);
+}
+.tp-page .tp-board__body { display: flex; flex-direction: column; gap: 8px; }
+.tp-page .tp-board__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--tp-row-pad-end) 0 var(--tp-row-pad-start);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+}
+.tp-page .tp-board__row > :nth-child(2) { text-align: center; }
+.tp-page .tp-board__row > :nth-child(3) {
+  width: 104px;
+  margin-left: auto;
+  text-align: left;
+}
+.tp-page .tp-board__row--head {
+  font-weight: 600;
+  padding-left: calc(var(--tp-row-pad-start) + var(--tp-card-edge));
+  padding-right: calc(var(--tp-row-pad-end) + var(--tp-card-edge));
+}
+.tp-page .tp-board__topic { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tp-page .tp-board__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-page .tp-board__rank {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #efe9f4;
+  color: #6b4e86;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tp-page .tp-board__trend { display: inline-flex; align-items: center; gap: 4px; }
+.tp-page .tp-board__trend svg { width: 12px; height: 12px; flex-shrink: 0; }
+.tp-page .tp-board__div { height: 1px; background: var(--table-divider); }
+
+.tp-page .tp-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 48px 0 16px;
+}
+.tp-page .tp-toolbar .toolbar { margin-bottom: 0; }
+.tp-page .tp-toolbar .search-field { width: 190px; }
+.tp-page .tp-chip-dismiss {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--bg-default);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--fg-default);
+  white-space: nowrap;
+}
+.tp-page .tp-chip-dismiss:hover { background: #f5f5f5; }
+.tp-page .tp-chip-dismiss svg { width: 10px; height: 10px; opacity: 0.6; }
+.tp-page .tp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-subtle);
+  cursor: pointer;
+}
+.tp-page .tp-icon-btn:hover { background: var(--opacity-neutral-200); color: var(--fg-default); }
+.tp-page .tp-icon-btn svg { width: 16px; height: 16px; }
+.tp-page .tp-toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+
+/* Fixed layout (rather than the component's max-content floor) keeps every column
+   in view without horizontal scroll, with the headers wrapping instead. */
+.tp-page .table-wrap table { table-layout: fixed; min-width: 0; }
+.tp-page .table-wrap th { white-space: normal; vertical-align: bottom; }
+.tp-page .table-wrap td { vertical-align: middle; overflow: hidden; }
+.tp-page .table-wrap th:last-child,
+.tp-page .table-wrap td:last-child { padding-right: 24px; }
+
+/* Abbreviated metric headers keep the full name in a hover tooltip. */
+.tp-page .tp-abbr {
+  position: relative;
+  border-bottom: 1px dotted var(--fg-placeholder);
+  cursor: help;
+}
+.tp-page .tp-abbr__tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #404241;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tp-page .tp-abbr:hover .tp-abbr__tip,
+.tp-page .tp-abbr:focus-visible .tp-abbr__tip { opacity: 1; }
+
+.tp-page .tp-topic { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.tp-page .tp-topic-name { font-weight: 600; max-width: 100%; }
+.tp-page .tp-sub { color: var(--fg-subtle); }
+.tp-page .tp-delta { font-weight: 600; }
+.tp-page .tp-delta--good { color: var(--green-700); }
+.tp-page .tp-delta--bad { color: var(--red-700); }
+.tp-page .tp-actions { display: flex; align-items: center; justify-content: flex-end; gap: 24px; min-width: 0; }
+/* Matches the shared .more-btn kebab so every table reads the same. */
+.tp-page .tp-kebab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg-default);
+  cursor: pointer;
+}
+.tp-page .tp-kebab:hover { background: var(--opacity-neutral-200); }
+.tp-page .tp-kebab svg { width: 16px; height: 16px; }
+
+/* Substitute for v1's body-anchored [data-topic-path] popover — see file
+   header comment. Keeps the hover/focus underline; the full path shows via
+   the element's native `title` tooltip instead of a custom popover. */
+.tp-page .topic-leaf {
+  cursor: default;
+}
+.tp-page .topic-leaf:hover,
+.tp-page .topic-leaf:focus-visible {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  outline: none;
+}

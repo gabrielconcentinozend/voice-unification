@@ -1,0 +1,148 @@
+/**
+ * Page-unique styles for ProceduresPage, ported from v1/index.html.
+ * Everything reusable across pages (table shell, tags, filter menu, tab
+ * switch, .card/.card-grid--metrics/.stat-* metric-card pattern) already
+ * lives in styles/global.css — only content that's specific to the
+ * procedures list is defined here:
+ *  - .proc-value-unit: the smaller trailing "k" on the conversations stat
+ *    (v1 .pi-card__value-unit, index.html line 4173).
+ *  - .proc-toolbar-row: tab-switch + search/filter row above the table
+ *    (v1 .view-toolbar-row, index.html lines 5342–5349).
+ *  - .proc-topic-title / .proc-topic-name / .proc-topic-sub: the two-line
+ *    name + subtitle cell (v1 .proc-topic-title etc, lines 4353–4372).
+ *  - .proc-channels / .proc-channel(--messaging|voice|email): the
+ *    overlapping channel discs (v1 .proc-cell-channels/.proc-channel,
+ *    lines 4249–4284), reproduced with inline SVG glyphs instead of
+ *    mask-image assets.
+ *  - .proc-segment-tags: wraps segment .tag.tag-neutral pills (v1
+ *    .proc-table-segments, line 4289).
+ *  - .proc-row-actions: end-aligned View + kebab pairing for a table cell.
+ *  - .proc-table-empty: "no procedures on this channel" empty state
+ *    (v1 .proc-table-empty, line 4343).
+ *  - .topic-leaf hover/focus underline, scoped like TopicsPage.css — v1's
+ *    body-anchored [data-topic-path] popover is substituted with the
+ *    element's native `title` tooltip (see ProceduresPage.tsx header comment).
+ */
+
+.proc-page .proc-desc {
+  margin: 0 0 24px 0;
+  max-width: 720px;
+  color: var(--fg-subtle);
+}
+
+.proc-value-unit {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: 0.352px;
+}
+
+.proc-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.proc-toolbar-row .toolbar {
+  margin-bottom: 0;
+}
+
+.proc-topic-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+}
+.proc-topic-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-default);
+}
+.proc-topic-sub {
+  margin-top: 2px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+
+.proc-page .topic-leaf {
+  cursor: default;
+}
+.proc-page .topic-leaf:hover,
+.proc-page .topic-leaf:focus-visible {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+/* Channel discs: 32px circles on a 26px pitch, ringed so the leading disc
+   separates from the one it overlaps (v1 index.html lines 4256–4284). */
+.proc-channels {
+  display: flex;
+  align-items: center;
+}
+.proc-channel {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 1px solid var(--bg-default);
+  border-radius: 50%;
+}
+.proc-channel + .proc-channel {
+  margin-left: -6px;
+}
+.proc-channel svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--flora-fg);
+}
+.proc-channel--messaging {
+  background: #ddeff1;
+}
+.proc-channel--voice {
+  background: #fef8dc;
+}
+.proc-channel--email {
+  background: #deefe7;
+}
+
+.proc-segment-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.proc-segment-tags .tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proc-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.proc-table-empty {
+  padding: 32px 24px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-subtle);
+}

@@ -1,0 +1,152 @@
+/*
+ * Design tokens ported verbatim from v1/index.html (:root, lines 12–158).
+ * These drive the custom/bespoke components and layout; Flora components
+ * theme themselves via <Product isFlora> and getColor().
+ */
+:root {
+  --fg-default: #293239;
+  --fg-subtle: #5c6970;
+  /* Accents run on Flora, not Garden. Flora leads with its dark neutral rather than a
+     blue, and keeps the blue for focus and selection — see the --flora-* block below. */
+  --fg-primary: var(--flora-fg);
+  --fg-placeholder: #848f99;
+  --fg-on-emphasis: #fff;
+  --bg-default: #fff;
+  --bg-subtle: #F8F9F9;
+  --bg-primary-emphasis: var(--flora-blue);
+  --bg-success-emphasis: #037f52;
+  --bg-emphasis: #5c6970;
+  --nav-bg: #F6F5F4;
+  /* Opaque so the hover lands on exactly this warm grey over the warm nav surface —
+     a translucent cool grey turns green against it. */
+  --nav-hover-bg: #eae9e8;
+  --nav-active-bg: #293239;
+  --nav-active-fg: #fff;
+  --nav-icon-inactive: rgba(67, 66, 66, 0.9);
+  --border-default: #d8dcde;
+  --border-subtle: #e8eaec;
+  --border-input: #b0b8be;
+  --border-primary: var(--flora-blue);
+  --opacity-primary-200: rgba(64, 108, 196, 0.16);
+  /* Warm base (Flora grey), so translucent hovers read as the same family of greys as
+     the surfaces underneath — over white these land on #f5f4f4 and #eae9e8. */
+  --opacity-neutral-100: rgba(125,118,111,0.08);
+  --opacity-neutral-200: rgba(125,118,111,0.16);
+  --green-700: #037f52;
+  --green-800: #104b35;
+  --green-200: #daeee6;
+  --green-100: #eef8f4;
+  --fuschia-100: #fbf3f8;
+  --fuschia-700: #b34496;
+  --grey-700: #49545c;
+  --grey-800: #2f3941;
+  --yellow-700: #ac5918;
+  --yellow-100: #fff3e4;
+  --royal-700: #4c67d3;
+  --royal-100: #f4f5fc;
+  --red-700: #cc3340;
+  --red-100: #fff0f1;
+  --purple-600: #6743d9;
+  --purple-100: #f0edfc;
+  --orange-600: #e57800;
+  --radius-sm: 16px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-btn: 8px;
+  /* Text fields: a hairline border with a soft lift instead of a hard grey outline,
+     first used on the Persona page and now the shape of every field. */
+  --field-border: #e8eaec;
+  --field-radius: 12px;
+  --field-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  --sp-xxs: 4px;
+  --sp-xs: 8px;
+  --sp-sm: 12px;
+  --sp-md: 20px;
+  --sp-16: 16px;
+  --sp-20: 20px;
+  --header-h: 48px;
+  --nav-w: 56px;
+  --subnav-w: 240px;
+  --shadow-xs: 0 0 4px 0 rgba(10, 13, 14, 0.16);
+  /* Match Bedrock / Garden system stack (see @zendeskgarden/css-bedrock) */
+  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: SFMono-Regular, Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+  --content-max-width: 1400px;
+  /* Data tables (Figma: Self-serve unified onboarding / Garden) */
+  --table-divider: #e9ebed;
+  --table-header-color: #2f3941;
+  /* Warm neutral shell the header strip inherits — every table uses this one grey */
+  --table-header-bg: #f7f7f7;
+  --table-group-row-bg: rgba(255, 255, 255, 0.8);
+  /* Opaque so the row reads the same over white cards and the grey page behind them */
+  --table-row-hover-bg: #faf9f9;
+  /* Warm neutral pill behind segment / status / category tags */
+  --tag-neutral-bg: #edeceb;
+  --ease-interactive: 0.18s ease;
+  /* Motion — two decelerating curves and four speeds, so everything that moves feels
+     like it belongs to the same product. --ease-out is the sharper curve already used by
+     the Copilot panel and the insight rings, kept for things that need to feel prompt.
+     --ease-soft is the gentler one, and is what entrances and loading use: it eases out
+     of the gate as well as into the stop, so nothing snaps. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 0.85, 0.4, 1);
+  --dur-instant: 160ms;
+  --dur-fast: 260ms;
+  --dur-base: 420ms;
+  --dur-slow: 620ms;
+  /* Tip / promo banners. Flat rather than graded: these run the full width of the page,
+     and a gradient stretched that far reads as an uneven colour cast instead of a
+     surface. The fill is the purple the glass cards enter on. */
+  --banner-promo-surface: #f6f4f8;
+  --banner-promo-border: #ece7ef;
+  --banner-promo-surface-hover: #f0ecf4;
+  --banner-promo-illu-bg: #e9e5f0;
+  /* Insight donut — home metrics (Figma 17441:89427) */
+  --insight-ring-track: #e8eaec;
+  --insight-ring-size: 32px;
+  /* Agent picker menu — Figma 19961:45848 (Self-serve unified onboarding) */
+  --agent-picker-menu-radius: 20px;
+  --agent-picker-menu-shadow: 0 10px 12px rgba(84, 82, 153, 0.1);
+  /* Flora colour scheme (🌸 Flora Core) — warm neutrals rather than Garden's blue-greys,
+     a softer blue primary, and the Alert / Tag surfaces. Sampled from the library. */
+  --flora-fg: #2f3130;
+  --flora-fg-body: #404241;
+  --flora-fg-subtle: #646864;
+  --flora-fg-disabled: #949492;
+  --flora-border: #dcdcda;
+  --flora-border-input: #b7b7b3;
+  --flora-divider: #eae9e8;
+  --flora-surface: #f7f7f7;
+  --flora-neutral-surface: #eae9e8;
+  --flora-blue: #406cc4;
+  --flora-blue-surface: #e4eaf6;
+  --flora-blue-fg: #1f335a;
+  --flora-green: #4b7d04;
+  --flora-green-surface: #ddf0c9;
+  --flora-green-fg: #25390f;
+  --flora-red: #c63f46;
+  --flora-red-surface: #f7e5e6;
+  --flora-red-fg: #5f1c20;
+  --flora-yellow-surface: #f6eba6;
+  /* Dropdown menus — Flora 🌸 Menu / 🌸 Menu item */
+  --menu-border: var(--flora-border);
+  --menu-shadow: 0 16px 24px rgba(12, 12, 13, 0.16);
+  --menu-item-hover: rgba(64, 108, 196, 0.08);
+  --fg-disabled: var(--flora-fg-disabled);
+  /* Frosted glass card surface (Figma CX-agent 2196:4662) — the purple wash is the whole
+     fill, entering at the top-left corner and spent a fifth of the way in. Nothing opaque
+     sits under it, so it lands straight on the white page; the blur only matters where a
+     card is laid over something with colour in it. */
+  --glass-card-bg: transparent;
+  /* Figma stretches a gradient to the layer's box, so its exported angle (104deg) and stops
+     (-4.02% / 22.84%) only describe the unit square — on the card's aspect they render as a
+     45-degree wash. These values are sampled off the design: #EFE9F4 at the corner, clearing
+     to white just under a quarter of the way in. */
+  --glass-card-sheen: linear-gradient(135deg, rgba(164, 126, 191, 0.17) 0%, rgba(255, 255, 255, 0.20) 23%);
+  --glass-card-blur: blur(16px) saturate(180%);
+  --glass-card-border: #eae9e8;
+  /* No highlight or drop shadow — the design is stroke and wash only, and an inset highlight
+     reads as a white gap between the two. */
+  --glass-card-shadow: none;
+}

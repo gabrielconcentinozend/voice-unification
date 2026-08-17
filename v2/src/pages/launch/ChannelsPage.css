@@ -1,0 +1,49 @@
+/**
+ * Channels grid, ported verbatim from v1/index.html #page-deploy-channels
+ * (line 11359) — `.grid-3` (line 7566) and `.ch-card*` (lines 5323–5337).
+ * These classes have no v2 equivalent yet, so they're page-scoped here
+ * rather than added to global.css.
+ */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.ch-card {
+  background-color: var(--glass-card-bg);
+  background-image: var(--glass-card-sheen);
+  backdrop-filter: var(--glass-card-blur);
+  -webkit-backdrop-filter: var(--glass-card-blur);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: var(--glass-card-shadow);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.ch-card:hover {
+  border-color: var(--border-default);
+}
+.ch-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ch-card-name {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+}
+.ch-card-status {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+}

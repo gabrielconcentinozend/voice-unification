@@ -1,0 +1,310 @@
+/**
+ * Page-scoped styles for AutomationOpportunitiesPage, ported from v1's
+ * `#page-monitor-automation .*` rules (index.html lines ~4919–5133).
+ * Page-unique classes live co-located with their page rather than in
+ * styles/global.css, which holds only cross-page shared vocabulary.
+ * The --ap-* custom properties were declared on `#page-monitor-automation`
+ * itself in v1; here they live on the `.ap-page` root wrapper instead.
+ */
+.ap-page {
+  --ap-fg-800: #2f3941;
+  --ap-fg-700: #49545c;
+  --ap-accent: #8d59b1;
+  --ap-accent-pill: #e7e9f8;
+}
+
+.ap-page .ap-desc {
+  margin: 0 0 8px 0;
+  max-width: 986px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--ap-fg-800);
+}
+
+.ap-page .ap-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 100%;
+}
+
+.ap-page .ap-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1100px) {
+  .ap-page .ap-metrics-grid { grid-template-columns: 1fr; }
+}
+
+.ap-page .ap-metric-card {
+  background-color: var(--glass-card-bg);
+  background-image: var(--glass-card-sheen);
+  backdrop-filter: var(--glass-card-blur);
+  -webkit-backdrop-filter: var(--glass-card-blur);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: var(--glass-card-shadow);
+  border-radius: 20px;
+  padding: 24px;
+  min-height: 240px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.ap-page .ap-metric-card--tight {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 240px;
+}
+.ap-page .ap-metric-card--tight > div:last-child {
+  line-height: 28px;
+}
+
+.ap-page .ap-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}
+.ap-page .ap-card-illu {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.ap-page .ap-card-illu img { width: 32px; height: 32px; display: block; }
+.ap-page .ap-card-head-title {
+  flex: 1;
+  min-width: 0;
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.ap-page .ap-info-btn {
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+}
+.ap-page .ap-info-btn:hover { background: var(--opacity-neutral-200); }
+.ap-page .ap-info-btn svg { width: 16px; height: 16px; }
+
+.ap-page .ap-donut-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.ap-page .ap-donut {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+.ap-page .ap-donut svg {
+  width: 120px;
+  height: 120px;
+  display: block;
+}
+.ap-page .ap-donut-track {
+  fill: none;
+  stroke: var(--border-subtle);
+  stroke-width: 8;
+}
+.ap-page .ap-donut-arc {
+  fill: none;
+  stroke: var(--ap-accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+  /* Anticlockwise from 12 o'clock, matching the insight donuts elsewhere. The mirror
+     reverses the sweep; the rotation puts the start back at the top. Fill is animated
+     from React via a stroke-dasharray transition rather than a fixed @keyframes rule,
+     so it stays correct for whatever percent is passed in. */
+  transform: rotate(90deg) scaleX(-1);
+  transform-origin: center;
+}
+.ap-page .ap-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding-top: 4px;
+}
+.ap-page .ap-donut-pct-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  font-family: "SF Pro Display", var(--font-display);
+  color: var(--fg-default);
+  letter-spacing: 0.3536px;
+  line-height: 1;
+}
+.ap-page .ap-donut-pct-num { font-size: 26px; font-weight: 600; }
+.ap-page .ap-donut-pct-suffix {
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.45px;
+}
+.ap-page .ap-donut-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+
+.ap-page .ap-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ap-page .ap-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-default);
+}
+.ap-page .ap-legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ap-page .ap-legend-dot--on { background: var(--ap-accent); }
+.ap-page .ap-legend-dot--off { background: var(--border-subtle); }
+
+.ap-page .ap-stat-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+.ap-page .ap-display-num {
+  font-family: "SF Pro Display", var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: 0.3536px;
+  color: var(--fg-default);
+}
+.ap-page .ap-stat-unit {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #68737d;
+  padding-bottom: 2px;
+}
+.ap-page .ap-metric-blurb {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+.ap-page .ap-anchor {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  color: #42433e;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ap-page .ap-anchor:hover { text-decoration: underline; }
+.ap-page .ap-anchor svg { flex-shrink: 0; opacity: 0.85; }
+
+.ap-page .ap-gaps-section { display: flex; flex-direction: column; gap: 16px; }
+.ap-page .ap-opp-tabs { display: flex; }
+/* Panels re-create the section's own column rhythm for the list + "view more" row */
+.ap-page .ap-gaps-section [role="tabpanel"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ap-page .ap-gaps-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.45px;
+  color: var(--ap-fg-800);
+}
+.ap-page .ap-gaps-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--ap-fg-800);
+}
+
+/* Opportunities table — one row per suggested change, grouped under its topic.
+   Columns are pinned so the seven tracks fit the content area instead of
+   stretching to max-content. */
+.ap-page .ap-opp-table table { min-width: 0; table-layout: fixed; }
+.ap-page .ap-opp-table th:last-child,
+.ap-page .ap-opp-table td:last-child { padding-right: 24px; }
+.ap-page .ap-opp-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Warm grey at the row's inherited regular weight — a quiet divider, not a heading */
+.ap-page .ap-opp-group-name { color: var(--flora-fg-subtle); }
+.ap-page .ap-opp-impact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.ap-page .ap-opp-ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2.5px solid #d9d9d6;
+  box-sizing: border-box;
+  -webkit-mask: radial-gradient(circle at 80% 20%, transparent 28%, #000 30%);
+  mask: radial-gradient(circle at 80% 20%, transparent 28%, #000 30%);
+}
+.ap-page .ap-opp-ring--high { border-color: #16a296; }
+.ap-page .ap-opp-ring--med { border-color: #ffb057; }
+.ap-page .ap-opp-ring--low { border-color: #e35b66; }
+.ap-page .ap-gap-more-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 10px;
+  min-height: 40px;
+}

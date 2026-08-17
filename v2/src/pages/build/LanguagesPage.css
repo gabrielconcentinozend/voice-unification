@@ -1,0 +1,161 @@
+/**
+ * Styles unique to Languages, ported from v1's `.lang-*` rules
+ * (index.html lines ~2925-2990). All classes here are unique to this page
+ * (unlike the shared vocabulary in styles/global.css); `.toggle*` and
+ * `.more-btn` are the already-ported global ones.
+ */
+.languages-page .page-desc {
+  margin-bottom: 20px;
+}
+
+.lang-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: none;
+  width: 100%;
+}
+
+.lang-info-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px 20px 20px;
+  background: var(--banner-promo-surface);
+  border: 1px solid var(--banner-promo-border);
+  border-radius: 20px;
+}
+.lang-info-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #e2dbed;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lang-info-icon svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.lang-info-text {
+  flex: 1;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #293239;
+}
+.lang-info-text a {
+  color: var(--fg-default);
+  text-decoration: underline;
+}
+.lang-info-banner .btn {
+  flex-shrink: 0;
+}
+
+.lang-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lang-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #293239;
+}
+.lang-section-title--row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lang-section-hint {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #5c6970;
+}
+
+/* A plain settings row rather than a highlight, so it stays on the white card
+   surface the rest of the page uses. */
+.lang-default-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--bg-default);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(41, 50, 57, 0.04);
+  border-radius: 16px;
+}
+.lang-default-card-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.lang-flag {
+  font-size: 18px;
+  line-height: 24px;
+}
+.lang-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lang-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #293239;
+}
+.lang-tag-default {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  height: 20px;
+  background: var(--flora-blue-surface);
+  color: var(--flora-blue-fg);
+  border-radius: 1000px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.lang-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lang-cell .lang-flag {
+  font-size: 18px;
+}
+.lang-tag-auto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  height: 20px;
+  background: #edf2f7;
+  color: #2d3748;
+  border-radius: 1000px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lang-tag-manual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  height: 20px;
+  background: var(--tag-neutral-bg);
+  color: var(--fg-default);
+  border-radius: 1000px;
+  font-size: 12px;
+  font-weight: 600;
+}
