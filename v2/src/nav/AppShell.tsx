@@ -147,7 +147,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Subnav>
       )}
 
-      <Main>{children}</Main>
+      <Main>
+        <div className="page-content">{children}</div>
+      </Main>
 
       {/* Copilot panel — a Navigation `Sheet` toggled by the header's
           CopilotHeaderButton, both synchronized through copilotAPI (see

@@ -2,14 +2,16 @@
  * Page-scoped styles for ManualTestingPage, ported from v1's `.ab-test-*` /
  * `.ab-det-*` / `.mt-*` rules (index.html lines 5822–6647, 9346–9408). All
  * classes here are unique to this page (unlike the shared vocabulary in
- * styles/global.css) — Main has no ambient side padding in v2 (unlike v1's
- * `.content-inner` max-width wrapper), so this shell renders edge-to-edge
- * without needing v1's `.content-inner:has(...)` bleed overrides.
+ * styles/global.css). Renders inside the shared `.page-content` inset (see
+ * global.css) — no bleed overrides needed, unlike v1's
+ * `.content-inner:has(...)` hack.
  */
 .mt-page {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  /* flex:1 (not height:100%) — this page's root now sits inside
+     .page-content, a flex-column wrapper, not a definite-height parent. */
+  flex: 1 1 auto;
   min-height: 0;
 }
 

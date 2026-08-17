@@ -508,9 +508,26 @@ a:visited {
 }
 
 /*
+ * Shared inset wrapper for every page rendered into <Main> (see
+ * nav/AppShell.tsx). --page-inset-y/-x are defined in tokens.css. Flex-column
+ * + min-height:100% lets full-height pages fill it (their root class uses
+ * flex:1 instead of height:100% — see e.g. .monitor-logs-page, .pd-page)
+ * while tall scrolling pages simply grow it, so <Main> stays the one scroll
+ * container and .sticky-page-header's position:sticky stays flush to the top.
+ */
+.page-content {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: var(--page-inset-y) var(--page-inset-x);
+  display: flex;
+  flex-direction: column;
+}
+
+/*
  * Sticky page header, ported from v1/index.html lines 1800–1934. Consumed by
  * nav/StickyHeader.tsx; scroll-collapse behavior is applied via the
- * .is-scrolled class the component toggles on scroll.
+ * .is-scrolled class the component toggles on scroll. Bleeds full-width past
+ * .page-content's inset via negative margins sized to match it exactly.
  */
 .sticky-page-header {
   position: sticky;
@@ -520,15 +537,9 @@ a:visited {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 48px 2.2% 16px;
-  margin: 0 -2.2% 24px;
+  padding: 48px var(--page-inset-x) 16px;
+  margin: calc(-1 * var(--page-inset-y)) calc(-1 * var(--page-inset-x)) 24px;
   transition: box-shadow 0.2s ease;
-}
-@media (min-width: 1024px) {
-  .sticky-page-header {
-    padding: 48px 5.5555% 16px;
-    margin: 0 -5.5555% 24px;
-  }
 }
 .sticky-page-header__titlewrap {
   display: flex;
@@ -623,13 +634,8 @@ a:visited {
   padding-bottom: 9px;
 }
 .sticky-page-header.is-scrolled {
-  padding: 24px 2.2%;
+  padding: 24px var(--page-inset-x);
   box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.06);
-}
-@media (min-width: 1024px) {
-  .sticky-page-header.is-scrolled {
-    padding: 24px 5.5555%;
-  }
 }
 .sticky-page-header.is-scrolled .sticky-page-header__title {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;

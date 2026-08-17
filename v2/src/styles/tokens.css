@@ -67,6 +67,10 @@
   --header-h: 48px;
   --nav-w: 56px;
   --subnav-w: 240px;
+  /* Main-content page inset. Y is fixed; X scales 8px (<=768px viewport) up to
+     64px (>=1440px), linear in between — see .page-content in global.css. */
+  --page-inset-y: 40px;
+  --page-inset-x: clamp(8px, calc(8px + (64 - 8) * (100vw - 768px) / (1440 - 768)), 64px);
   --shadow-xs: 0 0 4px 0 rgba(10, 13, 14, 0.16);
   /* Match Bedrock / Garden system stack (see @zendeskgarden/css-bedrock) */
   --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;

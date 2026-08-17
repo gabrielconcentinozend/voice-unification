@@ -14,7 +14,9 @@
 .monitor-logs-page {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  /* flex:1 (not height:100%) — this page's root now sits inside
+     .page-content, a flex-column wrapper, not a definite-height parent. */
+  flex: 1 1 auto;
   min-height: 0;
 }
 
