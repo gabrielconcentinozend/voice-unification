@@ -2,8 +2,16 @@
  * Copilot side-panel state, ported from v1's `openCopilotPanel`/`closeCopilotPanel`/
  * `toggleCopilotPanel`, `toggleCopilotPanelFull`, `setCopilotPanelView`,
  * `toggleCopilotSubpanel`/`setCopilotSubpanelView` (index.html shared JS).
+ *
+ * `isOpen` mirrors `@zendesk-ui/ai-assistant-chat`'s `copilotAPI` event bus —
+ * the same bus `CopilotHeaderButton` (in AppShell's Header) subscribes to —
+ * rather than owning independent state, so the header trigger and the
+ * `Sheet` it opens/closes (see AppShell.tsx) always agree. `open`/`close`/
+ * `toggle` dispatch onto that bus instead of setting local state directly;
+ * the subscription below is what actually updates `isOpen`.
  */
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { copilotAPI } from '@zendesk-ui/ai-assistant-chat';
 
 export type CopilotPanelView = 'chat' | 'history';
 export type CopilotSubpanelView = null | 'attach' | 'sources';
@@ -24,10 +32,34 @@ interface CopilotContextValue {
 const CopilotContext = createContext<CopilotContextValue | null>(null);
 
 export function CopilotProvider({ children }: { children: ReactNode }) {
+  // Default closed, matching the persisted 'copilot-open' state main.tsx
+  // seeds on first app load (CopilotHeaderButton reads that same default).
   const [isOpen, setIsOpen] = useState(false);
   const [isFull, setIsFull] = useState(false);
   const [view, setView] = useState<CopilotPanelView>('chat');
   const [subpanel, setSubpanel] = useState<CopilotSubpanelView>(null);
+
+  useEffect(
+    () =>
+      copilotAPI.subscribeToEvents((event) => {
+        switch (event.type) {
+          case 'open':
+            setIsOpen(true);
+            break;
+          case 'close':
+            setIsOpen(false);
+            setIsFull(false);
+            setSubpanel(null);
+            break;
+          case 'toggle':
+            setIsOpen((v) => !v);
+            break;
+          default:
+            break;
+        }
+      }),
+    [],
+  );
 
   const value = useMemo<CopilotContextValue>(
     () => ({
@@ -35,13 +67,9 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
       isFull,
       view,
       subpanel,
-      open: () => setIsOpen(true),
-      close: () => {
-        setIsOpen(false);
-        setIsFull(false);
-        setSubpanel(null);
-      },
-      toggle: () => setIsOpen((v) => !v),
+      open: () => copilotAPI.open(),
+      close: () => copilotAPI.close(),
+      toggle: () => copilotAPI.toggle(),
       toggleFull: () => setIsFull((v) => !v),
       setView,
       setSubpanel,

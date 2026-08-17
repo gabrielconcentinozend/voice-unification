@@ -9,11 +9,14 @@
  */
 import { type ReactElement, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Header, Main, Nav, Product, ProfileMenu, Subnav } from '@zendesk-ui/navigation';
+import { Header, Main, Nav, Product, ProfileMenu, Sheet, Subnav } from '@zendesk-ui/navigation';
 import { getFormattedProducts } from '@zendesk-ui/product-tray';
 import { CopilotHeaderButton } from '@zendesk-ui/ai-assistant-chat';
 import { Button } from '@zendesk-ui/react-components';
 import './AppShell.css';
+
+import { useCopilot } from '../state/CopilotContext';
+import { CopilotPanel } from '../components/CopilotPanel';
 
 import HomeIcon from '@zendesk-ui/assets/icons/20px/home-fill.svg?react';
 import ChartIcon from '@zendesk-ui/assets/icons/20px/bar-chart-fill.svg?react';
@@ -57,6 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const activeSectionKey = sectionKeyForPath(location.pathname);
   const activeSection = NAV_SECTIONS.find((s) => s.key === activeSectionKey);
+  const copilot = useCopilot();
   // Full-bleed detail views close the Subnav, matching v1 (procedure-detail
   // calls closeSubnav() rather than reusing the section's subnav).
   const isFullBleed = /^\/build\/procedures\/[^/]+$/.test(location.pathname);
@@ -144,6 +148,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <Main>{children}</Main>
+
+      {/* Copilot panel — a Navigation `Sheet` toggled by the header's
+          CopilotHeaderButton, both synchronized through copilotAPI (see
+          CopilotContext). https://github.com/zendesk/ui/blob/main/packages/stable/Navigation/src/elements/Sheet.tsx */}
+      <Sheet expansion={copilot.isOpen ? 'default' : 'closed'}>
+        <CopilotPanel />
+      </Sheet>
     </Product>
   );
 }
