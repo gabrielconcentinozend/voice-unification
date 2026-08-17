@@ -1751,14 +1751,11 @@ body:not(.subnav-visible) .nav {
   display:flex; flex-direction:column; overflow:hidden;
   background:var(--bg-default);
   border-radius:28px;
-  /* Conversation logs runs its columns to the frame's edges, so the corner curve would
-     clip the ticket list and the tool rail rather than the page's own padding */
   margin-bottom:8px;
   /* Shadow on .main (not .content): parent overflow:hidden clips child box-shadows */
   box-shadow:var(--shadow-xs);
   position:relative; z-index:10;
 }
-body:has(#page-monitor-logs.active) .main { border-radius:0; }
 .content {
   flex:1; min-height:0; min-width:0;
   overflow-y:auto; overflow-x:hidden; padding:0;
@@ -7846,8 +7843,8 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   flex-direction:column;
   overflow:hidden;
 }
-/* Square across the top: the list, thread and tool rail all run to the edge of the
-   shell, so a rounded corner would clip whichever of them sits at that end. */
+/* Square across the top: the sticky header sits above the panels. The bottom corners
+   curve with the shell so the list and tool rail backgrounds follow it. */
 #page-monitor-logs .cl-panels {
   display:flex;
   width:100%;
@@ -7855,7 +7852,7 @@ code { font-size:12px; background:var(--bg-subtle); padding:2px 6px; border-radi
   min-height:0;
   overflow:hidden;
   background:var(--bg-default);
-  border-radius:0;
+  border-radius:0 0 28px 28px;
   box-shadow:var(--shadow-xs);
 }
 #page-monitor-logs .cl-list-panel {
