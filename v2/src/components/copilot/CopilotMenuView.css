@@ -39,6 +39,13 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
+  color: var(--fg-subtle);
+}
+.copilot-menu__divider {
+  height: 1px;
+  width: 100%;
+  background: var(--border-subtle);
+  flex-shrink: 0;
 }
 .copilot-menu__history {
   display: flex;

@@ -5,7 +5,7 @@
  * list. Conversation titles are static demo data (ported from the Figma
  * dump) — there's no chat backend in this prototype, so rows are decorative.
  */
-import { SparkleIcon } from '@zendesk-ui/ai-assistant-chat';
+import SparkleStrokeIcon from '@zendesk-ui/assets/icons/20px/sparkle-stroke.svg?react';
 import BubblesIcon from '@zendesk-ui/assets/icons/20px/bubbles-stroke.svg?react';
 import { useCopilot } from '../../state/CopilotContext';
 import './CopilotMenuView.css';
@@ -30,9 +30,10 @@ export function CopilotMenuView() {
   return (
     <div className="copilot-menu">
       <button type="button" className="copilot-menu__row copilot-menu__row--nav" onClick={() => setView('recommendations')}>
-        <SparkleIcon aria-hidden="true" />
+        <SparkleStrokeIcon aria-hidden="true" />
         <span>Recommendations</span>
       </button>
+      <div className="copilot-menu__divider" />
       <div className="copilot-menu__history">
         <div className="copilot-menu__section-title">
           <BubblesIcon aria-hidden="true" />
