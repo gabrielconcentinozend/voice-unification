@@ -1,7 +1,7 @@
 /**
- * Copilot side-panel state, ported from v1's `openCopilotPanel`/`closeCopilotPanel`/
- * `toggleCopilotPanel`, `toggleCopilotPanelFull`, `setCopilotPanelView`,
- * `toggleCopilotSubpanel`/`setCopilotSubpanelView` (index.html shared JS).
+ * Copilot side-panel state: open/closed, expanded ('page' vs 'default'
+ * Sheet), and which of the three Figma-defined views (Home/Menu/
+ * Recommendations — see components/copilot/) is showing.
  *
  * `isOpen` mirrors `@zendesk-ui/ai-assistant-chat`'s `copilotAPI` event bus —
  * the same bus `CopilotHeaderButton` (in AppShell's Header) subscribes to —
@@ -13,21 +13,23 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { copilotAPI } from '@zendesk-ui/ai-assistant-chat';
 
-export type CopilotPanelView = 'chat' | 'history';
-export type CopilotSubpanelView = null | 'attach' | 'sources';
+/**
+ * The three views defined by the Figma Copilot Sheet frame (node 2374:30088):
+ * Home (welcome + quick prompts), Menu (hamburger nav: Recommendations link +
+ * conversation history), Recommendations (search + recommendation cards).
+ */
+export type CopilotPanelView = 'home' | 'menu' | 'recommendations';
 
 interface CopilotContextValue {
   isOpen: boolean;
   isFull: boolean;
   view: CopilotPanelView;
-  subpanel: CopilotSubpanelView;
   open: () => void;
   close: () => void;
   toggle: () => void;
   toggleFull: () => void;
   setFull: (full: boolean) => void;
   setView: (view: CopilotPanelView) => void;
-  setSubpanel: (subpanel: CopilotSubpanelView) => void;
 }
 
 const CopilotContext = createContext<CopilotContextValue | null>(null);
@@ -37,8 +39,7 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
   // seeds on first app load (CopilotHeaderButton reads that same default).
   const [isOpen, setIsOpen] = useState(false);
   const [isFull, setIsFull] = useState(false);
-  const [view, setView] = useState<CopilotPanelView>('chat');
-  const [subpanel, setSubpanel] = useState<CopilotSubpanelView>(null);
+  const [view, setView] = useState<CopilotPanelView>('home');
 
   useEffect(
     () =>
@@ -48,9 +49,10 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
             setIsOpen(true);
             break;
           case 'close':
+            // Always land back on Home the next time the panel opens.
             setIsOpen(false);
             setIsFull(false);
-            setSubpanel(null);
+            setView('home');
             break;
           case 'toggle':
             setIsOpen((v) => !v);
@@ -67,16 +69,14 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
       isOpen,
       isFull,
       view,
-      subpanel,
       open: () => copilotAPI.open(),
       close: () => copilotAPI.close(),
       toggle: () => copilotAPI.toggle(),
       toggleFull: () => setIsFull((v) => !v),
       setFull: setIsFull,
       setView,
-      setSubpanel,
     }),
-    [isOpen, isFull, view, subpanel],
+    [isOpen, isFull, view],
   );
 
   return <CopilotContext.Provider value={value}>{children}</CopilotContext.Provider>;
