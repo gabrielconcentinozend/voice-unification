@@ -1,10 +1,6 @@
 /* Segments list — scoped styles not yet in global.css (see table-styling
  * rule: shared table chrome itself comes from .table-wrap in global.css). */
 
-.segments-page .seg-inventory-toolbar {
-  margin: 16px 0 8px;
-}
-
 .segments-page .seg-inventory-count {
   font-size: 13px;
   line-height: 18px;
@@ -40,24 +36,189 @@
   gap: 4px;
 }
 
-/* Segment drawer — simplified read-only field list. */
-.seg-drawer-field {
-  margin-bottom: 20px;
+/* Segment drawer — ported from v1's #segmentDrawer chrome (index.html
+ * ~3460–3528), ported onto the Flora Drawer's own body/scroll region. */
+.seg-drawer-scroll {
+  padding: 0 !important;
 }
 
-.seg-drawer-field__label {
-  display: block;
-  font-size: 12px;
+.seg-drawer-section {
+  border-bottom: 1px solid var(--table-divider);
+}
+
+.seg-drawer-section:last-child {
+  border-bottom: none;
+}
+
+.seg-drawer-section__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 20px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--fg-subtle);
-  margin-bottom: 4px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+  text-align: left;
+  cursor: pointer;
 }
 
-.seg-drawer-field__value {
+.seg-drawer-section__trigger:hover {
+  background: var(--table-row-hover-bg);
+}
+
+.seg-drawer-section__chev {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.seg-drawer-section.is-collapsed .seg-drawer-section__chev {
+  transform: rotate(-90deg);
+}
+
+.seg-drawer-section.is-collapsed .seg-drawer-section__body {
+  display: none;
+}
+
+.seg-drawer-section__body {
+  padding: 0 20px 20px;
+}
+
+.seg-drawer-kv {
+  margin: 0 0 16px;
+}
+
+.seg-drawer-kv:last-child {
+  margin-bottom: 0;
+}
+
+.seg-drawer-kv dt {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--fg-default);
+}
+
+.seg-drawer-kv dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-subtle);
+}
+
+.seg-drawer-rule {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-subtle);
+}
+
+.seg-drawer-rule__logic {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-subtle);
+}
+
+.seg-drawer-rule__line {
+  margin: 0 0 4px;
+}
+
+.seg-drawer-rule__connector {
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fg-subtle);
+}
+
+.seg-drawer-rule__group {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+
+.seg-drawer-rule__group-logic {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--fg-subtle);
+}
+
+.seg-drawer-edit-row {
+  padding-top: 4px;
+}
+
+.seg-drawer-ref-search {
+  margin-bottom: 12px;
+}
+
+.seg-drawer-ref-search .search-field {
+  width: 100%;
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--bg-default);
+}
+
+.seg-drawer-ref-empty {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-subtle);
+}
+
+.seg-drawer-ref-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.seg-drawer-ref-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.seg-drawer-ref-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.seg-drawer-ref-item__title {
+  margin: 0 0 2px;
   font-size: 14px;
   line-height: 20px;
   color: var(--fg-default);
+}
+
+.seg-drawer-ref-item__type {
   margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-subtle);
+}
+
+/* Create segment modal */
+.seg-modal-field {
+  margin-bottom: 20px;
+}
+
+.seg-modal-conditions-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fg-subtle);
 }
