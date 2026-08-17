@@ -566,6 +566,10 @@ a:visited {
   letter-spacing: -0.45px;
   color: rgba(41, 50, 57, 0.9);
 }
+.sticky-page-header__sparkle {
+  flex-shrink: 0;
+  display: block;
+}
 .sticky-page-header__prompts {
   display: flex;
   flex-wrap: wrap;
@@ -2092,6 +2096,58 @@ a:visited {
   color: var(--fg-subtle);
   flex-shrink: 0;
   transition: transform 0.15s ease;
+}
+
+/*
+ * Header agent picker (components/AgentPicker.tsx), ported from v1's
+ * `.header-agent-wrap`/`.header-brand-selector`/`.header-agent-tag` (index.html
+ * lines ~264–320). Reuses `.subnav-agent-picker-avatar` for the icon; the
+ * dropdown listbox itself is Flora's `Menu`, so v1's `.header-agent-menu`/
+ * `-option`/`-group` rules are not ported — only the trigger button.
+ */
+.header-agent-wrap {
+  position: relative;
+}
+.header-brand-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--fg-subtle);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  font-family: inherit;
+}
+.header-brand-selector:hover {
+  background: var(--opacity-neutral-200);
+}
+.header-agent-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #252525;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+}
+.header-brand-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--fg-subtle);
+  flex-shrink: 0;
 }
 
 .visually-hidden {

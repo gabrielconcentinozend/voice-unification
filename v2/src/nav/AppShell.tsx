@@ -67,7 +67,25 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <Product isFlora locale="en-US" products={products}>
-      <Header>
+      <Header
+        startChildren={
+          // Agent picker: ported from v1's header agent switcher, which lives in
+          // the top bar (beside the product selector, divided by a `|`) on every
+          // page except the Dashboard (which has its own brand filter over the
+          // full agent table instead). See AgentPicker.tsx.
+          //
+          // Header renders a flex spacer BEFORE its regular `children` (pushing
+          // them into one right-aligned cluster with Create AI agent/Copilot/
+          // Profile) — `startChildren` is the library's dedicated slot for
+          // content that belongs on the left, next to the product breadcrumb.
+          location.pathname !== '/' ? (
+            <>
+              <Header.Separator />
+              <AgentPicker />
+            </>
+          ) : undefined
+        }
+      >
         {/* Matches the Figma header reference (node 101:28551): primary CTA,
             then the Copilot trigger, then the profile avatar. */}
         <Button size="small" isPrimary isPill={false}>
@@ -116,9 +134,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {activeSection && activeSection.groups.length > 0 && !isFullBleed && (
         <Subnav header={activeSection.label} isCollapsible>
-          {/* Agent picker: ported from v1's subnav agent-switcher (buildAgentPickerHtml),
-              which only ever appeared alongside an open subnav. See components/AgentPicker.tsx. */}
-          <AgentPicker />
           {activeSection.groups.map((group) =>
             group.label ? (
               <Subnav.ItemGroup key={group.label} legend={group.label}>

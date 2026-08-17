@@ -3,7 +3,7 @@
  * Account-insight cards (insight rings + trend), a recommendations banner,
  * and the AI agents table grouped by brand and filterable via BrandFilter.
  */
-import { useState } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { TabSwitch } from '../../components/TabSwitch';
@@ -18,6 +18,27 @@ const PERIOD_ITEMS = [
   { label: '30D', value: '30D' },
   { label: 'YTD', value: 'YTD' },
 ];
+
+interface HomeInsightPeriod {
+  comparison: string;
+  ar: { value: number; change: number };
+  escalations: { value: number; change: number };
+  conversations: { value: string; change: number };
+}
+
+const HOME_INSIGHT_PERIODS: Record<string, HomeInsightPeriod> = {
+  '24h': { comparison: 'from yesterday', ar: { value: 58, change: 3 }, escalations: { value: 21, change: 2 }, conversations: { value: '1,284', change: 8 } },
+  '7D': { comparison: 'from last week', ar: { value: 61, change: 8 }, escalations: { value: 19, change: 4 }, conversations: { value: '7,940', change: 12 } },
+  '30D': { comparison: 'from last month', ar: { value: 63, change: 25 }, escalations: { value: 18, change: 7 }, conversations: { value: '32,260', change: 15 } },
+  YTD: { comparison: 'from last year', ar: { value: 68, change: 14 }, escalations: { value: 15, change: 11 }, conversations: { value: '287,430', change: 22 } },
+};
+
+/* v1's sticky-prompt hover glow tracks the cursor via CSS custom properties. */
+function setPromptGlow(e: MouseEvent<HTMLButtonElement>) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+}
 
 interface AgentRow {
   agentId: string;
@@ -40,18 +61,39 @@ const AGENT_ROWS: AgentRow[] = [
   { agentId: 'uber-fleet', brand: 'uber-fleet', brandLabel: 'Uber Fleet', name: 'Uber Fleet agent', iconSrc: '/assets/uber-fleet.png', type: 'CX', health: { label: 'New insights', tone: 'insights' }, ar: '49%', conversations: '3,510', badge: 1 },
 ];
 
+/** Decorative sort indicator — v1's Dashboard table has no functional sort JS wired to it either. */
+function SortableLabel({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {children}{' '}
+      <span className="sort-icon">
+        <svg width={12} height={20} viewBox="0 0 12 20" fill="none" aria-hidden="true">
+          <path
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M5.95006 5.25775L2.85355 8.35425C2.65829 8.54951 2.34171 8.54951 2.14645 8.35425C1.95118 8.15899 1.95118 7.84241 2.14645 7.64715L5.24645 4.54715C5.64171 4.15188 6.25829 4.15188 6.6479 4.54158L9.8479 7.64158C10.0462 7.83372 10.0513 8.15026 9.85912 8.3486C9.66698 8.54693 9.35044 8.55196 9.1521 8.35982L5.95006 5.25775ZM9.1521 11.6416C9.35044 11.4494 9.66698 11.4545 9.85912 11.6528C10.0513 11.8511 10.0462 12.1677 9.8479 12.3598L6.65355 15.4543C6.25829 15.8495 5.64171 15.8495 5.24645 15.4543L2.14645 12.3543C1.95118 12.159 1.95118 11.8424 2.14645 11.6471C2.34171 11.4519 2.65829 11.4519 2.85355 11.6471L5.95017 14.7438L9.1521 11.6416Z"
+            fill="#5C6970"
+          />
+        </svg>
+      </span>
+    </>
+  );
+}
+
 const AGENT_COLUMNS: DataTableColumn[] = [
-  { id: 'name', label: 'Name', width: '240px' },
+  { id: 'name', label: <SortableLabel>Name</SortableLabel>, width: '240px' },
   { id: 'type', label: 'Type', width: '120px' },
   { id: 'health', label: 'Health', width: '180px' },
-  { id: 'ar', label: 'AR', width: '140px' },
-  { id: 'conversations', label: 'Conversations', width: '180px' },
+  { id: 'ar', label: <SortableLabel>AR</SortableLabel>, width: '140px' },
+  { id: 'conversations', label: <SortableLabel>Conversations</SortableLabel>, width: '180px' },
   { id: 'insights', label: 'Insights', width: '80px', shrink: true },
-  { id: 'overflow', label: '', width: '40px', shrink: true },
+  { id: 'overflow', label: '', width: '40px', shrink: true, cellClassName: 'overflow-cell' },
 ];
 
 export function HomePage() {
   const [period, setPeriod] = useState('30D');
+  const insights = HOME_INSIGHT_PERIODS[period];
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const { brandFilter } = useAgent();
   const { setSelectedAgentId } = useAgent();
   const navigate = useNavigate();
@@ -81,12 +123,7 @@ export function HomePage() {
         </div>
       ),
       type: <span className="type-tag">{row.type}</span>,
-      health: (
-        <span className={`status-tag ${row.health.tone}`}>
-          <span className="dot" />
-          {row.health.label}
-        </span>
-      ),
+      health: <span className={`status-tag ${row.health.tone}`}>{row.health.label}</span>,
       ar: row.ar,
       conversations: row.conversations,
       insights: (
@@ -97,16 +134,37 @@ export function HomePage() {
         </div>
       ),
       overflow: (
-        <button type="button" className="overflow-btn" onClick={(e) => e.stopPropagation()} aria-label="More actions">
-          <svg width={16} height={16} viewBox="0 0 16 16" fill="none">
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z"
-              fill="#5C6970"
-            />
-          </svg>
-        </button>
+        <>
+          <button
+            type="button"
+            className="overflow-btn"
+            aria-label="More actions"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpenMenuId((cur) => (cur === row.agentId ? null : row.agentId));
+            }}
+          >
+            <svg width={16} height={16} viewBox="0 0 16 16" fill="none">
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M9.5 2.5C9.5 3.32843 8.82843 4 8 4C7.17157 4 6.5 3.32843 6.5 2.5C6.5 1.67157 7.17157 1 8 1C8.82843 1 9.5 1.67157 9.5 2.5ZM9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8ZM9.5 13.5C9.5 14.3284 8.82843 15 8 15C7.17157 15 6.5 14.3284 6.5 13.5C6.5 12.6716 7.17157 12 8 12C8.82843 12 9.5 12.6716 9.5 13.5Z"
+                fill="#5C6970"
+              />
+            </svg>
+          </button>
+          <div className={`overflow-menu${openMenuId === row.agentId ? ' open' : ''}`}>
+            <button type="button" onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); }}>
+              Duplicate
+            </button>
+            <button type="button" onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); }}>
+              Deactivate
+            </button>
+            <button type="button" className="danger" onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); }}>
+              Delete
+            </button>
+          </div>
+        </>
       ),
       __agentId: row.agentId,
     }));
@@ -114,8 +172,26 @@ export function HomePage() {
   });
 
   return (
-    <div>
-      <StickyHeader pageId="home" />
+    <div onClick={() => setOpenMenuId(null)}>
+      <StickyHeader
+        pageId="home"
+        promptsSlot={
+          <>
+            <button type="button" className="sticky-prompt" onMouseMove={setPromptGlow}>
+              How is my Agent performing?
+            </button>
+            <button type="button" className="sticky-prompt" onMouseMove={setPromptGlow}>
+              What&apos;s the AI agent CSAT?
+            </button>
+            <button type="button" className="sticky-prompt" onMouseMove={setPromptGlow}>
+              Suggest some recommendations
+            </button>
+            <button type="button" className="sticky-prompt sticky-prompt--more" onMouseMove={setPromptGlow}>
+              Show more
+            </button>
+          </>
+        }
+      />
 
       <div className="section-row">
         <span className="section-title">Account insights</span>
@@ -132,16 +208,16 @@ export function HomePage() {
             </svg>
           </div>
           <div className="stat-row">
-            <InsightRing percent={63} />
-            <div className="stat-value">63%</div>
+            <InsightRing percent={insights.ar.value} />
+            <div className="stat-value">{insights.ar.value}%</div>
           </div>
           <div className="stat-change">
             <svg viewBox="0 0 16 16" fill="none" stroke="var(--green-700)" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
               <polyline points="1,13 5,9 8,12 15,4" />
               <polyline points="10,4 15,4 15,9" />
             </svg>
-            <span className="val">25%</span>
-            <span className="lbl">from last month</span>
+            <span className="val">{insights.ar.change}%</span>
+            <span className="lbl">{insights.comparison}</span>
           </div>
         </div>
         <div className="card">
@@ -154,16 +230,16 @@ export function HomePage() {
             </svg>
           </div>
           <div className="stat-row">
-            <InsightRing percent={18} tone="yellow" />
-            <div className="stat-value">18%</div>
+            <InsightRing percent={insights.escalations.value} tone="yellow" />
+            <div className="stat-value">{insights.escalations.value}%</div>
           </div>
           <div className="stat-change">
             <svg viewBox="0 0 16 16" fill="none" stroke="var(--red-700)" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
               <polyline points="1,4 6,9 9,6 15,13" />
               <polyline points="10,13 15,13 15,8" />
             </svg>
-            <span className="val">7%</span>
-            <span className="lbl">from last month</span>
+            <span className="val">{insights.escalations.change}%</span>
+            <span className="lbl">{insights.comparison}</span>
           </div>
         </div>
         <div className="card">
@@ -175,14 +251,14 @@ export function HomePage() {
               <line x1={12} y1={8} x2={12.01} y2={8} />
             </svg>
           </div>
-          <div className="stat-value">32,260</div>
+          <div className="stat-value">{insights.conversations.value}</div>
           <div className="stat-change">
             <svg viewBox="0 0 16 16" fill="none" stroke="var(--green-700)" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
               <polyline points="1,13 5,9 8,12 15,4" />
               <polyline points="10,4 15,4 15,9" />
             </svg>
-            <span className="val">15%</span>
-            <span className="lbl">from last month</span>
+            <span className="val">{insights.conversations.change}%</span>
+            <span className="lbl">{insights.comparison}</span>
           </div>
         </div>
       </div>
