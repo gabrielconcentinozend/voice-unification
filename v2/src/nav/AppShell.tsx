@@ -85,10 +85,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     <Product isFlora locale="en-US" products={products}>
       <Header
         // Header exposes no prop for the brandmark, but it spreads the rest of
-        // its props onto the header element — so the Zendesk logo is wired back
-        // to the dashboard by delegation.
+        // its props onto the header element — so the Zendesk logo is wired up
+        // by delegation. Deployed, this app is a one-level-deep artifact under
+        // the real landing page (see prepare-pages.sh: / holds landing/, /prototype/
+        // holds this build) — clicking the logo should exit the SPA back to
+        // that page, a full navigation up one path segment, not an in-app route.
+        // Locally there's no such landing page (this app is all that's served),
+        // so dev/preview instead treat it as "go to my own Home".
         onClick={(event) => {
-          if ((event.target as HTMLElement).closest('[data-garden-id="navigation.brandmark"]')) {
+          if (!(event.target as HTMLElement).closest('[data-garden-id="navigation.brandmark"]')) return;
+          if (import.meta.env.PROD) {
+            window.location.href = new URL('../', window.location.href).href;
+          } else {
             navigate('/');
           }
         }}
