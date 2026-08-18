@@ -1,0 +1,55 @@
+/**
+ * Filter-bar chrome shared by the Optimize monitor pages (Conversation journey,
+ * Topics/reasons, Custom Resolutions), ported verbatim from v1/index.html
+ * (.filter-bar/.filter-chip ~lines 2739-2747, .export-btn ~2748-2752,
+ * .btn-export-csv ~7576-7581 — two near-identical export-button variants v1
+ * used interchangeably across pages). These are generic v1 patterns reused by
+ * many pages, not unique to any one of the three ported here — worth
+ * promoting to global.css once more pages that share them are ported.
+ */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.filter-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 100px;
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--bg-default);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font);
+  color: var(--fg-default);
+}
+.filter-chip:hover {
+  background: #f5f5f5;
+}
+.filter-chip svg {
+  width: 12px;
+  height: 12px;
+  color: var(--fg-subtle);
+}
+.export-btn,
+.btn-export-csv {
+  min-height: 32px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(47, 49, 48, 1);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+  font-family: var(--font);
+}
+.export-btn:hover,
+.btn-export-csv:hover {
+  filter: brightness(1.08);
+}

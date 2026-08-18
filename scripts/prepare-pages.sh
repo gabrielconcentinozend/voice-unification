@@ -5,24 +5,18 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/_site"
 
 rm -rf "$OUT"
-mkdir -p "$OUT/assets" "$OUT/prototype/assets" "$OUT/presentation"
+mkdir -p "$OUT/assets" "$OUT/prototype" "$OUT/presentation"
 
 # Landing intro at site root.
 cp "$ROOT/landing/index.html" "$OUT/index.html"
 
-# Interactive prototype at /prototype/.
-cp "$ROOT/v1/index.html" "$OUT/prototype/index.html"
-cp "$ROOT/v1/zendesk-logo.png" "$OUT/prototype/"
-cp -R "$ROOT/v1/js" "$OUT/prototype/"
-cp -R "$ROOT/v1/assets/." "$OUT/prototype/assets/"
-cp -R "$ROOT/assets/." "$OUT/prototype/assets/"
-
-# v1/index.html references repo-root assets via ../assets/ — flatten for /prototype/ deploy.
-if [[ "$(uname)" == "Darwin" ]]; then
-  sed -i '' 's|\.\./assets/|assets/|g' "$OUT/prototype/index.html"
-else
-  sed -i 's|\.\./assets/|assets/|g' "$OUT/prototype/index.html"
-fi
+# Interactive prototype at /prototype/ — the v2 React app. v1 is still in the
+# repo for reference but is no longer published. Installing needs access to
+# Zendesk's private registry for the @zendesk-ui packages (see the Pages
+# workflow, which writes an .npmrc from the org's Artifactory secrets).
+npm --prefix "$ROOT/v2" ci
+npm --prefix "$ROOT/v2" run build
+cp -R "$ROOT/v2/dist/." "$OUT/prototype/"
 
 # Presentation at /presentation/.
 cp "$ROOT/presentation/index.html" "$OUT/presentation/index.html"
@@ -33,9 +27,15 @@ fi
 # Shared assets for landing page (favicon, etc.).
 cp -R "$ROOT/assets/." "$OUT/assets/"
 
+# v2 refers to its own public files by absolute path (/assets/uber.png etc),
+# which the browser resolves against the site root, not /prototype/. Publishing
+# them at the root as well is what makes those references resolve. Every name
+# that also exists under the repo's own assets/ is a byte-identical copy.
+cp -R "$ROOT/v2/public/." "$OUT/"
+
 touch "$OUT/.nojekyll"
 
 echo "Prepared GitHub Pages artifact at _site/"
 echo "  /              landing intro"
-echo "  /prototype/    dashboard prototype"
+echo "  /prototype/    dashboard prototype (v2 React build)"
 echo "  /presentation/ slide deck"

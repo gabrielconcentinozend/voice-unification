@@ -33,7 +33,25 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Prepare site (v1 prototype at root)
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The v2 prototype's @zendesk-ui packages come from Zendesk's Artifactory,
+      # not the public registry, so npm needs credentials before it can install.
+      - name: Authenticate to Artifactory
+        env:
+          ARTIFACTORY_USERNAME: ${{ secrets.ARTIFACTORY_USERNAME }}
+          ARTIFACTORY_API_KEY: ${{ secrets.ARTIFACTORY_API_KEY }}
+        run: |
+          registry='//zdrepo.jfrog.io/zdrepo/api/npm/npm/'
+          {
+            echo "@zendesk-ui:registry=https:${registry}"
+            echo "${registry}:username=${ARTIFACTORY_USERNAME}"
+            echo "${registry}:_password=$(printf %s "$ARTIFACTORY_API_KEY" | base64 -w0)"
+            echo "${registry}:email=ci@zendesk.com"
+          } >> "$HOME/.npmrc"
+      - name: Prepare site (builds the v2 prototype)
         run: bash scripts/prepare-pages.sh
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

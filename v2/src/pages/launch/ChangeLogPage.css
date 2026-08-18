@@ -1,0 +1,18 @@
+/**
+ * Change Log user cell, ported from v1/index.html `.changelog-user` /
+ * `.changelog-avatar` (lines 11415–11478). The table shell itself reuses
+ * the shared `.table-wrap` (components/DataTable.tsx) rather than v1's
+ * bespoke `.changelog-table` styles, per .cursor/rules/table-styling.md.
+ */
+.changelog-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.changelog-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}

@@ -1,0 +1,411 @@
+/**
+ * Page-scoped styles for ChannelBehaviorPage, ported from v1's LIVE channel
+ * page system: `.ctc-*` (settings fields/cards, index.html ~8440-8652) and
+ * `.hd-*` (handoff escalation rules + business hours, ~8662-8745). Everything
+ * is scoped under `.channel-behavior-page`.
+ *
+ * v1 re-mapped `--fg-default`/`--border-default`/etc under `[id^="page-channel-"]`
+ * to a warm-neutral Flora palette variant, correcting for the rest of that file
+ * mixing an older Zendesk-classic palette. v2 already uses Flora tokens
+ * consistently everywhere, so that remapping isn't needed here.
+ */
+.channel-behavior-page .ctc-tabs {
+  margin-bottom: 24px;
+}
+
+/* Settings tab: visibility/status fields + connected-surfaces list */
+.channel-behavior-page .ctc-form-row {
+  display: flex;
+  gap: 24px;
+}
+.channel-behavior-page .ctc-form-group {
+  flex: 1;
+}
+.channel-behavior-page .ctc-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+  margin-bottom: 6px;
+}
+.channel-behavior-page .ctc-select {
+  cursor: pointer;
+}
+.channel-behavior-page .ctc-card {
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  padding: 4px 24px;
+}
+.channel-behavior-page .ctc-card--fields {
+  padding: 24px;
+}
+.channel-behavior-page .ctc-channel-list {
+  padding: 0;
+}
+.channel-behavior-page .ctc-channel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.channel-behavior-page .ctc-channel-row:first-child {
+  border-top: none;
+}
+.channel-behavior-page .ctc-channel-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.channel-behavior-page .ctc-channel-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.channel-behavior-page .ctc-channel-icon--glyph {
+  background: var(--tag-neutral-bg);
+  color: var(--fg-default);
+}
+.channel-behavior-page .ctc-channel-info {
+  display: flex;
+  flex-direction: column;
+}
+.channel-behavior-page .ctc-channel-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.channel-behavior-page .ctc-channel-type {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-subtle);
+}
+.channel-behavior-page .ctc-channel-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.channel-behavior-page .ctc-channel-row.is-inactive .ctc-channel-name {
+  color: var(--fg-subtle);
+}
+.channel-behavior-page .ctc-channel-row.is-inactive .ctc-channel-icon {
+  opacity: 0.55;
+}
+.channel-behavior-page .ctc-overflow-btn {
+  width: 32px;
+  height: 32px;
+  margin: -8px 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  color: var(--fg-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.channel-behavior-page .ctc-overflow-btn:hover {
+  background: var(--bg-subtle);
+}
+.channel-behavior-page .ctc-checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.channel-behavior-page .ctc-checkbox.is-checked {
+  background: var(--fg-default);
+  border-color: var(--fg-default);
+}
+.channel-behavior-page .ctc-checkbox svg {
+  width: 10px;
+  height: 8px;
+  color: #fff;
+}
+.channel-behavior-page .ctc-checkbox:not(.is-checked) svg {
+  visibility: hidden;
+}
+
+/* Current status pill (Live/Paused) */
+.channel-behavior-page .ctc-status {
+  position: relative;
+}
+/* Field chrome comes from .form-input/.form-select, like the Visibility select
+   beside it (v1's own .ctc-select carried both, index.html 8468–8476); only the
+   layout for the tag inside it belongs here. */
+.channel-behavior-page .ctc-status__trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.channel-behavior-page .ctc-status__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 2px 8px 2px 7px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--green-100);
+  color: var(--green-700);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.channel-behavior-page .ctc-status__tag.is-paused {
+  background: var(--tag-neutral-bg);
+  color: var(--fg-default);
+}
+.channel-behavior-page .ctc-status__dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--green-700);
+}
+.channel-behavior-page .ctc-status__dot.is-paused,
+.channel-behavior-page .ctc-status__tag.is-paused .ctc-status__dot {
+  background: var(--fg-subtle);
+}
+.channel-behavior-page .ctc-status__tag .ctc-status__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--green-700);
+  animation: ctcStatusPulse 1.9s ease-out infinite;
+}
+.channel-behavior-page .ctc-status__tag.is-paused .ctc-status__dot::after {
+  display: none;
+}
+@keyframes ctcStatusPulse {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .channel-behavior-page .ctc-status__dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+.channel-behavior-page .ctc-status__menu.filter-menu {
+  left: 0;
+  right: 0;
+  min-width: 0;
+}
+
+/* Widget-styling header CTA (messaging channels only) */
+.channel-behavior-page .ctc-widget-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Handoff tab: escalation rules + business hours */
+.channel-behavior-page .hd-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.channel-behavior-page .hd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.channel-behavior-page .hd-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.176px;
+  color: var(--fg-default);
+  margin-bottom: 0;
+}
+.channel-behavior-page .hd-banner {
+  margin-bottom: 0;
+  cursor: default;
+}
+.channel-behavior-page .hd-banner:hover {
+  box-shadow: none;
+}
+.channel-behavior-page .hd-card {
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  padding: 4px 24px;
+}
+.channel-behavior-page .hd-card__inset {
+  padding: 20px 0;
+}
+.channel-behavior-page .hd-rule {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.channel-behavior-page .hd-rule:first-child {
+  border-top: none;
+}
+.channel-behavior-page .hd-rule__text {
+  flex: 1;
+  min-width: 0;
+}
+.channel-behavior-page .hd-rule__label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+  margin-bottom: 0;
+}
+.channel-behavior-page .hd-rule__desc {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-subtle);
+  margin: 2px 0 0;
+}
+.channel-behavior-page .hd-rule__control {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.channel-behavior-page .hd-select-sm {
+  width: auto;
+  min-width: 180px;
+}
+.channel-behavior-page .hd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.channel-behavior-page .hd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: var(--tag-neutral-bg);
+  color: var(--fg-default);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.channel-behavior-page .hd-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-subtle);
+  cursor: pointer;
+}
+.channel-behavior-page .hd-chip button:hover {
+  background: var(--bg-subtle);
+  color: var(--fg-default);
+}
+.channel-behavior-page .hd-chip svg {
+  width: 8px;
+  height: 8px;
+}
+.channel-behavior-page .hd-chip-add {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-default);
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--fg-subtle);
+  cursor: pointer;
+}
+.channel-behavior-page .hd-chip-add:hover {
+  border-color: var(--fg-subtle);
+  color: var(--fg-default);
+}
+.channel-behavior-page .hd-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.channel-behavior-page .hd-field {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.channel-behavior-page .hd-day {
+  display: grid;
+  grid-template-columns: 104px auto 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.channel-behavior-page .hd-day:first-child {
+  border-top: none;
+}
+.channel-behavior-page .hd-day__name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.channel-behavior-page .hd-day__times {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.channel-behavior-page .hd-day__dash {
+  font-size: 14px;
+  color: var(--fg-subtle);
+}
+.channel-behavior-page .hd-time {
+  width: 112px;
+  padding-right: 32px;
+}
+.channel-behavior-page .hd-day__closed {
+  font-size: 14px;
+  color: var(--fg-subtle);
+}
+.channel-behavior-page .hd-day.is-closed .hd-day__name {
+  color: var(--fg-subtle);
+}
+.channel-behavior-page .hd-day.is-closed .hd-day__times {
+  display: none;
+}
+.channel-behavior-page .hd-day:not(.is-closed) .hd-day__closed {
+  display: none;
+}

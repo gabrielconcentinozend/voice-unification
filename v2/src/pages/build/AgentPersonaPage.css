@@ -1,0 +1,204 @@
+/**
+ * Page-scoped styles for AgentPersonaPage, ported from v1's
+ * `#page-agentbuilder-identity .*` rules (index.html lines 2829–2917).
+ * Page-unique classes live co-located with their page rather than in
+ * styles/global.css, which holds only cross-page shared vocabulary.
+ */
+.persona-page .page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 32px;
+  gap: 24px;
+}
+.persona-page .page-header-content {
+  flex: 1;
+}
+.persona-page .persona-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: none;
+  width: 100%;
+}
+.persona-page .persona-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.persona-page .persona-field-header {
+  display: flex;
+  flex-direction: column;
+}
+.persona-page .persona-field-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.persona-page .persona-field-hint {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #5c6970;
+}
+.persona-page .persona-input,
+.persona-page .persona-textarea {
+  width: 100%;
+  padding: 10px 20px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  font-family: var(--font);
+  color: var(--fg-default);
+  background: var(--bg-default);
+  box-shadow: var(--field-shadow);
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.12s;
+}
+.persona-page .persona-input:focus,
+.persona-page .persona-textarea:focus {
+  border-color: var(--border-primary);
+}
+.persona-page .persona-textarea {
+  padding: 16px 20px;
+  resize: vertical;
+  min-height: 155px;
+}
+.persona-page .tov-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.persona-page .tov-section-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #49545c;
+}
+.persona-page .tov-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.persona-page .tov-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  background: var(--bg-default);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(41, 50, 57, 0.04);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.persona-page .tov-card:hover {
+  border-color: #d8dcde;
+}
+.persona-page .tov-card-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.persona-page .tov-card-icon svg {
+  width: 32px;
+  height: 32px;
+}
+.persona-page .tov-card-text {
+  flex: 1;
+  min-width: 0;
+}
+.persona-page .tov-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.persona-page .tov-card-desc {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-default);
+}
+.persona-page .tov-card-action {
+  flex-shrink: 0;
+}
+.persona-page .avatar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.persona-page .avatar-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.persona-page .avatar-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.persona-page .avatar-hint {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #68737d;
+}
+.persona-page .avatar-well {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #f8f9f9;
+  border: 1px dashed #e8eaec;
+  border-radius: 18px;
+}
+.persona-page .avatar-preview {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.persona-page .avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.persona-page .avatar-info {
+  flex: 1;
+  min-width: 0;
+}
+.persona-page .avatar-filename,
+.persona-page .avatar-filesize {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #49545c;
+}
+.persona-page .avatar-remove {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: #68737d;
+  transition: color 0.15s;
+}
+.persona-page .avatar-remove:hover {
+  color: var(--fg-default);
+}

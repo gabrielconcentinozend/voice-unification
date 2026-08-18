@@ -1,0 +1,1290 @@
+/**
+ * Page-scoped styles for ManualTestingPage, ported from v1's `.ab-test-*` /
+ * `.ab-det-*` / `.mt-*` rules (index.html lines 5822–6647, 9346–9408). All
+ * classes here are unique to this page (unlike the shared vocabulary in
+ * styles/global.css).
+ *
+ * Unlike every other page, this one drops `.page-content`'s inset entirely —
+ * ported from v1's `.content-inner:has(#page-testdeploy-test.active)` hack
+ * (index.html lines 5779–5815) — because the conversation surfaces want the
+ * full white canvas, with only the sticky header keeping its own tighter
+ * padding as a bar rather than a tall header.
+ */
+.page-content:has(> .mt-page) {
+  padding: 0;
+}
+.page-content:has(> .mt-page) .sticky-page-header {
+  margin: 0;
+  /* No page inset here, so the bar sticks at the container's own top edge. */
+  top: 0;
+  padding: 24px 42px 16px;
+  box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.06);
+}
+.page-content:has(> .mt-page) .sticky-page-header .sticky-page-header__title,
+.page-content:has(> .mt-page) .sticky-page-header.is-scrolled .sticky-page-header__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: 0.352px;
+}
+.page-content:has(> .mt-page) .sticky-page-header.is-scrolled {
+  padding: 24px 42px 16px;
+}
+
+.mt-page {
+  display: flex;
+  flex-direction: column;
+  /* flex:1 (not height:100%) — this page's root now sits inside
+     .page-content, a flex-column wrapper, not a definite-height parent. */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ab-test-shell {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex: 1;
+  min-height: 480px;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-default);
+  overflow: hidden;
+}
+
+.ab-test-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  background: var(--bg-default);
+  box-sizing: border-box;
+  padding: 32px 42px 0;
+  overflow: hidden;
+}
+
+/* Language and segment for the run. These are the only controls on the page, so they
+   sit a size up from the filter buttons that share a toolbar with other things —
+   rendered into the sticky header via StickyHeader's rightSlot, not above the surfaces. */
+.ab-test-context {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.ab-test-context .tab-switch {
+  margin-right: auto;
+}
+/* In the header it spans the gap between the title and the right edge, 24px off the title */
+.page-content:has(> .mt-page) .sticky-page-header .ab-test-context {
+  flex: 1;
+  min-width: 0;
+  margin-left: 24px;
+}
+.ab-test-context .filter-btn {
+  min-height: 38px;
+  padding: 8px 14px;
+  gap: 8px;
+}
+.ab-test-context .filter-btn > svg:first-child {
+  width: 15px;
+  height: 15px;
+}
+.ab-test-context .filter-btn > svg:last-child {
+  width: 13px;
+  height: 13px;
+}
+.ab-test-context .filter-menu__label,
+.ab-test-context .filter-menu__option {
+  padding-right: 12px;
+  white-space: nowrap;
+}
+
+.ab-test-details {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-default);
+  border-left: 1px solid #e9ebed;
+  box-sizing: border-box;
+  padding: 32px 20px 16px 20px;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition:
+    width var(--dur-base) var(--ease-soft),
+    padding var(--dur-base) var(--ease-soft),
+    border-left-width var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft),
+    opacity var(--dur-fast) var(--ease-soft) 140ms;
+}
+/* Closing narrows the aside to nothing and lets the conversation column grow into it. */
+.ab-test-details.is-collapsed {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-left-width: 0;
+  opacity: 0;
+  transform: translateX(16px);
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    width var(--dur-base) var(--ease-soft),
+    padding var(--dur-base) var(--ease-soft),
+    border-left-width var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft),
+    opacity var(--dur-instant) var(--ease-soft),
+    visibility 0s linear var(--dur-base);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-test-details,
+  .ab-test-details.is-collapsed,
+  .ab-test-details__close {
+    transition: none;
+  }
+}
+
+/* Side panel selector — picks what the Details aside shows. */
+.ab-test-rail {
+  width: 64px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 12px 50px;
+  background: var(--bg-default);
+  border-left: 1px solid #e9ebed;
+}
+.ab-test-rail__btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+.ab-test-rail__btn:hover {
+  background: var(--opacity-neutral-100);
+}
+.ab-test-rail__btn[aria-pressed='true'] {
+  background: #f4f4f4;
+}
+.ab-test-rail__btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  color: var(--fg-default);
+}
+
+.ab-test-details__head {
+  flex-shrink: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ab-test-details__close {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  margin-right: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-instant) var(--ease-soft),
+    color var(--dur-instant) var(--ease-soft);
+}
+.ab-test-details__close:hover {
+  background: var(--opacity-neutral-100);
+  color: var(--fg-default);
+}
+.ab-test-details__close svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.ab-test-panel[hidden] {
+  display: none;
+}
+.ab-test-details__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.45px;
+  color: #000;
+  padding: 2px 0;
+}
+.ab-test-details__body {
+  flex: 1;
+  min-height: 80px;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+/* Details panel accordions */
+.ab-det-acc {
+  border: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+.ab-det-acc + .ab-det-acc {
+  margin-top: 0;
+}
+.ab-det-acc__summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+  width: 100%;
+}
+.ab-det-acc__summary:focus {
+  outline: none;
+}
+.ab-det-acc__summary:focus-visible {
+  outline: 2px solid var(--border-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.ab-det-acc__summary::-webkit-details-marker {
+  display: none;
+}
+.ab-det-acc__summary::marker {
+  display: none;
+}
+.ab-det-acc__summary-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #313131;
+  text-align: left;
+}
+.ab-det-acc__chev {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-default);
+}
+.ab-det-acc__chev svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s ease;
+}
+.ab-det-acc:not([open]) .ab-det-acc__chev svg {
+  transform: rotate(-90deg);
+}
+.ab-det-acc__panel {
+  padding-bottom: 24px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+}
+.ab-det-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+.ab-det-kv--gap4 {
+  gap: 4px;
+}
+.ab-det-kv__lbl {
+  margin: 0;
+  color: #5c6970;
+  font-weight: 400;
+}
+.ab-det-kv__val {
+  margin: 0;
+  color: #0a0d0e;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+}
+.ab-det-kv__toggle {
+  margin: 0;
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: #0a0d0e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.ab-det-kv__toggle:hover {
+  color: var(--fg-default);
+}
+.ab-det-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  background: var(--bg-default);
+  border: 1px solid #e9ebed;
+  border-radius: 14px;
+}
+.ab-det-action + .ab-det-action {
+  margin-top: 8px;
+}
+.ab-det-action img,
+.ab-det-action__icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.ab-det-action__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: #2f3941;
+}
+.ab-det-action__title {
+  margin: 0;
+  font-weight: 600;
+}
+.ab-det-action__desc {
+  margin: 0;
+  font-weight: 400;
+}
+.ab-det-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+/* Knowledge / Coaching / Procedures panels — same 12px type and card shell as
+   the Details accordions so the aside reads as one panel with four views. */
+.ab-det-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0 8px;
+}
+.ab-det-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: #5c6970;
+}
+.ab-det-doc {
+  padding: 12px 16px;
+  box-sizing: border-box;
+  background: var(--bg-default);
+  border: 1px solid #e9ebed;
+  border-radius: 14px;
+}
+.ab-det-doc__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ab-det-doc__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #2f3941;
+}
+.ab-det-doc__meta {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #5c6970;
+}
+.ab-det-doc__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+/* Steps of the procedure the agent followed, marked as it worked through them */
+.ab-det-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ab-det-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #2f3941;
+}
+.ab-det-step__mark {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--green-100);
+  color: var(--green-700);
+}
+.ab-det-step__mark svg {
+  width: 10px;
+  height: 10px;
+  display: block;
+}
+.ab-det-step--pending {
+  color: #5c6970;
+}
+.ab-det-step--pending .ab-det-step__mark {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border-default);
+}
+.ab-det-coach__field {
+  width: 100%;
+  min-height: 176px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  resize: vertical;
+  background: var(--bg-default);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  box-shadow: var(--field-shadow);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+  outline: none;
+  transition: border-color 0.12s;
+}
+.ab-det-coach__field::placeholder {
+  color: var(--fg-placeholder);
+}
+.ab-det-coach__field:focus {
+  outline: none;
+  border-color: var(--border-primary);
+}
+.ab-det-coach__rate {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ab-det-coach__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* ─── Manual testing: channel surfaces ───
+   The header switch picks which surface fills the main column; only one is ever mounted. */
+.mt-surface[hidden] {
+  display: none;
+}
+.mt-surface--messaging {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 32px;
+}
+.mt-widget-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: 380px;
+  max-height: 100%;
+  min-height: 0;
+}
+/* Messaging widget — Figma 2159:6752 (Zendesk messenger, light theme) */
+.mt-widget {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 700px;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--bg-default);
+  border-radius: 30px;
+  box-shadow: 0 16px 24px rgba(10, 13, 14, 0.16);
+  overflow: hidden;
+}
+.mt-widget__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  padding: 16px;
+  background: #19191a;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.05));
+}
+.mt-widget__avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+.mt-widget__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mt-widget__ident {
+  flex: 1;
+  min-width: 0;
+  color: #fff;
+}
+.mt-widget__name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.45px;
+}
+.mt-widget__status {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+}
+.mt-widget__more {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.mt-widget__more:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.mt-widget__more svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.mt-widget__log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.mt-widget__timestamp {
+  margin: 0;
+  padding: 16px 16px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: #000;
+  opacity: 0.65;
+  text-align: center;
+}
+.mt-msg-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 16px 12px;
+}
+.mt-msg-group__label,
+.mt-msg-group__receipt {
+  margin: 0;
+  padding-left: 48px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: #000;
+  opacity: 0.65;
+}
+.mt-msg-group__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.mt-msg-group__avatar {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.mt-msg-group__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mt-msg-group__bubbles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-right: 48px;
+}
+.mt-bubble {
+  min-width: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #f4f6f8;
+  border-radius: 20px;
+  color: #000;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+}
+.mt-bubble > p {
+  margin: 0;
+  padding: 10px 12px;
+}
+.mt-bubble--stack-top {
+  border-bottom-left-radius: 2px;
+}
+.mt-bubble--stack-bottom {
+  border-top-left-radius: 2px;
+  width: 100%;
+}
+.mt-bubble__ai {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  letter-spacing: -0.0004px;
+  opacity: 0.65;
+}
+.mt-bubble__ai svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+.mt-widget__composer {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 10px 12px 10px 6px;
+  background: var(--bg-default);
+}
+.mt-widget__attach {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.mt-widget__attach:hover {
+  background: var(--bg-subtle);
+}
+.mt-widget__attach svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  color: var(--fg-subtle);
+}
+.mt-widget__input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: #000;
+  opacity: 0.55;
+}
+.mt-widget-launcher {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #19191a;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 16px 12px rgba(10, 13, 14, 0.16);
+}
+.mt-widget-launcher svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+/* Typing indicator, shown while the (simplified) messaging replay is "composing" */
+.mt-bubble--typing {
+  padding: 16px 18px;
+  align-self: flex-start;
+}
+.mt-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mt-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-subtle);
+  opacity: 0.45;
+  animation: mtTypingDot 1.5s ease-in-out infinite both;
+}
+.mt-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.mt-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes mtTypingDot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.32;
+  }
+  40% {
+    transform: translateY(-2px);
+    opacity: 0.72;
+  }
+}
+@keyframes mtBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.mt-bubble.is-arriving {
+  animation: mtBubbleIn var(--dur-base) var(--ease-soft) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-bubble.is-arriving {
+    animation: none;
+  }
+  .mt-typing span {
+    animation: none;
+  }
+}
+
+/* Email surface — a subject, the message itself and Send, so a test email can be fired at
+   the agent. Held at the bottom of the column the way the voice controls are. */
+.mt-surface--email {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px 32px;
+}
+.mt-email-compose {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mt-email-compose__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mt-email-compose__field .form-label {
+  margin-bottom: 0;
+}
+.mt-email-compose__body {
+  min-height: 132px;
+}
+.mt-email-compose__row {
+  display: flex;
+  justify-content: flex-end;
+}
+.mt-email-compose__row .btn {
+  flex-shrink: 0;
+}
+
+/* Voice surface — Figma 2159:6785. Nothing but the agent's voice and the call
+   controls: the orb sits in the space above, the controls hold the bottom. */
+.mt-surface--voice {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 18px 60px;
+}
+.mt-voice__stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mt-voice__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  min-height: 0;
+  max-height: 100%;
+}
+.mt-voice__orb {
+  display: block;
+  width: 171px;
+  height: 171px;
+  flex-shrink: 0;
+}
+.mt-voice__transcript-btn {
+  flex-shrink: 0;
+}
+.mt-voice__transcript {
+  box-sizing: border-box;
+  width: 520px;
+  max-width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  text-align: left;
+  background: var(--bg-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--shadow-xs);
+  animation: mtVoiceTranscriptIn 320ms var(--ease-soft) both;
+}
+.mt-voice__transcript[hidden] {
+  display: none;
+}
+@keyframes mtVoiceTranscriptIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mt-voice__line {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.mt-voice__who {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-voice__transcript {
+    animation: none;
+  }
+}
+.mt-voice__disc {
+  fill: #e4eaf6;
+}
+.mt-voice__bar {
+  fill: #698cd3;
+}
+/* Call bar — who is on the call at one end, what you can do about it at the other. */
+.mt-voice__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-default);
+  box-shadow: 0 4px 16px rgba(10, 13, 14, 0.08);
+}
+.mt-voice__caller {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.mt-voice__avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mt-voice__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mt-voice__ident {
+  min-width: 0;
+}
+.mt-voice__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mt-voice__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+.mt-voice__dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--fg-subtle);
+}
+.mt-voice__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--fg-subtle);
+  animation: none;
+  opacity: 0;
+}
+.mt-surface--voice.is-live .mt-voice__dot,
+.mt-surface--voice.is-live .mt-voice__dot::after {
+  background: var(--green-700);
+}
+.mt-surface--voice.is-live .mt-voice__dot::after {
+  animation: mtVoiceStatusPulse 1.9s ease-out infinite;
+  opacity: 0.5;
+}
+@keyframes mtVoiceStatusPulse {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+.mt-voice__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.mt-voice__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.mt-voice__btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+}
+.mt-voice__btn:hover {
+  background: rgba(0, 0, 0, 0.09);
+}
+.mt-voice__btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  color: var(--fg-default);
+}
+.mt-voice__btn--record {
+  background: none;
+}
+.mt-voice__btn--record svg {
+  width: 40px;
+  height: 40px;
+}
+.mt-voice__end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 73px;
+  height: 40px;
+  padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: #cd3642;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  cursor: pointer;
+}
+.mt-voice__end:hover {
+  background: #b52d38;
+}
+.mt-voice__end svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.mt-voice__start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: #2f3130;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease;
+}
+.mt-voice__start:hover {
+  background: #1a1c1b;
+}
+.mt-surface--voice:not(.is-live) .mt-voice__actions,
+.mt-surface--voice:not(.is-live) .mt-voice__end {
+  display: none;
+}
+.mt-surface--voice.is-live .mt-voice__start {
+  display: none;
+}
+/* Speech, not a metronome — see v1's comment on voiceTalk for why the timing is uneven. */
+@keyframes mtVoiceListen {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.97;
+  }
+  50% {
+    transform: scale(1.018);
+    opacity: 1;
+  }
+}
+.mt-surface--voice.is-live .mt-voice__orb {
+  animation: mtVoiceListen 5s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes mtVoiceTalk {
+  0% {
+    transform: scaleY(0.3);
+  }
+  6% {
+    transform: scaleY(0.92);
+  }
+  13% {
+    transform: scaleY(0.46);
+  }
+  19% {
+    transform: scaleY(1);
+  }
+  26% {
+    transform: scaleY(0.6);
+  }
+  33% {
+    transform: scaleY(0.86);
+  }
+  39% {
+    transform: scaleY(0.34);
+  }
+  46% {
+    transform: scaleY(0.72);
+  }
+  53% {
+    transform: scaleY(0.24);
+  }
+  59% {
+    transform: scaleY(0.2);
+  }
+  66% {
+    transform: scaleY(0.96);
+  }
+  72% {
+    transform: scaleY(0.5);
+  }
+  79% {
+    transform: scaleY(0.88);
+  }
+  86% {
+    transform: scaleY(0.38);
+  }
+  93% {
+    transform: scaleY(0.68);
+  }
+  100% {
+    transform: scaleY(0.3);
+  }
+}
+.mt-surface--voice.is-live .mt-voice__bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mtVoiceTalk 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--bar, 0) * -0.19s);
+}
+.mt-surface--voice.is-live .mt-voice__bar:nth-child(3n) {
+  animation-duration: 3.1s;
+}
+.mt-surface--voice.is-live .mt-voice__bar:nth-child(3n + 1) {
+  animation-duration: 2.5s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-surface--voice.is-live .mt-voice__orb,
+  .mt-surface--voice.is-live .mt-voice__bar,
+  .mt-voice__dot::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .ab-test-shell {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .ab-test-main {
+    min-height: 420px;
+    padding: 0 20px;
+  }
+  .ab-test-details {
+    width: 100%;
+    min-height: 200px;
+    border-left: none;
+    border-top: 1px solid #e9ebed;
+    padding: 24px 20px 16px;
+  }
+  .ab-test-details.is-collapsed {
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 20px;
+    padding-right: 20px;
+    border-left-width: 0;
+    transform: translateY(-12px);
+  }
+}

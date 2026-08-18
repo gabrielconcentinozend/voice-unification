@@ -1,0 +1,11 @@
+/**
+ * Garden draws the switch on the label's ::before, but our label holds only a
+ * visually-hidden span, so the label collapses to zero height and sits on the
+ * text baseline — leaving the 20px switch hanging below the box it's laid out
+ * in. Giving the label the switch's own height puts it back in flow, so
+ * ordinary centering (table-cell vertical-align, flex align-items) applies.
+ */
+.field-toggle [data-garden-id='forms.toggle_label'] {
+  display: block;
+  height: 20px;
+}

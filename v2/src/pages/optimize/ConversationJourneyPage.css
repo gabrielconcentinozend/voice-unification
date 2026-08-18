@@ -1,0 +1,28 @@
+/**
+ * Styles unique to Conversation journey, ported verbatim from v1/index.html
+ * (.journey-subhead ~line 8427, .journey-sankey-card/.journey-sankey ~8428-8436).
+ */
+.journey-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+.journey-sankey-card {
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: none;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1024 / 665;
+}
+.journey-sankey {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}

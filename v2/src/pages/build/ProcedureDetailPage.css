@@ -1,0 +1,834 @@
+/**
+ * Page-scoped styles for ProcedureDetailPage, ported from v1's `.pd-*` /
+ * `.proc-segment-ms__*` rules (index.html lines 4444–4915). All classes here
+ * are unique to this page (unlike the shared vocabulary in styles/global.css).
+ */
+/* Full-bleed editor, same treatment as Manual testing and Monitor logs: dropping
+   .page-content's inset lets the header/toolbar bars sit flush against the top of
+   the panel and the context strip against its right edge, and makes the page
+   exactly as tall as <Main> — so those bars and the details panel stay put while
+   only .pd-editor scrolls, rather than the whole page scrolling under them. */
+.page-content:has(> .pd-page) {
+  padding: 0;
+  /* Bounded rather than min-height:100%: otherwise the wrapper grows to the
+     document's natural height on a short viewport, <Main> becomes the scroller
+     again and the bars scroll away with it. */
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pd-page {
+  display: flex;
+  flex-direction: column;
+  /* flex:1 (not height:100%) — this page's root now sits inside
+     .page-content, a flex-column wrapper, not a definite-height parent. */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.pd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  flex-shrink: 0;
+  background: var(--bg-default);
+  border-bottom: 1px solid #dcdcda;
+}
+.pd-header__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pd-header__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+  white-space: nowrap;
+}
+.pd-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pd-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg-default);
+  cursor: pointer;
+  transition: background-color 0.1s ease-in-out;
+}
+.pd-iconbtn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.pd-iconbtn:focus-visible {
+  outline: 2px solid var(--border-primary);
+  outline-offset: 2px;
+}
+.pd-iconbtn svg {
+  width: 20px;
+  height: 20px;
+}
+.pd-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--tag-neutral-bg);
+  color: #42433e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  flex-shrink: 0;
+}
+.pd-tag--live {
+  background: var(--flora-green-surface);
+  color: var(--flora-green-fg);
+}
+.pd-channel-tabs {
+  flex-shrink: 0;
+  margin-left: 20px;
+}
+.pd-channel-tabs .tab-switch__btn {
+  color: var(--fg-subtle);
+}
+.pd-channel-tabs .tab-switch__btn.active {
+  color: var(--fg-default);
+}
+
+.pd-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  flex-shrink: 0;
+  background: var(--bg-default);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.pd-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pd-toolbar__sep {
+  width: 1px;
+  height: 32px;
+  background: #eae9e8;
+  flex-shrink: 0;
+}
+.pd-toolbar .pd-iconbtn {
+  width: 28px;
+  height: 28px;
+}
+.pd-toolbar .pd-iconbtn svg {
+  width: 16px;
+  height: 16px;
+}
+.pd-para {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg-default);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 20px;
+}
+.pd-para:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.pd-para svg {
+  width: 14px;
+  height: 14px;
+}
+.pd-toolbar__collapse {
+  margin-left: 4px;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-default);
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+.pd-toolbar__collapse:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.pd-fmt-glyph {
+  font-size: 15px;
+  line-height: 1;
+}
+.pd-fmt-glyph--b {
+  font-weight: 700;
+}
+.pd-fmt-glyph--i {
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.pd-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.pd-editor {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--bg-default);
+}
+.pd-doc {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px 120px;
+  box-sizing: content-box;
+}
+.pd-doc__title {
+  margin: 0 0 20px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.45px;
+  color: var(--fg-default);
+}
+.pd-doc__intro {
+  margin: 0 0 12px;
+}
+.pd-p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.pd-section {
+  margin-top: 32px;
+}
+.pd-section__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pd-section__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.45px;
+  color: var(--fg-default);
+}
+.pd-section__chev {
+  transition: transform 0.15s ease;
+}
+.pd-section.is-collapsed .pd-section__chev {
+  transform: rotate(180deg);
+}
+.pd-section.is-collapsed .pd-steps {
+  display: none;
+}
+.pd-steps {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pd-steps .pd-p + .pd-step {
+  margin-top: 8px;
+}
+.pd-step {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.pd-step__num {
+  width: 22px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.pd-step__body {
+  flex: 1;
+  min-width: 0;
+}
+.pd-step__text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+
+.pd-var {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f2f2f1;
+  color: #42433e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+.pd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  vertical-align: -2px;
+  white-space: nowrap;
+}
+.pd-chip svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.pd-chip--ref {
+  background: #f3f6fb;
+  color: #284173;
+}
+.pd-chip--action {
+  background: #fdf0e8;
+  color: #8f4620;
+}
+.pd-chip--knowledge {
+  background: var(--bg-default);
+  color: var(--fg-default);
+}
+.pd-chip__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f6c9a8;
+  color: #7a3c1a;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+}
+.pd-chip__ext {
+  width: 11px;
+  height: 11px;
+}
+
+/* Logic components (Check condition / Search knowledge) — every level is a
+ * marker column (32px) + content, with the dashed connector running down the
+ * centre of that column. Nesting indents by one 40px step. */
+.pd-logic {
+  position: relative;
+  padding: 4px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pd-logic--nested {
+  padding-left: 40px;
+  padding-top: 8px;
+}
+.pd-logic__rail {
+  position: absolute;
+  left: 16px;
+  top: 40px;
+  bottom: 24px;
+  width: 0;
+  border-left: 1px dashed #b7b7b3;
+}
+.pd-logic--nested .pd-logic__rail {
+  left: 56px;
+  bottom: 12px;
+}
+.pd-logic--nested .pd-logic__rail::after {
+  content: '';
+  position: absolute;
+  left: -2.5px;
+  bottom: -6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b7b7b3;
+}
+.pd-logic__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pd-logic__row--head {
+  align-items: flex-start;
+  padding-bottom: 4px;
+}
+.pd-logic__marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: #8b8e89;
+}
+.pd-logic__marker svg {
+  width: 16px;
+  height: 20px;
+}
+.pd-logic__substeps {
+  margin: 0;
+  padding: 2px 0 2px 36px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pd-logic__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background: var(--bg-subtle);
+  border: 1px solid #8b8e89;
+  border-radius: 8px;
+  color: var(--fg-default);
+}
+.pd-logic__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pd-logic__card {
+  box-sizing: border-box;
+  padding: 6px 12px 8px;
+  background: var(--bg-subtle);
+  border: 1px solid #8b8e89;
+  border-radius: 8px;
+}
+.pd-logic__titlerow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pd-logic__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.pd-logic__title span {
+  font-weight: 400;
+}
+.pd-logic__sub {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+.pd-branch__dot {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1px solid #8b8e89;
+  border-radius: 50%;
+  background: var(--bg-default);
+}
+.pd-branch__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--bg-subtle);
+  border: 1px solid #8b8e89;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.pd-branch__pill--cond {
+  font-weight: 400;
+  gap: 6px;
+}
+.pd-branch__pill--cond b {
+  font-weight: 600;
+}
+.pd-substeps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.pd-substeps .pd-step {
+  padding-left: 36px;
+}
+
+/* Config rail (side panel). */
+.pd-rail {
+  position: relative;
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-default);
+  border-left: 1px solid var(--border-subtle);
+}
+.pd-rail[hidden] {
+  display: none;
+}
+.pd-rail__head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid #dcdcda;
+}
+.pd-rail__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+.pd-rail__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.pd-rail__help {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-subtle);
+  padding-right: 24px;
+}
+.pd-rail__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.pd-btn-danger-outline {
+  background: transparent;
+  color: #cc3340;
+  border-color: #cc3340;
+}
+.pd-btn-danger-outline:hover {
+  background: rgba(204, 51, 64, 0.08);
+  color: #b32d38;
+  border-color: #b32d38;
+}
+.pd-rail__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.pd-rail__content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px 20px 24px;
+}
+.pd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pd-field__label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.pd-field__label span {
+  font-weight: 400;
+}
+.pd-field__hint {
+  margin: -8px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-subtle);
+}
+.pd-field input,
+.pd-field textarea,
+.pd-select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--bg-default);
+  color: var(--fg-default);
+  box-shadow: var(--field-shadow);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+}
+.pd-field textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+.pd-field input:focus,
+.pd-field textarea:focus {
+  outline: none;
+  border-color: var(--border-primary);
+}
+.pd-check-group {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--bg-default);
+  box-shadow: var(--field-shadow);
+}
+.pd-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+  transition: background var(--dur-fast) var(--ease-soft);
+}
+.pd-check:first-child {
+  border-top: none;
+}
+.pd-check--all {
+  font-weight: 600;
+  background: var(--opacity-neutral-100);
+  border-bottom: 1px solid var(--border-default);
+}
+.pd-check--all + .pd-check {
+  border-top: none;
+}
+.pd-check:hover {
+  background: var(--opacity-neutral-100);
+}
+.pd-check--all:hover {
+  background: var(--opacity-neutral-200);
+}
+.pd-check input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+.pd-check__mark {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+  border: 1px solid var(--flora-border-input);
+  border-radius: 4px;
+  background: var(--bg-default);
+  transition: border-color var(--dur-fast) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+}
+.pd-check__mark::after {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 2px;
+  width: 5px;
+  height: 8.5px;
+  box-sizing: border-box;
+  border: solid #fff;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--dur-fast) var(--ease-soft);
+}
+.pd-check input:checked + .pd-check__mark {
+  border-color: var(--flora-fg);
+  background: var(--flora-fg);
+}
+.pd-check input:checked + .pd-check__mark::after {
+  transform: rotate(45deg) scale(1);
+}
+.pd-check input:focus-visible + .pd-check__mark {
+  border-color: var(--flora-blue);
+  box-shadow: 0 0 0 3px var(--menu-item-hover);
+}
+.pd-drag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pd-drag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #f1f1f0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.154px;
+  color: var(--fg-default);
+}
+.pd-drag__grip {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #8b8e89;
+}
+
+/* Segments multiselect, reused by the procedure Details panel. */
+.proc-segment-ms {
+  position: relative;
+}
+.proc-segment-ms__wrap {
+  position: relative;
+}
+.proc-segment-ms__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--bg-default);
+  box-shadow: var(--field-shadow);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font);
+}
+.proc-segment-ms__trigger:hover {
+  border-color: var(--flora-fg-subtle);
+}
+.proc-segment-ms.open .proc-segment-ms__trigger {
+  border-color: var(--flora-blue);
+  box-shadow: 0 0 0 3px var(--menu-item-hover);
+}
+.proc-segment-ms__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.proc-segment-ms__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: var(--tag-neutral-bg);
+  color: #2f3130;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.0004px;
+  max-width: 100%;
+}
+.proc-segment-ms__chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  transition: transform 0.2s;
+}
+.proc-segment-ms.open .proc-segment-ms__chevron {
+  transform: rotate(180deg);
+}
+
+/* Context panel nav strip. */
+.pd-nav {
+  width: 56px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  background: var(--bg-default);
+  border-left: 1px solid var(--border-subtle);
+}
+.pd-nav .pd-iconbtn {
+  border-radius: 8px;
+}
+/* Exported at button size with the glyph already inset, so fill the 32px button
+   (v1 index.html 4913-4914). */
+.pd-nav .pd-iconbtn img {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+.pd-nav .pd-iconbtn.is-active {
+  background: #eae9e8;
+}
+.pd-nav__sep {
+  width: 24px;
+  height: 1px;
+  background: #eae9e8;
+  flex-shrink: 0;
+}

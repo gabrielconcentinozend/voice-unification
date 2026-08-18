@@ -1,0 +1,49 @@
+/**
+ * Pins the Settings Nav.Item to the bottom of the rail, directly above the
+ * subnav collapse/expand toggle — matching v1's cog placement and the Figma
+ * nav reference (node 101:28543), where Settings sits pinned bottom rather
+ * than inline with Home/Optimize/Build/Validate/Launch.
+ *
+ * @zendesk-ui/navigation's <Nav> has no prop for bottom-pinning a single
+ * item — its real DOM is `nav > ul (item list, auto-height) > div (flex:1
+ * spacer) > button (collapse/expand toggle, pinned bottom)`. This makes the
+ * item list itself flex-grow so it absorbs the spacer's space, then pushes
+ * the last item (Settings) to the bottom of that space with margin-top:auto
+ * — landing it immediately above the toggle. Scoped to the structural
+ * position (nav[aria-label="Main"]'s direct children), not generated class
+ * names, since those are unstable across @zendesk-ui/navigation versions.
+ */
+nav[aria-label='Main'] > ul {
+  flex: 1 1 auto;
+}
+nav[aria-label='Main'] > div {
+  flex: 0 0 0;
+  min-height: 0;
+}
+nav[aria-label='Main'] > ul > li:last-child {
+  margin-top: auto;
+}
+
+/**
+ * On subnav-less pages the rail carries an inert stand-in for Nav's own subnav
+ * toggle (see AppShell.tsx), which takes the last slot in the list — so the
+ * bottom-pinning moves up one, onto Settings, and the stand-in is dimmed and
+ * unclickable.
+ */
+nav[aria-label='Main'] > ul:has(> .nav-subnav-toggle-placeholder) > li:last-child {
+  /* The real toggle clears the list by 24px; inside the list the items butt up
+     against each other, so make up the difference and keep Settings level with
+     where it sits on subnav pages. */
+  margin-top: 8px;
+}
+nav[aria-label='Main'] > ul:has(> .nav-subnav-toggle-placeholder) > li:nth-last-child(2) {
+  margin-top: auto;
+}
+[data-garden-id='navigation.brandmark'] {
+  cursor: pointer;
+}
+
+.nav-subnav-toggle-placeholder {
+  opacity: 0.4;
+  pointer-events: none;
+}
