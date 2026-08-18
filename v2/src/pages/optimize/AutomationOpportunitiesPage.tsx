@@ -4,87 +4,21 @@
  * today, unlockable) plus an Opportunities section that flips between
  * procedure and knowledge-gap tables, each grouped by topic.
  *
- * Data below is v1's `AGENT_CONTENT.default.automation` /
- * `.opportunities.{knowledge,procedures}` (index.html ~19780–19847) — v2 has
- * no per-agent content store yet for this page, so it's inlined here the same
- * way HomePage inlines its own row data.
+ * The potential/ready/unlockable numbers and both opportunity tables come from
+ * the active agent's content (state/agentContent.ts, v1's
+ * `AGENT_CONTENT[agent].automation`/`.opportunities`, index.html ~19780–19915).
  */
 import { useEffect, useRef, useState } from 'react';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { TabSwitch } from '../../components/TabSwitch';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
+import { useAgent } from '../../state/AgentContext';
+import { agentContent, type ImpactLevel, type OpportunityGroup } from '../../state/agentContent';
 import './AutomationOpportunitiesPage.css';
 
-type ImpactLevel = 'high' | 'med' | 'low';
 type OppKind = 'article' | 'procedure';
 
-interface OpportunityItem {
-  name: string;
-  conversations: string;
-  impact: ImpactLevel;
-  potential: string;
-}
-
-interface OpportunityGroup {
-  topic: string;
-  items: OpportunityItem[];
-}
-
 const IMPACT_LABELS: Record<ImpactLevel, string> = { high: 'High', med: 'Medium', low: 'Low' };
-
-const AUTOMATION = { potential: 52, ready: '2,365', unlockable: '2,453' };
-
-const KNOWLEDGE_OPPORTUNITIES: OpportunityGroup[] = [
-  {
-    topic: 'Password reset',
-    items: [
-      { name: 'Temporary password requests', conversations: '6,264', impact: 'high', potential: '12%' },
-      { name: 'Forgot password follow-up', conversations: '4,526', impact: 'med', potential: '8%' },
-      { name: 'SSO password sync', conversations: '1,773', impact: 'low', potential: '4%' },
-    ],
-  },
-  {
-    topic: 'Uber One',
-    items: [
-      { name: 'Cancel auto-renewal', conversations: '1,820', impact: 'med', potential: '12%' },
-      { name: 'Pause subscription', conversations: '861', impact: 'low', potential: '6%' },
-    ],
-  },
-  {
-    topic: 'Airport pickups',
-    items: [
-      { name: 'Terminal pickup zones', conversations: '5,210', impact: 'med', potential: '5%' },
-      { name: 'Meeting your driver at arrivals', conversations: '3,140', impact: 'low', potential: '3%' },
-      { name: 'Airport surcharges explained', conversations: '2,840', impact: 'low', potential: '3%' },
-      { name: 'Scheduled airport rides', conversations: '1,373', impact: 'low', potential: '1%' },
-    ],
-  },
-];
-
-const PROCEDURE_OPPORTUNITIES: OpportunityGroup[] = [
-  {
-    topic: 'Fare disputes',
-    items: [
-      { name: 'Trip charged twice', conversations: '3,980', impact: 'high', potential: '15%' },
-      { name: 'Route longer than quoted', conversations: '2,614', impact: 'med', potential: '10%' },
-      { name: 'Toll added after the trip', conversations: '1,818', impact: 'low', potential: '6%' },
-    ],
-  },
-  {
-    topic: 'Cancellation fees',
-    items: [
-      { name: 'Driver never arrived', conversations: '2,760', impact: 'med', potential: '12%' },
-      { name: 'Cancelled within 2 minutes', conversations: '2,145', impact: 'low', potential: '10%' },
-    ],
-  },
-  {
-    topic: 'Lost items',
-    items: [
-      { name: 'Item left in the vehicle', conversations: '1,940', impact: 'med', potential: '9%' },
-      { name: 'Contact the driver about a return', conversations: '1,180', impact: 'low', potential: '5%' },
-    ],
-  },
-];
 
 const DONUT_R = 50;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_R;
@@ -211,6 +145,8 @@ function opportunityRows(groups: OpportunityGroup[], kind: OppKind): DataTableRo
 }
 
 export function AutomationOpportunitiesPage() {
+  const { selectedAgentId } = useAgent();
+  const { automation, opportunities } = agentContent(selectedAgentId);
   const [oppTab, setOppTab] = useState<'procedures' | 'knowledge'>('procedures');
 
   return (
@@ -234,7 +170,7 @@ export function AutomationOpportunitiesPage() {
               </button>
             </div>
             <div className="ap-donut-row">
-              <PotentialDonut percent={AUTOMATION.potential} />
+              <PotentialDonut percent={automation.potential} />
               <div className="ap-legend">
                 <div className="ap-legend-item">
                   <span className="ap-legend-dot ap-legend-dot--on" /> ready to automate
@@ -258,7 +194,7 @@ export function AutomationOpportunitiesPage() {
             </div>
             <div>
               <div className="ap-stat-line">
-                <span className="ap-display-num">{AUTOMATION.ready}</span>
+                <span className="ap-display-num">{automation.ready}</span>
                 <span className="ap-stat-unit">tickets</span>
               </div>
               <p className="ap-metric-blurb">Intent coverage is 100% matched with current knowledge base.</p>
@@ -281,7 +217,7 @@ export function AutomationOpportunitiesPage() {
             </div>
             <div>
               <div className="ap-stat-line">
-                <span className="ap-display-num">{AUTOMATION.unlockable}</span>
+                <span className="ap-display-num">{automation.unlockable}</span>
                 <span className="ap-stat-unit">tickets</span>
               </div>
               <p className="ap-metric-blurb">High automation potential with minor knowledge gap resolution.</p>
@@ -318,7 +254,7 @@ export function AutomationOpportunitiesPage() {
             <div role="tabpanel" aria-label="Procedures">
               <DataTable
                 columns={opportunityColumns('procedure')}
-                rows={opportunityRows(PROCEDURE_OPPORTUNITIES, 'procedure')}
+                rows={opportunityRows(opportunities.procedures, 'procedure')}
                 options={{ wrapClassName: 'ap-opp-table', caption: 'Procedure opportunities by topic' }}
               />
               <div className="ap-gap-more-row">
@@ -331,7 +267,7 @@ export function AutomationOpportunitiesPage() {
             <div role="tabpanel" aria-label="Knowledge">
               <DataTable
                 columns={opportunityColumns('article')}
-                rows={opportunityRows(KNOWLEDGE_OPPORTUNITIES, 'article')}
+                rows={opportunityRows(opportunities.knowledge, 'article')}
                 options={{ wrapClassName: 'ap-opp-table', caption: 'Knowledge opportunities by topic' }}
               />
               <div className="ap-gap-more-row">

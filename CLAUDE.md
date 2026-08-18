@@ -49,4 +49,6 @@ Binding for all table/data-grid components:
 
 ## GitHub Pages deployment
 
-`.github/workflows/static.yml` runs on push to `main`, executing `scripts/prepare-pages.sh` to assemble a `_site/` directory (landing at `/`, prototype at `/prototype/`, deck at `/presentation/`), then deploys it via `actions/deploy-pages`. If you add new asset directories or rename files under `v1/`, update `scripts/prepare-pages.sh` accordingly (it does path-rewriting, e.g. flattening `../assets/` references and normalizing case-sensitive filenames like `Build.svg` → `build.svg` for Linux's case-sensitive filesystem).
+`.github/workflows/static.yml` runs on push to `main`, executing `scripts/prepare-pages.sh` to assemble a `_site/` directory (landing at `/`, prototype at `/prototype/`, deck at `/presentation/`), then deploys it via `actions/deploy-pages`.
+
+`/prototype/` serves the **v2 React app**, which the script builds from `v2/` — `v1/index.html` is still in the repo for reference but is no longer published. Installing v2's `@zendesk-ui` packages needs Zendesk's Artifactory, so the workflow writes an `.npmrc` from the org's `ARTIFACTORY_USERNAME`/`ARTIFACTORY_API_KEY` secrets first. Two things the deployed build depends on: `main.tsx` switches to `HashRouter` in production (Pages can't serve deep links), and the script copies `v2/public/` to the site root as well as into `/prototype/`, because v2 refers to its public files by absolute path.

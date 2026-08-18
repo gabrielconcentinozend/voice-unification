@@ -430,6 +430,93 @@ a:visited {
 .is-revealing .cl-row-wrap {
   animation-delay: calc(var(--row, 0) * 34ms);
 }
+/* ── Agent switch overlay ────────────────────────────────────────────────────
+   Ported from v1's `#agentSwitchOverlay` / `.agent-switch__*` (index.html
+   3906-3950). Covers the whole workspace for the moment the profile is
+   rewritten, so the swap reads as a reload; see components/AgentSwitchOverlay.tsx. */
+.agent-switch {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(252, 251, 250, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-soft);
+}
+.agent-switch.is-open {
+  opacity: 1;
+}
+.agent-switch__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 36px 24px;
+  border-radius: 22px;
+  background: var(--bg-default);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 40px rgba(41, 50, 57, 0.12);
+  transform: translateY(6px) scale(0.985);
+  transition: transform 320ms var(--ease-soft);
+}
+.agent-switch.is-open .agent-switch__card {
+  transform: none;
+}
+.agent-switch__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--bg-subtle);
+}
+.agent-switch__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.agent-switch__label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--fg-subtle);
+}
+/* An indeterminate sweep — the wait is short enough that a percentage would lie. */
+.agent-switch__bar {
+  width: 132px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.agent-switch__bar span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--flora-blue);
+  animation: agentSwitchSweep 900ms var(--ease-soft) infinite;
+}
+@keyframes agentSwitchSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-switch__bar span {
+    animation: none;
+    width: 100%;
+  }
+}
+
 .sk-table {
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
@@ -508,16 +595,29 @@ a:visited {
 }
 
 /*
+ * <Main> carries the 24px top-left radius, but browsers don't reliably re-apply
+ * a *scrolling* element's rounded clip to its content while it scrolls — which
+ * is what flashed a square white corner over that radius. So <Main> only clips
+ * (overflow:hidden, a clip that is always painted correctly) and .page-content
+ * below does the scrolling instead.
+ */
+main[data-garden-id='navigation.main'] {
+  overflow: hidden;
+}
+
+/*
  * Shared inset wrapper for every page rendered into <Main> (see
- * nav/AppShell.tsx). --page-inset-y/-x are defined in tokens.css. Flex-column
- * + min-height:100% lets full-height pages fill it (their root class uses
- * flex:1 instead of height:100% — see e.g. .monitor-logs-page, .pd-page)
- * while tall scrolling pages simply grow it, so <Main> stays the one scroll
- * container and .sticky-page-header's position:sticky stays flush to the top.
+ * nav/AppShell.tsx), and the app's scroll container — .sticky-page-header's
+ * position:sticky and StickyHeader's scroll listener both resolve against it.
+ * --page-inset-y/-x are defined in tokens.css. Flex-column + height:100% lets
+ * full-height pages fill it (their root class uses flex:1 instead of
+ * height:100% — see e.g. .monitor-logs-page, .pd-page) while tall pages scroll
+ * inside it.
  */
 .page-content {
   box-sizing: border-box;
-  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
   padding: var(--page-inset-y) var(--page-inset-x);
   display: flex;
   flex-direction: column;
@@ -531,7 +631,10 @@ a:visited {
  */
 .sticky-page-header {
   position: sticky;
-  top: 0;
+  /* Sticky offsets resolve against the scroll container's padding box, so the
+     negative inset is what parks the bar flush against the top of the panel
+     rather than .page-content's inset below it. */
+  top: calc(-1 * var(--page-inset-y));
   z-index: 100;
   background: #fff;
   display: flex;
@@ -540,6 +643,9 @@ a:visited {
   padding: 48px var(--page-inset-x) 16px;
   margin: calc(-1 * var(--page-inset-y)) calc(-1 * var(--page-inset-x)) 24px;
   transition: box-shadow 0.2s ease;
+  /* Matches <Main>'s 24px top-left radius (inside its 1px border) so the bar
+     follows the panel's curve where it meets it. */
+  border-top-left-radius: 23px;
 }
 .sticky-page-header__titlewrap {
   display: flex;
@@ -620,8 +726,12 @@ a:visited {
   letter-spacing: -0.0004px;
   color: #91979c;
 }
+/* Sits beside the title rather than out at the far edge: the header is
+   space-between, so the auto right margin is what takes up the slack and keeps
+   any CTA or rightSlot on the right. */
 .sticky-page-header__tabs {
   margin-left: 40px;
+  margin-right: auto;
   flex-shrink: 0;
 }
 .sticky-page-header__tabs[hidden] {
@@ -717,6 +827,21 @@ a:visited {
   letter-spacing: -0.154px;
   color: var(--fg-subtle);
   margin-bottom: 4px;
+}
+/*
+ * A page description belongs with its title (v1 grouped both in .page-header),
+ * but the title now lives in the sticky header, whose bottom padding + margin
+ * are sized for body content. Where a description follows the header directly,
+ * close that gap up to the titlewrap's 8px and carry the body gap below the
+ * description instead. Can't be done with a negative margin on the description:
+ * the header is opaque and paints over it.
+ */
+.sticky-page-header:not(.is-scrolled):has(+ .page-desc) {
+  padding-bottom: 0;
+  margin-bottom: 8px;
+}
+.sticky-page-header + .page-desc {
+  margin-bottom: 36px;
 }
 .page-desc a {
   color: #42433e;
@@ -2083,7 +2208,6 @@ label[data-garden-id='forms.toggle_label'] svg {
 }
 .tpi-card__desc {
   margin: 0;
-  max-width: 971px;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.154px;
@@ -2190,38 +2314,11 @@ label[data-garden-id='forms.toggle_label'] svg {
 
 /*
  * Header agent picker (components/AgentPicker.tsx), ported from v1's
- * `.header-agent-wrap`/`.header-brand-selector`/`.header-agent-tag` (index.html
- * lines ~264–320). The dropdown listbox itself is Flora's `Menu`/`ItemGroup`
- * (one group per brand, via `legend`), so v1's `.header-agent-menu`/`-option`/
- * `-group` surface styling is not ported — only the trigger button and the
- * square avatar override below (v1's `.header-agent-option
- * .subnav-agent-picker-avatar`, index.html line 319 — 24px box, 8px radius,
- * vs. the circular default used elsewhere).
- * Flora's `Item` content wrapper is a column flex container, so the avatar
- * and label need one row-flex child (`.header-agent-option-content`) rather
- * than being direct children — otherwise they stack onto separate lines.
+ * `.header-agent-wrap`/`.header-brand-selector`/`.header-agent-tag` and its
+ * listbox `.header-agent-menu`/`-group`/`-option` (index.html lines ~264–320).
  */
 .header-agent-wrap {
   position: relative;
-}
-.header-agent-option-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.header-agent-avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  flex-shrink: 0;
-  overflow: hidden;
-  display: flex;
-}
-.header-agent-avatar img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
 }
 .header-brand-selector {
   display: flex;
@@ -2263,6 +2360,75 @@ label[data-garden-id='forms.toggle_label'] svg {
   height: 16px;
   color: var(--fg-subtle);
   flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.header-agent-wrap.open .header-brand-chevron {
+  transform: rotate(180deg);
+}
+.header-agent-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 264px;
+  box-sizing: border-box;
+  padding: 6px;
+  background: var(--bg-default);
+  border: 1px solid var(--border-default);
+  border-radius: 18px;
+  box-shadow: var(--agent-picker-menu-shadow);
+  z-index: 500;
+}
+.header-agent-wrap.open .header-agent-menu {
+  display: block;
+}
+.header-agent-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: -0.154px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--fg-default);
+  transition: background 0.1s ease;
+}
+.header-agent-option:hover {
+  background: var(--bg-subtle);
+}
+.header-agent-option.selected {
+  background: var(--royal-100);
+}
+.header-agent-option .subnav-agent-picker-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+/* Full-bleed inside the menu's padding, so the band spans the whole width. */
+.header-agent-group {
+  margin: 6px -6px;
+  padding: 8px 12px;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.0004px;
+  color: var(--fg-subtle);
+}
+.header-agent-group:first-child {
+  margin-top: -6px;
+  border-top: none;
+  border-radius: 17px 17px 0 0;
 }
 
 .visually-hidden {

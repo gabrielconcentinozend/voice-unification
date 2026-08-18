@@ -12,8 +12,7 @@
  *    name + subtitle cell (v1 .proc-topic-title etc, lines 4353–4372).
  *  - .proc-channels / .proc-channel(--messaging|voice|email): the
  *    overlapping channel discs (v1 .proc-cell-channels/.proc-channel,
- *    lines 4249–4284), reproduced with inline SVG glyphs instead of
- *    mask-image assets.
+ *    lines 4249–4284), including v1's masked .proc-channel__glyph.
  *  - .proc-segment-tags: wraps segment .tag.tag-neutral pills (v1
  *    .proc-table-segments, line 4289).
  *  - .proc-row-actions: end-aligned View + kebab pairing for a table cell.
@@ -143,10 +142,13 @@
 .proc-channel + .proc-channel {
   margin-left: -6px;
 }
-.proc-channel svg {
+.proc-channel__glyph {
+  display: block;
   width: 15px;
   height: 15px;
-  fill: var(--flora-fg);
+  background-color: var(--flora-fg);
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
 }
 .proc-channel--messaging {
   background: #ddeff1;

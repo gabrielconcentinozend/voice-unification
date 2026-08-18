@@ -43,9 +43,12 @@ export function StickyHeader({
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    // <Main> (@zendesk-ui/navigation) is the actual scroll container — it has
-    // no '.main-scroll' class of its own, so look it up by its stable garden id.
-    const scrollParent = header.closest<HTMLElement>('[data-garden-id="navigation.main"]') ?? window;
+    // .page-content is the scroll container (<Main> itself only clips, so its
+    // rounded corner survives scrolling — see styles/global.css).
+    const scrollParent =
+      header.closest<HTMLElement>('.page-content') ??
+      header.closest<HTMLElement>('[data-garden-id="navigation.main"]') ??
+      window;
     const onScroll = () => {
       const scrollTop = scrollParent === window ? window.scrollY : (scrollParent as HTMLElement).scrollTop;
       header.classList.toggle('is-scrolled', scrollTop > 4);

@@ -3,55 +3,16 @@
  * an overview stat card-grid, a top/bottom topic leaderboard, a filter
  * toolbar and the full topic breakdown table.
  *
- * Row/metric data below is v1's `AGENT_CONTENT.default.topics` (index.html
- * ~19781–19800) — v2 has no per-agent content store yet for this page, so
- * it's inlined here the same way HomePage inlines its own row data.
+ * Row/metric data comes from the active agent's content (state/agentContent.ts,
+ * v1's `AGENT_CONTENT[agent].topics`, index.html ~19781–19868).
  */
 import { useState } from 'react';
 import { Table } from '@zendesk-ui/react-components';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
+import { useAgent } from '../../state/AgentContext';
+import { agentContent, type TopicRow } from '../../state/agentContent';
 import './TopicsPage.css';
-
-interface TopicRow {
-  name: string;
-  path: string;
-  tickets: string;
-  share: string;
-  ticketsChange: string;
-  ticketsBaseline: string;
-  ticketsFavourable: boolean;
-  frt: string;
-  frtChange: string;
-  frtBaseline: string;
-  frtFavourable: boolean;
-}
-
-const TOPICS_TOTAL = '462';
-
-const TOPIC_ROWS: TopicRow[] = [
-  { name: 'New Fraudulent Charge Claims', path: 'Disputes - Unauthorized Activity', tickets: '366', share: '5.18%', ticketsChange: '-42.7%', ticketsBaseline: '639', ticketsFavourable: true, frt: '68', frtChange: '-67.4%', frtBaseline: '208.6', frtFavourable: true },
-  { name: 'Incoming Call Details Inquiry Or Confirmation', path: 'Communications - Inbound Calls', tickets: '357', share: '5.05%', ticketsChange: '-47.8%', ticketsBaseline: '684', ticketsFavourable: true, frt: '9', frtChange: '-33.1%', frtBaseline: '13.5', frtFavourable: true },
-  { name: 'Suspended User Uploaded Verification Documents', path: 'Identity Verification - Document Review', tickets: '350', share: '4.95%', ticketsChange: '-59.1%', ticketsBaseline: '856', ticketsFavourable: true, frt: '17', frtChange: '-32.5%', frtBaseline: '25.2', frtFavourable: true },
-  { name: 'Provide Documentation To Unlock Checking Account', path: 'Identity Verification - Account Unlock', tickets: '281', share: '3.98%', ticketsChange: '-44.8%', ticketsBaseline: '509', ticketsFavourable: true, frt: '3', frtChange: '+41.2%', frtBaseline: '2.1', frtFavourable: false },
-  { name: 'Assistance Needed For Account Verification', path: 'Identity Verification - General', tickets: '239', share: '3.38%', ticketsChange: '-51.6%', ticketsBaseline: '494', ticketsFavourable: true, frt: '27', frtChange: '-27.7%', frtBaseline: '37.4', frtFavourable: true },
-  { name: 'Amazon Connect Call Details Or Attributes', path: 'Communications - Call Metadata', tickets: '201', share: '2.84%', ticketsChange: '-42.7%', ticketsBaseline: '351', ticketsFavourable: true, frt: '13', frtChange: '-37.9%', frtBaseline: '20.9', frtFavourable: true },
-  { name: 'General Unlock Request', path: 'Account Access - Lockout Recovery', tickets: '183', share: '2.59%', ticketsChange: '-50.7%', ticketsBaseline: '371', ticketsFavourable: true, frt: '17', frtChange: '-55.5%', frtBaseline: '38.2', frtFavourable: true },
-  { name: 'Freeze Lost Or Stolen Card', path: 'Account Management - Card Management', tickets: '147', share: '2.08%', ticketsChange: '+1030.8%', ticketsBaseline: '13', ticketsFavourable: false, frt: '15', frtChange: '+1049.9%', frtBaseline: '1.3', frtFavourable: false },
-  { name: 'Cannot Log In', path: 'Account Access - Login Issues', tickets: '146', share: '2.07%', ticketsChange: '-46.9%', ticketsBaseline: '275', ticketsFavourable: true, frt: '21', frtChange: '-39%', frtBaseline: '34.4', frtFavourable: true },
-  { name: 'Callback Or Return Call Request', path: 'Communications - Callbacks', tickets: '137', share: '1.94%', ticketsChange: '-44.7%', ticketsBaseline: '248', ticketsFavourable: true, frt: '1', frtChange: '-22.7%', frtBaseline: '1.3', frtFavourable: true },
-];
-
-const OVERVIEW = {
-  categorized: '7,067',
-  uncategorized: '1,204',
-  fcr: '74.9%',
-  frt: '25.7 hrs',
-  fullres: '32 hrs',
-  sentiment: '41.4%',
-  reply: '11.4 hrs',
-  replies: '1.17',
-};
 
 const BOARD_SIZE = 5;
 
@@ -117,15 +78,17 @@ function abbr(short: string, full: string) {
   );
 }
 
-const COLUMNS: DataTableColumn[] = [
-  { id: 'topic', label: <>Topic <span className="tp-sub">({TOPICS_TOTAL})</span></>, width: '34.5%' },
-  { id: 'category', label: 'Category', width: '16%' },
-  { id: 'tickets', label: 'Tickets', width: '11%', nowrap: true },
-  { id: 'ticketsChg', label: '% of tickets', width: '13%', nowrap: true },
-  { id: 'frt', label: abbr('FRT', 'First resolution time (hrs)'), width: '6%', nowrap: true },
-  { id: 'frtChg', label: abbr('% FRT change', '% of first resolution time (hrs) change'), width: '13.5%', nowrap: true },
-  { id: 'actions', label: <span className="visually-hidden">Actions</span>, width: '6%', nowrap: true },
-];
+function columnsFor(topicsTotal: string): DataTableColumn[] {
+  return [
+    { id: 'topic', label: <>Topic <span className="tp-sub">({topicsTotal})</span></>, width: '34.5%' },
+    { id: 'category', label: 'Category', width: '16%' },
+    { id: 'tickets', label: 'Tickets', width: '11%', nowrap: true },
+    { id: 'ticketsChg', label: '% of tickets', width: '13%', nowrap: true },
+    { id: 'frt', label: abbr('FRT', 'First resolution time (hrs)'), width: '6%', nowrap: true },
+    { id: 'frtChg', label: abbr('% FRT change', '% of first resolution time (hrs) change'), width: '13.5%', nowrap: true },
+    { id: 'actions', label: <span className="visually-hidden">Actions</span>, width: '6%', nowrap: true },
+  ];
+}
 
 function tableRows(rows: TopicRow[]): DataTableRow[] {
   return rows.map((r) => {
@@ -176,10 +139,12 @@ function tableRows(rows: TopicRow[]): DataTableRow[] {
 }
 
 export function TopicsPage() {
+  const { selectedAgentId } = useAgent();
+  const { total: topicsTotal, overview, rows: topicRows } = agentContent(selectedAgentId).topics;
   const [cardsCollapsed, setCardsCollapsed] = useState(false);
   const [boardWorst, setBoardWorst] = useState(false);
 
-  const ranked = [...TOPIC_ROWS].sort(
+  const ranked = [...topicRows].sort(
     (a, b) => parseFloat(b.tickets.replace(/,/g, '')) - parseFloat(a.tickets.replace(/,/g, '')),
   );
   const shown = boardWorst ? ranked.slice(-BOARD_SIZE).reverse() : ranked.slice(0, BOARD_SIZE);
@@ -212,7 +177,7 @@ export function TopicsPage() {
               Categorized tickets <InfoIcon />
             </div>
             <div className="stat-value-trend">
-              <span className="stat-value">{OVERVIEW.categorized}</span>
+              <span className="stat-value">{overview.categorized}</span>
               <TrendUpIcon />
             </div>
           </div>
@@ -221,7 +186,7 @@ export function TopicsPage() {
               Uncategorized tickets <InfoIcon />
             </div>
             <div className="stat-value-trend">
-              <span className="stat-value">{OVERVIEW.uncategorized}</span>
+              <span className="stat-value">{overview.uncategorized}</span>
               <TrendDownIcon tone="green" />
             </div>
           </div>
@@ -230,7 +195,7 @@ export function TopicsPage() {
               First contact resolution <InfoIcon />
             </div>
             <div className="stat-value-trend">
-              <span className="stat-value">{OVERVIEW.fcr}</span>
+              <span className="stat-value">{overview.fcr}</span>
               <TrendUpIcon />
             </div>
           </div>
@@ -239,7 +204,7 @@ export function TopicsPage() {
               Avg. first resolution time <InfoIcon />
             </div>
             <div className="stat-value-trend">
-              <span className="stat-value">{OVERVIEW.frt}</span>
+              <span className="stat-value">{overview.frt}</span>
               <TrendDownIcon tone="green" />
             </div>
           </div>
@@ -248,7 +213,7 @@ export function TopicsPage() {
               Avg. full resolution time <InfoIcon />
             </div>
             <div className="stat-value-trend">
-              <span className="stat-value">{OVERVIEW.fullres}</span>
+              <span className="stat-value">{overview.fullres}</span>
               <TrendUpIcon />
             </div>
           </div>
@@ -264,7 +229,7 @@ export function TopicsPage() {
                 <line x1={9} y1={15} x2={15} y2={15} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
               </svg>
               <div className="stat-value-trend">
-                <span className="stat-value">{OVERVIEW.sentiment}</span>
+                <span className="stat-value">{overview.sentiment}</span>
                 <TrendUpIcon />
               </div>
             </div>
@@ -274,7 +239,7 @@ export function TopicsPage() {
               Agent reply time <InfoIcon />
             </div>
             <div className="stat-value-trend">
-              <span className="stat-value">{OVERVIEW.reply}</span>
+              <span className="stat-value">{overview.reply}</span>
               <TrendDownIcon tone="green" />
             </div>
           </div>
@@ -283,7 +248,7 @@ export function TopicsPage() {
               Agent replies <InfoIcon />
             </div>
             <div className="stat-value-trend">
-              <span className="stat-value">{OVERVIEW.replies}</span>
+              <span className="stat-value">{overview.replies}</span>
               <TrendDownIcon tone="red" />
             </div>
           </div>
@@ -381,7 +346,7 @@ export function TopicsPage() {
         </div>
       </div>
 
-      <DataTable columns={COLUMNS} rows={tableRows(TOPIC_ROWS)} options={{ caption: 'Topics by ticket volume' }} />
+      <DataTable columns={columnsFor(topicsTotal)} rows={tableRows(topicRows)} options={{ caption: 'Topics by ticket volume' }} />
     </div>
   );
 }

@@ -29,122 +29,16 @@
  * rendered but left decorative (no `onSecondaryCtaClick` handler), same as
  * "+ Add procedure".
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StickyHeader } from '../../nav/StickyHeader';
 import { TabSwitch } from '../../components/TabSwitch';
 import { DataTable, type DataTableColumn, type DataTableRow } from '../../components/DataTable';
 import { PiDonut } from '../../components/InsightDonut';
+import { useAgent } from '../../state/AgentContext';
+import { agentContent } from '../../state/agentContent';
+import { proceduresForIds, type ProcedureChannel as Channel } from '../../state/procedureContent';
 import './ProceduresPage.css';
-
-type Channel = 'messaging' | 'email' | 'voice';
-
-interface Procedure {
-  id: string;
-  name: string;
-  subtitle: string;
-  topicLabel: string;
-  topicPath: string;
-  arPercent: string;
-  channels: Channel[];
-  segmentIds: string[];
-  draft?: boolean;
-}
-
-/* v1's PROCEDURES_TABLE_ORDER + PROCEDURES_DEMO_BY_ID, index.html ~17414–17544. */
-const PROCEDURES: Procedure[] = [
-  {
-    id: 'about-uber',
-    name: 'About Uber',
-    subtitle: 'General information on the business',
-    topicLabel: 'Company overview',
-    topicPath: 'Brand & company / Business guidelines / Company overview',
-    arPercent: '15%',
-    channels: ['messaging', 'email'],
-    segmentIds: ['everyone'],
-  },
-  {
-    id: 'ubers-philosophy',
-    name: "Uber's philosophy",
-    subtitle: 'General information on the business',
-    topicLabel: 'Mission',
-    topicPath: 'Brand & company / Business guidelines / Mission',
-    arPercent: '43%',
-    channels: ['messaging', 'voice', 'email'],
-    segmentIds: ['everyone'],
-  },
-  {
-    id: 'refunds',
-    name: 'Refunds',
-    subtitle: 'Refund requests for orders made less than 28 days since purchase.',
-    topicLabel: 'Trip refunds',
-    topicPath: 'Payments / Refunds & credits / Trip refunds',
-    arPercent: '33%',
-    channels: ['messaging', 'email'],
-    segmentIds: ['signed-in-us-riders', 'california-residents'],
-  },
-  {
-    id: 'knowledge-reply',
-    name: 'Knowledge reply',
-    subtitle: 'How the AI agent responds when it finds a knowledge based answer',
-    topicLabel: 'Knowledge answers',
-    topicPath: 'General enquiries / Automated replies / Knowledge answers',
-    arPercent: '12%',
-    channels: ['messaging', 'voice', 'email'],
-    segmentIds: ['everyone'],
-  },
-  {
-    id: 'subscription-cancellation',
-    name: 'Subscription cancellation',
-    subtitle: 'How the AI agent responds when customer messages fall below the language detection threshold.',
-    topicLabel: 'Cancel membership',
-    topicPath: 'Memberships / Uber One / Cancel membership',
-    arPercent: '65%',
-    channels: ['messaging', 'voice'],
-    segmentIds: ['guest-riders'],
-    draft: true,
-  },
-  {
-    id: 'more-information-needed',
-    name: 'More information needed',
-    subtitle: "How the AI agent responds when a generative reply can't be provided and no other topic is recognized.",
-    topicLabel: 'Clarifying questions',
-    topicPath: 'General enquiries / Automated replies / Clarifying questions',
-    arPercent: '23%',
-    channels: ['messaging'],
-    segmentIds: ['everyone'],
-  },
-  {
-    id: 'dog-food-selector',
-    name: 'Dog food selector',
-    subtitle: 'Helping customers pick the right dog food for their pooch.',
-    topicLabel: 'Food selector',
-    topicPath: 'Products / Pet food / Food selector',
-    arPercent: '12%',
-    channels: ['messaging'],
-    segmentIds: ['everyone'],
-  },
-  {
-    id: 'allergies',
-    name: 'Allergies',
-    subtitle: 'Helping customers pick the right dog food for their pooch.',
-    topicLabel: 'Allergies & dietary needs',
-    topicPath: 'Products / Pet food / Allergies & dietary needs',
-    arPercent: '12%',
-    channels: ['messaging', 'voice'],
-    segmentIds: ['latam-spanish-speakers'],
-  },
-  {
-    id: 'collect-feedback',
-    name: 'Collect feedback',
-    subtitle: 'The AI agent will collect feedback from the customer.',
-    topicLabel: 'CSAT survey',
-    topicPath: 'Feedback / Surveys / CSAT survey',
-    arPercent: '32%',
-    channels: ['messaging', 'email'],
-    segmentIds: ['everyone'],
-  },
-];
 
 interface ScriptedReply {
   name: string;
@@ -197,6 +91,13 @@ const SEGMENT_LABELS: Record<string, string> = {
 
 const CHANNEL_LABELS: Record<Channel, string> = { messaging: 'Messaging', email: 'Email', voice: 'Voice' };
 const CHANNEL_ORDER: Channel[] = ['messaging', 'email', 'voice'];
+/* v1's own channel-icon assets, copied across from ../assets ("Messaging
+   channel.svg" etc) under names that survive a case-sensitive filesystem. */
+const CHANNEL_GLYPHS: Record<Channel, string> = {
+  messaging: '/assets/channels/messaging.svg',
+  email: '/assets/channels/email.svg',
+  voice: '/assets/channels/voice.svg',
+};
 
 function InfoIcon() {
   return (
@@ -251,27 +152,15 @@ function CheckIcon() {
   );
 }
 
-/* Simple inline glyphs standing in for v1's masked channel-icon assets
-   (../assets/Messaging channel.svg etc, index.html line 17573). */
+/* Masked rather than drawn, so the one asset comes out in --flora-fg on the
+   disc here and keeps its own colour wherever else it's used — same treatment
+   as v1 (.proc-channel__glyph, index.html line 4274). */
 function ChannelGlyph({ channel }: { channel: Channel }) {
-  if (channel === 'messaging') {
-    return (
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M8 1.5C4.13 1.5 1 4.2 1 7.5c0 1.7.86 3.24 2.27 4.33-.08.86-.34 1.75-.76 2.5a.4.4 0 00.47.57c1.13-.34 2.2-.86 2.98-1.37.63.16 1.31.25 2.04.25 3.87 0 7-2.7 7-6s-3.13-6-7-6z" />
-      </svg>
-    );
-  }
-  if (channel === 'voice') {
-    return (
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M3.6 1.6c.5-.3 1.1-.1 1.4.3l1.3 2c.3.4.2 1-.1 1.3l-1 .9c.6 1.4 1.7 2.5 3.1 3.1l.9-1c.3-.3.9-.4 1.3-.1l2 1.3c.4.3.6.9.3 1.4l-.7 1.2c-.3.5-.9.8-1.5.7-4-.7-7.1-3.8-7.8-7.8-.1-.6.2-1.2.7-1.5z" />
-      </svg>
-    );
-  }
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2 3.5A1.5 1.5 0 013.5 2h9A1.5 1.5 0 0114 3.5v9a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 012 12.5v-9zm1.4.2l4.6 3.6 4.6-3.6H3.4zM13 4.7l-5 3.9-5-3.9v7.8h10V4.7z" />
-    </svg>
+    <span
+      className="proc-channel__glyph"
+      style={{ '--glyph': `url('${CHANNEL_GLYPHS[channel]}')` } as CSSProperties}
+    />
   );
 }
 
@@ -304,6 +193,16 @@ function SegmentTags({ segmentIds }: { segmentIds: string[] }) {
   );
 }
 
+/* Labels and ring treatment for the four insight cards, in the order the
+   agent's `procedureInsights` values arrive (v1's #procedureInsights cards,
+   which applyProcedureInsights() wrote values into positionally). */
+const INSIGHT_CARDS: Array<{ label: string; trendSuffix?: string; delayMs?: number; warning?: boolean }> = [
+  { label: 'Total conversations', trendSuffix: 'from last month' },
+  { label: 'Deflection', delayMs: 0 },
+  { label: 'CSAT', delayMs: 110 },
+  { label: 'Fallback', delayMs: 220, warning: true },
+];
+
 function matchesChannelFilter(channels: Channel[], filter: Channel[]): boolean {
   if (!filter.length) return true;
   return channels.some((c) => filter.includes(c));
@@ -311,6 +210,9 @@ function matchesChannelFilter(channels: Channel[], filter: Channel[]): boolean {
 
 export function ProceduresPage() {
   const navigate = useNavigate();
+  const { selectedAgentId } = useAgent();
+  const content = agentContent(selectedAgentId);
+  const procedures = proceduresForIds(content.procedures);
   const [view, setView] = useState<'auto' | 'scripted'>('auto');
   const [search, setSearch] = useState('');
   const [channelFilter, setChannelFilter] = useState<Channel[]>([]);
@@ -338,7 +240,7 @@ export function ProceduresPage() {
   }
 
   const query = search.trim().toLowerCase();
-  const visibleProcedures = PROCEDURES.filter(
+  const visibleProcedures = procedures.filter(
     (p) => matchesChannelFilter(p.channels, channelFilter) && (!query || p.name.toLowerCase().includes(query)),
   );
   const visibleScripted = SCRIPTED_REPLIES.filter(
@@ -359,7 +261,10 @@ export function ProceduresPage() {
     { id: 'ar', label: 'Total AR %', width: '9%', nowrap: true },
     /* table-layout:fixed (below) needs literal px, not .table-cell--shrink's
        width:1px trick, to reserve room for the pill + kebab. */
-    { id: 'view', label: <span className="visually-hidden">View</span>, width: '64px', nowrap: true },
+    /* End-aligned so the pill stays beside the kebab: on wide viewports the
+       fixed layout hands this column the table's leftover width, which would
+       otherwise strand the button at its start edge. */
+    { id: 'view', label: <span className="visually-hidden">View</span>, width: '64px', nowrap: true, align: 'end' },
     { id: 'actions', label: <span className="visually-hidden">Actions</span>, width: '48px', nowrap: true },
   ];
 
@@ -434,61 +339,33 @@ export function ProceduresPage() {
       <StickyHeader pageId="agentbuilder-procedures" />
 
       <section className="card-grid--metrics proc-insights" aria-label="Procedure insights">
-        <div className="card">
-          <div className="stat-label">
-            Total conversations <InfoIcon />
-          </div>
-          <div className="stat-value">
-            72<span className="proc-value-unit">k</span>
-          </div>
-          <div className="stat-change">
-            <TrendUpIcon />
-            <span className="val">25%</span>
-            <span className="lbl">from last month</span>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="stat-label">
-            Deflection <InfoIcon />
-          </div>
-          <div className="stat-value-row stat-value-row--icon">
-            <PiDonut percent={66} delayMs={0} />
-            <span className="stat-value">66%</span>
-          </div>
-          <div className="stat-change">
-            <TrendUpIcon />
-            <span className="val">52,836</span>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="stat-label">
-            CSAT <InfoIcon />
-          </div>
-          <div className="stat-value-row stat-value-row--icon">
-            <PiDonut percent={70} delayMs={110} />
-            <span className="stat-value">5.6</span>
-          </div>
-          <div className="stat-change">
-            <TrendUpIcon />
-            <span className="val">10% from last month</span>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="stat-label">
-            Fallback <InfoIcon />
-          </div>
-          <div className="stat-value-row stat-value-row--icon">
-            <PiDonut percent={5} warning delayMs={220} />
-            <span className="stat-value">5%</span>
-          </div>
-          <div className="stat-change">
-            <TrendUpIcon />
-            <span className="val">3,761</span>
-          </div>
-        </div>
+        {content.procedureInsights.map((insight, i) => {
+          const meta = INSIGHT_CARDS[i];
+          if (!meta) return null;
+          return (
+            <div className="card" key={meta.label}>
+              <div className="stat-label">
+                {meta.label} <InfoIcon />
+              </div>
+              {insight.donut === null ? (
+                <div className="stat-value">
+                  {insight.value}
+                  {insight.valueUnit && <span className="proc-value-unit">{insight.valueUnit}</span>}
+                </div>
+              ) : (
+                <div className="stat-value-row stat-value-row--icon">
+                  <PiDonut percent={insight.donut} warning={meta.warning} delayMs={meta.delayMs} />
+                  <span className="stat-value">{insight.value}</span>
+                </div>
+              )}
+              <div className="stat-change">
+                <TrendUpIcon />
+                <span className="val">{insight.trend}</span>
+                {meta.trendSuffix && <span className="lbl">{meta.trendSuffix}</span>}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <section>

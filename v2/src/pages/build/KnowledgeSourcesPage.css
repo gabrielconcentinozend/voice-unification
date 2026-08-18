@@ -203,6 +203,19 @@
   mix-blend-mode: multiply;
 }
 
+/* The articles table's two trailing columns sit tight against the card edge on
+ * the shared 12px cell padding, so the View button nearly touches the border.
+ * The end inset gives the button room, and the wider one on the Active column
+ * carries that column further off the buttons. */
+.knowledge-page .table-wrap th:last-child,
+.knowledge-page .table-wrap td:last-child {
+  padding-right: 32px;
+}
+.knowledge-page .table-wrap th:nth-last-child(2),
+.knowledge-page .table-wrap td:nth-last-child(2) {
+  padding-right: 48px;
+}
+
 /* Empty-search state for the articles table (no v1 equivalent markup — this
  * page's search field was decorative there; here it actually filters). */
 .knowledge-empty-row {

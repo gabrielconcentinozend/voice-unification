@@ -7,7 +7,7 @@
  * rail item + which Subnav group is shown, replacing v1's `selectNav`/
  * `openSubnav`/`showPage`.
  */
-import { type ReactElement, type ReactNode } from 'react';
+import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Header, Main, Nav, Product, ProfileMenu, Sheet, Subnav } from '@zendesk-ui/navigation';
 import { getFormattedProducts } from '@zendesk-ui/product-tray';
@@ -19,15 +19,17 @@ import { useCopilot } from '../state/CopilotContext';
 import { useAgent } from '../state/AgentContext';
 import { CopilotPanel } from '../components/CopilotPanel';
 
-import HomeIcon from '@zendesk-ui/assets/icons/20px/home-fill.svg?react';
 import BuildIcon from '@zendesk-ui/assets/icons/20px/product-ai-agents.svg?react';
 import TestTubeIcon from '@zendesk-ui/assets/icons/20px/test-tube-fill.svg?react';
 import RocketIcon from '@zendesk-ui/assets/icons/20px/rocket-fill.svg?react';
 import GearIcon from '@zendesk-ui/assets/icons/20px/gear-fill.svg?react';
+import SidebarIcon from '@zendesk-ui/assets/icons/20px/sidebar-fill.svg?react';
 import PlusIcon from '@zendesk-ui/assets/icons/20px/plus.svg?react';
 // Flora's icon set has no target/bullseye icon; ported from v1's assets/Optimize.svg
-// so Optimize keeps the same glyph as the legacy prototype.
+// so Optimize keeps the same glyph as the legacy prototype. Dashboard is v1's
+// own four-pane glyph (assets/Dashboard.svg) rather than Flora's house.
 import OptimizeIcon from '../assets/target-fill.svg?react';
+import DashboardIcon from '../assets/dashboard-fill.svg?react';
 
 import { NAV_SECTIONS, launchGroupsForProfile, sectionKeyForPath, type NavSectionKey } from './navConfig';
 import { AgentPicker } from '../components/AgentPicker';
@@ -54,7 +56,7 @@ const products = getFormattedProducts({
 });
 
 const SECTION_ICON: Record<NavSectionKey, ReactElement> = {
-  home: <HomeIcon />,
+  home: <DashboardIcon />,
   analyse: <OptimizeIcon />,
   agentbuilder: <BuildIcon />,
   validate: <TestTubeIcon />,
@@ -67,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const activeSectionKey = sectionKeyForPath(location.pathname);
   const activeSection = NAV_SECTIONS.find((s) => s.key === activeSectionKey);
   const copilot = useCopilot();
-  const { profile } = useAgent();
+  const { profile, selectedAgentId } = useAgent();
   // Launch's subnav is rebuilt from the selected agent's channels, matching
   // v1's refreshDeployNav() — see launchGroupsForProfile. Deploy is ordered
   // first, so it's also where the rail icon's default click target resolves to.
@@ -77,10 +79,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Full-bleed detail views close the Subnav, matching v1 (procedure-detail
   // calls closeSubnav() rather than reusing the section's subnav).
   const isFullBleed = /^\/build\/procedures\/[^/]+$/.test(location.pathname);
+  const showSubnav = Boolean(activeSection) && subnavGroups.length > 0 && !isFullBleed;
 
   return (
     <Product isFlora locale="en-US" products={products}>
       <Header
+        // Header exposes no prop for the brandmark, but it spreads the rest of
+        // its props onto the header element — so the Zendesk logo is wired back
+        // to the dashboard by delegation.
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest('[data-garden-id="navigation.brandmark"]')) {
+            navigate('/');
+          }
+        }}
         startChildren={
           // Agent picker: ported from v1's header agent switcher, which lives in
           // the top bar (beside the product selector, divided by a `|`) on every
@@ -88,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           // full agent table instead). See AgentPicker.tsx.
           //
           // Header renders a flex spacer BEFORE its regular `children` (pushing
-          // them into one right-aligned cluster with Create AI agent/Copilot/
+          // them into one right-aligned cluster with Build AI agent/Copilot/
           // Profile) — `startChildren` is the library's dedicated slot for
           // content that belongs on the left, next to the product breadcrumb.
           location.pathname !== '/' ? (
@@ -105,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button.StartIcon>
             <PlusIcon />
           </Button.StartIcon>
-          Create AI agent
+          Build AI agent
         </Button>
         {/* Copilot trigger — the real Zendesk-UI component (alpha), matching the
             Figma nav reference (🌸 🧭 Copilot trigger). Owns its own open/closed
@@ -124,14 +135,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Nav>
         {NAV_SECTIONS.map((section) => (
-          <Nav.Item
-            key={section.key}
-            icon={SECTION_ICON[section.key]}
-            isCurrent={activeSectionKey === section.key}
-            onAction={() => navigate(section.rootPath ?? groupsForSection(section)[0]?.pages[0]?.path ?? '/')}
-          >
-            {section.label}
-          </Nav.Item>
+          <Fragment key={section.key}>
+            <Nav.Item
+              icon={SECTION_ICON[section.key]}
+              isCurrent={activeSectionKey === section.key}
+              onAction={() => navigate(section.rootPath ?? groupsForSection(section)[0]?.pages[0]?.path ?? '/')}
+            >
+              {section.label}
+            </Nav.Item>
+            {/* The dashboard is a cross-agent view, so it's ruled off from the
+                per-agent sections below it. */}
+            {section.key === 'home' && <Nav.Separator />}
+          </Fragment>
         ))}
         {/* Settings lives in the side nav (v1's cog signpost; same placement in the
             Figma nav reference), not the header. */}
@@ -143,9 +158,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           Settings
         </Nav.Item>
+        {/* Nav only renders its subnav toggle while a collapsible Subnav is
+            mounted, so it would pop out of the rail on pages that have no
+            subnav (Settings, procedure detail). This inert stand-in holds its
+            place so the rail's bottom doesn't shift between pages. */}
+        {!showSubnav && (
+          <Nav.Item
+            key="subnav-toggle-placeholder"
+            className="nav-subnav-toggle-placeholder"
+            aria-hidden="true"
+            icon={<SidebarIcon />}
+          >
+            Toggle subnav
+          </Nav.Item>
+        )}
       </Nav>
 
-      {activeSection && subnavGroups.length > 0 && !isFullBleed && (
+      {showSubnav && activeSection && (
         <Subnav header={activeSection.label} isCollapsible>
           {subnavGroups.map((group) =>
             group.label ? (
@@ -176,7 +205,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <Main>
-        <div className="page-content">{children}</div>
+        {/* Keyed on the agent so a switch remounts the page and its skeletons
+            replay behind the switch overlay, the way v1 cleared skeletonedPages
+            and re-ran runPageSkeleton() for the current page. */}
+        <div className="page-content" key={selectedAgentId}>
+          {children}
+        </div>
       </Main>
 
       {/* Copilot panel — a Navigation `Sheet` toggled by the header's

@@ -36,7 +36,7 @@ const COLUMNS: DataTableColumn[] = [
   { id: 'language', label: 'Language', width: '35%' },
   { id: 'translationType', label: 'Translation type', width: '25%' },
   { id: 'formalPronouns', label: 'Use formal pronouns', width: '30%' },
-  { id: 'actions', label: '', width: '10%' },
+  { id: 'actions', label: '', shrink: true, align: 'end' },
 ];
 
 export function LanguagesPage() {

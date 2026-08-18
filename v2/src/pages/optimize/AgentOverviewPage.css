@@ -14,7 +14,11 @@
   gap: 32px;
   width: 100%;
   max-width: 100%;
-  padding-top: 48px;
+  /* Lines this page's own header up with every other page's title, which sits
+     48px below the top of the panel (.sticky-page-header cancels the page inset
+     and pads 48px). Here .page-content's 40px inset stays and the 40px header
+     row centres the 28px title 6px down, so 2px is all that's left to add. */
+  padding-top: 2px;
 }
 
 /* Header */

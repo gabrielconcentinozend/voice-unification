@@ -13,7 +13,10 @@ export interface IntegrationRecord {
   glyph: number;
   invert?: boolean;
   multiply?: boolean;
+  /** One-liner, used as the details drawer's subtitle. */
   tagline: string;
+  /** Card body copy — what the agent can do on this platform (Figma 2200:5483). */
+  pitch: string;
   setupTitle: string;
   setupText: string;
   certLabel: string;
@@ -37,13 +40,15 @@ export const INTEGRATIONS: Record<string, IntegrationRecord> = {
   zendesk: {
     key: 'zendesk',
     name: 'Zendesk',
-    cta: 'View details',
-    ctaConnected: 'View details',
+    cta: 'Connect',
+    ctaConnected: 'Disconnect',
     logoSrc: '/assets/logo-zendesk.svg',
-    tint: '#000',
+    tint: '#202121',
     glyph: 20,
     invert: true,
     tagline: 'The instance this AI agent runs on, including its knowledge, tickets and channels',
+    pitch:
+      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on your Zendesk instance. The Zendesk CX Agent connects seamlessly to your Zendesk instance and automatically connects with your existing knowledge and ticket data. Start automating across your Zendesk channels in a few simple steps.",
     setupTitle: 'Instance access',
     setupText:
       'The agent reads this instance directly, so there is nothing to authorise. Point it at a different subdomain if you are moving the agent to another instance.',
@@ -68,11 +73,13 @@ export const INTEGRATIONS: Record<string, IntegrationRecord> = {
   salesforce: {
     key: 'salesforce',
     name: 'Salesforce',
-    cta: 'Connect to Salesforce',
+    cta: 'Connect',
     logoSrc: '/assets/systems/salesforce.svg',
     tint: 'rgba(185,225,241,0.57)',
     glyph: 20,
     tagline: 'Solutions provider for sales, service, commerce, IT and customer relationship management',
+    pitch:
+      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Service Cloud. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
     setupTitle: 'External Client App setup',
     setupText:
       'To connect Salesforce with JWT authentication you need an External Client App in your Salesforce org, configured with the certificate generated below.',
@@ -96,12 +103,14 @@ export const INTEGRATIONS: Record<string, IntegrationRecord> = {
   fin: {
     key: 'fin',
     name: 'Fin (Intercom)',
-    cta: 'Connect to Fin',
+    cta: 'Connect',
     logoSrc: '/assets/systems/fin.png',
     tint: 'rgba(233,233,233,0.57)',
     glyph: 18,
     multiply: true,
     tagline: 'Customer service platform for messaging, help centre and AI-assisted support',
+    pitch:
+      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Intercom. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
     setupTitle: 'Intercom app install',
     setupText: 'Install the Zendesk CX Agent app from the Intercom App Store, then paste the access token it issues below.',
     certLabel: 'Open the Intercom App Store',
@@ -124,11 +133,13 @@ export const INTEGRATIONS: Record<string, IntegrationRecord> = {
   freshdesk: {
     key: 'freshdesk',
     name: 'Freshdesk',
-    cta: 'Connect to Freshdesk',
+    cta: 'Connect',
     logoSrc: '/assets/systems/freshdesk.png',
     tint: 'rgba(35,183,105,0.23)',
     glyph: 18,
     tagline: 'Ticketing and helpdesk software for email, chat and phone support',
+    pitch:
+      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Freshdesk. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
     setupTitle: 'API key access',
     setupText: 'Create a dedicated agent in Freshdesk with ticket and contact scopes, then paste its API key below.',
     certLabel: 'View full setup instructions',
@@ -151,11 +162,13 @@ export const INTEGRATIONS: Record<string, IntegrationRecord> = {
   kustomer: {
     key: 'kustomer',
     name: 'Kustomer',
-    cta: 'Connect to Kustomer',
+    cta: 'Connect',
     logoSrc: '/assets/systems/kustomer.png',
     tint: 'rgba(242,81,77,0.13)',
     glyph: 18,
     tagline: 'CRM platform built around the customer timeline rather than the ticket',
+    pitch:
+      "Zendesk's CX AI Agent can resolve customer queries across cases, emails and messages on Kustomer. The Zendesk CX Agent delivers superior performance, answers more complex questions, and is easier to set up, creating a better experience for your team and your customers.",
     setupTitle: 'API key access',
     setupText: 'Create an API key in Kustomer with customer and conversation read scopes, then paste it below.',
     certLabel: 'View full setup instructions',

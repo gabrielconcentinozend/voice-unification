@@ -29,7 +29,7 @@ function IntegrationCardView({
   onCtaClick: () => void;
   onSecondaryClick?: () => void;
 }) {
-  const ctaLabel = record.connected ? record.ctaConnected || 'Manage' : record.cta;
+  const ctaLabel = record.connected ? record.ctaConnected || 'Disconnect' : record.cta;
   const secondaryLabel = isHome ? 'Update instance' : 'Learn more';
 
   return (
@@ -59,7 +59,7 @@ function IntegrationCardView({
           </span>
         )}
       </div>
-      <p className="tpi-card__desc">{record.tagline}</p>
+      <p className="tpi-card__desc">{record.pitch}</p>
       <div className="tpi-card__foot">
         <button type="button" className="btn btn-sm btn-outline" onClick={onSecondaryClick}>
           {secondaryLabel}
@@ -92,8 +92,8 @@ export function PlatformConnectionsPage() {
           ...next[key],
           connected: isHome,
           ...(isHome
-            ? { displayName: PLATFORM_CONNECTIONS[key].displayName, user: PLATFORM_CONNECTIONS[key].user, ctaConnected: 'View details' }
-            : { cta: `Connect to ${key === 'zendesk' ? 'Zendesk' : next[key].name}` }),
+            ? { displayName: PLATFORM_CONNECTIONS[key].displayName, user: PLATFORM_CONNECTIONS[key].user, ctaConnected: 'Disconnect' }
+            : { cta: 'Connect' }),
         };
       }
       return next;
@@ -114,15 +114,17 @@ export function PlatformConnectionsPage() {
     showToast(`${records[key].name} connected`);
   };
 
-  const disconnect = () => {
-    if (!openKey) return;
-    const key = openKey;
+  const disconnect = (key: string) => {
     setRecords((prev) => ({ ...prev, [key]: { ...prev[key], connected: false } }));
     showToast(`${records[key].name} disconnected`);
   };
 
+  // The card's primary button is "Connect" until the system is connected, then
+  // "Disconnect" (Figma 2200:5483) — details live behind the secondary button.
+  const primaryAction = (key: string) => (records[key].connected ? disconnect(key) : openDrawerFor(key));
+
   return (
-    <div>
+    <div className="tpi-page">
       <StickyHeader pageId="deploy-integrations" />
       <p className="page-desc">
         Connect the third-party systems your team already uses so your AI agent can look up data and take action outside{' '}
@@ -135,7 +137,7 @@ export function PlatformConnectionsPage() {
             <IntegrationCardView
               record={currentRecord}
               isHome
-              onCtaClick={() => openDrawerFor(homeKey)}
+              onCtaClick={() => primaryAction(homeKey)}
               onSecondaryClick={() => openDrawerFor(homeKey)}
             />
           </div>
@@ -144,13 +146,18 @@ export function PlatformConnectionsPage() {
           <h2 className="tpi-group__label">Third party</h2>
           <div className="tpi-group__cards">
             {thirdPartyRecords.map((record) => (
-              <IntegrationCardView key={record.key} record={record} isHome={false} onCtaClick={() => openDrawerFor(record.key)} />
+              <IntegrationCardView key={record.key} record={record} isHome={false} onCtaClick={() => primaryAction(record.key)} />
             ))}
           </div>
         </section>
       </div>
 
-      <IntegrationDrawer record={openKey ? records[openKey] : null} onClose={closeDrawer} onConnect={connect} onDisconnect={disconnect} />
+      <IntegrationDrawer
+        record={openKey ? records[openKey] : null}
+        onClose={closeDrawer}
+        onConnect={connect}
+        onDisconnect={() => openKey && disconnect(openKey)}
+      />
     </div>
   );
 }

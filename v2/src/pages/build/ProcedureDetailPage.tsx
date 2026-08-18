@@ -24,11 +24,29 @@ const CHANNEL_ITEMS = [
   { label: 'Voice', value: 'voice' },
 ];
 
+/**
+ * The context strip, matching v1's own set and order (index.html 11295-11316),
+ * using the same exported glyphs. Only Details has a rail behind it here — v1's
+ * other panels were unbuilt there too, so the rest are toggles with no content.
+ */
+type PanelKey = 'details' | 'history' | 'logic' | 'actions' | 'use-cases' | 'variables';
+
+const PANEL_NAV: { key: string; label?: string; icon?: string; sep?: true }[] = [
+  { key: 'details', label: 'Details', icon: '/assets/procedure-panel/details.svg' },
+  { key: 'history', label: 'History', icon: '/assets/procedure-panel/history.svg' },
+  { key: 'sep-1', sep: true },
+  { key: 'logic', label: 'Logic and knowledge', icon: '/assets/procedure-panel/logic.svg' },
+  { key: 'sep-2', sep: true },
+  { key: 'actions', label: 'Actions', icon: '/assets/procedure-panel/actions.svg' },
+  { key: 'use-cases', label: 'Use cases and templates', icon: '/assets/procedure-panel/use-cases.svg' },
+  { key: 'variables', label: 'Variables', icon: '/assets/procedure-panel/variables.svg' },
+];
+
 export function ProcedureDetailPage() {
   const { procedureId } = useParams();
   const navigate = useNavigate();
   const [channel, setChannel] = useState('messaging');
-  const [panel, setPanel] = useState<'details' | null>('details');
+  const [panel, setPanel] = useState<PanelKey | null>('details');
   const [sectionCollapsed, setSectionCollapsed] = useState(false);
 
   return (
@@ -338,18 +356,22 @@ export function ProcedureDetailPage() {
         </aside>
 
         <nav className="pd-nav" aria-label="Context panels">
-          <button
-            type="button"
-            className={`pd-iconbtn${panel === 'details' ? ' is-active' : ''}`}
-            aria-label="Details"
-            aria-pressed={panel === 'details'}
-            onClick={() => setPanel(panel === 'details' ? null : 'details')}
-          >
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx={10} cy={10} r={7} />
-              <path d="M10 13v-3M10 7h.01" />
-            </svg>
-          </button>
+          {PANEL_NAV.map((item) =>
+            item.sep ? (
+              <span className="pd-nav__sep" key={item.key} />
+            ) : (
+              <button
+                type="button"
+                key={item.key}
+                className={`pd-iconbtn${panel === item.key ? ' is-active' : ''}`}
+                aria-label={item.label}
+                aria-pressed={panel === item.key}
+                onClick={() => setPanel(panel === item.key ? null : (item.key as PanelKey))}
+              >
+                <img src={item.icon} alt="" aria-hidden="true" />
+              </button>
+            ),
+          )}
         </nav>
       </div>
     </div>

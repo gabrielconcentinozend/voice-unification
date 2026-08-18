@@ -3,6 +3,21 @@
  * `.proc-segment-ms__*` rules (index.html lines 4444–4915). All classes here
  * are unique to this page (unlike the shared vocabulary in styles/global.css).
  */
+/* Full-bleed editor, same treatment as Manual testing and Monitor logs: dropping
+   .page-content's inset lets the header/toolbar bars sit flush against the top of
+   the panel and the context strip against its right edge, and makes the page
+   exactly as tall as <Main> — so those bars and the details panel stay put while
+   only .pd-editor scrolls, rather than the whole page scrolling under them. */
+.page-content:has(> .pd-page) {
+  padding: 0;
+  /* Bounded rather than min-height:100%: otherwise the wrapper grows to the
+     document's natural height on a short viewport, <Main> becomes the scroller
+     again and the bars scroll away with it. */
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .pd-page {
   display: flex;
   flex-direction: column;
@@ -793,13 +808,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   padding: 12px 0;
-  background: var(--bg-subtle);
+  background: var(--bg-default);
   border-left: 1px solid var(--border-subtle);
 }
 .pd-nav .pd-iconbtn {
   border-radius: 8px;
+}
+/* Exported at button size with the glyph already inset, so fill the 32px button
+   (v1 index.html 4913-4914). */
+.pd-nav .pd-iconbtn img {
+  width: 32px;
+  height: 32px;
+  display: block;
 }
 .pd-nav .pd-iconbtn.is-active {
   background: #eae9e8;

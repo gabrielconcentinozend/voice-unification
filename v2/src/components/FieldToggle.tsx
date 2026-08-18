@@ -8,6 +8,7 @@
  * no children at all renders an invisible checkbox with no visible switch.
  */
 import { Field, Toggle } from '@zendesk-ui/react-components';
+import './FieldToggle.css';
 
 export interface FieldToggleProps {
   checked: boolean;
@@ -17,7 +18,7 @@ export interface FieldToggleProps {
 
 export function FieldToggle({ checked, onChange, label }: FieldToggleProps) {
   return (
-    <Field>
+    <Field className="field-toggle">
       <Toggle checked={checked} onChange={onChange}>
         <Field.Label>
           <span className="visually-hidden">{label}</span>

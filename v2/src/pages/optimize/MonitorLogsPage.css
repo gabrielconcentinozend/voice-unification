@@ -29,6 +29,8 @@
 }
 .page-content:has(> .monitor-logs-page) .sticky-page-header {
   margin: 0;
+  /* No page inset here, so the bar sticks at the container's own top edge. */
+  top: 0;
   padding: 16px 24px;
   box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.06);
 }

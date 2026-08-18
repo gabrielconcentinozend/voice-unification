@@ -2,13 +2,28 @@
  * Page-scoped styles for PlatformConnectionsPage's integration drawer,
  * ported from v1's `#integrationDrawer`/`.int-*` rules (index.html
  * ~3534-3719). v1 positioned the drawer below a global sticky header via
- * `top:var(--header-h)`; that var doesn't exist in v2, so this version is
- * full-height and self-contained, matching the precedent set by other
- * side-panel ports in this app (e.g. the old ChannelBehaviorPage preview).
+ * `top:var(--header-h)`; v2 has no such constant, so the drawer and backdrop
+ * are anchored to the measured <Main> panel instead — see useMainPanelFrame()
+ * in components/IntegrationDrawer.tsx, which supplies their top/left/corner.
  */
+/*
+ * The page runs on the Flora palette (Figma 2200:5483), so the tags it shares
+ * with the setup drawer come out warm. Ported from v1's
+ * `#page-deploy-integrations` token remap (index.html ~3117-3123).
+ */
+.tpi-page {
+  --green-100: var(--flora-green-surface);
+  --green-700: var(--flora-green-fg);
+  --royal-100: var(--flora-blue-surface);
+  --royal-700: var(--flora-blue-fg);
+  --tag-neutral-bg: var(--flora-neutral-surface);
+}
+/* top/left/corner come from the measured <Main> panel (IntegrationDrawer.tsx),
+   so the dim stops at the panel's edges and follows its rounded corner. */
 .integration-drawer-backdrop {
   position: fixed;
-  inset: 0;
+  right: 0;
+  bottom: 0;
   z-index: 140;
   background: rgba(47, 49, 48, 0.45);
 }
@@ -17,7 +32,6 @@
 }
 .integration-drawer {
   position: fixed;
-  top: 0;
   right: 0;
   bottom: 0;
   width: 520px;

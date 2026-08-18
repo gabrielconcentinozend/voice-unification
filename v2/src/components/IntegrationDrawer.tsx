@@ -5,8 +5,42 @@
  * connected), setup instructions, and an authentication-settings form, with
  * a Connect/Cancel or Disconnect/Update footer.
  */
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { INT_EDITED_BY, type IntegrationRecord } from '../state/integrationContent';
+
+/**
+ * v1 anchored the drawer under the global header with `top:var(--header-h)`.
+ * There is no such constant here — <Main> is a rounded panel whose top and left
+ * edges move with the header and the subnav's collapsed state — so measure its
+ * content box instead and let the drawer and its backdrop sit inside it. Without
+ * this the drawer runs the full height of the window, so the header paints over
+ * its title and close button, and the backdrop squares off the panel's corner.
+ */
+function useMainPanelFrame() {
+  const [frame, setFrame] = useState({ top: 0, left: 0, radius: 0 });
+
+  useLayoutEffect(() => {
+    const main = document.querySelector<HTMLElement>('[data-garden-id="navigation.main"]');
+    if (!main) return;
+    const measure = () => {
+      const rect = main.getBoundingClientRect();
+      const styles = getComputedStyle(main);
+      const borderTop = parseFloat(styles.borderTopWidth) || 0;
+      const borderLeft = parseFloat(styles.borderLeftWidth) || 0;
+      setFrame({
+        top: rect.top + borderTop,
+        left: rect.left + borderLeft,
+        radius: Math.max((parseFloat(styles.borderTopLeftRadius) || 0) - borderLeft, 0),
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(main);
+    return () => observer.disconnect();
+  }, []);
+
+  return frame;
+}
 
 export function IntegrationDrawer({
   record,
@@ -21,11 +55,23 @@ export function IntegrationDrawer({
 }) {
   const [secretVisible, setSecretVisible] = useState(false);
   const open = record !== null;
+  const frame = useMainPanelFrame();
 
   return (
     <>
-      <div className="integration-drawer-backdrop" hidden={!open} role="presentation" onClick={onClose} />
-      <aside className={`integration-drawer${open ? ' open' : ''}`} aria-hidden={!open} aria-labelledby="intDrawerTitle">
+      <div
+        className="integration-drawer-backdrop"
+        hidden={!open}
+        role="presentation"
+        onClick={onClose}
+        style={{ top: frame.top, left: frame.left, borderTopLeftRadius: frame.radius }}
+      />
+      <aside
+        className={`integration-drawer${open ? ' open' : ''}`}
+        aria-hidden={!open}
+        aria-labelledby="intDrawerTitle"
+        style={{ top: frame.top }}
+      >
         <button type="button" className="int-drawer__close" aria-label="Close panel" onClick={onClose}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true">
             <path d="M4 4l8 8M12 4l-8 8" />

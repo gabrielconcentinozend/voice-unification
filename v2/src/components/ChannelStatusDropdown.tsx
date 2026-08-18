@@ -30,7 +30,7 @@ export function ChannelStatusDropdown({
     <div className="ctc-status">
       <button
         type="button"
-        className="ctc-select ctc-status__trigger"
+        className="form-input form-select ctc-select ctc-status__trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={labelledBy}
@@ -40,9 +40,6 @@ export function ChannelStatusDropdown({
           <span className="ctc-status__dot" aria-hidden="true" />
           {paused ? 'Paused' : 'Live'}
         </span>
-        <svg className="ctc-status__chev" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </button>
       <div className="filter-menu ctc-status__menu" role="menu" aria-labelledby={labelledBy} hidden={!open}>
         {OPTIONS.map((option) => (

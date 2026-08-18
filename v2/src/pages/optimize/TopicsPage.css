@@ -128,6 +128,9 @@
 .tp-page .tp-board tbody tr:first-child td:last-child { border-top-right-radius: 24px; }
 .tp-page .tp-board tbody tr:last-child td:first-child { border-bottom-left-radius: 24px; }
 .tp-page .tp-board tbody tr:last-child td:last-child { border-bottom-right-radius: 24px; }
+/* Garden's Table draws a divider under every row, which leaves one stranded
+   across the foot of the card (v1 .table-wrap tbody tr:last-child td). */
+.tp-page .tp-board tbody tr:last-child { border-bottom: none; }
 .tp-page .tp-board__col-tickets { text-align: center; }
 .tp-page .tp-board__col-trend { text-align: right; }
 .tp-page .tp-board__topic { display: flex; align-items: center; gap: 12px; min-width: 0; }

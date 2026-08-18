@@ -147,6 +147,18 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* Row actions ride the end of the table, 32px in from the card edge (the shrink
+   column's own 12px cell padding is too tight for a 32px hit area). */
+.languages-page .table-wrap th:last-child,
+.languages-page .table-wrap td:last-child {
+  padding-right: 32px;
+}
+/* .more-btn is a flex box, so the column's text-align:end leaves it parked at
+   the content-box start — push it across instead. */
+.languages-page .table-wrap td:last-child .more-btn {
+  margin-left: auto;
+}
+
 .lang-tag-manual {
   display: inline-flex;
   align-items: center;

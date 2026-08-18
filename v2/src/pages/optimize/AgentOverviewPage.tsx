@@ -10,12 +10,14 @@
  * The header title/avatar are a live derivation from the active agent
  * (v1's syncOverviewAgentName()/overviewAgentDisplayName(): strip a trailing
  * " agent" off the label and append " AI Agent overview") rather than an
- * imperative DOM sync. Everything below the header is v1's static demo data —
- * the source page has no data-ao-metric bindings beyond the header.
+ * imperative DOM sync. The Agent Insights row reads the active agent's
+ * `overview` numbers (v1's `AGENT_CONTENT[agent].overview`); the rest of the
+ * page is v1's static demo data.
  */
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAgent } from '../../state/AgentContext';
+import { agentContent } from '../../state/agentContent';
 import { TabSwitch } from '../../components/TabSwitch';
 import './AgentOverviewPage.css';
 
@@ -53,7 +55,8 @@ function ChevronRight() {
 }
 
 export function AgentOverviewPage() {
-  const { selectedAgent } = useAgent();
+  const { selectedAgent, selectedAgentId } = useAgent();
+  const { overview } = agentContent(selectedAgentId);
   const [period, setPeriod] = useState('30D');
   const navigate = useNavigate();
 
@@ -96,7 +99,7 @@ export function AgentOverviewPage() {
               <InfoIcon />
             </div>
             <div className="ao-metric-card__value-row">
-              <span className="ao-metric-card__value">63.5%</span>
+              <span className="ao-metric-card__value">{overview.ar}</span>
               <span className="ao-metric-card__delta">
                 <DeltaIcon />
                 3.2%
@@ -109,7 +112,7 @@ export function AgentOverviewPage() {
               <InfoIcon />
             </div>
             <div className="ao-metric-card__value-row">
-              <span className="ao-metric-card__value">18.2</span>
+              <span className="ao-metric-card__value">{overview.escalations}</span>
               <span className="ao-metric-card__delta ao-metric-card__delta--down">
                 <DeltaIcon />
                 1.2%
@@ -122,7 +125,7 @@ export function AgentOverviewPage() {
               <InfoIcon />
             </div>
             <div className="ao-metric-card__value-row">
-              <span className="ao-metric-card__value">1,278</span>
+              <span className="ao-metric-card__value">{overview.conversations}</span>
               <span className="ao-metric-card__delta">
                 <DeltaIcon />
                 6.5%

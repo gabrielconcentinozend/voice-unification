@@ -126,6 +126,14 @@
 .proc-channel + .proc-channel {
   margin-left: -6px;
 }
+.proc-channel__glyph {
+  display: block;
+  width: 15px;
+  height: 15px;
+  background-color: var(--flora-fg);
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
 .proc-channel:nth-child(1) {
   z-index: 3;
 }

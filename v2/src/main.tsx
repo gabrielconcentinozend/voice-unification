@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, HashRouter } from 'react-router-dom'
 // Bedrock reset MUST load before any other CSS — portaled nav dropdowns
 // (product tray, menus) inherit their font stack from this.
 import '@zendeskgarden/css-bedrock/dist/index.css'
@@ -19,10 +19,16 @@ if (localStorage.getItem('copilot-open') === null) {
   localStorage.setItem('copilot-open', 'false')
 }
 
+// GitHub Pages serves static files only, so a deep link like
+// /prototype/build/procedures has nothing to answer it and 404s on refresh or
+// when shared. Hash routing keeps every route inside a single served document.
+// Dev keeps clean paths, since Vite handles the fallback there.
+const Router = import.meta.env.PROD ? HashRouter : BrowserRouter
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <App />
-    </BrowserRouter>
+    </Router>
   </StrictMode>,
 )
